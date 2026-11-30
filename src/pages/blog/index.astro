@@ -14,6 +14,7 @@ const tags = [...new Set(list.flatMap((p) => p.data.tags))].sort();
   description="Notes from building Manualyst: page-exact citations, checking every number against its page, Docling for real manuals, and interactive pages with Claude Code."
   ogImage="/og/blog.png"
   ogAlt="The Manualyst blog"
+  noindex={list.length === 0}
   schema={[breadcrumbs([{ name: "Blog", path: "/blog" }])]}
 >
   <div class="wrap page">
@@ -34,7 +35,7 @@ const tags = [...new Set(list.flatMap((p) => p.data.tags))].sort();
     {list.length > 0 ? (
       <div class="list">{list.map((p) => <PostCard post={p} />)}</div>
     ) : (
-      <p class="lede empty">The first posts are on their way. The <a href="/rss.xml">RSS feed</a> will have them.</p>
+      <p class="lede empty">No posts yet.</p>
     )}
   </div>
 </Base>

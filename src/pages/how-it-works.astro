@@ -1,18 +1,27 @@
 ---
 // how-it-works.astro: what happens from import to a checked answer, and what leaves the computer.
 import Base from "../layouts/Base.astro";
-import Shot from "../components/Shot.astro";
+import Screen from "../components/Screen.astro";
+import PhoneClip from "../components/PhoneClip.astro";
+import { breadcrumbs } from "../lib/seo";
+import { posts } from "../lib/drafts";
+const shown = new Set((await posts()).map((p) => p.id));
+const post = (id: string, text: string) => (shown.has(id) ? { href: `/blog/${id}`, text } : null);
+const doclingPost = post("building-on-docling", "What Manualyst adds on top of Docling");
+const checkPost = post("check-sources", "How Check sources reads numbers");
+const artPost = post("interactive-artifacts-claude-code", "What we learned building on Claude Code");
 import DownloadButton from "../components/DownloadButton.astro";
 ---
-<Base title="How it works" description="From importing a document to an answer you can check: how Manualyst reads, searches, cites and checks, and what stays on your computer.">
+<Base title="How it works" description="From importing a document to an answer you can check: how Manualyst reads, searches, cites and checks, and what stays on your computer." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: import, describe and translate, search, ask, check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
   <div class="wrap page">
     <header class="intro">
-      <h1>How it works</h1>
+      <span class="eyebrow">How it works</span>
+      <h1>From a PDF to an answer you can check</h1>
       <p class="lede">Manualyst turns your documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
     </header>
 
     <ol class="flow">
-      <li>
+      <li id="import">
         <h2>Import</h2>
         <p>
           A PDF's text is read page by page, and its page labels are kept: a reference to page 31 means the page printed
@@ -20,13 +29,14 @@ import DownloadButton from "../components/DownloadButton.astro";
           order and tables come out as rows, and the figures are cut out and stored with their page. Word, HTML, Markdown
           and text files are split into sections at their headings.
         </p>
+        <p class="small">Docling is the open-source converter from the Docling project; Manualyst builds on what it returns. {doclingPost && <a href={doclingPost.href}>{doclingPost.text}</a>}</p>
         <p>
           You can import a file or a link. A link is fetched over https, and every address on the way is checked, so a
           link cannot make your computer reach a machine on your own network. The document's language is detected as
           part of the import.
         </p>
       </li>
-      <li>
+      <li id="describe">
         <h2>Describe and translate</h2>
         <p>
           After the import, Manualyst describes what the figures show, and translates the pages of a document that is not
@@ -46,14 +56,14 @@ import DownloadButton from "../components/DownloadButton.astro";
           </p>
         </div>
       </li>
-      <li>
+      <li id="search">
         <h2>Search</h2>
         <p>
           A project can hold one manual or hundreds of documents, and they are ranked together, so the best page wins
           whichever document it is in. Search reads the page text, the figure descriptions and the translations.
         </p>
       </li>
-      <li>
+      <li id="ask">
         <h2>Ask</h2>
         <p>
           Each question starts Claude Code on your computer with your own sign-in. Its built-in tools are off: no shell and
@@ -62,6 +72,7 @@ import DownloadButton from "../components/DownloadButton.astro";
           that chat's own folder. It reads the pages before it answers and cites
           them, and where the documents are silent, it says so.
         </p>
+        {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
         <p>
           In the web UI, web lookup is a box you tick per message, and only then may the assistant search the web or fetch
           a page. The terminal client may use it unless you pass <code>--no-web</code>, and drafting the profile of an item
@@ -69,7 +80,7 @@ import DownloadButton from "../components/DownloadButton.astro";
           everywhere. Fetches go through a guard on your computer that refuses addresses on your own network.
         </p>
       </li>
-      <li>
+      <li id="check">
         <h2>Check</h2>
         <p>
           Every citation opens its page. When the assistant writes an interactive page for you, Check sources goes through
@@ -77,9 +88,10 @@ import DownloadButton from "../components/DownloadButton.astro";
           documents, or not found. It is a heuristic, and its wording says so.
         </p>
         <div class="shots">
-          <Shot name="answer" alt="An answer about a research paper with a p. 1 citation and the paper's Figure 1 shown under it." caption="An answer cites its pages and shows the paper's own figure." width={280} />
-          <Shot name="check-sources" alt="Check sources report listing values and whether each was found on the cited page." caption="Check sources: each value against its page." width={280} />
+          <PhoneClip name="cite" width={260} alt="An answer about a research paper; tapping its page reference opens the cited page." caption="Every citation opens its page." />
+          <PhoneClip name="check-sources" width={260} alt="Check sources: each value with its page, found on the cited page, in a figure's description, or not found." caption="Check sources: each value against its page." />
         </div>
+        {checkPost && <p class="small"><a href={checkPost.href}>{checkPost.text}</a></p>}
       </li>
     </ol>
 
@@ -115,6 +127,7 @@ import DownloadButton from "../components/DownloadButton.astro";
         (formerly NotebookLM) is a better fit. Manualyst is for page-exact answers from your own manuals, about your
         own model, checked. It needs a Mac and Claude Code signed in with your own Claude subscription (a paid plan).
       </p>
+      <p><a href="/compare/notebooklm">Manualyst vs Gemini Notebook, side by side, with sources</a></p>
     </section>
 
     <div class="end">

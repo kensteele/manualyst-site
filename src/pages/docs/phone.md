@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Phone, tunnel and guest links"
-description: "Reach Manualyst's web UI from a phone through a private link, and share a guest link safely."
+title: "Phone access"
+description: "Reach Manualyst's web UI from your own phone through a private, key-protected link (from the source today)."
 ---
 
 This works from the source today ([quick start](/docs/quick-start)); the downloadable Mac app does
@@ -25,16 +25,13 @@ The tunnel closes after 12 hours by default and the server keeps running on your
 `--tunnel-hours <n>` changes that, and `--keep-open` leaves it open until you stop the server. If
 the tunnel drops, it comes back with the same keys and a new address.
 
-## A guest link
+## Guest links
 
-The tunnel also prints a guest link with its own key, for someone who should read and ask but not
-change anything: family, a technician, a colleague. A guest can read the projects, their documents
-and saved chats, start a chat of its own and ask in it, fork a chat, and view and download the pages
-the assistant writes. A guest cannot import, change or delete anything, attach files, use the web or
-publish. Your own chats are read-only to a guest.
-
-A guest's questions run on your Claude subscription. The profile is not shown to a guest, but the
-assistant answers from it, so leave out of the profile anything a guest must not learn.
+The tunnel can also print a guest link, with its own key, that can read and ask but not change anything.
+A guest's questions run on your Claude subscription, and Anthropic's terms say that plan limits "assume
+ordinary, individual usage" ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)),
+so whether a guest link fits them is an open question. Until that is settled,
+we do not recommend handing one out. Turn it off with `manualyst access guest revoke --yes`.
 
 ## Install it on a phone, read offline
 
@@ -42,5 +39,5 @@ The project menu has **Install as an app** (Chrome and Edge; on an iPhone use Sh
 Home Screen). Chats, pages and figures opened on that device stay readable without a connection;
 asking needs one. This was checked in desktop Chrome; a real phone in airplane mode is still to check. Because a quick tunnel's address changes every run, install from a stable address.
 
-> **The tunnel is for you and people you trust.** Anyone with the full link can use your Claude
-> subscription and read and change your library. Stop the tunnel when you are done.
+> **The tunnel is for you.** Anyone with the full link can use your Claude subscription and read and
+> change your library. Stop the tunnel when you are done.

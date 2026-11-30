@@ -8,13 +8,13 @@ Manualyst is an assistant for the manuals and documents you import. It runs on y
 answers through Claude Code with your own Claude subscription. These pages are the user parts of the
 app's README.
 
-Manualyst 0.1.0 for Mac is out: [download it](/download/mac). The phone link, guest links and the
+Manualyst 0.1.0 for Mac is out: [download it](/download/mac). The phone link and the
 command line work from the source today and are not in the downloadable app yet; a public source
 release is planned.
 
 - [Opening Manualyst on a Mac](/docs/install-mac): the first open of the unsigned app, step by step.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
-- [Phone, tunnel and guest links](/docs/phone): reaching the web UI from a phone, and sharing it safely (from the source).
+- [Phone access](/docs/phone): reaching the web UI from your own phone through a private link (from the source).
 - [Command line](/docs/cli): every command, with `--json` for scripts and agents (from the source).
 
 ## Words used here

@@ -1,0 +1,36 @@
+// llms.txt.ts: a short, plain summary of the site for language models (llmstxt.org), with the pages
+// worth reading. Same facts as the pages; only approved blog posts are listed.
+import type { APIRoute } from "astro";
+import { publicPosts } from "../lib/drafts";
+import { SITE } from "../config";
+
+export const GET: APIRoute = async () => {
+  const u = (p: string) => new URL(p, SITE.url).toString();
+  const posts = await publicPosts();
+  const body = `# Manualyst
+
+> Manualyst is a Mac app that answers questions from the manuals and documents you import. Every answer cites the page number printed in the document, and tapping a reference opens that page. It runs on your Mac with Claude Code signed in with your own paid Claude subscription.
+
+Facts:
+- Released: Manualyst 0.1.0 for Mac (macOS 12 or later, Apple silicon and Intel), 2026-11-30. Not yet signed by Apple (first open needs Open Anyway); no automatic updates yet.
+- Requires Claude Code signed in with the user's own paid Claude subscription. No Manualyst account or server.
+- Imports PDF, Word, HTML, Markdown and text files, or links to them. Docling is optional (better tables, figures; needed for Word and HTML).
+- Citations use the page labels printed in the document (for example "p. 251", "p. iv", "p. e878"), or "pdf-N" and "sec-N" for unnumbered pages and sections.
+- Check sources looks up each value and quote in a page the assistant wrote on the page it cites, without a model call. It is a heuristic and reports "not found on the cited page", never "wrong".
+- Figures in PDFs are described by Claude and searchable; pages in other languages are translated into English for search, and quotes stay in the original.
+- The assistant's Claude Code built-in tools are off: it reads documents through read-only tools for one project and writes only requested pages into their own folder.
+- From the source only (not in the app yet; a public source release is planned): phone access through a private link, the manualyst command line with --json, and an agent skill.
+- Not available: Windows (planned), phone apps, audio or video overviews, a free tier.
+
+## Pages
+- [Home](${u("/")}): what it does, in the real app
+- [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
+- [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-11-30
+- [Showcase](${u("/showcase")}): clips and screens of the real app
+- [Download for Mac](${u("/download/mac")})
+- [Open it on a Mac](${u("/docs/install-mac")}): the first open of the unsigned app
+- [Docs](${u("/docs")})
+- [Privacy](${u("/privacy")})
+${posts.length ? `\n## Blog\n${posts.map((p) => `- [${p.data.title}](${u(`/blog/${p.id}`)}): ${p.data.description}`).join("\n")}\n` : ""}`;
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+};
