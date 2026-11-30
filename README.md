@@ -204,9 +204,9 @@ Everything below runs against a fresh **production build**: `astro build` and th
 except `npm run check:release`.
 
 ```bash
-npm test                  # build, then the static checks (about 20 s)
-npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 45 s)
-npm run test:lighthouse   # build, then Lighthouse CI on desktop and mobile (about 4 min)
+npm test                  # build, then the static checks (about 15 s)
+npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 70 s)
+npm run test:lighthouse   # build, then Lighthouse CI on desktop and mobile (about 3 min)
 npm run test:all          # all three on one build
 npm run check:release     # the live release check (network)
 ```
