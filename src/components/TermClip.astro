@@ -1,0 +1,31 @@
+---
+// TermClip.astro: a terminal recording (VHS, macOS window chrome) as a muted loop with a poster, played
+// only in view and never on its own with reduced motion (src/scripts/clips.ts). The transcript below it
+// carries the same commands as text.
+interface Props { name: string; alt: string; width: number; height: number; caption?: string }
+const { name, alt, width, height, caption } = Astro.props;
+const base = `/media/term/${name}`;
+---
+<figure class="term" data-clip style={`max-width:${width}px`}>
+  <div class="term-box" style={`aspect-ratio:${width} / ${height}`}>
+    <video muted loop playsinline preload="none" disablepictureinpicture poster={`${base}-poster.webp`} width={width} height={height} aria-label={alt}>
+      <source src={`${base}.webm`} type="video/webm" />
+      <source src={`${base}.mp4`} type="video/mp4" />
+    </video>
+    <button type="button" class="clip-btn" data-clip-btn aria-label="Play video" data-state="paused">
+      <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+      <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+  <slot />
+</figure>
+<script>
+  import "../scripts/clips.ts";
+</script>
+<style>
+  .term { margin: 0; width: 100%; }
+  .term-box { position: relative; border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-lg); background: #1d2329; }
+  .term-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .term figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-top: var(--space-3); }
+</style>

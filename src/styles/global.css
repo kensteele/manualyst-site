@@ -67,6 +67,23 @@
   --radius-s: 6px;
   --radius-m: 10px;
   --radius-l: 16px;
+  --radius-xl: 22px;
+
+  /* Motion: one easing for everything that moves, two durations (the reference site's rhythm). */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+  --dur-slow: 420ms;
+
+  /* Display sizes: fluid, so a phone and a wide screen each get a heading that fits. */
+  --display: clamp(2.45rem, 1.65rem + 3.6vw, 4.4rem);
+  --display-2: clamp(1.85rem, 1.35rem + 2.1vw, 3rem);
+
+  /* Elevation, three steps */
+  --shadow-sm: 0 1px 2px rgb(21 33 42 / 0.06);
+  --shadow-lg: 0 2px 6px rgb(21 33 42 / 0.06), 0 28px 64px rgb(21 33 42 / 0.16);
+  --band: #edf2f1;
+  --device: #182329;
+  --device-edge: #2c3a41;
 
   color-scheme: light dark;
 }
@@ -90,6 +107,11 @@
     --highlight-ink: #fff6cc;
     --focus: #7cb8ff;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px rgb(0 0 0 / 0.55);
+    --band: #111e24;
+    --device: #05090b;
+    --device-edge: #33464f;
   }
 }
 
@@ -110,6 +132,11 @@
   --highlight-ink: #fff6cc;
   --focus: #7cb8ff;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 28px 64px rgb(0 0 0 / 0.55);
+  --band: #111e24;
+  --device: #05090b;
+  --device-edge: #33464f;
 }
 
 :root[data-theme="light"] {
@@ -183,12 +210,14 @@ h4 {
 }
 
 h1 {
-  font-size: var(--step-4);
+  font-size: var(--display);
+  line-height: 1.08;
   font-weight: 650;
   letter-spacing: -0.02em;
 }
 h2 {
-  font-size: var(--step-3);
+  font-size: var(--display-2);
+  line-height: 1.12;
 }
 h3 {
   font-size: var(--step-1);
@@ -393,6 +422,280 @@ mark {
   color: var(--ink-soft);
   margin-top: var(--space-3);
   max-width: 34ch;
+}
+
+/* Long-form text (blog posts, the comparison, docs): one measure, fixed heading rhythm. */
+.prose {
+  max-width: 42rem;
+  min-width: 0;
+}
+.prose h2 {
+  font-size: var(--step-3);
+  margin-top: var(--space-7);
+}
+.prose h3 {
+  font-size: var(--step-1);
+  margin-top: var(--space-5);
+}
+.prose li {
+  margin-bottom: var(--space-2);
+}
+.prose a {
+  overflow-wrap: anywhere;
+}
+.prose blockquote {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  color: var(--ink);
+}
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0 0 var(--space-5);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.prose th,
+.prose td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  border-top: 1px solid var(--rule);
+}
+.prose thead th {
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  border-top: 0;
+}
+.prose img,
+.prose video {
+  border-radius: var(--radius-m);
+  border: 1px solid var(--rule);
+}
+.prose figure {
+  margin: var(--space-5) 0;
+}
+.prose figcaption {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  margin-top: var(--space-2);
+}
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: var(--space-6) 0;
+}
+
+/* Section rhythm (from the reference site): fluid padding, an eyebrow over the heading, tinted bands. */
+.band {
+  padding-block: clamp(3.5rem, 2.4rem + 4.4vw, 7rem);
+}
+.band-tint {
+  background: var(--band);
+  border-block: 1px solid var(--rule);
+}
+.band-tight {
+  padding-block: clamp(2.5rem, 1.8rem + 3vw, 4.5rem);
+}
+.eyebrow {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 var(--space-3);
+}
+.head {
+  max-width: 46rem;
+  margin-bottom: clamp(2rem, 1.4rem + 2vw, 3.5rem);
+}
+.head > p {
+  color: var(--ink-soft);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  max-width: var(--measure);
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 1.75rem;
+  padding: 0.1em 0.75em;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+.chip-preview {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--rule));
+  color: var(--accent);
+}
+.num {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Load reveal: CSS only, the hero's parts in order. Never hides anything without motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal {
+    animation: reveal var(--dur-slow) var(--ease) both;
+  }
+  .reveal.d1 { animation-delay: 80ms; }
+  .reveal.d2 { animation-delay: 160ms; }
+  .reveal.d3 { animation-delay: 240ms; }
+  .reveal.d4 { animation-delay: 320ms; }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+}
+
+/* Tables: rules between rows only, a caption, scrolls sideways inside its card on a phone. */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.table caption {
+  text-align: left;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+.table th,
+.table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.8rem var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.table thead th {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.table tbody th {
+  font-weight: 600;
+}
+
+/* Device frames, drawn in CSS so they cost nothing to load. */
+.device-phone {
+  position: relative;
+  padding: 9px;
+  border-radius: 46px;
+  background: var(--device);
+  box-shadow: inset 0 0 0 1.5px var(--device-edge), var(--shadow-lg);
+}
+.device-phone > .screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 37px;
+  background: var(--surface-2);
+  aspect-ratio: 402 / 874;
+  isolation: isolate;
+}
+.device-phone > .screen > img,
+.device-phone > .screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.device-mac {
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-lg);
+}
+.device-mac > .titlebar {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  height: 30px;
+  padding-inline: 12px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+}
+.device-mac > .titlebar i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--rule-strong);
+}
+.device-mac > .titlebar i:nth-child(1) { background: #ec6a5e; }
+.device-mac > .titlebar i:nth-child(2) { background: #f4be4f; }
+.device-mac > .titlebar i:nth-child(3) { background: #61c554; }
+.device-mac > .screen {
+  position: relative;
+  aspect-ratio: 1280 / 800;
+  background: var(--surface-2);
+}
+.device-mac > .screen > img,
+.device-mac > .screen > video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+/* The play and pause button on every looping clip (src/scripts/clips.ts). */
+.clip-btn {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.25);
+  background: rgb(14 24 29 / 0.62);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.clip-btn:hover { background: rgb(14 24 29 / 0.82); }
+.clip-btn .i-pause { display: none; }
+.clip-btn[data-state="playing"] .i-pause { display: block; }
+.clip-btn[data-state="playing"] .i-play { display: none; }
+
+::selection {
+  background: var(--accent-soft);
 }
 
 @media (prefers-reduced-motion: reduce) {

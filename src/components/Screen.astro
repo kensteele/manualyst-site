@@ -1,0 +1,55 @@
+---
+// Screen.astro: a still of the real app in a phone or Mac window frame, light and dark. Only the version
+// for the current theme is shown (global.css .th-light/.th-dark), and both are lazy unless `priority`,
+// so the hidden one never loads. The `priority` (hero) still is one <picture> instead, eager. Width and height are fixed, so nothing shifts.
+interface Props {
+  device?: "phone" | "mac";
+  /** Base name in public/media/stills: <name>-light.webp and <name>-dark.webp. */
+  name: string;
+  alt: string;
+  caption?: string;
+  width?: number;
+  priority?: boolean;
+  class?: string;
+}
+const { device = "phone", name, alt, caption, width = device === "phone" ? 300 : 760, priority = false, class: cls } = Astro.props;
+const h = device === "phone" ? Math.round((width * 874) / 402) : Math.round((width * 800) / 1280);
+const src = (t: string) => `/media/stills/${name}-${t}.webp`;
+---
+<figure class:list={["screen-fig", cls]} style={`max-width:${device === "phone" ? width + 18 : width}px`}>
+  <div class={device === "phone" ? "device-phone" : "device-mac"}>
+    {device === "mac" && <div class="titlebar" aria-hidden="true"><i></i><i></i><i></i></div>}
+    <div class="screen">
+      {priority ? (
+        <picture data-themed>
+          <source media="(prefers-color-scheme: dark)" srcset={src("dark")} />
+          <img src={src("light")} alt={alt} width={width} height={h} loading="eager" decoding="async" fetchpriority="high" />
+        </picture>
+      ) : ["light", "dark"].map((t) => (
+        <img class={`th-${t}`} src={src(t)} alt={alt} width={width} height={h} loading="lazy" decoding="async" />
+      ))}
+    </div>
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+{priority && (
+  <script is:inline>
+    // The hero still: one picture that follows the system theme; the header toggle's choice wins.
+    (function () {
+      function apply(t) {
+        document.querySelectorAll("picture[data-themed]").forEach(function (p) {
+          var s = p.querySelector("source"), i = p.querySelector("img");
+          if (!i.dataset.light) { i.dataset.light = i.getAttribute("src"); i.dataset.dark = s ? s.getAttribute("srcset") : i.dataset.dark; }
+          if (s) s.remove();
+          i.src = t === "dark" ? i.dataset.dark : i.dataset.light;
+        });
+      }
+      if (document.documentElement.dataset.theme) apply(document.documentElement.dataset.theme);
+      document.addEventListener("manualyst:theme", function (e) { apply(e.detail); });
+    })();
+  </script>
+)}
+<style>
+  .screen-fig { margin: 0; width: 100%; }
+  .screen-fig figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-top: var(--space-3); max-width: 40ch; }
+</style>
