@@ -1,7 +1,7 @@
 ---
 // TermClip.astro: a terminal recording (VHS, macOS window chrome) as a muted loop with a poster, played
-// only in view and never on its own with reduced motion (src/scripts/clips.ts). The transcript below it
-// carries the same commands as text.
+// only in view and never on its own with reduced motion (src/scripts/clips.ts). The alt text names the
+// commands shown.
 interface Props { name: string; alt: string; width: number; height: number; caption?: string }
 import { mediaUrl } from "../lib/media";
 const { name, alt, width, height, caption } = Astro.props;
@@ -12,7 +12,7 @@ const base = `/media/term/${name}`;
     <video muted loop playsinline preload="none" disablepictureinpicture width={width} height={height} aria-label={alt}>
       <source src={mediaUrl(`${base}.mp4`)} type="video/mp4" />
     </video>
-    <img class="poster" src={mediaUrl(`${base}-poster.webp`)} alt="" width={width} height={height} loading="lazy" decoding="async" />
+    <img class="poster" data-src={mediaUrl(`${base}-poster.webp`)} alt="" width={width} height={height} loading="lazy" decoding="async" />
   </div>
   <div class="clip-bar">
     {caption ? <figcaption>{caption}</figcaption> : <span></span>}

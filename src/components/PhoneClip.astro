@@ -40,7 +40,7 @@ const height = Math.round((width * 874) / 402);
         </video>
       ))}
       {themes.map((t) => (
-        <img class:list={["poster", t && `th-${t}`]} src={mediaUrl(`${base(t)}-poster.webp`)} alt="" width={width} height={height} loading="lazy" decoding="async" />
+        <img class:list={["poster", t && `th-${t}`]} data-src={mediaUrl(`${base(t)}-poster.webp`)} alt="" width={width} height={height} loading="lazy" decoding="async" />
       ))}
     </div>
   </div>

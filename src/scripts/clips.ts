@@ -8,12 +8,23 @@
   const visibleVideo = (c: HTMLElement) =>
     [...c.querySelectorAll<HTMLVideoElement>("video")].find((v) => getComputedStyle(v).display !== "none") ?? null;
 
+  // Clips wait for the page to finish loading (fonts, the hero image) and an idle moment, so a video never
+  // competes with what the visitor sees first.
+  let ready = false;
+  // Posters too: they get their src only after load, so they never compete with the text and fonts that
+  // make up the first paint (they stay loading="lazy", so far ones still wait for the scroll).
+  const posters = () => document.querySelectorAll<HTMLImageElement>("img.poster[data-src]").forEach((i) => { i.src = i.dataset.src!; i.removeAttribute("data-src"); });
+  const start = () => { ready = true; clips.forEach(update); };
+  if (document.readyState === "complete") posters(); else window.addEventListener("load", posters, { once: true });
+  const whenIdle = () => ("requestIdleCallback" in window ? (window as any).requestIdleCallback(start, { timeout: 1500 }) : setTimeout(start, 300));
+  if (document.readyState === "complete") whenIdle(); else window.addEventListener("load", whenIdle, { once: true });
+
   function update(c: HTMLElement) {
     const s = state.get(c)!;
     const btn = c.querySelector<HTMLButtonElement>("[data-clip-btn]")!;
     const shown = visibleVideo(c);
     for (const v of c.querySelectorAll<HTMLVideoElement>("video")) if (v !== shown && !v.paused) v.pause();
-    const play = !!shown && s.inView && !s.userPaused && !(reduce.matches && !s.userStarted);
+    const play = ready && !!shown && s.inView && !s.userPaused && !(reduce.matches && !s.userStarted);
     if (shown && play) shown.play().then(() => { c.dataset.started = "1"; }).catch(() => {});
     else if (shown && !shown.paused) shown.pause();
     btn.dataset.state = play ? "playing" : "paused";
@@ -39,6 +50,7 @@
       const playing = c.querySelector<HTMLElement>("[data-clip-btn]")!.dataset.state === "playing";
       s.userPaused = playing;
       s.userStarted = !playing;
+      ready = true;
       update(c);
     });
   }
