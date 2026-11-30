@@ -26,7 +26,10 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);overflow-x:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.62 var(--sans);overflow-x:hidden;overflow-wrap:anywhere}
+/* long addresses, code and identifiers may break anywhere, so no single word can widen the page at 320 px with any font */
+p,li,a,code,.mono,kbd,samp,td,th,dd,dt,caption,blockquote,cite,figcaption,.readout,.src,.small,.callout,.ns-box,.eq,label,summary{overflow-wrap:anywhere;word-break:normal;min-width:0}
+code.url{font-family:var(--mono);font-size:.88em;background:var(--soft);border-radius:4px;padding:0 3px;overflow-wrap:anywhere;word-break:break-all}
 main{max-width:50rem;margin:0 auto;padding:0 14px 80px}
 h1,h2,h3{font-family:var(--serif);line-height:1.2;font-weight:600}
 h2{font-size:1.6rem;margin:0 0 .6rem;display:flex;gap:.55rem;align-items:center}
@@ -1995,7 +1998,7 @@ OSC.safe('related', function(){
   <h3 style="margin-top:0">Credits and sources</h3>
   <p>Paper: Fabio Pasqualetti and Taosha Guo, "Attention by Synchronization in Coupled Oscillator Networks", Transactions on Machine Learning Research (2026), dated September 11, 2026; arXiv preprint 2606.12059 (version 2, the copy this page was built from). Supported in part by ARO award W911NF-24-1-0228 (p. 18).</p>
   <p>Figures 1 to 10 are reproduced from the paper, © the authors, under the CC BY 4.0 license, from arXiv:2606.12059. They are shown unmodified, with captions written for this page.</p>
-  <p>The authors' code: github.com/FabioPasqualetti/attention-by-synchronization (p. 26). OpenReview forum id T9g7VleXf2 (p. 1).</p>
+  <p>The authors' code: <code class="url">github.com/FabioPasqualetti/attention-by-synchronization</code> (p. 26). OpenReview forum id T9g7VleXf2 (p. 1).</p>
   <p class="small">This explainer is an independent reading of the paper, not written or reviewed by its authors. All simulations, toy models and calculators on it run in your browser with no external code.</p>
 </div>
 </section>

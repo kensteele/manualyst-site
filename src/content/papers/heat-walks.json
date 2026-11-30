@@ -56,10 +56,18 @@
       "seconds": 50,
       "turns": 7,
       "usd": 0.31
+    },
+    {
+      "what": "Fix turn 3",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 109,
+      "turns": 23,
+      "usd": 0.58
     }
   ],
   "explainer": {
-    "bytes": 1752145,
+    "bytes": 1753889,
     "sections": [
       "Heat with a history",
       "Two taxes: the mesh and the clock",
@@ -144,7 +152,7 @@
         "3"
       ]
     ],
-    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 1 quotation on another page than the one cited and 2 whose wording differed (math inside the quotation); two fix turns corrected them. The one value left \"not found\" is this page's own 0.2% safety margin in its sampler, labelled \"this page's choice\". \"In the cited page's figure description\": the paper prints most of its timings and errors in figures, read from the descriptions made at import. This paper has no printed page numbers, so its pages are PDF pages."
+    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 1 quotation on another page than the one cited and 2 whose wording differed (math inside the quotation); two fix turns corrected them, and a third made its canvases safe against a size change mid-animation (a browser test caught a negative radius). The one value left \"not found\" is this page's own 0.2% safety margin in its sampler, labelled \"this page's choice\". \"In the cited page's figure description\": the paper prints most of its timings and errors in figures, read from the descriptions made at import. This paper has no printed page numbers, so its pages are PDF pages."
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. One walk jumps from circle to circle until its time runs out, then walks play automatically while the estimate builds, and a longer time budget changes the answer.",
   "excluded": "Kept out of the explainer on purpose: the paper's figures of the ITER divertor model (third-party geometry).",

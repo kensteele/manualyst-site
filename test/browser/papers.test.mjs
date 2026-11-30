@@ -1,7 +1,7 @@
 // papers.test.mjs: each paper explainer page in Chrome at 320, 390 and 1440 px, light and dark, with the
 // explainer started (its poster button tapped): the host page never scrolls sideways, the explainer runs
 // in a frame whose sandbox is exactly allow-scripts and loads, its own document does not scroll sideways
-// either, nothing logs an error (page or frame), nothing is fetched from another host, and the phone clip
+// either (also with a wide fallback font, as on Linux), nothing logs an error (page or frame), nothing is fetched from another host, and the phone clip
 // passes the device-frame check (aspect within 1%, fills the frame). The showcase's gallery links each one.
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -52,6 +52,19 @@ describe("paper explainers, started", { concurrency: 2 }, () => {
               return { extra: el.scrollWidth - el.clientWidth, height: el.scrollHeight, origin: String(self.origin) };
             });
             if (inner.extra > 0) problems.push(`/showcase/${s}: the explainer scrolls sideways by ${inner.extra} px inside its frame`);
+            // The same with a wide sans-serif forced on every element: Linux (CI) falls back to wider fonts than a
+            // Mac, and an unbreakable word that fits here can push the page sideways there (2026-11-30).
+            const wide = await frame.evaluate(async () => {
+              const st = document.createElement("style");
+              st.textContent = '* { font-family: Verdana, "DejaVu Sans", sans-serif !important; }';
+              document.head.append(st);
+              await new Promise((r) => setTimeout(r, 200));
+              const el = document.documentElement;
+              const extra = el.scrollWidth - el.clientWidth;
+              st.remove();
+              return extra;
+            });
+            if (wide > 0) problems.push(`/showcase/${s}: with a wide font (Verdana or DejaVu Sans) the explainer scrolls sideways by ${wide} px inside its frame`);
             if (inner.height < 3000) problems.push(`/showcase/${s}: the explainer is only ${inner.height} px tall: did it load?`);
             if (inner.origin !== "null") problems.push(`/showcase/${s}: the explainer runs with origin ${inner.origin}, want an opaque one`);
             const o = await overflow(page);

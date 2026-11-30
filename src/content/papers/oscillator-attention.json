@@ -61,10 +61,18 @@
       "seconds": 97,
       "turns": 13,
       "usd": 0.51
+    },
+    {
+      "what": "Fix turn 4",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 37,
+      "turns": 4,
+      "usd": 0.24
     }
   ],
   "explainer": {
-    "bytes": 834806,
+    "bytes": 835311,
     "sections": [
       "The idea in one ring",
       "Why softmax is costly on physical hardware",
@@ -147,7 +155,7 @@
         "21"
       ]
     ],
-    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 10 quotations on another page than the one cited, 8 whose wording differed (math inside the quotation, such as subscripts) and 1 not found; a browser check at 320, 402 and 1100 px also found a script error that stopped the lab and the contents. Three fix turns corrected all of them, including a lab that never started in the app's viewer on a phone (a canvas drawn before its frame had a size). The ten \"number found\" rows are spreads printed in the paper's tables without a % sign (87.71 ± 0.70)."
+    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 10 quotations on another page than the one cited, 8 whose wording differed (math inside the quotation, such as subscripts) and 1 not found; a browser check at 320, 402 and 1100 px also found a script error that stopped the lab and the contents. Three fix turns corrected all of them, including a lab that never started in the app's viewer on a phone (a canvas drawn before its frame had a size); a fourth let a long web address wrap, which pushed the page sideways with the wider fonts of Linux. The ten \"number found\" rows are spreads printed in the paper's tables without a % sign (87.71 ± 0.70)."
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the lab, free oscillators restart at random on the circle and settle under the anchors' pull, then on the sphere; shuffled anchors change the weights, compared with softmax below.",
   "motif": "oscillators",
