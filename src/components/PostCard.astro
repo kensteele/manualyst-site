@@ -8,7 +8,7 @@ const H = headingLevel;
 const d = post.data;
 const date = d.pubDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 ---
-<article class="post-card">
+<article class="post-card" data-reveal>
   <p class="meta small">
     <time datetime={d.pubDate.toISOString().slice(0, 10)}>{date}</time>
     <span aria-hidden="true">·</span>

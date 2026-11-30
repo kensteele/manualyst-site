@@ -71,22 +71,19 @@ Everything in this section is Manualyst's own code, built on what Docling return
 [Building on Docling](/blog/building-on-docling) tells that story in full; here is the map, then the two parts it
 only mentions.
 
-- **The page printed on the page.** Page ids come from the PDF's page labels or the numbers printed on the
+- **[The page printed on the page](/blog/building-on-docling#the-page-number-printed-on-the-page).** Page ids come from the PDF's page labels or the numbers printed on the
   pages, so "p. 251" is the page a reader finds in the paper copy. A journal's electronic pages ("e878") count
   only as a run of three or more with one offset; pages with no label are `pdf-N`, and sections of Word, HTML,
-  Markdown and text files `sec-N`. [More](/blog/building-on-docling#the-page-number-printed-on-the-page).
-- **Figures, cut out and described.** Every picture Docling finds is cropped from the PDF at twice its
+  Markdown and text files `sec-N`.
+- **[Figures, cut out and described](/blog/building-on-docling#every-picture-cut-out-and-kept).** Every picture Docling finds is cropped from the PDF at twice its
   resolution, stored once by the hash of its bytes, and described by Claude in a run with no tools. Descriptions
   are cached by image, prompt version and model, and searched with their page.
-  [More](/blog/building-on-docling#every-picture-cut-out-and-kept).
-- **Translation folded into search.** Pages of a document that is not in English are translated after import
+- **[Translation folded into search](/blog/building-on-docling#pages-in-another-language).** Pages of a document that is not in English are translated after import
   and indexed next to the original, so an English question finds them; quotes stay in the original.
-  [More](/blog/building-on-docling#pages-in-another-language).
-- **Tables read cell by cell.** Docling's Markdown tables let [Check sources](/blog/check-sources) find a
-  number printed without its unit, which sits in the column header. [More](/blog/building-on-docling#tables-cell-by-cell).
-- **Titles decided before extraction.** A metadata title that is a producer string, a placeholder or the file
+- **[Tables read cell by cell](/blog/building-on-docling#tables-cell-by-cell).** Docling's Markdown tables let [Check sources](/blog/check-sources) find a
+  number printed without its unit, which sits in the column header.
+- **[Titles decided before extraction](/blog/building-on-docling#titles-and-languages).** A metadata title that is a producer string, a placeholder or the file
   name gives way to the first page's heading, then the file name.
-  [More](/blog/building-on-docling#titles-and-languages).
 
 ### One serializer for every page: 364 s to 1.0 s
 

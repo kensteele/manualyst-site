@@ -23,6 +23,9 @@ const deep = [
   { post: "interactive-artifacts-claude-code", fallback: "/how-it-works#ask", eyebrow: "Claude Code", title: "A locked-down run that still builds", text: "No shell, no file edits, no web unless you tick it. Read-only document tools, plus pages written into one folder and checked in a fenced browser." },
 ].map((d) => ({ ...d, href: shown.has(d.post) ? `/blog/${d.post}` : d.fallback }));
 
+// Check sources on three guides the assistant wrote (app README, Status, "Check sources").
+const meters = [{ found: 142, total: 144 }, { found: 103, total: 117 }, { found: 116, total: 122 }];
+
 const faq = [
   { q: "What do I need to run Manualyst?", a: "A Mac with macOS 12 or later (Apple silicon or Intel) and Claude Code signed in with your own paid Claude subscription. The app's setup screen checks both and says how to fix what is missing. Docling is optional, for better tables and the figures in PDFs." },
   { q: "Does it cost anything?", a: "The app is a free download. Every answer runs through Claude Code on your own Claude plan, so it uses your plan's limits; there is no Manualyst account or subscription." },
@@ -78,13 +81,13 @@ const faq = [
 
   <section id="see" class="band" aria-labelledby="see-h">
     <div class="wrap">
-      <header class="head">
+      <header class="head" data-reveal>
         <span class="eyebrow">In the real app</span>
         <h2 id="see-h">Built for checking, not just answering</h2>
         <p>Every clip below is the real app on a phone, recorded on a copy of a real library with two projects: a laptop manual printed in Ukrainian and a 50-page research paper.</p>
       </header>
 
-      <article class="feature">
+      <article class="feature" data-reveal>
         <div class="feature-copy">
           <span class="num-mark">01</span>
           <h3>The page printed in your manual</h3>
@@ -98,7 +101,7 @@ const faq = [
         <PhoneClip name="cite-translated" alt="An answer about a laptop's ports with the manual's drawing; tapping p. 2 opens the page in English, and a switch shows the original Ukrainian." caption="Tap a reference: the page opens, here in English with the Ukrainian original one switch away." />
       </article>
 
-      <article class="feature">
+      <article class="feature" data-reveal>
         <div class="feature-copy">
           <span class="num-mark">02</span>
           <h3>Check sources: every number, on its page</h3>
@@ -109,13 +112,21 @@ const faq = [
           </p>
           <p>
             It is a heuristic and says so: a value it cannot find is "not found on the cited page", never "wrong". On three
-            guides it found 142 of 144, 103 of 117 and 116 of 122 values on their cited pages.
+            guides the assistant wrote, these values were found on their cited pages:
           </p>
+          <ul class="meters" role="list">
+            {meters.map((m, i) => (
+              <li style={`--p:${(m.found / m.total).toFixed(3)};--i:${i}`}>
+                <span class="m-text"><span class="visually-hidden">{m.found} of {m.total} values</span><span aria-hidden="true"><b class="num" data-count-to={m.found}>{m.found}</b> of {m.total}</span></span>
+                <span class="m-bar" aria-hidden="true"><i></i></span>
+              </li>
+            ))}
+          </ul>
         </div>
         <PhoneClip name="check-sources" alt="Check sources on a page the assistant wrote: each value with its page, found on the cited page, in a figure's description, or not found, then the quotes." caption="Check sources on a guide the assistant wrote for the laptop." />
       </article>
 
-      <article class="feature">
+      <article class="feature" data-reveal>
         <div class="feature-copy">
           <span class="num-mark">03</span>
           <h3>Your exact model and trim</h3>
@@ -137,7 +148,7 @@ const faq = [
         </figure>
       </article>
 
-      <article class="feature">
+      <article class="feature" data-reveal>
         <div class="feature-copy">
           <span class="num-mark">04</span>
           <h3>Drawings and other languages, searchable in English</h3>
@@ -156,7 +167,7 @@ const faq = [
         <PhoneClip name="search" alt="Page search in the laptop project: an English word finds Ukrainian pages through their machine translation; 'headset jack' finds the drawing page through its figure description." caption="Page search: English words find a Ukrainian manual, and a drawing by what it shows." />
       </article>
 
-      <article class="feature">
+      <article class="feature" data-reveal>
         <div class="feature-copy">
           <span class="num-mark">05</span>
           <h3>Your library stays on your Mac</h3>
@@ -177,7 +188,7 @@ const faq = [
   </section>
 
   <section class="band band-tint" aria-labelledby="art-h">
-    <div class="wrap art-grid">
+    <div class="wrap art-grid" data-reveal>
       <div>
         <header class="head">
           <span class="eyebrow">Pages you can use</span>
@@ -197,7 +208,7 @@ const faq = [
   </section>
 
   <section class="band" aria-labelledby="try-h">
-    <div class="wrap try-grid">
+    <div class="wrap try-grid" data-reveal>
       <header class="head">
         <span class="eyebrow">Try the idea</span>
         <h2 id="try-h">For anything with a manual, or a stack of papers</h2>
@@ -210,13 +221,13 @@ const faq = [
 
   <section class="band band-tint" aria-labelledby="deep-h">
     <div class="wrap">
-      <header class="head">
+      <header class="head" data-reveal>
         <span class="eyebrow">Under the hood</span>
         <h2 id="deep-h">How it gets the page right</h2>
       </header>
       <div class="deep">
-        {deep.map((d) => (
-          <a class="deep-card card" href={d.href}>
+        {deep.map((d, i) => (
+          <a class="deep-card card lift" href={d.href} data-reveal style={`--rv-delay:${i * 90}ms`}>
             <span class="eyebrow">{d.eyebrow}</span>
             <h3>{d.title}</h3>
             <p>{d.text}</p>
@@ -228,7 +239,7 @@ const faq = [
   </section>
 
   <section class="band" aria-labelledby="cli-h">
-    <div class="wrap cli-grid">
+    <div class="wrap cli-grid" data-reveal>
       <div>
         <header class="head">
           <span class="eyebrow">For developers <span class="chip">from the source</span> <span class="chip chip-preview">preview</span></span>
@@ -255,7 +266,7 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   </section>
 
   <section class="band band-tint" aria-labelledby="cmp-h">
-    <div class="wrap cmp-grid">
+    <div class="wrap cmp-grid" data-reveal>
       <header class="head">
         <span class="eyebrow">Compare</span>
         <h2 id="cmp-h">Manualyst or Gemini Notebook?</h2>
@@ -277,18 +288,18 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
 
   <section class="band" aria-labelledby="faq-h">
     <div class="wrap">
-      <header class="head">
+      <header class="head" data-reveal>
         <span class="eyebrow">Questions</span>
         <h2 id="faq-h">Before you download</h2>
       </header>
-      <dl class="faq">
+      <dl class="faq" data-reveal>
         {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
     </div>
   </section>
 
   <section class="closing" aria-labelledby="end-h">
-    <div class="wrap closing-inner">
+    <div class="wrap closing-inner" data-reveal>
       <h2 id="end-h">Keep the manual. Lose the searching.</h2>
       <p>Manualyst 0.1.0 for Mac, macOS 12 or later, Apple silicon and Intel.</p>
       <div class="cta-row">
@@ -372,6 +383,18 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   @media (min-width: 52em) { .deep { grid-template-columns: repeat(3, 1fr); } }
   .deep-card { display: flex; flex-direction: column; padding: var(--space-5); color: var(--ink); text-decoration: none; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
   .deep-card:hover { border-color: var(--accent); box-shadow: var(--shadow); }
+  .deep-card .more::after { content: " \2192"; display: inline-block; transition: translate var(--dur) var(--ease); }
+  @media (prefers-reduced-motion: no-preference) { .deep-card:hover .more::after { translate: 3px 0; } }
+
+  /* Check sources meters: the bar fills and the number counts up once, when the feature scrolls in. */
+  .meters { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-3); max-width: 26rem; }
+  .meters li { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--space-3); align-items: center; }
+  .m-text { font-size: var(--step--1); color: var(--ink-soft); white-space: nowrap; }
+  .m-text b { display: inline-block; min-width: 3ch; text-align: right; color: var(--ink); font-size: var(--step-0); }
+  .m-bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
+  .m-bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--p)); transform-origin: left center; }
+  :global(.rv-wait) .m-bar i { transform: scaleX(0); }
+  :global(.rv-wait.rv-in) .m-bar i { transform: scaleX(var(--p)); transition: transform 1000ms var(--ease) calc(180ms + var(--i) * 140ms); }
   .deep-card h3 { font-size: var(--step-2); }
   .deep-card p { color: var(--ink-soft); flex: 1; }
   .deep-card .more { color: var(--accent); font-weight: 700; }

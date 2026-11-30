@@ -11,6 +11,15 @@ const doclingPost = post("building-on-docling", "What Manualyst adds on top of D
 const checkPost = post("check-sources", "How Check sources reads numbers");
 const artPost = post("interactive-artifacts-claude-code", "What we learned building on Claude Code");
 import DownloadButton from "../components/DownloadButton.astro";
+// The Docling pipeline, in the order the app runs it (app README, How it works: Import and Figures).
+const stages = [
+  { k: "Your PDF", t: "Copied into your library, on your Mac." },
+  { k: "pdftotext", t: "The text layer first: printed page numbers and running headers, found by repetition." },
+  { k: "Docling, optional", t: "Each page's layout and reading order, tables as rows, a box around every picture.", by: "docling" },
+  { k: "Page ids and figures", t: "Ids from the labels printed on the pages; every picture cropped and stored once." },
+  { k: "After import", t: "Figures described and pages in other languages translated, in runs with no tools." },
+  { k: "Search", t: "Page text, figure descriptions and translations, ranked together." },
+];
 ---
 <Base title="How it works" description="From importing a document to an answer you can check: how Manualyst reads, searches, cites and checks, and what stays on your computer." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: import, describe and translate, search, ask, check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
   <div class="wrap page">
@@ -21,7 +30,7 @@ import DownloadButton from "../components/DownloadButton.astro";
     </header>
 
     <ol class="flow">
-      <li id="import">
+      <li id="import" data-reveal>
         <h2>Import</h2>
         <p>
           A PDF's text is read page by page, and its page labels are kept: a reference to page 31 means the page printed
@@ -36,7 +45,7 @@ import DownloadButton from "../components/DownloadButton.astro";
           part of the import.
         </p>
       </li>
-      <li id="describe">
+      <li id="describe" data-reveal>
         <h2>Describe and translate</h2>
         <p>
           After the import, Manualyst describes what the figures show, and translates the pages of a document that is not
@@ -56,14 +65,14 @@ import DownloadButton from "../components/DownloadButton.astro";
           </p>
         </div>
       </li>
-      <li id="search">
+      <li id="search" data-reveal>
         <h2>Search</h2>
         <p>
           A project can hold one manual or hundreds of documents, and they are ranked together, so the best page wins
           whichever document it is in. Search reads the page text, the figure descriptions and the translations.
         </p>
       </li>
-      <li id="ask">
+      <li id="ask" data-reveal>
         <h2>Ask</h2>
         <p>
           Each question starts Claude Code on your computer with your own sign-in. Its built-in tools are off: no shell and
@@ -80,7 +89,7 @@ import DownloadButton from "../components/DownloadButton.astro";
           everywhere. Fetches go through a guard on your computer that refuses addresses on your own network.
         </p>
       </li>
-      <li id="check">
+      <li id="check" data-reveal>
         <h2>Check</h2>
         <p>
           Every citation opens its page. When the assistant writes an interactive page for you, Check sources goes through
@@ -104,7 +113,15 @@ import DownloadButton from "../components/DownloadButton.astro";
         answer can cite the printed page, find a label in a drawing and check a number in a table. None of this is a change
         to Docling.
       </p>
-      <div class="table-wrap">
+      <ol class="pipeline" data-reveal aria-label="How a PDF becomes searchable pages">
+        {stages.map((st, i) => (
+          <li class:list={["pipeline-stage", st.by && `by-${st.by}`]} style={`--i:${i}`}>
+            <span class="ps-k">{st.k}</span>
+            <span class="ps-t">{st.t}</span>
+          </li>
+        ))}
+      </ol>
+      <div class="table-wrap" data-reveal>
         <table class="table dl-table">
           <caption>Measured numbers are from the app's own test runs; the larger ones from a 643-page owner's manual.</caption>
           <thead><tr><th scope="col">Docling gives</th><th scope="col">Manualyst adds</th></tr></thead>
@@ -122,7 +139,7 @@ import DownloadButton from "../components/DownloadButton.astro";
       <p class="small measure">Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned manuals goes through Docling and has not been measured on a real scan yet.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
     </section>
 
-    <section class="leaves" aria-labelledby="leaves-h">
+    <section class="leaves" aria-labelledby="leaves-h" data-reveal>
       <h2 id="leaves-h">What stays, and what leaves your computer</h2>
       <div class="cols">
         <div>
@@ -147,7 +164,7 @@ import DownloadButton from "../components/DownloadButton.astro";
       <p class="small">There is no Manualyst server and no account. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
     </section>
 
-    <section class="fit" aria-labelledby="fit-h">
+    <section class="fit" aria-labelledby="fit-h" data-reveal>
       <h2 id="fit-h">Is it the right tool for you?</h2>
       <p>
         If you want audio or video summaries of a stack of sources, study material, or a free start, Gemini Notebook
@@ -186,6 +203,36 @@ import DownloadButton from "../components/DownloadButton.astro";
   .shots { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
   .docling { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }
   .docling .table-wrap { margin-block: var(--space-5); }
+
+  /* The pipeline: stacked on a phone, three across, then one row. When it scrolls in (it waited: rv-wait),
+     the stages arrive in order and each lights up as it lands, then its connector draws to the next. Without
+     motion it is simply there. */
+  .pipeline { list-style: none; padding: 0; margin: var(--space-6) 0; display: grid; gap: var(--space-5); --ls: 1 0; }
+  .pipeline-stage { position: relative; padding: var(--space-3) var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--surface); box-shadow: var(--shadow-sm); }
+  .pipeline-stage.by-docling { border-style: dashed; border-color: var(--rule-strong); }
+  .pipeline-stage:not(:last-child)::after { content: ""; position: absolute; left: 1.75rem; top: 100%; width: 2px; height: var(--space-5); background: var(--accent); opacity: 0.55; transform-origin: top center; }
+  .ps-k { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--space-1); }
+  .ps-t { display: block; font-size: var(--step--1); line-height: 1.45; color: var(--ink-soft); }
+  @media (min-width: 40em) {
+    .pipeline { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5) var(--space-4); --ls: 0 1; }
+    .pipeline-stage:not(:last-child)::after { left: 100%; top: 50%; width: var(--space-4); height: 2px; transform-origin: left center; }
+    .pipeline-stage:nth-child(3n)::after { display: none; }
+  }
+  @media (min-width: 64em) {
+    .pipeline { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .pipeline-stage:nth-child(3n):not(:last-child)::after { display: block; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.rv-wait:not(.rv-in)) .pipeline-stage { opacity: 0; }
+    :global(.rv-wait.rv-in) .pipeline-stage { animation: ps-in 640ms var(--ease) both; animation-delay: calc(240ms + var(--i) * 170ms); }
+    :global(.rv-wait.rv-in) .pipeline-stage:not(:last-child)::after { animation: ps-line 320ms var(--ease) both; animation-delay: calc(640ms + var(--i) * 170ms); }
+  }
+  @keyframes ps-in {
+    0% { opacity: 0; translate: 0 10px; }
+    55% { opacity: 1; translate: 0 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    100% { opacity: 1; translate: 0 0; }
+  }
+  @keyframes ps-line { from { scale: var(--ls); } }
   .dl-table { min-width: 36rem; }
   .dl-table td:first-child { width: 38%; color: var(--ink-soft); }
   .leaves { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }

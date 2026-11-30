@@ -1,5 +1,5 @@
 // lighthouse.mjs: `npm run test:lighthouse`. Lighthouse CI (@lhci/cli) on the local production build, served by
-// `astro preview` on a free port: home, /compare/notebooklm and /how-it-works, three runs each, on desktop
+// `astro preview` on a free port: home, /compare/notebooklm, /how-it-works and the newest post, three runs each, on desktop
 // and on mobile (Lighthouse's default phone with simulated throttling). The budgets are below (BUDGETS); a
 // page fails when its median run misses one. Reports go to test-results/lighthouse/<desktop|mobile>/ (HTML
 // and JSON, uploaded by CI as an artifact; never to a public server) with a summary of the scores in
@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { buildSite, ROOT } from "../test/lib/build.mjs";
 import { startPreview } from "../test/lib/browser.mjs";
 
-export const PAGES = ["/", "/compare/notebooklm", "/how-it-works"];
+export const PAGES = ["/", "/compare/notebooklm", "/how-it-works", "/blog/docling-mlx-whisper"];
 export const RUNS = 3;
 // Change these only on purpose (README, Testing): a lower budget needs the owner's OK.
 export const BUDGETS = {

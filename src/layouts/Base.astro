@@ -216,6 +216,56 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       });
       window.matchMedia("(min-width: 64em)").addEventListener("change", () => setOpen(false));
     </script>
+    <script is:inline>
+      // Reveal on scroll (global.css, .rv-wait): inline so it cannot fail to load. Observing reports every
+      // block once at first; only a block wholly below the first screen is made to wait, so nothing the
+      // visitor already sees is ever hidden. Count-ups ([data-count-to], aria-hidden, the real number is in
+      // the text beside them) start from 0 only inside a block that waited. Reduced motion, print, or no
+      // IntersectionObserver: nothing waits.
+      (function () {
+        var els = document.querySelectorAll("[data-reveal]");
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (!els.length || !("IntersectionObserver" in window) || reduce.matches) return;
+        var counts = function (el, fn) { el.querySelectorAll("[data-count-to]").forEach(fn); };
+        var finish = function (c) { c.textContent = c.dataset.countTo; c.removeAttribute("data-counting"); };
+        var run = function (c) {
+          var to = Number(c.dataset.countTo), dur = 1000, t0 = 0;
+          c.setAttribute("data-counting", "");
+          var tick = function (t) {
+            if (!c.hasAttribute("data-counting")) return;
+            if (!t0) t0 = t;
+            var p = Math.min(1, (t - t0) / dur);
+            c.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));
+            if (p < 1) requestAnimationFrame(tick); else finish(c);
+          };
+          requestAnimationFrame(tick);
+        };
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            var el = e.target;
+            if (!el.dataset.rvSeen) {
+              el.dataset.rvSeen = "1";
+              if (!e.isIntersecting && e.boundingClientRect.top >= window.innerHeight) {
+                el.classList.add("rv-wait");
+                counts(el, function (c) { c.textContent = "0"; });
+              } else io.unobserve(el);
+              return;
+            }
+            if (e.isIntersecting) {
+              io.unobserve(el);
+              el.classList.add("rv-in");
+              counts(el, run);
+            }
+          });
+        }, { rootMargin: "0px 0px -10% 0px" });
+        els.forEach(function (el) { io.observe(el); });
+        var showAll = function () {
+          document.querySelectorAll(".rv-wait").forEach(function (el) { io.unobserve(el); el.classList.add("rv-in"); counts(el, finish); });
+        };
+        reduce.addEventListener("change", function (e) { if (e.matches) showAll(); });
+        window.addEventListener("beforeprint", showAll);
+      })();
+    </script>
   </body>
 </html>
 

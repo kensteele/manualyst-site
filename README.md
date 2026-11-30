@@ -120,6 +120,12 @@ RSS, the sitemap and `llms.txt` list approved posts only, in every build. With n
 has no Blog link in the header or footer and `/blog` is `noindex` with "No posts yet". The content check fails a
 production build that holds a draft marker, a draft's page or a link to one (second lock).
 
+**Published:** five posts, 2026-11-30: the four drafts the owner approved ("Check sources", "Building on Docling",
+"Manualyst vs Gemini Notebook: when to use which", "Interactive artifacts with Claude Code: what we learned") and
+"MLX Whisper in Docling, and what Manualyst adds on top", written and published in the same round under the
+owner's go-ahead for production (listed for review under item 5 below). With no draft left, production has the Blog link in the header
+and footer, and `/blog` is indexable.
+
 **To publish a post:** the owner approves it, sets `draft: false` in its front matter, commits, and deploys to
 production. Mind the links between posts: three posts link to `/blog/check-sources`, so approve that one first (or
 together with them); a production build that links a draft fails the content check, by design. Run `node scripts/make-og.mjs` after a title change (it renders `public/og/<slug>.png`; Vercel's
@@ -153,8 +159,8 @@ before production (list below).
 ## Design decisions
 
 - **Framework: Astro**, static output. Every page is plain HTML with its CSS inlined; JavaScript runs only for
-  the theme toggle and phone menu, the looping clips (`src/scripts/clips.ts`), the made-up cited-answer tabs and
-  the download page. Markdown pages and the blog keep the text easy to check against the app's own files.
+  the theme toggle and phone menu, the reveal on scroll (inline in `Base.astro`), the looping clips
+  (`src/scripts/clips.ts`), the made-up cited-answer tabs and the download page. Markdown pages and the blog keep the text easy to check against the app's own files.
 - **Direction: the page, checked.** The promise is "the page for every answer", so the site shows the real app
   doing exactly that: a citation tapped, its page opening, Check sources going value by value. The five owner
   leads (printed page, Check sources, exact model, drawings and languages, on your Mac) are the five numbered
@@ -184,6 +190,23 @@ before production (list below).
   Mac still is one `<picture>` that follows the system theme and the toggle, loaded eagerly as the LCP image on
   wide screens (it is hidden on phones, where the headline is the LCP). Terminal recordings (`TermClip`) are VHS
   renders with macOS window chrome.
+- **Motion (2026-11-30 polish), held to "motion that means something":** CSS and one small inline script, no
+  library. A block marked `data-reveal` that starts wholly below the first screen fades and rises 18 px into place
+  when it scrolls in (IntersectionObserver, 560 ms on the one easing curve, 90 ms steps between neighbours); a
+  block already on screen is never hidden, so the hero and the LCP image are untouched. Only the script hides
+  anything, so without JavaScript, with reduced motion (also when it is switched on mid-visit) and in print every
+  block is simply there. Opacity and `transform` only, vertical only (nothing can scroll sideways or shift the
+  layout); hover lifts use the separate `translate` property, only on cards that are links, with a mouse and with
+  motion allowed. Two pieces carry meaning: the Check sources meters on the home page (three guides, 142 of 144,
+  103 of 117 and 116 of 122 values found on their cited pages: the bar fills and the number counts up once; the
+  real sentence is in the text and the animated number is `aria-hidden`) and the Docling pipeline on How it works
+  (your PDF, `pdftotext`, Docling as optional, page ids and figures, describe and translate after import, search:
+  each stage lights as it lands and draws its connector to the next; stacked on a phone, three across, then one
+  row). Judged and left out: parallax device frames (a frame drifting around a playing clip is a third motion on
+  one object), a drawn "tap a citation, the line lights up" hero sequence (the hero already plays the real clip,
+  and a highlight drawn over a real capture would break "real visuals, honestly labelled"), a typing effect over
+  the terminal clips (the VHS recordings already type, for real), 3D tilt on cards, an animated comparison table
+  (the table reveals as one block), and GSAP (nothing here needs it).
 - **Mark:** a page with a folded corner whose middle line is the accent color: the cited line. Drawn by hand as
   SVG (`src/components/Logo.astro`, `public/favicon.svg` with its own dark colors); no generated imagery.
   `scripts/make-images.sh` renders `public/og.png`, the touch icon and `favicon.ico`; `scripts/make-og.mjs`
@@ -256,8 +279,20 @@ foreground process stopped by its PID) and stops it at the end.
   `test-results/screenshots/`. They are for looking at, not compared with a baseline: there is nothing to
   update when a page changes on purpose.
 
-**`npm run test:lighthouse`** (`scripts/lighthouse.mjs`, `@lhci/cli`): `/`, `/compare/notebooklm` and
-`/how-it-works`, three runs each, desktop and mobile; a page fails when its median run misses a budget.
+**Motion** (`test/browser/motion.test.mjs`, helpers in `test/lib/motion.mjs`), in the same `npm run test:browser`:
+
+- on `/`, `/how-it-works`, `/compare/notebooklm`, `/blog` and the newest post at 390 and 1440 px: layout-shift
+  entries summed while the page loads and is scrolled in small steps are exactly 0 (the site measured 0 before the
+  motion was added), nothing in the first screen is hidden at load, blocks below it really wait, and after the
+  scroll every `data-reveal` block is at full opacity with no transform and every count-up shows its number;
+- with reduced motion, and with JavaScript off, every block and count is final at load, without scrolling;
+- the Docling pipeline has its stages, stacked in order at 320 and 390 px and in one row at 1440 px;
+- negatives on the real pages: a block hidden under reduced motion, a hidden block in the first screen, an
+  unfinished count and a block pushed in at the top must each be caught;
+- screenshots of the home hero at 390 and 1440 px and the newest post, in `test-results/screenshots/`.
+
+**`npm run test:lighthouse`** (`scripts/lighthouse.mjs`, `@lhci/cli`): `/`, `/compare/notebooklm`,
+`/how-it-works` and the newest post (`/blog/docling-mlx-whisper`), three runs each, desktop and mobile; a page fails when its median run misses a budget.
 Reports (HTML and JSON) and `summary.md` go to `test-results/lighthouse/`, never to a public server.
 
 | Budget | Desktop | Mobile |
@@ -349,11 +384,19 @@ redesign; 9 onward were on the list before.
    manualyst, Read and Skill, effort low, no MCP servers, no hooks or memory). The copy's laptop project
    Instructions said the manual is in Russian; the copy only was changed to Ukrainian before the agent take
    (the real project likely has the same slip).
-5. **Blog posts** (all `draft: true`): "Building on Docling", "Check sources", "Manualyst vs Gemini Notebook:
-   when to use which", "Interactive artifacts with Claude Code: what we learned". Every number is from the
-   app's README Status table, CLAUDE.md, commits or issues; vehicle-manual numbers (643 pages, 1,515 pictures,
-   83 to 87 s, 364 s to 1.0 s, 116 of 643 pages) appear without naming the vehicle. Docling is credited; no
-   upstream contribution is claimed (#13 is unticked).
+5. **Blog posts** (approved and published 2026-11-30): "Building on Docling", "Check sources", "Manualyst vs
+   Gemini Notebook: when to use which", "Interactive artifacts with Claude Code: what we learned". Every number is
+   from the app's README Status table, CLAUDE.md, commits or issues; vehicle-manual numbers (643 pages, 1,515
+   pictures, 83 to 87 s, 364 s to 1.0 s, 116 of 643 pages) appear without naming the vehicle. Re-read against the
+   app on 2026-11-30: the Gemini post now says 0.1.1 is planned to be signed and notarized (app #60).
+   **New, published in the same round under the owner's go-ahead, for review:** "MLX Whisper in Docling, and what Manualyst adds on top" (by Ken
+   Steele). The one upstream contribution it claims is Docling pull request 2366 (issue 2364), merged 2025-10-21
+   and released in Docling 2.58.0 on 2025-10-22, described from the merged commit 657ce8b (the pull request's
+   text still shows a command-line auto-detection the maintainers removed before merging); the timings are the
+   pull request's own (one 10-second sample, not re-measured); later MLX work in Docling is credited to its authors
+   by pull request. Pull request 3203 (closed unmerged, 2026-06) is not mentioned. Manualyst's own Docling work is
+   stated as not offered upstream (app #13 is still unticked); the 2.148.0 to 2.151.1 figures are from app
+   commit 2f35d83.
 6. **Comparison page** `/compare/notebooklm`: every Gemini Notebook fact is quoted or paraphrased from one of
    Google's own pages, listed with its date and read on 2026-11-30, plus one quote from Anthropic's Claude Code
    legal page. Prices are the US view of gemini.google/subscriptions.
@@ -383,7 +426,10 @@ redesign; 9 onward were on the list before.
    as a draft, not legal text) and the What's new entries (dates and figures from the README's
    Status table: $0.47 in 37 s, $0.12 to $0.07).
 15. **Open Graph images** (`public/og.png`, and per page and post `public/og/*.png`: the mark, an eyebrow and the title; no screenshots) (`public/og.png`): the mark, the headline and a made-up dishwasher answer.
-16. **Earlier promises:** "A Windows version is planned" / "Windows comes later", "a public source release is
+16. **Motion pieces** (2026-11-30): the Check sources meters on the home page (the three guides' numbers as bars)
+   and the Docling pipeline on How it works (six stages, worded from the app's README "How it works"). Both are
+   drawn in HTML and CSS from facts already on the site; no new image or claim.
+17. **Earlier promises:** "A Windows version is planned" / "Windows comes later", "a public source release is
    planned", and the comparison with Gemini Notebook (formerly NotebookLM) on How it works. The
    0.1.0 copy (2026-11-30) replaced "coming soon" and "on its way", and marks the phone link, guest
    links and the command line as from the source only, and the maintenance log as a preview.

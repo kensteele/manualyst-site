@@ -73,7 +73,7 @@ const faq = [
     </header>
 
     <section class="pick" aria-label="The short answer">
-      <div class="card pick-card">
+      <div class="card pick-card" data-reveal>
         <h2>Gemini Notebook is the better choice if you want</h2>
         <ul>
           <li>to start free in a browser, with nothing to install</li>
@@ -83,7 +83,7 @@ const faq = [
           <li>an edition with HIPAA and FedRAMP High coverage for regulated work</li>
         </ul>
       </div>
-      <div class="card pick-card pick-us">
+      <div class="card pick-card pick-us" data-reveal style="--rv-delay:90ms">
         <h2>Manualyst is the better choice if you want</h2>
         <ul>
           <li>the page number printed in your manual on every answer, one tap from the page</li>
@@ -98,7 +98,7 @@ const faq = [
 
     <section class="band-tight" aria-labelledby="t-h">
       <h2 id="t-h">Side by side</h2>
-      <div class="table-wrap">
+      <div class="table-wrap" data-reveal>
         <table class="table cmp">
           <caption>What each does, as of {CHECKED}. Numbers in the Gemini Notebook column link to Google's page for that claim.</caption>
           <thead>
@@ -144,7 +144,7 @@ const faq = [
       <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.</p>
 
       <h2 id="faq-h">Questions</h2>
-      <dl class="faq">
+      <dl class="faq" data-reveal>
         {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
     </section>

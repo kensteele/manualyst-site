@@ -571,6 +571,53 @@ mark {
   }
 }
 
+/* Reveal on scroll (the script at the end of Base.astro): a block marked data-reveal that starts below the
+   first screen waits (rv-wait) and rises into place once it scrolls in (rv-in). Only the script adds rv-wait,
+   and never with reduced motion, so without JavaScript, with reduced motion and in print every block is
+   simply there. Opacity and a vertical transform only: nothing moves the layout, nothing slides sideways. */
+.rv-wait {
+  opacity: 0;
+  transform: translateY(18px);
+}
+.rv-wait.rv-in {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 560ms var(--ease) var(--rv-delay, 0ms),
+    transform 560ms var(--ease) var(--rv-delay, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rv-wait {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media print {
+  .rv-wait {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Lift on hover, only for things that are links, with a mouse, and with motion allowed. It uses `translate`,
+   not `transform`, so it never fights the reveal. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: translate var(--dur) var(--ease), box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .lift:hover {
+    translate: 0 -4px;
+    box-shadow: var(--shadow-lg);
+  }
+  .btn-primary:hover,
+  .btn-quiet:hover {
+    translate: 0 -1px;
+  }
+  .btn {
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, translate var(--dur) var(--ease);
+  }
+}
+
 /* Tables: rules between rows only, a caption, scrolls sideways inside its card on a phone. */
 .table-wrap {
   overflow-x: auto;
