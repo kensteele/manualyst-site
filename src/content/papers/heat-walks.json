@@ -1,0 +1,154 @@
+{
+  "slug": "heat-walks",
+  "order": 4,
+  "field": "Graphics and numerical methods",
+  "title": "Grid-Free Monte Carlo for Time-Dependent Diffusion",
+  "shortTitle": "Heat, solved by random walks",
+  "authors": [
+    "Zihong Zhou",
+    "Rohan Sawhney",
+    "Eugene d'Eon",
+    "Wojciech Jarosz"
+  ],
+  "arxiv": "2609.12306",
+  "version": "v1",
+  "submitted": "September 2026",
+  "attribution": "\"Grid-Free Monte Carlo for Time-Dependent Diffusion\" by Zihong Zhou, Rohan Sawhney, Eugene d'Eon and Wojciech Jarosz, arXiv:2609.12306v1, licensed CC BY 4.0.",
+  "summary": "To know how heat spreads through a complicated shape over time, the usual tools first build a mesh and then march through time steps. This paper does neither: random walks jump from sphere to sphere, each jump spending a random amount of a time budget, and read the boundary or the starting temperature where they stop. Drive the walks yourself, then follow the heat kernel, the exit-time sampler, walk on stars and the comparisons with finite elements.",
+  "teaser": "Random walks jump sphere to sphere on a time budget and solve the heat equation without a mesh.",
+  "model": "Opus 5.5",
+  "modelId": "claude-opus-5-5",
+  "effort": "high",
+  "runs": [
+    {
+      "what": "Project drafted from the paper (name, kind, questions)",
+      "model": "Opus 5.5 (the default)",
+      "seconds": 14,
+      "usd": 0.16,
+      "effort": "medium"
+    },
+    {
+      "what": "Figures described (21 of 21)",
+      "model": "Opus 5.5",
+      "seconds": 53,
+      "usd": 0.45,
+      "effort": "medium",
+      "note": "Started by the owner's command: with 21 figures, the automatic rule describes only figures on nearly empty pages, and there were none."
+    },
+    {
+      "what": "Explainer build",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 2269,
+      "turns": 102,
+      "usd": 12.62
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 224,
+      "turns": 41,
+      "usd": 1.05
+    },
+    {
+      "what": "Fix turn 2",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 50,
+      "turns": 7,
+      "usd": 0.31
+    }
+  ],
+  "explainer": {
+    "bytes": 1752145,
+    "sections": [
+      "Heat with a history",
+      "Two taxes: the mesh and the clock",
+      "Drive a walk on spheres through time",
+      "From steady walks to floating walks",
+      "A drop of heat in a ball",
+      "An exit time without tables",
+      "Where did the heat go? Sampling the heat kernel",
+      "Read the start once, or at every step?",
+      "Walk on stars: bouncing off insulated walls",
+      "Sources, heat fluxes and any diffusivity",
+      "One walk, many target times",
+      "Against other walk-based solvers",
+      "Against finite elements: the two taxes, measured",
+      "A fusion-reactor component, without its picture",
+      "How long is a walk? It depends on the fuse",
+      "What the paper claims, what backs it, where it stops",
+      "Appendices and the supplemental document",
+      "Glossary",
+      "Quick reference"
+    ],
+    "built": "2026-11-30"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "357"
+      ],
+      [
+        "Values with a unit, checked",
+        "33"
+      ],
+      [
+        "Found on the cited page",
+        "7"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "22"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "3"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "1"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "65"
+      ],
+      [
+        "Found word for word on the cited page",
+        "65"
+      ],
+      [
+        "Found, running over a page break",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "3"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 1 quotation on another page than the one cited and 2 whose wording differed (math inside the quotation); two fix turns corrected them. The one value left \"not found\" is this page's own 0.2% safety margin in its sampler, labelled \"this page's choice\". \"In the cited page's figure description\": the paper prints most of its timings and errors in figures, read from the descriptions made at import. This paper has no printed page numbers, so its pages are PDF pages."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. One walk jumps from circle to circle until its time runs out, then walks play automatically while the estimate builds, and a longer time budget changes the answer.",
+  "excluded": "Kept out of the explainer on purpose: the paper's figures of the ITER divertor model (third-party geometry).",
+  "motif": "walks"
+}

@@ -1,0 +1,150 @@
+{
+  "slug": "bee-code",
+  "order": 3,
+  "field": "Biology and evolution",
+  "title": "The rise and evolution of a referential code in populations of bee-like agents",
+  "shortTitle": "How the waggle dance code evolved",
+  "authors": [
+    "Grzegorz Chrupała"
+  ],
+  "arxiv": "2608.25779",
+  "version": "v3",
+  "submitted": "August 2026",
+  "attribution": "\"The rise and evolution of a referential code in populations of bee-like agents\" by Grzegorz Chrupała, arXiv:2608.25779v3, licensed CC BY 4.0.",
+  "summary": "Honeybees on a flat comb point their dance at the food; on a vertical comb they code it against gravity. Tilt a comb, turn it, move the food and watch both codes and the receiver's reading change, computed from the paper's equations, then follow the agent-based model in which colonies first evolve the pointing code and then cross to the gravity code without losing the thread.",
+  "teaser": "Tilt the comb and watch the waggle dance switch from pointing at food to coding it against gravity.",
+  "model": "Opus 5.5",
+  "modelId": "claude-opus-5-5",
+  "effort": "high",
+  "runs": [
+    {
+      "what": "Project drafted from the paper (name, kind, questions)",
+      "model": "Opus 5.5 (the default)",
+      "seconds": 14,
+      "usd": 0.1,
+      "effort": "medium"
+    },
+    {
+      "what": "Figures described (9 of 9)",
+      "model": "Opus 5.5",
+      "seconds": 21,
+      "usd": 0.18,
+      "effort": "medium"
+    },
+    {
+      "what": "Explainer build",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 1927,
+      "turns": 92,
+      "usd": 10.42
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 190,
+      "turns": 47,
+      "usd": 1.26
+    },
+    {
+      "what": "Fix turn 2",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 52,
+      "turns": 7,
+      "usd": 0.26
+    }
+  ],
+  "explainer": {
+    "bytes": 944340,
+    "sections": [
+      "1Two dances, one coordination problem",
+      "2The comb lab: both codes on any comb",
+      "3Where this model sits",
+      "4Colonies evolve, workers behave",
+      "5A foraging episode, step by step",
+      "6Payoff, and how selection acts on colonies",
+      "7Stage one: does direct pointing evolve?",
+      "8How a code can change gradually",
+      "9Stage two: watch a comb tilt and a code turn over",
+      "10How the paper searched for transitions",
+      "11What the search found",
+      "12How fragile is the best setting?",
+      "13Can evolution make up for a weak benefit?",
+      "14Claims, evidence and limits",
+      "15Limitations, and what each one bounds",
+      "16Reading notes: what the paper leaves open",
+      "17Quick reference",
+      "18Glossary",
+      "19Source and credits"
+    ],
+    "built": "2026-11-30"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "426"
+      ],
+      [
+        "Values with a unit, checked",
+        "26"
+      ],
+      [
+        "Found on the cited page",
+        "13"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "0"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "4"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "9"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "44"
+      ],
+      [
+        "Found word for word on the cited page",
+        "44"
+      ],
+      [
+        "Found, running over a page break",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "8"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page. On the first build it found 10 values not on their cited page, 1 value and 2 quotations on another page than the one cited, and 1 quotation not found; two fix turns corrected all but nine values. Those nine are percentages the page reads off the cell labels of the paper's Figure 8 (p. 30): the figure prints them, but its description stored at import lists only a few, so Check sources cannot confirm them. The page labels each one \"read from the cell labels of Figure 8\", and every one was compared with the figure by hand before publishing. The four \"number found\" rows are distances the paper prints on another line than their unit and the page's own animation timing."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the comb lab a flat comb tilts to vertical while the direct-pointing dance shrinks and the gravity dance grows; then the food moves to where the comb faces, the worst case for pointing.",
+  "excluded": "Kept out of the explainer on purpose: the paper's Figure 2, which is adapted from another publication (Lo et al. 2010) and so is not covered by this paper's license.",
+  "motif": "bee"
+}

@@ -1,0 +1,156 @@
+{
+  "slug": "oscillator-attention",
+  "order": 2,
+  "field": "Machine learning and physics",
+  "title": "Attention by Synchronization in Coupled Oscillator Networks",
+  "shortTitle": "Attention by synchronization",
+  "authors": [
+    "Fabio Pasqualetti",
+    "Taosha Guo"
+  ],
+  "arxiv": "2606.12059",
+  "version": "v2",
+  "submitted": "June 2026",
+  "attribution": "\"Attention by Synchronization in Coupled Oscillator Networks\" by Fabio Pasqualetti and Taosha Guo, arXiv:2606.12059v2, licensed CC BY 4.0.",
+  "summary": "Softmax attention needs exponentials and a global sum, which are costly on physical hardware. This paper lets coupled oscillators do the work instead: free oscillators slide on a circle or sphere under fixed anchors until they settle, and where they settle are the attention weights. Drag the anchors and tokens in a live lab, compare the settled weights with softmax, then follow the theory, the hardware it targets and the results.",
+  "teaser": "Oscillators settle on a sphere, and where they come to rest are the attention weights.",
+  "model": "Opus 5.5",
+  "modelId": "claude-opus-5-5",
+  "effort": "high",
+  "runs": [
+    {
+      "what": "Project drafted from the paper (name, kind, questions)",
+      "model": "Opus 5.5 (the default)",
+      "seconds": 15,
+      "usd": 0.17,
+      "effort": "medium"
+    },
+    {
+      "what": "Figures described (10 of 10)",
+      "model": "Opus 5.5",
+      "seconds": 24,
+      "usd": 0.22,
+      "effort": "medium"
+    },
+    {
+      "what": "Explainer build",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 1752,
+      "turns": 64,
+      "usd": 10.02
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 394,
+      "turns": 70,
+      "usd": 1.97
+    },
+    {
+      "what": "Fix turn 2",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 71,
+      "turns": 13,
+      "usd": 0.43
+    },
+    {
+      "what": "Fix turn 3",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 97,
+      "turns": 13,
+      "usd": 0.51
+    }
+  ],
+  "explainer": {
+    "bytes": 834806,
+    "sections": [
+      "The idea in one ring",
+      "Why softmax is costly on physical hardware",
+      "Oscillators 101: Kuramoto and Lohe",
+      "The mechanism: anchors, springs, readout",
+      "The lab: watch attention settle",
+      "Why it always settles: the theory",
+      "Physical substrates and design choices",
+      "Inside a transformer: train digital, run physical",
+      "Results: keyword spotting and agreement",
+      "Results: language modeling and the scaling law",
+      "Settling and robustness in simulation",
+      "The dimensional bottleneck",
+      "What it costs: counting operations",
+      "Claims, evidence and limits",
+      "Where it sits among related work",
+      "Glossary",
+      "Quick reference and credits"
+    ],
+    "built": "2026-11-30"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "521"
+      ],
+      [
+        "Values with a unit, checked",
+        "61"
+      ],
+      [
+        "Found on the cited page",
+        "51"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "0"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "10"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "98"
+      ],
+      [
+        "Found word for word on the cited page",
+        "98"
+      ],
+      [
+        "Found, running over a page break",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "21"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 10 quotations on another page than the one cited, 8 whose wording differed (math inside the quotation, such as subscripts) and 1 not found; my own check also found a script error that stopped the lab and the contents. Three fix turns corrected all of them, including a lab that never started in the app's viewer on a phone (a canvas drawn before its frame had a size). The ten \"number found\" rows are spreads printed in the paper's tables without a % sign (87.71 ± 0.70)."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the lab, free oscillators restart at random on the circle and settle under the anchors' pull, then on the sphere; shuffled anchors change the weights, compared with softmax below.",
+  "motif": "oscillators"
+}
