@@ -220,13 +220,16 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       // Reveal on scroll (global.css, .rv-wait): inline so it cannot fail to load. Observing reports every
       // block once at first; only a block wholly below the first screen is made to wait, so nothing the
       // visitor already sees is ever hidden. Count-ups ([data-count-to], aria-hidden, the real number is in
-      // the text beside them) start from 0 only inside a block that waited. Reduced motion, print, or no
+      // the text beside them) start from 0 only inside a block that waited, when that block itself scrolls in. Reduced motion, print, or no
       // IntersectionObserver: nothing waits.
       (function () {
         var els = document.querySelectorAll("[data-reveal]");
         var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
         if (!els.length || !("IntersectionObserver" in window) || reduce.matches) return;
-        var counts = function (el, fn) { el.querySelectorAll("[data-count-to]").forEach(fn); };
+        // Only the count-ups whose nearest revealed block is this one: a block inside a block reveals on its own.
+        var counts = function (el, fn) {
+          el.querySelectorAll("[data-count-to]").forEach(function (c) { if (c.closest("[data-reveal]") === el) fn(c); });
+        };
         var finish = function (c) { c.textContent = c.dataset.countTo; c.removeAttribute("data-counting"); };
         var run = function (c) {
           var to = Number(c.dataset.countTo), dur = 1000, t0 = 0;

@@ -114,7 +114,7 @@ const faq = [
             It is a heuristic and says so: a value it cannot find is "not found on the cited page", never "wrong". On three
             guides the assistant wrote, these values were found on their cited pages:
           </p>
-          <ul class="meters" role="list">
+          <ul class="meters" role="list" data-reveal>
             {meters.map((m, i) => (
               <li style={`--p:${(m.found / m.total).toFixed(3)};--i:${i}`}>
                 <span class="m-text"><span class="visually-hidden">{m.found} of {m.total} values</span><span aria-hidden="true"><b class="num" data-count-to={m.found}>{m.found}</b> of {m.total}</span></span>
@@ -393,8 +393,9 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   .m-text b { display: inline-block; min-width: 3ch; text-align: right; color: var(--ink); font-size: var(--step-0); }
   .m-bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
   .m-bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--p)); transform-origin: left center; }
-  :global(.rv-wait) .m-bar i { transform: scaleX(0); }
-  :global(.rv-wait.rv-in) .m-bar i { transform: scaleX(var(--p)); transition: transform 1000ms var(--ease) calc(180ms + var(--i) * 140ms); }
+  /* The meters are their own reveal (they sit far below the top of their feature), so they fill on screen. */
+  .meters:global(.rv-wait) .m-bar i { transform: scaleX(0); }
+  .meters:global(.rv-wait.rv-in) .m-bar i { transform: scaleX(var(--p)); transition: transform 1000ms var(--ease) calc(180ms + var(--i) * 140ms); }
   .deep-card h3 { font-size: var(--step-2); }
   .deep-card p { color: var(--ink-soft); flex: 1; }
   .deep-card .more { color: var(--accent); font-weight: 700; }

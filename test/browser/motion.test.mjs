@@ -127,6 +127,31 @@ test("the Docling pipeline shows its stages in order, stacked on a phone and in 
   }
 });
 
+test("the Check sources meters start counting only once they are on screen", async () => {
+  for (const width of WIDTHS) {
+    const ctx = await context(width);
+    try {
+      const { page } = await open(ctx, "/");
+      // Scroll in 40 px steps, as a visitor would, and note where the meters are when the first count starts.
+      const at = await page.evaluate(async () => {
+        for (let y = 0; y < document.documentElement.scrollHeight; y += 40) {
+          scrollTo(0, y);
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          if (document.querySelector("[data-counting]")) {
+            const m = document.querySelector(".meters").getBoundingClientRect();
+            return { top: m.top, bottom: m.bottom, vh: innerHeight };
+          }
+        }
+        return null;
+      });
+      assert.ok(at, `${width}: the meters never started counting`);
+      assert.ok(at.top < at.vh && at.bottom > 0, `${width}: the count started with the meters off screen (top ${Math.round(at.top)}, viewport ${at.vh})`);
+    } finally {
+      await ctx.close();
+    }
+  }
+});
+
 describe("negatives: each check fails on the defect it is for", () => {
   test("a block left hidden with reduced motion is caught", async () => {
     const ctx = await context(390, { reducedMotion: "reduce" });
