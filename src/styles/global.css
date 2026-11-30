@@ -613,14 +613,14 @@ mark {
 .device-phone {
   position: relative;
   padding: 9px;
-  border-radius: 46px;
+  border-radius: 41px;
   background: var(--device);
   box-shadow: inset 0 0 0 1.5px var(--device-edge), var(--shadow-lg);
 }
 .device-phone > .screen {
   position: relative;
   overflow: hidden;
-  border-radius: 37px;
+  border-radius: 32px;
   background: var(--surface-2);
   aspect-ratio: 402 / 874;
   isolation: isolate;
@@ -673,29 +673,44 @@ mark {
   object-position: top left;
 }
 
-/* The play and pause button on every looping clip (src/scripts/clips.ts). */
+/* Under every looping clip (src/scripts/clips.ts): its caption and a play and pause button, outside the
+   screen so it never covers the app. */
+.clip-bar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.clip-bar figcaption {
+  margin: 0 !important;
+  padding-top: 0.55rem;
+}
 .clip-btn {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 2;
+  flex: none;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  border: 1px solid rgb(255 255 255 / 0.25);
-  background: rgb(14 24 29 / 0.62);
-  color: #fff;
+  border: 1px solid var(--rule-strong);
+  background: var(--surface);
+  color: var(--ink);
   cursor: pointer;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: background-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-.clip-btn:hover { background: rgb(14 24 29 / 0.82); }
-.clip-btn .i-pause { display: none; }
-.clip-btn[data-state="playing"] .i-pause { display: block; }
-.clip-btn[data-state="playing"] .i-play { display: none; }
+.clip-btn:hover {
+  border-color: var(--accent);
+}
+.clip-btn .i-pause {
+  display: none;
+}
+.clip-btn[data-state="playing"] .i-pause {
+  display: block;
+}
+.clip-btn[data-state="playing"] .i-play {
+  display: none;
+}
 
 ::selection {
   background: var(--accent-soft);

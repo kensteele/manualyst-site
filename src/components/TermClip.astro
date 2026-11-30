@@ -3,21 +3,24 @@
 // only in view and never on its own with reduced motion (src/scripts/clips.ts). The transcript below it
 // carries the same commands as text.
 interface Props { name: string; alt: string; width: number; height: number; caption?: string }
+import { mediaUrl } from "../lib/media";
 const { name, alt, width, height, caption } = Astro.props;
 const base = `/media/term/${name}`;
 ---
 <figure class="term" data-clip style={`max-width:${width}px`}>
   <div class="term-box" style={`aspect-ratio:${width} / ${height}`}>
     <video muted loop playsinline preload="none" disablepictureinpicture width={width} height={height} aria-label={alt}>
-      <source src={`${base}.mp4`} type="video/mp4" />
+      <source src={mediaUrl(`${base}.mp4`)} type="video/mp4" />
     </video>
-    <img class="poster" src={`${base}-poster.webp`} alt="" width={width} height={height} loading="lazy" decoding="async" />
-    <button type="button" class="clip-btn" data-clip-btn aria-label="Play video" data-state="paused">
-      <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
-      <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
-    </button>
+    <img class="poster" src={mediaUrl(`${base}-poster.webp`)} alt="" width={width} height={height} loading="lazy" decoding="async" />
   </div>
-  {caption && <figcaption>{caption}</figcaption>}
+  <div class="clip-bar">
+    {caption ? <figcaption>{caption}</figcaption> : <span></span>}
+    <button type="button" class="clip-btn" data-clip-btn aria-label="Play video" data-state="paused">
+        <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+        <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>
+      </button>
+  </div>
   <slot />
 </figure>
 <script>

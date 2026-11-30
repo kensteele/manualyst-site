@@ -1,7 +1,8 @@
 // media.ts: which recordings exist in public/media, read at build time, so a page shows a clip only when
 // its files are there (a missing poster would be a broken frame). Terminal recordings carry their pixel
 // size and a caption here. Every file listed must be on the owner's approval list (README).
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 
 const pub = join(process.cwd(), "public", "media");
@@ -30,3 +31,16 @@ const term = new Map(
 );
 
 export const media = { clips, stills, term };
+
+// A media URL with a short hash of the file's bytes, so a re-recorded clip or still is never served from a
+// browser or CDN cache of the old one (vercel.json caches /media for a day).
+const hashes = new Map<string, string>();
+export function mediaUrl(path: string): string {
+  let h = hashes.get(path);
+  if (h === undefined) {
+    const file = join(process.cwd(), "public", path);
+    h = existsSync(file) ? createHash("sha256").update(readFileSync(file)).digest("hex").slice(0, 10) : "";
+    hashes.set(path, h);
+  }
+  return h ? `${path}?v=${h}` : path;
+}

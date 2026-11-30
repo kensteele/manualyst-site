@@ -18,7 +18,7 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
 // Blog links appear only for posts this build shows (drafts are never in production).
 const shown = new Set((await posts()).map((p) => p.id));
 const deep = [
-  { post: "building-on-docling", fallback: "/how-it-works#import", eyebrow: "Extraction", title: "Built on Docling", text: "Docling rebuilds each page's layout and tables. Manualyst adds the page labels printed in the manual, cuts out and describes every figure, and folds translations into search." },
+  { post: "building-on-docling", fallback: "/how-it-works#docling", eyebrow: "Extraction", title: "Built on Docling", text: "Docling rebuilds each page's layout and tables. Manualyst adds the page labels printed in the manual, cuts out and describes every figure, and folds translations into search." },
   { post: "check-sources", fallback: "/how-it-works#check", eyebrow: "Verification", title: "Check sources, without another model", text: "Plain code looks up each value and quote on the page it cites, reads tables cell by cell and raised decimal points, and says \"not found\", never \"wrong\"." },
   { post: "interactive-artifacts-claude-code", fallback: "/how-it-works#ask", eyebrow: "Claude Code", title: "A locked-down run that still builds", text: "No shell, no file edits, no web unless you tick it. Read-only document tools, plus pages written into one folder and checked in a fenced browser." },
 ].map((d) => ({ ...d, href: shown.has(d.post) ? `/blog/${d.post}` : d.fallback }));
@@ -58,7 +58,7 @@ const faq = [
         </p>
       </div>
       <div class="hero-devices" aria-label="Manualyst on a Mac and on a phone">
-        <Screen device="mac" name="desk-answer" priority width={760} alt="Manualyst on a Mac: a chat about a laptop whose manual is printed in Ukrainian, with an answer that cites p. 2 and shows the manual's drawing of the rear ports." class="hero-mac" />
+        <Screen device="mac" name="desk-answer" priority hideBelow="47.99em" width={760} alt="Manualyst on a Mac: a chat about a laptop whose manual is printed in Ukrainian, with an answer that cites p. 2 and shows the manual's drawing of the rear ports." class="hero-mac" />
         <PhoneClip name="cite" width={232} alt="On a phone: an answer about a research paper; tapping its page reference opens the cited page of the paper." class="hero-phone" />
       </div>
     </div>

@@ -10,11 +10,14 @@ interface Props {
   caption?: string;
   width?: number;
   priority?: boolean;
+  /** For a priority still that the page hides on small screens: below this width a 1-pixel image loads instead. */
+  hideBelow?: string;
   class?: string;
 }
-const { device = "phone", name, alt, caption, width = device === "phone" ? 300 : 760, priority = false, class: cls } = Astro.props;
+import { mediaUrl } from "../lib/media";
+const { device = "phone", name, alt, caption, width = device === "phone" ? 300 : 760, priority = false, hideBelow, class: cls } = Astro.props;
 const h = device === "phone" ? Math.round((width * 874) / 402) : Math.round((width * 800) / 1280);
-const src = (t: string) => `/media/stills/${name}-${t}.webp`;
+const src = (t: string) => mediaUrl(`/media/stills/${name}-${t}.webp`);
 ---
 <figure class:list={["screen-fig", cls]} style={`max-width:${device === "phone" ? width + 18 : width}px`}>
   <div class={device === "phone" ? "device-phone" : "device-mac"}>
@@ -22,7 +25,8 @@ const src = (t: string) => `/media/stills/${name}-${t}.webp`;
     <div class="screen">
       {priority ? (
         <picture data-themed>
-          <source media="(prefers-color-scheme: dark)" srcset={src("dark")} />
+          {hideBelow && <source media={`(max-width: ${hideBelow})`} srcset="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" />}
+          <source data-scheme media="(prefers-color-scheme: dark)" srcset={src("dark")} />
           <img src={src("light")} alt={alt} width={width} height={h} loading="eager" decoding="async" fetchpriority="high" />
         </picture>
       ) : ["light", "dark"].map((t) => (
@@ -38,7 +42,7 @@ const src = (t: string) => `/media/stills/${name}-${t}.webp`;
     (function () {
       function apply(t) {
         document.querySelectorAll("picture[data-themed]").forEach(function (p) {
-          var s = p.querySelector("source"), i = p.querySelector("img");
+          var s = p.querySelector("source[data-scheme]"), i = p.querySelector("img");
           if (!i.dataset.light) { i.dataset.light = i.getAttribute("src"); i.dataset.dark = s ? s.getAttribute("srcset") : i.dataset.dark; }
           if (s) s.remove();
           i.src = t === "dark" ? i.dataset.dark : i.dataset.light;

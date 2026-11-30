@@ -95,6 +95,33 @@ import DownloadButton from "../components/DownloadButton.astro";
       </li>
     </ol>
 
+    <section class="docling" id="docling" aria-labelledby="docling-h">
+      <span class="eyebrow">Built on Docling</span>
+      <h2 id="docling-h">What Manualyst adds to a good conversion</h2>
+      <p class="measure">
+        <a href="https://github.com/docling-project/docling">Docling</a>, the open-source document converter, rebuilds each PDF
+        page's layout, reading order and tables, and finds every picture. Manualyst builds on what it returns, so that an
+        answer can cite the printed page, find a label in a drawing and check a number in a table. None of this is a change
+        to Docling.
+      </p>
+      <div class="table-wrap">
+        <table class="table dl-table">
+          <caption>Measured numbers are from the app's own test runs; the larger ones from a 643-page owner's manual.</caption>
+          <thead><tr><th scope="col">Docling gives</th><th scope="col">Manualyst adds</th></tr></thead>
+          <tbody>
+            <tr><td>Each page's text in reading order, with headers and footers marked</td><td>Page ids from the labels printed in the manual ("iv", "251"), journal pages ("e878") only as a run of three or more, else <code>pdf-N</code>; sections of Word and HTML files as <code>sec-N</code>, split the same way in Python and JavaScript</td></tr>
+            <tr><td>A box around every picture</td><td>Each picture cropped at twice the PDF's resolution, icons told apart from figures by size, stored once by content hash: 1,515 pictures in 9 s (610 figures, 905 icons)</td></tr>
+            <tr><td>Picture captions</td><td>A description of each figure by Claude, with no tools, cached by image, prompt and model, and searchable with its page; a page that is only a drawing becomes findable</td></tr>
+            <tr><td>Text in the document's language</td><td>Language detected without a model; pages of a non-English document translated after import and searched as a fifth index column, quotes kept in the original</td></tr>
+            <tr><td>Tables as rows (Markdown pipe tables)</td><td>Check sources reads them cell by cell: a cell under a "%" header, the share in "n (p)", a rate as a fraction</td></tr>
+            <tr><td>The PDF's metadata</td><td>A title rule that rejects producer strings and placeholders, then the first page's heading, then the file name: on a 20-document library it proposed 4 new titles, none wrong</td></tr>
+            <tr><td>The whole manual, 148 pages of it with tables, in 83 to 87 s</td><td>One Markdown file per page with one reused serializer: that step went from 364 s to 1.0 s, byte for byte the same</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small measure">Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned manuals goes through Docling and has not been measured on a real scan yet.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
+    </section>
+
     <section class="leaves" aria-labelledby="leaves-h">
       <h2 id="leaves-h">What stays, and what leaves your computer</h2>
       <div class="cols">
@@ -157,6 +184,10 @@ import DownloadButton from "../components/DownloadButton.astro";
   .excerpt footer { font-size: var(--step--1); color: var(--ink-soft); }
   .pair { max-width: var(--measure); }
   .shots { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
+  .docling { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }
+  .docling .table-wrap { margin-block: var(--space-5); }
+  .dl-table { min-width: 36rem; }
+  .dl-table td:first-child { width: 38%; color: var(--ink-soft); }
   .leaves { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }
   .cols { display: grid; gap: var(--space-5); }
   .cols ul { padding-left: 1.1rem; }
