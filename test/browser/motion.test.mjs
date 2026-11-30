@@ -1,6 +1,6 @@
 // motion.test.mjs: the site's motion (README, Design decisions, "Motion") against the production build in
-// Chrome. On the pages that move: nothing shifts the layout while the page loads and scrolls (layout-shift
-// entries summed, as CLS is), nothing in the first screen is hidden at load, every block that waits for the
+// Chrome. On the pages that move: nothing shifts the layout while the page scrolls and animates (layout-shift
+// entries summed, as CLS is, from the loaded page on; the load itself is Lighthouse's CLS budget), nothing in the first screen is hidden at load, every block that waits for the
 // scroll ends fully shown, and the count-ups end at their numbers. With reduced motion, and without
 // JavaScript, every block is shown at once, without scrolling. The Docling pipeline renders its stages. Each
 // rule also has a negative: a mutated page that the same check must fail. Saves screenshots of the home hero
@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { launch, SCREENSHOT_DIR, startPreview, watch } from "../lib/browser.mjs";
-import { CLS_INIT, firstScreenHidden, hiddenBlocks, layoutShift, scrollAndSettle, unfinishedCounts } from "../lib/motion.mjs";
+import { CLS_INIT, firstScreenHidden, hiddenBlocks, layoutShift, resetShift, scrollAndSettle, unfinishedCounts } from "../lib/motion.mjs";
 
 // The pages with motion, and how many blocks each reveals on scroll at least (so a lost attribute fails).
 const PAGES = { "/": 12, "/how-it-works": 6, "/compare/notebooklm": 3, "/blog": 1, "/blog/docling-mlx-whisper": 0 };
@@ -43,7 +43,7 @@ async function open(ctx, path) {
 
 describe("with motion", { concurrency: 2 }, () => {
   for (const width of WIDTHS)
-    test(`${width} px: no layout shift, nothing hidden in the first screen, every block shown after scrolling`, async () => {
+    test(`${width} px: no layout shift while scrolling, nothing hidden in the first screen, every block shown after scrolling`, async () => {
       const ctx = await context(width);
       await ctx.addInitScript(CLS_INIT);
       const problems = [];
@@ -53,6 +53,7 @@ describe("with motion", { concurrency: 2 }, () => {
           const count = await page.locator("[data-reveal]").count();
           if (count < min) problems.push(`${path}: ${count} blocks marked data-reveal, expected at least ${min}`);
           problems.push(...(await firstScreenHidden(page)).map((d) => `${path}: hidden in the first screen at load: ${d}`));
+          await resetShift(page);
           // The reveal really runs: on a page with blocks below the first screen, some of them wait.
           if (min >= 6 && (await page.locator(".rv-wait").count()) === 0) problems.push(`${path}: no block waits for the scroll (the reveal script did not run)`);
           await scrollAndSettle(page);

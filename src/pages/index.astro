@@ -390,7 +390,8 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   .meters { list-style: none; padding: 0; margin: 0 0 var(--space-4); display: grid; gap: var(--space-3); max-width: 26rem; }
   .meters li { display: grid; grid-template-columns: 7.5rem 1fr; gap: var(--space-3); align-items: center; }
   .m-text { font-size: var(--step--1); color: var(--ink-soft); white-space: nowrap; }
-  .m-text b { display: inline-block; min-width: 3ch; text-align: right; color: var(--ink); font-size: var(--step-0); }
+  /* A fixed box for the counting number: "0" to "142" never changes its width, so nothing beside it moves. */
+  .m-text b { display: inline-block; width: 3.4ch; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-size: var(--step-0); }
   .m-bar { display: block; height: 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--rule); overflow: hidden; }
   .m-bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(var(--p)); transform-origin: left center; }
   /* The meters are their own reveal (they sit far below the top of their feature), so they fill on screen. */

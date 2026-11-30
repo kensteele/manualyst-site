@@ -282,8 +282,10 @@ foreground process stopped by its PID) and stops it at the end.
 **Motion** (`test/browser/motion.test.mjs`, helpers in `test/lib/motion.mjs`), in the same `npm run test:browser`:
 
 - on `/`, `/how-it-works`, `/compare/notebooklm`, `/blog` and the newest post at 390 and 1440 px: layout-shift
-  entries summed while the page loads and is scrolled in small steps are exactly 0 (the site measured 0 before the
-  motion was added), nothing in the first screen is hidden at load, blocks below it really wait, and after the
+  entries summed from the loaded page on, while it is scrolled in small steps and every reveal and count-up runs,
+  are exactly 0 (measured after every font face has loaded: a late font swaps in and reflows the text whatever moves, 0.125
+  on the home page at 390 px with the fonts held back 2.5 s, and that is the load's business, Lighthouse's CLS
+  budget), nothing in the first screen is hidden at load, blocks below it really wait, and after the
   scroll every `data-reveal` block is at full opacity with no transform and every count-up shows its number;
 - with reduced motion, and with JavaScript off, every block and count is final at load, without scrolling;
 - the Docling pipeline has its stages, stacked in order at 320 and 390 px and in one row at 1440 px;

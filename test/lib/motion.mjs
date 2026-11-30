@@ -4,7 +4,10 @@
 // and report what breaks each rule; test/browser/motion.test.mjs uses them on the real pages and on mutated
 // copies that must fail.
 
-/** Init script: sums every layout shift not caused by input (CLS's raw material), with what moved. */
+/**
+ * Init script: sums every layout shift not caused by input (CLS's raw material), with what moved (a text node is
+ * named by its parent). `resetShift` starts the sum again once the page and its fonts have loaded.
+ */
 export const CLS_INIT = () => {
   window.__shift = { total: 0, entries: [] };
   try {
@@ -12,12 +15,27 @@ export const CLS_INIT = () => {
       for (const e of list.getEntries()) {
         if (e.hadRecentInput) continue;
         window.__shift.total += e.value;
-        const what = (e.sources || []).map((s) => (s.node && s.node.nodeType === 1 ? `${s.node.tagName.toLowerCase()}.${[...s.node.classList].join(".")}` : "?"));
+        const name = (n) => `${n.tagName.toLowerCase()}${n.classList.length ? "." + [...n.classList].join(".") : ""}`;
+        const what = (e.sources || []).map((s) => (!s.node ? "?" : s.node.nodeType === 1 ? name(s.node) : s.node.parentElement ? `text in ${name(s.node.parentElement)} "${(s.node.textContent || "").trim().slice(0, 20)}"` : "text"));
         window.__shift.entries.push(`${e.value.toFixed(4)} at ${Math.round(e.startTime)} ms: ${what.join(", ")}`);
       }
     }).observe({ type: "layout-shift", buffered: true });
   } catch {}
 };
+
+/**
+ * Starts the layout-shift sum again once the page has loaded and every font face it declares has arrived. A font
+ * that arrives late swaps in and reflows the text (font-display: swap): with the fonts held back 2.5 s the home page
+ * shifts 0.125 at 390 px with or without motion, and a slow CI runner showed small shifts that way. That is the
+ * load's business (Lighthouse's CLS budget, with the Latin files preloaded); this sum is about the motion.
+ */
+export const resetShift = (page) =>
+  page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    if (window.__shift) window.__shift = { total: 0, entries: [] };
+  });
 
 /** The layout shift summed so far: { total, entries }. */
 export const layoutShift = (page) => page.evaluate(() => window.__shift ?? { total: NaN, entries: ["no observer"] });
