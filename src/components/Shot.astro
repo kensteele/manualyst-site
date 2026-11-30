@@ -1,16 +1,17 @@
 ---
-// Shot.astro: a phone screenshot with its light and dark versions; the browser picks the one that
-// matches the visitor's theme. Width and height are set so nothing shifts while it loads.
-interface Props { name: string; alt: string; caption?: string; eager?: boolean; width?: number }
-const { name, alt, caption, eager = false, width = 320 } = Astro.props;
+// Shot.astro: a phone screenshot in its light and dark versions. The one that matches the page's theme
+// (the system setting, or the header toggle) is shown; both are lazy, so the hidden one never loads.
+// Width and height are set so nothing shifts while it loads.
+interface Props { name: string; alt: string; caption?: string; width?: number }
+const { name, alt, caption, width = 320 } = Astro.props;
 // Pixel heights of the 600-wide images in public/shots (both themes have the same size).
 const HEIGHTS: Record<string, number> = { answer: 1114, artifact: 1070, "check-sources": 970, figure: 1030, library: 816 };
 const height = Math.round((width * (HEIGHTS[name] ?? 1304)) / 600);
 ---
 <figure class="shot" style={`max-width:${width}px`}>
-  <picture>
-    <source srcset={`/shots/${name}-dark.webp`} media="(prefers-color-scheme: dark)" type="image/webp" />
-    <img src={`/shots/${name}-light.webp`} alt={alt} width={width} height={height} loading={eager ? "eager" : "lazy"} decoding="async" />
-  </picture>
+  <div class="frame">
+    <img class="th-light" src={`/shots/${name}-light.webp`} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    <img class="th-dark" src={`/shots/${name}-dark.webp`} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+  </div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>

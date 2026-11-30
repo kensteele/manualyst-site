@@ -1,0 +1,47 @@
+---
+// privacy.astro: what this website and the app do with data. Plain statements of fact, checked against
+// the site's own code and the app's README; marked as a draft until the owner has it reviewed.
+import Base from "../layouts/Base.astro";
+import { DOWNLOADS_ON } from "../config";
+---
+<Base title="Privacy" description="What manualyst.com and the Manualyst app do with your data.">
+  <div class="wrap page">
+    <p class="tag">Draft, not legal text</p>
+    <h1>Privacy</h1>
+    <p class="lede">Short version: this website keeps nothing about you, and the app keeps your library on your own computer.</p>
+
+    <section aria-labelledby="site-h">
+      <h2 id="site-h">This website</h2>
+      <ul>
+        <li>No cookies, no analytics, no advertising or tracking scripts, and no forms. The fonts, images and video are served from this site.</li>
+        <li>The theme toggle stores your choice, light or dark, in your browser on this device. It never leaves it.</li>
+        <li>The site is hosted on Vercel, which, like any web host, handles each request and its address to deliver the page.</li>
+        {DOWNLOADS_ON ? (
+          <li>The Mac download page asks GitHub's public API, from your browser, which release is the newest, and the download itself comes from GitHub.</li>
+        ) : (
+          <li>When downloads open, the Mac download page will ask GitHub's public API, from your browser, which release is the newest, and the download will come from GitHub.</li>
+        )}
+      </ul>
+    </section>
+
+    <section aria-labelledby="app-h">
+      <h2 id="app-h">The Manualyst app</h2>
+      <ul>
+        <li>There is no Manualyst account and no Manualyst server. The app runs on your computer.</li>
+        <li>Your documents, their pages and figures, the search index, your chats, the pages the assistant writes and your projects' profiles and maintenance logs are stored in one folder on your computer.</li>
+        <li>Answers come from Claude through Claude Code, signed in with your own account. Your question and the pages and figures the assistant reads are sent to Claude for that answer, under Anthropic's terms for your account.</li>
+        <li>Web lookup only happens for a message where you tick it, and can be switched off entirely.</li>
+        <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
+        <li>If you share the web UI through a tunnel link, whoever has the link and its key can use the app on your computer. A guest link can read and ask but not change anything.</li>
+      </ul>
+      <p><a href="/how-it-works#leaves-h">What stays and what leaves, in more detail</a></p>
+    </section>
+  </div>
+</Base>
+<style>
+  .page { padding-block: var(--space-7); max-width: 46rem; }
+  .tag { display: inline-block; font-weight: 700; font-size: var(--step--1); color: var(--ink-soft); border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0.2em 0.8em; margin-bottom: var(--space-3); }
+  section { margin-top: var(--space-6); }
+  h2 { font-size: var(--step-2); }
+  li { margin-bottom: var(--space-3); }
+</style>

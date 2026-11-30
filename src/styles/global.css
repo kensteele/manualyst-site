@@ -71,8 +71,9 @@
   color-scheme: light dark;
 }
 
+/* Dark: the system setting unless the visitor chose a theme with the header toggle (data-theme). */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: var(--slate-950);
     --surface: var(--slate-900);
     --surface-2: var(--slate-850);
@@ -90,6 +91,51 @@
     --focus: #7cb8ff;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: var(--slate-950);
+  --surface: var(--slate-900);
+  --surface-2: var(--slate-850);
+  --ink: #e7edef;
+  --ink-soft: var(--slate-300);
+  --rule: var(--slate-700);
+  --rule-strong: #40555f;
+  --accent: var(--teal-300);
+  --accent-hover: #93dcc8;
+  --accent-ink: #082019;
+  --accent-soft: #183831;
+  --link: var(--teal-300);
+  --highlight: rgb(245 214 90 / 0.3);
+  --highlight-ink: #fff6cc;
+  --focus: #7cb8ff;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Theme-specific images: only the visible one loads (both are loading="lazy"). */
+.th-dark {
+  display: none !important;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .th-dark {
+    display: block !important;
+  }
+  :root:not([data-theme="light"]) .th-light {
+    display: none !important;
+  }
+}
+:root[data-theme="dark"] .th-dark {
+  display: block !important;
+}
+:root[data-theme="dark"] .th-light {
+  display: none !important;
 }
 
 *,
@@ -333,7 +379,7 @@ mark {
 .shot {
   margin: 0;
 }
-.shot picture,
+.shot .frame,
 .shot video {
   display: block;
   border-radius: var(--radius-l);

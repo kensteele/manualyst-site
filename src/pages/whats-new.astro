@@ -1,0 +1,62 @@
+---
+// whats-new.astro: notable changes to the app, from its README's Status table (dates as recorded there).
+// There is no public release yet, so this is a development log, not release notes.
+import Base from "../layouts/Base.astro";
+
+const entries = [
+  {
+    date: "2026-11-29",
+    items: [
+      { title: "Manuals in other languages, searchable in English", text: "After a document is imported, its figures are described and, when it is not in English, its pages are translated. A 12-page Ukrainian laptop manual: 3 figures and 12 pages for $0.47 in 37 seconds, by itself. A larger document shows the estimate and waits for your go." },
+      { title: "A guard for web lookups", text: "Every fetch with web lookup goes through a small proxy on your computer that refuses any name pointing at your own network, including public names that resolve to a private address." },
+      { title: "Model, effort and advisor for one message", text: "A chip in the composer picks the model, the effort level and an advisor for the next message. With nothing picked, nothing changes." },
+      { title: "Cheaper background work", text: "Descriptions, translations and drafted profiles run at medium effort with no advisor. Translating the same five pages went from $0.12 to $0.07." },
+      { title: "Check sources reads quotes", text: "Each quoted passage with a page reference is looked for word for word on that page, and a second check of the same page is instant." },
+    ],
+  },
+  {
+    date: "2026-11-28",
+    items: [
+      { title: "A tunnel that comes back", text: "If a quick tunnel dies, it is replaced with the same keys and a new address, and it closes after 12 hours unless you keep it open." },
+      { title: "Better titles and languages", text: "A PDF's title comes from its first page when its metadata is a placeholder or a file name, and each document's language is detected at import." },
+    ],
+  },
+  {
+    date: "2026-11-27",
+    items: [
+      { title: "Guest links", text: "The tunnel prints a second link for someone who should read and ask but not change anything." },
+      { title: "Read offline on a phone", text: "Install the web UI as an app; chats, pages and figures you have opened stay readable without a connection." },
+      { title: "From a paper to an animated explainer", text: "The assistant checks the pages it writes in a headless browser and fixes what breaks, with the documents' own figures inlined." },
+      { title: "Publish to claude.ai", text: "Off by default, owner only and confirmed each time: send one page to your claude.ai account as a private artifact. A page that holds a serial number or cites a document marked not for publishing is refused." },
+    ],
+  },
+];
+---
+<Base title="What's new" description="Recent changes to Manualyst, from its development log.">
+  <div class="wrap page">
+    <h1>What's new</h1>
+    <p class="lede">Manualyst has no public release yet. These are recent changes to the app as it is being built, with the dates they were recorded.</p>
+    <ol class="log">
+      {entries.map((e) => (
+        <li>
+          <h2><time datetime={e.date}>{new Date(e.date + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}</time></h2>
+          <ul>
+            {e.items.map((it) => (
+              <li><h3>{it.title}</h3><p>{it.text}</p></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .page { padding-block: var(--space-7); max-width: 48rem; }
+  .log { list-style: none; padding: 0; margin: var(--space-6) 0 0; }
+  .log > li { border-top: 1px solid var(--rule); padding-top: var(--space-5); margin-bottom: var(--space-6); display: grid; gap: var(--space-3); }
+  .log h2 { font-family: var(--font-sans); font-size: var(--step-0); font-weight: 700; color: var(--accent); margin: 0; }
+  .log ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .log h3 { margin-bottom: var(--space-1); }
+  .log p { margin: 0; color: var(--ink-soft); max-width: var(--measure); }
+  @media (min-width: 52em) { .log > li { grid-template-columns: 11rem 1fr; gap: var(--space-6); } }
+</style>
