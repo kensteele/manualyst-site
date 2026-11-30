@@ -196,21 +196,21 @@ before production (list below).
 
 ## Lighthouse
 
-Local production build (`npm run preview`), Lighthouse 12, headless Chrome, 2026-11-29.
-Performance / Accessibility / Best practices / SEO:
+Local production build with drafts shown (`SITE_DRAFTS=1 npm run build`, served by `astro preview`), Lighthouse
+12.8, headless Chrome, 2026-11-30, after the redesign. Performance / Accessibility / Best practices / SEO:
 
 | Page | Mobile | Desktop |
 | --- | --- | --- |
-| `/` | 100 / 100 / 100 / 100 (LCP 1.9 s) | 100 / 100 / 100 / 100 (LCP 0.5 s) |
-| `/how-it-works` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/showcase` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/download/mac` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/docs/install-mac` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/whats-new` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
-| `/privacy` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/` | 99 / 100 / 100 / 100 (LCP 2.1 s) | 100 / 100 / 100 / 100 (LCP 0.5 s) |
+| `/how-it-works` | 100 / 100 / 100 / 100 (LCP 1.9 s) | 100 / 100 / 100 / 100 (LCP 0.4 s) |
+| `/showcase` | 99 / 100 / 100 / 100 (LCP 2.2 s) | 100 / 100 / 100 / 100 (LCP 0.4 s) |
+| `/compare/notebooklm` | 100 / 100 / 100 / 100 (LCP 1.5 s) | 100 / 100 / 100 / 100 (LCP 0.3 s) |
+| `/blog/check-sources` (as a draft) | 100 / 100 / 100 / 69 | 100 / 100 / 100 / 69 |
 
-CLS is 0 on every page. Mobile is Lighthouse's simulated slow 4G and mid-range phone. The remaining suggestions are the screenshots' size: they are 600 px wide for sharp phones and shown
-at 280 to 320 CSS px.
+CLS is 0 on every page. A draft post's SEO score is 69 only because drafts carry `noindex`; see the
+approved-post figure below. Clips start only after the page's load event and an idle moment, and their posters
+get their source then too, so neither competes with the first paint; with posters loading eagerly the
+showcase was 95 on mobile.
 
 ## Held to the reference site
 
@@ -227,8 +227,9 @@ is marked with `aria-current`, Escape closes the phone menu, and the menu icon a
 Nothing here may go to production before the owner approves it. Items 1 to 8 are new in the 2026-11-30
 redesign; 9 onward were on the list before.
 
-1. **Phone clips** (`public/media/clips/<name>-<light|dark>.mp4`, `.webm`, `-poster.webp`; 402 x 874 CSS px
-   at 2x): recorded from the real web UI on an emulated phone, from a copy of the library cut down with the
+1. **Phone clips** (`public/media/clips/<name>-<light|dark>.mp4`, `.webm`, `-poster.webp`; 804 x 1748, from
+   3x captures of an exact 402 x 874 viewport, 11 to 15 s, 0.6 to 1.2 MB each): recorded from the real web UI on
+   an emulated phone, from a copy of the library cut down with the
    app's own CLI to the laptop project (Thunderobot, its 12-page Ukrainian manual) and the paper project (arXiv
    2611.15118), the app on its own port with the web off and automatic describe, translate and derive off. No
    chat message was sent; they show answers and pages saved earlier. "Show advanced options" was off, so no
@@ -237,7 +238,13 @@ redesign; 9 onward were on the list before.
    through the translation, "headset jack" through a figure description, the figure enlarged), `check-sources`
    (the laptop guide's report and its quotes), `artifact` (the laptop's Thunderbolt guide in the sandboxed
    viewer), `start` (start screen and the Library row). The laptop's brand and model appear (project name,
-   photo, drawing).
+   photo, drawing). For the recordings, the data copy (only) was tidied: the two Thunderobot artifacts were
+   renamed from `tb5-final-test.html` and `thunderobot-zero18-tb5.html` to `thunderbolt-5-check.html` and
+   `zero-18-ports-guide.html` (also where the saved answers name them), the chat titled with the shop listing
+   became "Does my laptop have a real Thunderbolt 5 port?", the manual's alias "ISO 15930" became "Zero 18 user
+   manual" and the project subtitle "18-inch gaming laptop". Visible as recorded: the suggested questions in
+   Ukrainian, the composer's wrapped placeholder, and Check sources reporting "3 hours" not found (the manual's
+   text has a Cyrillic "З" for the 3).
 2. **Phone stills** (`public/media/stills/*.webp`, 804 x 1748): the same sources, both themes; used in posts.
 3. **Mac stills** (`public/media/stills/desk-*.webp`, 1600 x 1000): the web UI at 1280 x 800 in a drawn Mac
    window: the laptop answer with the ports drawing (the home hero), the translated page, the paper answer.
