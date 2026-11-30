@@ -1,0 +1,32 @@
+---
+// showcase/[slug]/full.astro: a paper explainer on its own, filling the window under the header, in the same
+// sandboxed frame as on its showcase page (sandbox="allow-scripts" only, never allow-same-origin). The file is
+// never linked directly: opened at the top level it would run with this site's origin. noindex: the paper's
+// showcase page is the one to find.
+import Base from "../../../layouts/Base.astro";
+import { breadcrumbs } from "../../../lib/seo";
+import { papers, type Paper } from "../../../content/papers/papers";
+
+export function getStaticPaths() {
+  return papers.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Paper };
+---
+<Base
+  title={`${p.shortTitle}: the explainer, full screen`}
+  description={`The interactive explainer of "${p.title}" on its own, as Manualyst wrote it, in a sandboxed frame.`}
+  noindex
+  ogImage="/og/showcase.png"
+  schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }, { name: "Full screen", path: `/showcase/${p.slug}/full` }])]}
+>
+  <div class="full-bar wrap">
+    <a href={`/showcase/${p.slug}`}>{p.shortTitle}: about this explainer</a>
+  </div>
+  <iframe class="full-frame" src={`/showcase/${p.slug}/explainer.htm`} sandbox="allow-scripts" title={`Interactive explainer: ${p.title}`} referrerpolicy="no-referrer"></iframe>
+</Base>
+
+<style>
+  .full-bar { padding-block: var(--space-2); font-size: var(--step--1); }
+  .full-bar a::before { content: "\2190\00a0"; }
+  .full-frame { display: block; width: 100%; height: calc(100dvh - 8rem); min-height: 480px; border: 0; border-top: 1px solid var(--rule); background: var(--bg); }
+</style>

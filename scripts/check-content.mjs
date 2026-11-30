@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const root = "dist";
-const TEXT = new Set([".html", ".xml", ".txt", ".json", ".js", ".css", ".svg", ".webmanifest"]);
+const TEXT = new Set([".html", ".htm", ".xml", ".txt", ".json", ".js", ".css", ".svg", ".webmanifest"]);
 const rules = [
   [/\bford\b/i, "Ford"],
   [/bronco/i, "Bronco"],

@@ -1,0 +1,107 @@
+---
+// Motif.astro: the small animated drawing on each paper's gallery card and page head, drawn here by hand in
+// SVG and CSS (no image to load): a three-link swimmer, oscillators settling on a circle, a waggle dance on
+// a comb, and a random walk jumping sphere to sphere. They are pictures of each paper's idea, not its data,
+// and they stand still with reduced motion.
+interface Props {
+  motif: "swimmer" | "oscillators" | "bee" | "walks";
+  label: string;
+}
+const { motif, label } = Astro.props;
+const osc = Array.from({ length: 9 }, (_, i) => ({ i, a0: i * 40, a1: [30, 30, 30, 150, 150, 150, 270, 270, 270][i] + ((i % 3) - 1) * 6 }));
+const hex = (cx: number, cy: number, r: number) =>
+  Array.from({ length: 6 }, (_, k) => `${(cx + r * Math.cos((Math.PI / 3) * k + Math.PI / 6)).toFixed(1)},${(cy + r * Math.sin((Math.PI / 3) * k + Math.PI / 6)).toFixed(1)}`).join(" ");
+const comb: [number, number][] = [];
+for (let row = 0; row < 5; row++) for (let col = 0; col < 7; col++) comb.push([22 + col * 26 + (row % 2) * 13, 22 + row * 22.5]);
+---
+<svg class={`motif motif-${motif}`} viewBox="0 0 200 120" role="img" aria-label={label}>
+  {motif === "swimmer" && (
+    <g>
+      <path class="m-trail" d="M8 92 Q 60 84 100 92 T 192 92" fill="none" />
+      <g class="m-drift">
+        <g transform="translate(70 60)">
+          <g class="m-link m-left"><line x1="0" y1="0" x2="-34" y2="0" /></g>
+          <line class="m-body" x1="0" y1="0" x2="34" y2="0" />
+          <circle class="m-sphere" cx="17" cy="0" r="9" />
+          <g transform="translate(34 0)"><g class="m-link m-right"><line x1="0" y1="0" x2="34" y2="0" /></g></g>
+          <circle class="m-joint" cx="0" cy="0" r="3.2" />
+          <circle class="m-joint" cx="34" cy="0" r="3.2" />
+        </g>
+      </g>
+    </g>
+  )}
+  {motif === "oscillators" && (
+    <g transform="translate(100 60)">
+      <circle class="m-ring" r="44" />
+      {[30, 150, 270].map((a) => <g transform={`rotate(${a - 90})`}><circle class="m-anchor" cx="0" cy="-44" r="6.5" /></g>)}
+      {osc.map((o) => (
+        <g class="m-osc" style={`--a0:${o.a0 - 90}deg;--a1:${o.a1 - 90}deg;--d:${(o.i % 3) * 0.25}s`}><circle class="m-dot" cx="0" cy="-44" r="4" /></g>
+      ))}
+    </g>
+  )}
+  {motif === "bee" && (
+    <g>
+      <g class="m-comb">{comb.map(([x, y]) => <polygon points={hex(x, y, 12.5)} />)}</g>
+      <path class="m-dance" d="M100 60 L132 44 C 150 34 150 78 132 74 L100 60 L68 46 C 50 36 50 82 68 76 Z" fill="none" />
+      <g class="m-bee-wrap"><ellipse class="m-bee" cx="0" cy="0" rx="6" ry="3.6" /></g>
+      <line class="m-sun" x1="100" y1="60" x2="100" y2="12" />
+    </g>
+  )}
+  {motif === "walks" && (
+    <g>
+      <path class="m-domain" d="M16 70 C 14 28 56 10 92 22 C 124 32 150 10 178 30 C 198 46 190 92 156 104 C 120 116 96 92 64 106 C 34 118 18 100 16 70 Z" />
+      <circle class="m-s s1" cx="82" cy="64" r="34" />
+      <circle class="m-s s2" cx="108" cy="46" r="22" />
+      <circle class="m-s s3" cx="128" cy="34" r="12" />
+      <circle class="m-s s4" cx="138" cy="27" r="5.5" />
+      <path class="m-path" d="M82 64 L108 46 L128 34 L138 27 L141 24" fill="none" />
+      <circle class="m-walker" cx="0" cy="0" r="3.6" />
+    </g>
+  )}
+</svg>
+
+<style>
+  .motif { display: block; width: 100%; height: auto; color: var(--ink); overflow: visible; }
+  .motif line, .motif path, .motif circle, .motif polygon, .motif ellipse { vector-effect: non-scaling-stroke; }
+  /* swimmer */
+  .m-trail { stroke: var(--rule-strong); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .m-link line, .m-body { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+  .m-sphere { fill: var(--accent); opacity: 0.85; }
+  .m-joint { fill: var(--bg); stroke: var(--accent); stroke-width: 2; }
+  .m-link { transform-box: view-box; transform-origin: 0 0; }
+  .m-left { animation: m-left 2.4s ease-in-out infinite; }
+  .m-right { animation: m-right 2.4s ease-in-out infinite; }
+  .m-drift { animation: m-drift 9.6s linear infinite; }
+  @keyframes m-left { 0%, 100% { transform: rotate(-38deg); } 50% { transform: rotate(38deg); } }
+  @keyframes m-right { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(38deg); } 75% { transform: rotate(-38deg); } }
+  @keyframes m-drift { from { transform: translateX(-22px); } to { transform: translateX(26px); } }
+  /* oscillators */
+  .m-ring { fill: none; stroke: var(--rule-strong); stroke-width: 1.5; }
+  .m-anchor { fill: none; stroke: var(--accent); stroke-width: 2; }
+  .m-dot { fill: var(--ink); }
+  .m-osc { transform: rotate(var(--a1)); animation: m-settle 6s cubic-bezier(0.3, 0.7, 0.2, 1) infinite; animation-delay: var(--d); }
+  @keyframes m-settle { 0% { transform: rotate(var(--a0)); } 55%, 85% { transform: rotate(var(--a1)); } 100% { transform: rotate(var(--a0)); } }
+  /* bee */
+  .m-comb polygon { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--rule-strong); stroke-width: 1; }
+  .m-comb { transform-box: view-box; transform-origin: 100px 60px; animation: m-tilt 8s ease-in-out infinite; }
+  @keyframes m-tilt { 0%, 100% { transform: perspective(300px) rotateX(0deg); } 50% { transform: perspective(300px) rotateX(32deg); } }
+  .m-dance { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 4; }
+  .m-sun { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 2 4; }
+  .m-bee { fill: var(--ink); }
+  .m-bee-wrap { offset-path: path("M100 60 L132 44 C 150 34 150 78 132 74 L100 60 L68 46 C 50 36 50 82 68 76 Z"); offset-rotate: auto; animation: m-dance 4s linear infinite; }
+  @keyframes m-dance { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  /* walks */
+  .m-domain { fill: color-mix(in srgb, var(--accent) 7%, transparent); stroke: var(--ink); stroke-width: 1.6; }
+  .m-s { fill: none; stroke: var(--accent); stroke-width: 1.4; opacity: 0; transform-box: fill-box; transform-origin: center; animation: m-grow 5s ease-out infinite; }
+  .s2 { animation-delay: 0.7s; }
+  .s3 { animation-delay: 1.4s; }
+  .s4 { animation-delay: 2.1s; }
+  @keyframes m-grow { 0% { opacity: 0; transform: scale(0.2); } 10%, 70% { opacity: 0.9; transform: scale(1); } 90%, 100% { opacity: 0; transform: scale(1); } }
+  .m-path { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 2 3; }
+  .m-walker { fill: var(--ink); offset-path: path("M82 64 L108 46 L128 34 L138 27 L141 24"); animation: m-walk 5s steps(1, end) infinite; }
+  @keyframes m-walk { 0% { offset-distance: 0%; } 14% { offset-distance: 43%; } 28% { offset-distance: 77%; } 42% { offset-distance: 94%; } 56%, 100% { offset-distance: 100%; } }
+  @media (prefers-reduced-motion: reduce) {
+    .motif * { animation: none !important; }
+    .m-s { opacity: 0.9; }
+  }
+</style>

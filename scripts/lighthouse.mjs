@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { buildSite, ROOT } from "../test/lib/build.mjs";
 import { startPreview } from "../test/lib/browser.mjs";
 
-export const PAGES = ["/", "/compare/notebooklm", "/how-it-works", "/blog/docling-mlx-whisper"];
+export const PAGES = ["/", "/compare/notebooklm", "/how-it-works", "/blog/docling-mlx-whisper", "/showcase", ...["purcell-swimmer", "oscillator-attention", "bee-code", "heat-walks"].map((s) => `/showcase/${s}`)];
 export const RUNS = 3;
 // Change these only on purpose (README, Testing): a lower budget needs the owner's OK.
 export const BUDGETS = {

@@ -1,0 +1,214 @@
+---
+// PaperPage.astro: the page of one paper explainer, rendered by src/pages/showcase/<slug>.astro (a wrapper per
+// paper, so the sitemap lists it by its file) from src/content/papers/<slug>.json (read by papers.ts). It
+// shows the paper and its CC BY 4.0 attribution, what made the explainer (model, effort, time and the measured
+// cost of every run), the explainer itself, a phone clip of it in the real app, and its Check sources summary.
+// The explainer is the file Manualyst wrote (public/showcase/<slug>/explainer.htm), run only after a tap and
+// only in an iframe with sandbox="allow-scripts" and nothing more: its scripts get an origin of their own, so
+// they never reach this site's storage or pages. Its poster stands in until then, so the page itself stays
+// light (the explainers are 0.3 to 1.5 MB of script and inlined figures).
+import Base from "../../layouts/Base.astro";
+import { breadcrumbs } from "../../lib/seo";
+import { mediaUrl } from "../../lib/media";
+import Motif from "./Motif.astro";
+import { papers, totalSeconds, totalUsd, usd, minutes, build } from "./papers";
+
+interface Props {
+  slug: string;
+}
+const p = papers.find((x) => x.slug === Astro.props.slug);
+if (!p) throw new Error(`no paper ${Astro.props.slug} (its data, explainer, posters and clips must all be there)`);
+const b = build(p);
+const abs = `https://arxiv.org/abs/${p.arxiv}${p.version}`;
+const frame = `/showcase/${p.slug}/explainer.htm`;
+const clipBase = (t: string) => `/media/papers/${p.slug}-${t}`;
+const W = 280, H = Math.round((W * 874) / 402);
+const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and ${p.authors.at(-1)}` : p.authors.join(" and ");
+---
+<Base
+  title={`${p.shortTitle}: a paper explainer`}
+  description={`An interactive explainer of "${p.title}" (arXiv ${p.arxiv}), written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`}
+  ogImage="/og/showcase.png"
+  ogAlt="Manualyst showcase"
+  schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }])]}
+>
+  <div class="wrap page">
+    <header class="paper-head">
+      <div class="paper-intro">
+        <a class="back" href="/showcase">Showcase</a>
+        <span class="eyebrow">Paper explainer · {p.field}</span>
+        <h1>{p.title}</h1>
+        <p class="by">{authors}. <a href={abs}>arXiv:{p.arxiv}{p.version}</a>, {p.submitted}.</p>
+        <p class="lede">{p.summary}</p>
+      </div>
+      <div class="paper-motif" aria-hidden="true"><Motif motif={p.motif} label="" /></div>
+    </header>
+
+    <section class="made" aria-labelledby="made-h">
+      <h2 id="made-h" class="visually-hidden">How it was made</h2>
+      <dl class="facts">
+        <div><dt>Made with</dt><dd>Manualyst</dd></div>
+        <div><dt>Model</dt><dd>{p.model}{p.effort ? `, ${p.effort} effort` : ""}</dd></div>
+        <div><dt>Build</dt><dd class="num">{minutes(b.seconds ?? 0)}, {usd(b.usd ?? 0)}</dd></div>
+        <div><dt>All runs</dt><dd class="num">{minutes(totalSeconds(p))}, {usd(totalUsd(p))}</dd></div>
+      </dl>
+    </section>
+
+    <section class="explainer" aria-labelledby="ex-h">
+      <div class="ex-bar">
+        <h2 id="ex-h">The explainer</h2>
+        <a class="btn btn-quiet" href={`/showcase/${p.slug}/full`}>Full screen</a>
+      </div>
+      <div class="ex-box" data-explainer>
+        <button type="button" class="ex-start" data-ex-start aria-label={`Run the explainer of ${p.shortTitle} here`}>
+          {["light", "dark"].map((t) => (
+            <picture class={`th-${t}`}>
+              <source media="(min-width: 48em)" srcset={mediaUrl(`/showcase/${p.slug}/poster-wide-${t}.webp`)} width="1100" height="900" />
+              <img src={mediaUrl(`/showcase/${p.slug}/poster-${t}.webp`)} alt="" width="780" height="1600" loading="lazy" decoding="async" />
+            </picture>
+          ))}
+          <span class="btn btn-primary btn-lg">Run the explainer</span>
+        </button>
+        <iframe data-src={frame} sandbox="allow-scripts" title={`Interactive explainer: ${p.title}`} referrerpolicy="no-referrer" hidden></iframe>
+      </div>
+      <p class="small note">
+        The page exactly as Manualyst wrote it ({Math.round(p.explainer.bytes / 1024)} KB, figures inlined), run in a sandboxed frame: its
+        scripts cannot reach this site. Page references open the paper's page inside the app; here they are plain text.
+        Figures and quotations from the paper: {p.attribution}
+      </p>
+    </section>
+
+    <div class="two">
+      <section aria-labelledby="clip-h">
+        <h2 id="clip-h">In the app</h2>
+        <p>{p.clip}</p>
+        <figure class="clip" style={`max-width:${W + 18}px`} data-clip>
+          <div class="device-phone">
+            <div class="screen">
+              {["light", "dark"].map((t) => (
+                <video class={`th-${t}`} muted loop playsinline preload="none" disablepictureinpicture width={W} height={H} aria-label={`The ${p.shortTitle} explainer running in Manualyst on a phone`}>
+                  <source src={mediaUrl(`${clipBase(t)}.webm`)} type="video/webm" />
+                  <source src={mediaUrl(`${clipBase(t)}.mp4`)} type="video/mp4" />
+                </video>
+              ))}
+              {["light", "dark"].map((t) => (
+                <img class={`poster th-${t}`} data-src={mediaUrl(`${clipBase(t)}-poster.webp`)} alt="" width={W} height={H} loading="lazy" decoding="async" />
+              ))}
+            </div>
+          </div>
+          <div class="clip-bar">
+            <span></span>
+            <button type="button" class="clip-btn" data-clip-btn aria-label="Play video" data-state="paused">
+              <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+              <svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
+            </button>
+          </div>
+        </figure>
+      </section>
+
+      <section aria-labelledby="cs-h">
+        <h2 id="cs-h">Check sources</h2>
+        <p>{p.check.note}</p>
+        <div class="table-wrap">
+          <table class="table">
+            <caption>Values next to a page reference, looked up on that page of the paper</caption>
+            <tbody>{p.check.values.map(([k, v]) => <tr><th scope="row">{k}</th><td class="num">{v}</td></tr>)}</tbody>
+          </table>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <caption>Quotations, compared word for word with the cited page</caption>
+            <tbody>{p.check.quotes.map(([k, v]) => <tr><th scope="row">{k}</th><td class="num">{v}</td></tr>)}</tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <section class="runs" aria-labelledby="runs-h">
+      <h2 id="runs-h">Every run, measured</h2>
+      <p>
+        Each step that ran Claude, in order, with its wall time and the cost Claude Code reported for it. The import itself (Docling) runs on the Mac and costs nothing.
+      </p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Step</th><th scope="col">Model</th><th scope="col">Time</th><th scope="col">Cost</th></tr></thead>
+          <tbody>
+            {p.runs.map((r) => (
+              <tr>
+                <th scope="row">{r.what}{r.note && <span class="small run-note">{r.note}</span>}</th>
+                <td>{r.model ?? ""}{r.effort ? `, ${r.effort}` : ""}</td>
+                <td class="num">{r.seconds !== undefined ? minutes(r.seconds) : ""}{r.turns ? `, ${r.turns} turns` : ""}</td>
+                <td class="num">{r.usd !== undefined ? usd(r.usd) : ""}</td>
+              </tr>
+            ))}
+            <tr class="total"><th scope="row">In all</th><td></td><td class="num">{minutes(totalSeconds(p))}</td><td class="num">{usd(totalUsd(p))}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      {p.aside && <p class="small">{p.aside}</p>}
+      {p.excluded && <p class="small">{p.excluded}</p>}
+      <p class="small">License: the paper is published on arXiv under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {p.attribution}</p>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import "../../scripts/clips.ts";
+  // The explainer runs only after a tap: the poster button gives way to the sandboxed frame.
+  for (const box of document.querySelectorAll<HTMLElement>("[data-explainer]")) {
+    const start = box.querySelector<HTMLButtonElement>("[data-ex-start]")!;
+    const frame = box.querySelector<HTMLIFrameElement>("iframe")!;
+    start.addEventListener("click", () => {
+      frame.src = frame.dataset.src!;
+      frame.hidden = false;
+      start.hidden = true;
+      box.dataset.running = "1";
+      frame.focus();
+    });
+  }
+</script>
+
+<style>
+  .page { padding-block: var(--space-6) var(--space-8); }
+  .paper-head { display: grid; gap: var(--space-5); align-items: center; }
+  .paper-intro { min-width: 0; }
+  .back { display: inline-block; margin-bottom: var(--space-3); font-size: var(--step--1); }
+  .back::before { content: "\2190\00a0"; }
+  .paper-head h1 { font-size: var(--step-4); line-height: 1.15; overflow-wrap: anywhere; }
+  .by { color: var(--ink-soft); }
+  .lede { max-width: var(--measure); }
+  .paper-motif { max-width: 340px; width: 100%; justify-self: center; }
+  @media (min-width: 56em) { .paper-head { grid-template-columns: 1fr 300px; } }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: var(--space-3); margin: var(--space-5) 0 0; padding: 0; }
+  .facts div { border: 1px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); background: var(--surface); }
+  .facts dt { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
+  .facts dd { margin: 0.2rem 0 0; font-weight: 600; }
+  .explainer { margin-top: var(--space-7); }
+  .ex-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
+  .ex-bar h2 { margin: 0; }
+  .ex-box { position: relative; border: 1px solid var(--rule-strong); border-radius: var(--radius-l); overflow: hidden; background: var(--surface-2); height: min(88vh, 960px); min-height: 520px; box-shadow: var(--shadow); }
+  /* On a phone the explainer gets the whole screen width: the page's 1rem gutters would leave it under 300 px. */
+  @media (max-width: 47.99em) { .ex-box { margin-inline: -1rem; border-radius: 0; border-inline: 0; } }
+  .ex-start { all: unset; box-sizing: border-box; position: absolute; inset: 0; display: grid; place-items: center; cursor: pointer; }
+  .ex-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+  .ex-start::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 40%, color-mix(in srgb, var(--bg) 80%, transparent)); }
+  .ex-start .btn { position: relative; z-index: 1; box-shadow: var(--shadow-lg); }
+  .ex-start[hidden] { display: none; }
+  .ex-start:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .ex-box iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  .ex-box iframe[hidden] { display: none; }
+  .note { color: var(--ink-soft); max-width: var(--measure); margin-top: var(--space-3); }
+  .two { display: grid; gap: var(--space-7); margin-top: var(--space-8); }
+  .two > section { min-width: 0; }
+  @media (min-width: 60em) { .two { grid-template-columns: 320px 1fr; } }
+  .clip { margin: var(--space-4) 0 0; width: 100%; }
+  .clip .screen video { background: var(--surface-2); }
+  .clip .screen > .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--dur-slow) var(--ease); pointer-events: none; }
+  .clip[data-started] .screen > .poster { opacity: 0; }
+  .table-wrap + .table-wrap { margin-top: var(--space-4); }
+  .table th[scope="row"] { font-weight: 500; }
+  .runs { margin-top: var(--space-8); border-top: 1px solid var(--rule); padding-top: var(--space-6); }
+  .runs .table td, .runs .table th { white-space: normal; }
+  .run-note { display: block; color: var(--ink-soft); font-weight: 400; }
+  .total th, .total td { font-weight: 700; }
+</style>

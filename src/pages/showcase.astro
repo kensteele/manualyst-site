@@ -9,6 +9,8 @@ import Screen from "../components/Screen.astro";
 import TermClip from "../components/TermClip.astro";
 import { breadcrumbs } from "../lib/seo";
 import { media } from "../lib/media";
+import Motif from "../content/papers/Motif.astro";
+import { papers, totalUsd, usd, minutes, build } from "../content/papers/papers";
 
 const clips = [
   { name: "cite", title: "A citation opens its page", text: "An answer about a research paper, with the paper's own figure. Tapping p. 8 opens the page the answer relies on; the PDF is one more tap away.", alt: "An answer about a research paper with the paper's figure; tapping p. 8 opens that page in the page viewer." },
@@ -36,16 +38,44 @@ const term = [
     <header class="head">
       <span class="eyebrow">Showcase</span>
       <h1>The real app, recorded</h1>
-      <p>
-        Every clip is Manualyst itself on an emulated phone, recorded on a copy of a real library with two projects: the 12-page
-        user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and
-        pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the
-        laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed,
-        and the clips are only trimmed.
+      <p class="lede">
+        Manualyst itself, recorded: research papers it turned into explainers you can drive, then the app on a phone, clip by clip.
       </p>
-      <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
     </header>
 
+
+    {papers.length > 0 && (
+      <section class="papers" aria-labelledby="papers-h">
+        <span class="eyebrow">Paper explainers</span>
+        <h2 id="papers-h">Research papers, made interactive</h2>
+        <p class="lead">
+          {papers.length === 1 ? "A recent arXiv paper" : `${papers.length} recent arXiv papers`} under CC BY 4.0, each imported into Manualyst and turned into an explainer you can drive, in one chat,
+          by the real app. Each page shows the model, the time and the measured cost of every run, and what Check sources found.
+        </p>
+        <ul class="paper-grid">
+          {papers.map((p) => (
+            <li class="paper-card">
+              <a href={`/showcase/${p.slug}`} aria-label={`${p.shortTitle}: ${p.teaser}`}>
+                <div class="paper-art" aria-hidden="true"><Motif motif={p.motif} label="" /></div>
+                <span class="paper-field">{p.field}</span>
+                <h3>{p.shortTitle}</h3>
+                <p>{p.teaser}</p>
+                <span class="paper-meta num">{p.model} · {minutes(build(p).seconds ?? 0)} · {usd(totalUsd(p))} in all</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <div class="clips-head">
+      <span class="eyebrow">Clips</span>
+      <h2>The app on a phone</h2>
+      <p>
+        Every clip is Manualyst itself on an emulated phone, recorded on a copy of a real library with two projects: the 12-page user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed, and the clips are only trimmed.
+      </p>
+      <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
+    </div>
     <div class="clips">
       {clips.map((c, i) => (
         <article class="clip-card">
@@ -102,6 +132,18 @@ const term = [
 
 <style>
   .page { padding-block: var(--space-7) var(--space-8); }
+  .papers { margin-bottom: var(--space-8); }
+  .clips-head { margin-bottom: var(--space-6); }
+  .clips-head p { max-width: var(--measure); }
+  .paper-grid { list-style: none; margin: var(--space-5) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .paper-card a { display: flex; flex-direction: column; gap: var(--space-2); height: 100%; padding: var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-l); background: var(--surface); color: var(--ink); text-decoration: none; box-shadow: var(--shadow-sm); transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
+  .paper-card a:hover { border-color: var(--accent); box-shadow: var(--shadow); text-decoration: none; }
+  @media (prefers-reduced-motion: no-preference) { .paper-card a:hover { transform: translateY(-2px); } }
+  .paper-art { border-radius: var(--radius-m); background: var(--band); padding: var(--space-3); margin-bottom: var(--space-2); }
+  .paper-field { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .paper-card h3 { font-size: var(--step-1); margin: 0; }
+  .paper-card p { color: var(--ink-soft); margin: 0; flex: 1; }
+  .paper-meta { font-size: var(--step--1); color: var(--ink-soft); }
   .clips { display: grid; gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
   .clip-card { display: grid; gap: var(--space-5); align-items: center; justify-items: center; }
   .clip-card > div { max-width: var(--measure); justify-self: start; }

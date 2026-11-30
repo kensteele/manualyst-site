@@ -1,0 +1,147 @@
+{
+  "slug": "purcell-swimmer",
+  "order": 1,
+  "field": "Robotics and fluid physics",
+  "title": "Optimal control of a swimming robot based on Purcell's microswimmer model",
+  "shortTitle": "A robot that swims in syrup",
+  "authors": [
+    "Noam Berkovich Lahav",
+    "Oren Wiezel",
+    "Yizhar Or"
+  ],
+  "arxiv": "2608.17455",
+  "version": "v2",
+  "submitted": "August 2026",
+  "attribution": "\"Optimal control of a swimming robot based on Purcell's microswimmer model\" by Noam Berkovich Lahav, Oren Wiezel and Yizhar Or, arXiv:2608.17455v2, licensed CC BY 4.0.",
+  "summary": "In thick fluid a swimmer cannot coast: only a stroke that traces a loop in the plane of its two joint angles moves it. Drive the three-link swimmer yourself, watch the loop and the body together, then follow the paper from its robot in silicone oil and the calibrated model to the optimal gaits it finds.",
+  "teaser": "Drive a three-link swimmer: only a loop in its joint angles moves it through thick fluid.",
+  "model": "Opus 5.5",
+  "modelId": "claude-opus-5-5",
+  "effort": "high",
+  "runs": [
+    {
+      "what": "Project drafted from the paper (name, kind, questions)",
+      "model": "Opus 5.5 (the default)",
+      "seconds": 9,
+      "usd": 0.07,
+      "effort": "medium"
+    },
+    {
+      "what": "Figures described (7 of 7)",
+      "model": "Opus 5.5",
+      "seconds": 19,
+      "usd": 0.16,
+      "effort": "medium"
+    },
+    {
+      "what": "Explainer build",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 1885,
+      "turns": 86,
+      "usd": 7.45
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 284,
+      "turns": 41,
+      "usd": 1.33
+    },
+    {
+      "what": "Fix turn 2",
+      "model": "Opus 5.5",
+      "effort": "high",
+      "seconds": 69,
+      "turns": 10,
+      "usd": 0.4
+    }
+  ],
+  "explainer": {
+    "bytes": 868248,
+    "sections": [
+      "1. Life in syrup",
+      "2. Three sticks and two hinges",
+      "3. Drive the swimmer: the loop is the engine",
+      "4. The robot and its experiment",
+      "5. Calibrating the model",
+      "6. Optimal control, from scratch",
+      "7. The farthest-swimming loops",
+      "8. The most efficient loops",
+      "9. How the efficiency problem was cracked",
+      "10. The appendices, made visible",
+      "11. Claims, evidence, limits",
+      "12. Does this page's simulation match the paper?",
+      "13. Glossary",
+      "14. Quick reference"
+    ],
+    "built": "2026-11-30"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "291"
+      ],
+      [
+        "Values with a unit, checked",
+        "62"
+      ],
+      [
+        "Found on the cited page",
+        "29"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "29"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "4"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "70"
+      ],
+      [
+        "Found word for word on the cited page",
+        "68"
+      ],
+      [
+        "Found, running over a page break",
+        "2"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "4"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page: every value printed next to a page reference is looked up on that page of the paper, and every quotation is compared word for word. On the first build it found 4 values not on their cited page, 1 value and 2 quotations on another page than the one cited, and 1 quotation whose wording differed; two fix turns in the same chat corrected all of them. \"In the cited page's figure description\" means the value is printed in a figure on that page, read from the description made at import. The four \"number found\" rows are a formula's factor (0.5 l), a slider's live readout (0.0 cm), this page's own 20% comparison (labelled as such) and a 100 Hz rate whose unit stands apart from the number."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. A reciprocal stroke (both joints out and back) leaves the swimmer where it started; a circle in the joint-angle plane moves it, and the opposite direction moves it back.",
+  "motif": "swimmer",
+  "aside": "For comparison, the same request was also sent to Fable 5.2 in a second chat of the same project: 27 min, 73 turns, $10.98, a page with 45 values and 32 quotations checked (2 values and 1 quotation not found) and, on a phone, a contents list that stayed open over the page. The Opus 5.5 page, cheaper and with fewer misses, is the one shown, and Opus 5.5 at high effort made the other three explainers. That comparison run is not in the table."
+}
