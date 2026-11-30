@@ -56,6 +56,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
   // tells the architecture, elsewhere WebGL's renderer may, and Safari hides both, so the default is
   // Apple silicon with Intel always one tap away. The download starts by itself only on a Mac, and not
   // with ?nostart (for testing, or for someone coming back to read the steps).
+  import { pickDmg } from "../../lib/pick-dmg.js";
   type Arch = "arm64" | "x64";
   type Asset = { name: string; browser_download_url: string; size: number };
   const root = document.getElementById("dl");
@@ -90,13 +91,8 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
       return { arch: "arm64", sure: false };
     };
 
-    const pick = (assets: Asset[], arch: Arch): Asset | undefined => {
-      const dmgs = assets.filter((a) => /\.dmg$/i.test(a.name));
-      const arm = dmgs.find((a) => /arm64|aarch64|apple[-_ ]?silicon/i.test(a.name));
-      const intel = dmgs.find((a) => /x64|x86[-_]?64|intel/i.test(a.name));
-      const universal = dmgs.find((a) => /universal/i.test(a.name)) ?? (dmgs.length === 1 ? dmgs[0] : undefined);
-      return (arch === "arm64" ? arm : intel) ?? universal;
-    };
+    // The matching lives in src/lib/pick-dmg.js, shared with scripts/check-release.mjs.
+    const pick = (assets: Asset[], arch: Arch): Asset | undefined => pickDmg(assets, arch);
 
     const mb = (n: number) => `${Math.round(n / 1048576)} MB`;
 
