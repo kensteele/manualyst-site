@@ -1,0 +1,14 @@
+---
+// Shot.astro: a phone screenshot with its light and dark versions; the browser picks the one that
+// matches the visitor's theme. Width and height are set so nothing shifts while it loads.
+interface Props { name: string; alt: string; caption?: string; eager?: boolean; width?: number }
+const { name, alt, caption, eager = false, width = 320 } = Astro.props;
+const height = Math.round((width * 2622) / 1206);
+---
+<figure class="shot" style={`max-width:${width}px`}>
+  <picture>
+    <source srcset={`/shots/${name}-dark.webp`} media="(prefers-color-scheme: dark)" type="image/webp" />
+    <img src={`/shots/${name}-light.webp`} alt={alt} width={width} height={height} loading={eager ? "eager" : "lazy"} decoding="async" />
+  </picture>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

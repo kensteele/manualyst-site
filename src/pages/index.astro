@@ -1,0 +1,310 @@
+---
+// index.astro: the landing page. Every claim here is checked against the app's README Status table.
+import Base from "../layouts/Base.astro";
+import CitedAnswer from "../components/CitedAnswer.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import Shot from "../components/Shot.astro";
+import Icon from "../components/Icon.astro";
+import { GITHUB_ON, github } from "../config";
+
+const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research papers", "Contracts and policies", "Reports and work papers"];
+---
+<Base>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1>Ask your manuals. Get the page.</h1>
+        <p class="lede">
+          Manualyst answers questions from the manuals and documents you import, and gives the page for every
+          answer so you can check it. The dishwasher, a drill, a laptop, the car, or a folder of research papers.
+        </p>
+        <div class="cta-row">
+          <DownloadButton size="lg" />
+          <a class="btn btn-quiet btn-lg" href="/how-it-works">How it works</a>
+        </div>
+        <p class="small cta-note">The Mac app is coming soon. Manualyst runs on your computer and answers with your own Claude subscription.</p>
+      </div>
+      <div class="hero-demo">
+        <CitedAnswer />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="steps-h">Three steps, and the third one matters</h2>
+        <p>An answer is only as good as the page behind it, so Manualyst always shows you that page.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <h3>Import</h3>
+          <p>Drop in a PDF, a Word file, a web page, Markdown or plain text, or paste a link. Manualyst keeps the page numbers printed in the manual, so its references match the paper copy.</p>
+        </li>
+        <li>
+          <h3>Ask</h3>
+          <p>In plain words, in the browser or the terminal. Attach a photo of a warning light or an error screen. The assistant searches the documents and reads the pages before it answers.</p>
+        </li>
+        <li>
+          <h3>Check the page</h3>
+          <p>Every answer cites its pages. Tap a reference and that page opens, so you can read it yourself.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section video-section" aria-labelledby="video-h">
+    <div class="wrap video-grid">
+      <div>
+        <h2 id="video-h">See it on a phone</h2>
+        <p class="measure">
+          A 46-second look at the web UI on a phone: a laptop manual printed in Ukrainian, with its drawing described
+          and its pages translated, then a research paper turned into an interactive explainer whose sources and
+          quotes are checked against the paper.
+        </p>
+        <p class="small measure">Recorded on a copy of a real library. No sound.</p>
+      </div>
+      <figure class="shot video-shot">
+        <video controls muted playsinline preload="none" poster="/media/poster.jpg" width="300" height="652" aria-label="Demo of Manualyst on a phone">
+          <source src="/media/demo.webm" type="video/webm" />
+          <source src="/media/demo.mp4" type="video/mp4" />
+        </video>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="local-h">
+    <div class="wrap split">
+      <div class="measure">
+        <h2 id="local-h">Your library stays on your computer</h2>
+        <p>
+          Manualyst runs on your own computer. The documents you import, the search index, your chats and the notes
+          about the things you own are kept in one folder there. There is no Manualyst server and no Manualyst
+          account.
+        </p>
+        <p>
+          Answers come from Claude, through Claude Code signed in with your own subscription. Your question and the
+          pages the assistant reads go to Claude to write the answer. Web lookup is a box you tick per message, and
+          you can switch it off for good.
+        </p>
+      </div>
+      <ul class="facts" role="list">
+        <li><Icon name="lock" /><span>Claude Code's own tools are switched off: no shell, no file edits. The assistant reads your documents through read-only tools and writes only the pages you ask for, into their own folder.</span></li>
+        <li><Icon name="page" /><span>Each reply shows what it would cost at API prices, so you can see what a question used.</span></li>
+        <li><Icon name="globe" /><span>Recall lookups send only the maker, model and year. Never a serial number or VIN.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="feat-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="feat-h">Built for checking, not just answering</h2>
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <h3>Check sources</h3>
+          <p>
+            When the assistant builds a page for you, Check sources looks up every value next to a page reference on
+            that page of your documents, and every quoted passage word for word. It is a heuristic and says so: a value
+            it cannot find is "not found on the cited page", never "wrong".
+          </p>
+        </div>
+        <Shot name="check-sources" alt="Check sources report on a phone: 53 values, 49 found on the cited page, 2 found elsewhere, 1 not found, with each value and its page." caption="Check sources on an explainer of a research paper." />
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <h3>Manuals in other languages</h3>
+          <p>
+            A document that is not in English has its pages translated into English after it is imported, so an
+            English question finds a page printed in Ukrainian. When the assistant quotes, it quotes the original and
+            marks its own translation.
+          </p>
+          <blockquote class="excerpt" lang="uk">
+            <p>Заряджайте портативний ПК протягом З годин перед першим користуванням.</p>
+            <footer lang="en">A laptop manual, p. 4, as printed (the "З" is the scan's reading of "3"). The stored English: "Charge the portable PC for 3 hours before first use."</footer>
+          </blockquote>
+          <p class="small">Small documents are described and translated on their own. For a large one Manualyst shows the estimate first and waits for your go.</p>
+        </div>
+        <Shot name="library" alt="The Library on a phone: a 12-page Ukrainian laptop manual with 3 figures described and 12 pages translated for $0.34." caption="The Library says what was described and translated, and what it cost." />
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <h3>Pictures count too</h3>
+          <p>
+            With Docling installed, the figures in a PDF are cut out and stored with their page. Once they are described
+            (on their own for a small document), a search finds a port that is labelled only in a drawing. The
+            assistant can look at a picture itself and show it in the answer.
+          </p>
+        </div>
+        <Shot name="figure" alt="A line drawing from a laptop manual with numbered ports, opened from the page viewer." caption="A drawing from the manual, opened from its page." />
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
+          <h3>Pages you can use</h3>
+          <p>
+            Ask for a guide, a checklist or an explainer and the assistant writes an interactive page: tabs,
+            step-throughs, calculators, every value with its page. It opens in a sandbox that cannot reach the app, your
+            cookies or your other documents.
+          </p>
+        </div>
+        <Shot name="artifact" alt="An interactive explainer of a research paper with a step-through: run benign or triggered, Back, Next and Play." caption="A step-through the assistant built from a paper's figure." />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="more-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="more-h">For anything with a manual, or a stack of papers</h2>
+        <p>Each project is one thing you own or one set of documents, with its own notes, chats and color.</p>
+      </div>
+      <ul class="kinds" role="list">
+        {kinds.map((k) => <li>{k}</li>)}
+      </ul>
+      <div class="more-grid">
+        <div>
+          <h3><Icon name="phone" /> From your phone</h3>
+          <p>The web UI works on a phone. Share it through a private Cloudflare link protected by a key, or hand out a guest link that can read and ask but not change anything.</p>
+        </div>
+        <div>
+          <h3><Icon name="check" /> Things you own</h3>
+          <p>Item projects keep a maintenance log and look up recalls: NHTSA for a vehicle, the CPSC for appliances, electronics and tools.</p>
+        </div>
+        <div>
+          <h3><Icon name="spark" /> Your item, not every variant</h3>
+          <p>Add a short profile of your own item, its model, options and changes, and answers take it into account.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="need-h">
+    <div class="wrap split">
+      <div class="measure">
+        <h2 id="need-h">What you need</h2>
+        <ul class="need">
+          <li><strong>A Mac.</strong> A Windows version is planned and not ready yet.</li>
+          <li><strong>Claude Code, signed in with a Claude subscription.</strong> Every answer runs through it. Manualyst's setup can install it and open the sign-in.</li>
+          <li><strong>Optional: Docling</strong>, for better tables and the pictures in PDFs.</li>
+        </ul>
+        <p><a href="/docs/install-mac">How to open Manualyst on a Mac the first time</a></p>
+      </div>
+      <div class="dev" aria-labelledby="dev-h">
+        <h2 id="dev-h" class="dev-h"><Icon name="terminal" /> For developers</h2>
+        <p>Everything the web UI can change, a command can too, with <code>--json</code> on every command and an Agent Skill for other agents.</p>
+        <pre><code>manualyst import dishwasher.pdf \
+  --new-assistant Kitchen --kind appliance
+manualyst ask --assistant kitchen \
+  "How do I descale it?"
+manualyst search --assistant kitchen "E4"</code></pre>
+        {GITHUB_ON && github ? (
+          <p class="dev-links">
+            <a href={github.repo}>Source on GitHub</a>
+            <a href={github.install}>Install from source</a>
+            <a href={github.releases}>Releases</a>
+            <a href={github.issues}>Issues</a>
+          </p>
+        ) : (
+          <p class="small">The source will be published with the first public release. <a href="/docs/cli">Read the command reference</a>.</p>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="section closing" aria-labelledby="end-h">
+    <div class="wrap closing-inner">
+      <h2 id="end-h">Keep the manual. Lose the searching.</h2>
+      <DownloadButton size="lg" />
+      <a href="/download/windows" class="small">Looking for Windows?</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: var(--space-6) var(--space-8); }
+  .hero-grid { display: grid; gap: var(--space-6); align-items: start; }
+  .hero h1 { max-width: 14ch; margin-top: var(--space-3); }
+  .hero .lede { max-width: 36rem; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+  .cta-note { margin-top: var(--space-3); max-width: 34rem; }
+  @media (min-width: 60em) {
+    .hero { padding-block: var(--space-8) var(--space-9); }
+    .hero-grid { grid-template-columns: 1fr 1.05fr; gap: var(--space-8); align-items: center; }
+  }
+
+  .steps { list-style: none; counter-reset: step; padding: 0; margin: 0; display: grid; gap: var(--space-5); }
+  .steps li { counter-increment: step; position: relative; padding-left: 3.25rem; max-width: 30rem; }
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.05rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-serif);
+    font-weight: 650;
+  }
+  .steps li:last-child::before { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .steps h3 { margin-bottom: var(--space-2); }
+  .steps p { color: var(--ink-soft); margin: 0; }
+  @media (min-width: 52em) { .steps { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+
+  .video-grid { display: grid; gap: var(--space-6); align-items: center; }
+  .video-shot { max-width: 300px; }
+  .video-shot video { width: 100%; height: auto; aspect-ratio: 600 / 1304; }
+  @media (min-width: 52em) { .video-grid { grid-template-columns: 1fr auto; gap: var(--space-8); } }
+
+  .split { display: grid; gap: var(--space-6); }
+  @media (min-width: 56em) { .split { grid-template-columns: 1.2fr 1fr; gap: var(--space-8); align-items: start; } }
+  .facts { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-4); }
+  .facts li { display: grid; grid-template-columns: 1.5rem 1fr; gap: var(--space-3); align-items: start; }
+  .facts :global(svg) { color: var(--accent); margin-top: 0.2rem; }
+
+  .feature { display: grid; gap: var(--space-5); padding-block: var(--space-6); border-top: 1px dashed var(--rule); }
+  .feature:first-of-type { border-top: 0; padding-top: 0; }
+  .feature-copy { max-width: var(--measure); }
+  .feature h3 { font-size: var(--step-2); }
+  @media (min-width: 52em) {
+    .feature { grid-template-columns: 1fr 320px; gap: var(--space-8); align-items: center; }
+    .feature:nth-of-type(even) { grid-template-columns: 320px 1fr; }
+    .feature:nth-of-type(even) .feature-copy { order: 2; }
+  }
+
+  .excerpt {
+    margin: 0 0 var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+  }
+  .excerpt p { font-family: var(--font-serif); margin: 0 0 var(--space-2); }
+  .excerpt footer { font-size: var(--step--1); color: var(--ink-soft); }
+
+  .kinds { list-style: none; padding: 0; margin: 0 0 var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .kinds li { border: 1px solid var(--rule-strong); border-radius: 999px; padding: 0.3em 0.9em; font-size: var(--step--1); background: var(--surface); }
+  .more-grid { display: grid; gap: var(--space-5); }
+  .more-grid h3 { display: flex; align-items: center; gap: var(--space-2); }
+  .more-grid h3 :global(svg) { color: var(--accent); }
+  .more-grid p { color: var(--ink-soft); margin: 0; }
+  @media (min-width: 52em) { .more-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+
+  .need { padding-left: 1.1rem; }
+  .need li { margin-bottom: var(--space-3); }
+  .dev { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius-l); padding: var(--space-5); min-width: 0; }
+  .dev-h { font-size: var(--step-1); display: flex; align-items: center; gap: var(--space-2); }
+  .dev-links { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .dev pre { margin-bottom: var(--space-4); }
+
+  .closing-inner { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+  .closing h2 { margin: 0; }
+  .closing-inner > a.small { min-height: 44px; display: inline-flex; align-items: center; }
+</style>

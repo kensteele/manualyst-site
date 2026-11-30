@@ -1,0 +1,45 @@
+---
+// Doc.astro: layout for the Markdown pages under /docs, with the docs' own navigation.
+import Base from "./Base.astro";
+const { frontmatter } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "");
+const pages = [
+  { href: "/docs", label: "Overview" },
+  { href: "/docs/install-mac", label: "Open it on a Mac" },
+  { href: "/docs/quick-start", label: "Quick start (terminal)" },
+  { href: "/docs/phone", label: "Phone, tunnel and guests" },
+  { href: "/docs/cli", label: "Command line" },
+];
+---
+<Base title={frontmatter.title} description={frontmatter.description}>
+  <div class="wrap docs">
+    <nav class="docs-nav" aria-label="Docs">
+      <ul>
+        {pages.map((p) => <li><a href={p.href} aria-current={path === p.href ? "page" : undefined}>{p.label}</a></li>)}
+      </ul>
+    </nav>
+    <article class="prose">
+      <h1>{frontmatter.title}</h1>
+      {frontmatter.source && <p class="small src">{frontmatter.source}</p>}
+      <slot />
+    </article>
+  </div>
+</Base>
+<style>
+  .docs { display: grid; gap: var(--space-5); padding-block: var(--space-6) var(--space-7); }
+  .docs-nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+  .docs-nav a { display: inline-flex; min-height: 44px; align-items: center; padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-soft); text-decoration: none; font-size: var(--step--1); }
+  .docs-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .prose { max-width: 42rem; min-width: 0; }
+  .prose :global(h2) { font-size: var(--step-2); margin-top: var(--space-7); }
+  .prose :global(h3) { margin-top: var(--space-5); }
+  .prose :global(li) { margin-bottom: var(--space-2); }
+  .prose :global(blockquote) { margin: 0 0 var(--space-4); padding-left: var(--space-4); border-left: 3px solid var(--accent); color: var(--ink-soft); }
+  .src { margin-top: calc(-1 * var(--space-2)); }
+  @media (min-width: 60em) {
+    .docs { grid-template-columns: 14rem 1fr; gap: var(--space-8); }
+    .docs-nav { position: sticky; top: 5.5rem; align-self: start; }
+    .docs-nav ul { flex-direction: column; }
+    .docs-nav a { border: 0; border-radius: var(--radius-s); width: 100%; }
+  }
+</style>

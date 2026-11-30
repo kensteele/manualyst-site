@@ -1,0 +1,37 @@
+<!doctype html>
+<!-- og.html: the Open Graph image's source. Render it at 1200x630 with scripts/make-images.sh. -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lit;src:url(../../node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900}
+@font-face{font-family:Atk;src:url(../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#f6f8f7;color:#15212a;font-family:Atk,sans-serif;display:grid;grid-template-columns:1fr 470px;gap:56px;padding:64px 72px;box-sizing:border-box;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-family:Lit,serif;font-weight:650;font-size:34px}
+h1{font-family:Lit,serif;font-weight:650;font-size:76px;line-height:1.05;letter-spacing:-.02em;margin:40px 0 24px}
+p{font-size:27px;line-height:1.4;color:#3e4d58;margin:0;max-width:560px}
+.url{margin-top:38px;font-size:24px;font-weight:700;color:#1f6b5a}
+.card{background:#fff;border:1.5px solid #b8c3c8;border-radius:22px;padding:26px 28px;box-shadow:0 14px 40px rgb(21 33 42/.12)}
+.q{background:#eef2f1;border:1px solid #d5dcdf;border-radius:18px 18px 6px 18px;padding:12px 18px;font-size:21px;margin-left:50px}
+.a{font-size:21px;line-height:1.55;margin:18px 0}
+.c{display:inline-block;border:2px solid #1f6b5a;color:#1f6b5a;background:#e3f0ec;border-radius:999px;padding:1px 11px;font-weight:700;font-size:18px}
+.pg{border-top:1.5px dashed #b8c3c8;padding-top:16px;font-family:Lit,serif;font-size:19px;line-height:1.5}
+.h{display:flex;justify-content:space-between;font-family:Atk;font-size:15px;color:#3e4d58;margin-bottom:8px}
+.h b{color:#15212a}
+mark{background:#fbe78a;color:#15212a;padding:1px 3px;border-radius:3px}
+.dim{color:#5d6f78}
+</style></head><body>
+<div>
+  <div class="brand"><svg width="44" height="44" viewBox="0 0 32 32"><path d="M9 3h11l7 7v18a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="#15212a" stroke-width="2" stroke-linejoin="round"/><path d="M20 3v7h7" fill="none" stroke="#15212a" stroke-width="2" stroke-linejoin="round"/><rect x="11.5" y="13" width="10" height="2" rx="1" fill="#3e4d58"/><rect x="10.5" y="17" width="13" height="4.5" rx="1.2" fill="#1f6b5a"/><rect x="11.5" y="24" width="7" height="2" rx="1" fill="#3e4d58"/></svg>Manualyst</div>
+  <h1>Ask your manuals. Get the page.</h1>
+  <p>Answers from the manuals and documents you import, with the page for every answer.</p>
+  <div class="url">manualyst.com</div>
+</div>
+<div class="card">
+  <div class="q">What does E4 on the display mean?</div>
+  <div class="a">The water can't drain. Rinse the filter and check the drain hose <span class="c">p. 31</span></div>
+  <div class="pg"><div class="h"><span>Dishwasher owner's manual</span><b>p. 31</b></div>
+  <div class="dim">E1 Water supply fault. Check the tap.</div>
+  <div><mark>E4 Drain blocked. Clean the filter and check that the drain hose is not kinked.</mark></div>
+  <div class="dim">E5 Overflow protection. Close the tap.</div></div>
+</div>
+</body></html>

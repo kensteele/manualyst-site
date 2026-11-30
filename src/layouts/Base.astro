@@ -1,0 +1,157 @@
+---
+// Base.astro: every page's document: head (title, description, Open Graph, icons), header, footer.
+import "@fontsource-variable/literata/index.css";
+import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import Icon from "../components/Icon.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { SITE, YEAR, github, GITHUB_ON } from "../config";
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const { title, description = SITE.description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} | Manualyst` : "Manualyst: ask your manuals, get the page";
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", SITE.url).toString();
+const ogImage = new URL("/og.png", SITE.url).toString();
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const nav = [
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/showcase", label: "Showcase" },
+  { href: "/docs", label: "Docs" },
+];
+const current = (href: string) => path === href || path.startsWith(href + "/");
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f6f8f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e181d" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manualyst" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Manualyst: ask your manuals, get the page. An answer with a page reference, and the page with the cited line highlighted." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a href="/" class="home" aria-label="Manualyst home"><Logo /></a>
+        <nav class="nav" aria-label="Main">
+          <ul>
+            {nav.map((n) => (
+              <li><a href={n.href} aria-current={current(n.href) ? "page" : undefined}>{n.label}</a></li>
+            ))}
+          </ul>
+        </nav>
+        <div class="actions">
+          {GITHUB_ON && github && (
+            <a class="icon-link" href={github.repo} aria-label="Manualyst on GitHub"><Icon name="github" size={22} /></a>
+          )}
+          <DownloadButton size="sm" />
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <div class="foot-brand">
+          <Logo size={24} />
+          <p class="small">Answers from your own manuals and documents, with the page for every answer.</p>
+          <DownloadButton />
+        </div>
+        <nav aria-label="Footer">
+          <ul class="foot-links">
+            <li><a href="/how-it-works">How it works</a></li>
+            <li><a href="/showcase">Showcase</a></li>
+            <li><a href="/docs">Docs</a></li>
+            <li><a href="/download/mac">Download for Mac</a></li>
+            <li><a href="/download/windows">Windows</a></li>
+            {GITHUB_ON && github && <li><a href={github.repo}>GitHub</a></li>}
+            {GITHUB_ON && github && <li><a href={github.releases}>Releases</a></li>}
+          </ul>
+        </nav>
+        <p class="copy small">Copyright (c) {YEAR} Ken Steele</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: saturate(1.4) blur(10px);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "home . actions" "nav nav nav";
+    align-items: center;
+    column-gap: var(--space-4);
+    padding-block: var(--space-2);
+  }
+  .home { grid-area: home; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+  .nav { grid-area: nav; }
+  .actions { grid-area: actions; display: flex; align-items: center; gap: var(--space-2); }
+  .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: var(--space-1); }
+  .nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-3);
+    color: var(--ink-soft);
+    text-decoration: none;
+    font-weight: 500;
+    border-radius: var(--radius-s);
+  }
+  .nav li:first-child a { padding-left: 0; }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .icon-link { display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--ink); border-radius: 50%; }
+  .icon-link:hover { background: var(--surface-2); }
+  @media (min-width: 52em) {
+    .site-header { position: sticky; top: 0; }
+    .bar { grid-template-columns: auto 1fr auto; grid-template-areas: "home nav actions"; column-gap: var(--space-6); }
+    .nav li:first-child a { padding-left: var(--space-3); }
+  }
+
+  .site-footer { border-top: 1px solid var(--rule); background: var(--surface-2); margin-top: var(--space-8); }
+  .foot { display: grid; gap: var(--space-6); padding-block: var(--space-7) var(--space-6); }
+  .foot-brand p { max-width: 30ch; margin: var(--space-3) 0 var(--space-4); }
+  .foot-links { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-5); }
+  .foot-links a { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink); }
+  .copy { margin: 0; border-top: 1px solid var(--rule); padding-top: var(--space-4); }
+  @media (min-width: 48em) {
+    .foot { grid-template-columns: 1.2fr 1fr; }
+    .copy { grid-column: 1 / -1; }
+  }
+</style>

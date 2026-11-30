@@ -1,0 +1,17 @@
+---
+// download/windows.astro: Windows is not built yet (the app's README: "not run on Windows").
+import Base from "../../layouts/Base.astro";
+import DownloadButton from "../../components/DownloadButton.astro";
+---
+<Base title="Windows" description="Manualyst for Windows is coming later.">
+  <div class="wrap win">
+    <p class="tag">Coming later</p>
+    <h1>Manualyst for Windows</h1>
+    <p class="lede">The Mac app comes first. A Windows version is planned, and this page will have it when it is ready.</p>
+    <p>On a Mac? <DownloadButton /></p>
+  </div>
+</Base>
+<style>
+  .win { padding-block: var(--space-7); max-width: 46rem; }
+  .tag { display: inline-block; font-weight: 700; font-size: var(--step--1); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.2em 0.8em; margin-bottom: var(--space-3); }
+</style>

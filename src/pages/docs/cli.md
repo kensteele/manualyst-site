@@ -1,0 +1,44 @@
+---
+layout: ../../layouts/Doc.astro
+title: "Command line"
+description: "The manualyst command, its JSON output and exit codes."
+---
+
+Everything the web UI can change, the command line can too. Each `npm run <x> --` command is also
+`manualyst <x>` from any folder once the command is linked. A project is called an assistant here.
+
+```bash
+manualyst help                                   # the commands and exit codes
+manualyst project list --json
+manualyst ask --assistant kitchen "How do I descale it?"
+manualyst ask --chat new --assistant kitchen "..."   # a saved chat the web UI shows
+manualyst search --assistant kitchen "error E4"      # the index, without Claude
+manualyst search --read 30-32
+manualyst chats list | search <words> | export <chat> out.html
+manualyst costs                                  # what replies cost, per project, chat or reply
+```
+
+## Documents and projects
+
+```bash
+manualyst import fridge.pdf --new-assistant "Kitchen" --kind appliance
+manualyst manual list | show <id> | rebuild <id> | remove <id>
+manualyst manual check <id>                      # a newer version at the link it came from?
+manualyst assistant list | show <id> | set <id> web=off color=#2f7d6b
+manualyst profile show | edit | import <file> | export [file]
+manualyst service log <project>                  # the maintenance log (item projects)
+manualyst service recalls <project> --check      # NHTSA for a vehicle, CPSC for other items
+```
+
+## For scripts and agents
+
+- `--json` prints exactly one JSON value on stdout; progress stays on stderr. An error is
+  `{"error": "...", "code": N}`.
+- Exit codes: 0 ok, 1 error, 2 unavailable (a missing dependency), 3 needs your confirmation,
+  64 usage.
+- Removing something, publishing, a large translation and turning on a tunnel exit 3 without
+  `--yes`, saying what would happen and the exact command that confirms it. Nothing asks on a
+  terminal. `--dry-run` shows what a change would do.
+- What is printed of a profile or a chat hides identifiers such as serial numbers as
+  `[hidden: Serial number]`; `--reveal` shows them.
+- The source includes an Agent Skill, `skills/manualyst`, that teaches other agents these commands.

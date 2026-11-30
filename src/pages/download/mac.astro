@@ -1,0 +1,130 @@
+---
+// download/mac.astro: the stable "Download for Mac" address. With no release repository configured
+// (PUBLIC_RELEASE_REPO unset) it says the app is coming soon and previews the first-open steps.
+// With one, a small script picks the .dmg for this Mac's chip from the latest GitHub release, starts
+// the download, offers the other build and shows the version, size and date. GitHub's API is public
+// and needs no key, so this works on a static site; if it fails, the links go to the releases page.
+import Base from "../../layouts/Base.astro";
+import OpenAnyway from "../../components/OpenAnyway.astro";
+import { DOWNLOADS_ON, RELEASE_REPO } from "../../config";
+const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/latest` : "";
+---
+<Base title="Download for Mac" description="Download Manualyst for Mac, and how to open it the first time.">
+  <div class="wrap dl">
+    {DOWNLOADS_ON ? (
+      <section aria-labelledby="dl-h" data-release={RELEASE_REPO} id="dl">
+        <h1 id="dl-h">Download Manualyst for Mac</h1>
+        <p class="lede" data-status aria-live="polite">Finding the newest version…</p>
+        <div class="choices">
+          <a class="btn btn-primary btn-lg" data-primary href={releases}>Download for Mac</a>
+          <a class="btn btn-quiet" data-other href={releases}>All downloads</a>
+        </div>
+        <p class="small" data-meta></p>
+        <details class="which">
+          <summary>Which Mac do I have?</summary>
+          <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
+        </details>
+        <noscript><p>Pick your build on the <a href={releases}>release page</a>.</p></noscript>
+      </section>
+    ) : (
+      <section aria-labelledby="dl-h">
+        <p class="tag">Coming soon</p>
+        <h1 id="dl-h">The Mac app is on its way</h1>
+        <p class="lede">
+          The desktop app for Mac is being built, for Apple silicon and Intel. When it is released, this page
+          downloads the right one for your Mac. There is nothing to sign up for: come back to this address.
+        </p>
+        <p>
+          Until then, Manualyst runs from source on a Mac with Node.js and Claude Code. The source will be published
+          with the first public release; <a href="/docs/quick-start">the quick start</a> shows what that looks like.
+        </p>
+      </section>
+    )}
+
+    <section class="after" aria-labelledby="after-h">
+      <h2 id="after-h">{DOWNLOADS_ON ? "Then open it the first time" : "What opening it will look like"}</h2>
+      <OpenAnyway />
+    </section>
+
+    <p class="small"><a href="/download/windows">Looking for Windows?</a></p>
+  </div>
+</Base>
+
+{DOWNLOADS_ON && (
+  <script>
+    // Picks the build: Chromium tells the architecture; elsewhere WebGL's renderer may; Safari hides both,
+    // so the default is Apple silicon (every Mac sold since 2023) with Intel always one tap away.
+    type Asset = { name: string; browser_download_url: string; size: number };
+    const root = document.getElementById("dl") as HTMLElement;
+    const repo = root.dataset.release as string;
+    const status = root.querySelector("[data-status]") as HTMLElement;
+    const meta = root.querySelector("[data-meta]") as HTMLElement;
+    const primary = root.querySelector("[data-primary]") as HTMLAnchorElement;
+    const other = root.querySelector("[data-other]") as HTMLAnchorElement;
+    const label = { arm64: "Apple silicon", x64: "Intel" } as const;
+
+    async function chip(): Promise<{ arch: "arm64" | "x64"; sure: boolean }> {
+      try {
+        const uad = (navigator as any).userAgentData;
+        if (uad?.getHighEntropyValues) {
+          const v = await uad.getHighEntropyValues(["architecture"]);
+          if (v.architecture === "arm") return { arch: "arm64", sure: true };
+          if (v.architecture === "x86") return { arch: "x64", sure: true };
+        }
+      } catch {}
+      try {
+        const gl = document.createElement("canvas").getContext("webgl");
+        const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+        const r = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
+        if (/Apple M\d/i.test(r)) return { arch: "arm64", sure: true };
+        if (/Intel|AMD|Radeon/i.test(r)) return { arch: "x64", sure: true };
+      } catch {}
+      return { arch: "arm64", sure: false };
+    }
+
+    function pick(assets: Asset[], arch: "arm64" | "x64"): Asset | undefined {
+      const dmgs = assets.filter((a) => /\.dmg$/i.test(a.name));
+      const arm = dmgs.find((a) => /arm64|aarch64|apple[-_ ]?silicon/i.test(a.name));
+      const intel = dmgs.find((a) => /x64|x86[-_]?64|intel/i.test(a.name));
+      const universal = dmgs.find((a) => /universal/i.test(a.name)) ?? (dmgs.length === 1 ? dmgs[0] : undefined);
+      return (arch === "arm64" ? arm : intel) ?? universal;
+    }
+
+    const mb = (n: number) => `${(n / 1048576).toFixed(0)} MB`;
+
+    (async () => {
+      const { arch, sure } = await chip();
+      const otherArch = arch === "arm64" ? "x64" : "arm64";
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) throw new Error(String(res.status));
+        const rel = await res.json();
+        const mine = pick(rel.assets ?? [], arch);
+        const theirs = pick(rel.assets ?? [], otherArch);
+        if (!mine) throw new Error("no dmg");
+        const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+        primary.href = mine.browser_download_url;
+        primary.textContent = `Download for ${label[arch]}`;
+        if (theirs && theirs !== mine) {
+          other.href = theirs.browser_download_url;
+          other.textContent = `Download for ${label[otherArch]} instead`;
+        }
+        meta.textContent = `Version ${String(rel.tag_name).replace(/^v/, "")}, ${mb(mine.size)}, released ${date}.`;
+        status.textContent = sure
+          ? `Your download for ${label[arch]} should start in a moment.`
+          : `Your download for ${label[arch]} should start in a moment. If your Mac has an Intel processor, take the other build.`;
+        window.location.href = mine.browser_download_url;
+      } catch {
+        status.textContent = "Pick your build on the release page.";
+      }
+    })();
+  </script>
+)}
+
+<style>
+  .dl { padding-block: var(--space-7); max-width: 46rem; }
+  .tag { display: inline-block; font-weight: 700; font-size: var(--step--1); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.2em 0.8em; margin-bottom: var(--space-3); }
+  .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+  .which summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  .after { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--rule); }
+</style>

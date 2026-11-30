@@ -1,0 +1,21 @@
+{
+  "name": "manualyst-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dev": "astro dev --port 8830 --host 127.0.0.1",
+    "build": "astro build && node scripts/check-content.mjs",
+    "preview": "astro preview --port 8830 --host 127.0.0.1",
+    "check:content": "node scripts/check-content.mjs",
+    "sync:docs": "node scripts/sync-docs.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "@fontsource-variable/literata": "5.3.0",
+    "astro": "7.4.13"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

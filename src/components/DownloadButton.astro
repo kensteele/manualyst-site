@@ -1,0 +1,15 @@
+---
+// DownloadButton.astro: every "Download for Mac" on the site goes to /download/mac, which decides
+// between the newest release and the "coming soon" page (src/config.ts).
+import Icon from "./Icon.astro";
+interface Props { size?: "sm" | "md" | "lg"; label?: string }
+const { size = "md", label = "Download for Mac" } = Astro.props;
+---
+<a class:list={["btn", "btn-primary", "dl", size === "lg" && "btn-lg", size === "sm" && "dl-sm"]} href="/download/mac">
+  <Icon name="download" size={size === "lg" ? 22 : 18} />
+  <span>{label}</span>
+</a>
+<style>
+  .dl { white-space: nowrap; }
+  .dl-sm { font-size: 0.86rem; padding-inline: 0.9em; gap: 0.4em; }
+</style>

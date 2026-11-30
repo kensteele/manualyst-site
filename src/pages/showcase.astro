@@ -1,0 +1,63 @@
+---
+// showcase.astro: the demo video and screenshots, all from a copy of a real library with two projects:
+// a research paper and a 12-page laptop manual printed in Ukrainian. Every item here needs the owner's OK
+// before production (see README, "Visuals and quotes").
+import Base from "../layouts/Base.astro";
+import Shot from "../components/Shot.astro";
+
+const shots = [
+  { name: "answer", alt: "An answer explaining how a backdoor rewrites a neuron's weights, citing p. 1, with the paper's Figure 1 below it.", caption: "A cited answer about a research paper, with the paper's own figure." },
+  { name: "check-sources", alt: "Check sources: 53 values, 49 found on the cited page, 2 found elsewhere, 1 not found; each value listed with its page.", caption: "Check sources on the explainer the assistant wrote for that paper." },
+  { name: "artifact", alt: "An interactive explainer with a step-through: choose a benign or triggered run, then Back, Next or Play.", caption: "One of the explainer's modules: the paper's Figure 2 as something you can step through." },
+  { name: "library", alt: "The Library: a 12-page Ukrainian laptop manual, 3 figures described and 12 pages translated for $0.34.", caption: "A laptop manual in Ukrainian, described and translated after import." },
+  { name: "figure", alt: "A line drawing of a laptop's ports and keyboard with numbered labels in Ukrainian.", caption: "The manual's drawing, opened from its page." },
+];
+---
+<Base title="Showcase" description="Manualyst on a phone: a cited answer, Check sources, an interactive explainer and a manual translated from Ukrainian.">
+  <div class="wrap page">
+    <header class="intro">
+      <h1>Showcase</h1>
+      <p class="lede">What Manualyst looks like in use, recorded on a copy of a real library with two projects: a research paper from arXiv (2611.15118) and the 12-page user manual of a laptop, printed in Ukrainian.</p>
+    </header>
+
+    <section class="video" aria-labelledby="v-h">
+      <h2 id="v-h">A short tour</h2>
+      <div class="video-grid">
+        <figure class="shot">
+          <video controls muted playsinline preload="none" poster="/media/poster.jpg" width="320" height="695" aria-label="Demo of Manualyst on a phone">
+            <source src="/media/demo.webm" type="video/webm" />
+            <source src="/media/demo.mp4" type="video/mp4" />
+          </video>
+        </figure>
+        <ol class="beats">
+          <li>The laptop project, with its suggested questions in Ukrainian and the model picker.</li>
+          <li>The Library: the manual's three figures described and twelve pages translated, with the cost.</li>
+          <li>The page viewer and the manual's drawing of the ports.</li>
+          <li>The research paper project, its Artifacts gallery and the explainer the assistant wrote.</li>
+          <li>Check sources on that explainer: values and quotes, each against the page it cites.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section aria-labelledby="s-h">
+      <h2 id="s-h">Screens</h2>
+      <p class="small">Each screenshot follows your light or dark setting.</p>
+      <div class="grid">
+        {shots.map((s) => <Shot name={s.name} alt={s.alt} caption={s.caption} width={300} />)}
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--space-7); }
+  .intro { max-width: 44rem; margin-bottom: var(--space-6); }
+  .video { margin-bottom: var(--space-8); }
+  .video-grid { display: grid; gap: var(--space-6); align-items: start; }
+  .video-grid .shot { max-width: 320px; }
+  .video-grid video { width: 100%; height: auto; aspect-ratio: 600 / 1304; }
+  .beats { max-width: var(--measure); padding-left: 1.25rem; }
+  .beats li { margin-bottom: var(--space-3); }
+  @media (min-width: 52em) { .video-grid { grid-template-columns: 320px 1fr; gap: var(--space-8); } }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-7) var(--space-6); margin-top: var(--space-5); }
+</style>

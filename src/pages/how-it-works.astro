@@ -1,0 +1,143 @@
+---
+// how-it-works.astro: what happens from import to a checked answer, and what leaves the computer.
+import Base from "../layouts/Base.astro";
+import Shot from "../components/Shot.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+---
+<Base title="How it works" description="From importing a document to an answer you can check: how Manualyst reads, searches, cites and checks, and what stays on your computer.">
+  <div class="wrap page">
+    <header class="intro">
+      <h1>How it works</h1>
+      <p class="lede">Manualyst turns your documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
+    </header>
+
+    <ol class="flow">
+      <li>
+        <h2>Import</h2>
+        <p>
+          A PDF's text is read page by page, and its page labels are kept: a reference to page 31 means the page printed
+          31, not the 31st sheet of the file. With Docling installed, the layout of each page is rebuilt, so columns read in
+          order and tables come out as rows, and the figures are cut out and stored with their page. Word, HTML, Markdown
+          and text files are split into sections at their headings.
+        </p>
+        <p>
+          You can import a file or a link. A link is fetched over https, and every address on the way is checked, so a
+          link cannot make your computer reach a machine on your own network. The document's language is detected as
+          part of the import.
+        </p>
+      </li>
+      <li>
+        <h2>Describe and translate</h2>
+        <p>
+          After the import, Manualyst describes what the figures show, and translates the pages of a document that is not
+          in English. Search then finds a label printed only in a drawing, and an English question finds a page printed in
+          Ukrainian. Page numbers and citations do not change. These runs have no tools at all: one picture or one page in,
+          one description or translation out.
+        </p>
+        <div class="pair">
+          <blockquote class="excerpt">
+            <p lang="uk">Заряджайте портативний ПК протягом З годин перед першим користуванням.</p>
+            <p class="tr">Machine translation: "Charge the portable PC for 3 hours before first use."</p>
+            <footer>A 12-page laptop manual printed in Ukrainian, p. 4. The "З" is how the scan read "3".</footer>
+          </blockquote>
+          <p class="small">
+            A small document is described and translated right after it is imported. For anything bigger
+            Manualyst shows an estimate first and waits for your go. Each run's cost is recorded.
+          </p>
+        </div>
+      </li>
+      <li>
+        <h2>Search</h2>
+        <p>
+          A project can hold one manual or hundreds of documents, and they are ranked together, so the best page wins
+          whichever document it is in. Search reads the page text, the figure descriptions and the translations.
+        </p>
+      </li>
+      <li>
+        <h2>Ask</h2>
+        <p>
+          Each question starts Claude Code on your computer with your own sign-in. Its built-in tools are off: no shell and
+          no file edits. Instead it gets read-only tools that search this project's documents, read their pages, look at a
+          figure and read your profile, limited to the one project, and tools that write only the pages you ask for, into
+          that chat's own folder. It reads the pages before it answers and cites
+          them, and where the documents are silent, it says so.
+        </p>
+        <p>
+          Web lookup is a box you tick per message, and only then may the assistant search the web or fetch a page. Fetches
+          go through a guard on your computer that refuses addresses on your own network.
+        </p>
+      </li>
+      <li>
+        <h2>Check</h2>
+        <p>
+          Every citation opens its page. When the assistant writes an interactive page for you, Check sources goes through
+          it value by value and quote by quote and says whether each one is on the page it cites, somewhere else in the
+          documents, or not found. It is a heuristic, and its wording says so.
+        </p>
+        <div class="shots">
+          <Shot name="answer" alt="An answer about a research paper with a p. 1 citation and the paper's Figure 1 shown under it." caption="An answer cites its pages and shows the paper's own figure." width={280} />
+          <Shot name="check-sources" alt="Check sources report listing values and whether each was found on the cited page." caption="Check sources: each value against its page." width={280} />
+        </div>
+      </li>
+    </ol>
+
+    <section class="leaves" aria-labelledby="leaves-h">
+      <h2 id="leaves-h">What stays, and what leaves your computer</h2>
+      <div class="cols">
+        <div>
+          <h3>Stays</h3>
+          <ul>
+            <li>The documents you import, their pages, figures and search index.</li>
+            <li>Your chats and the pages the assistant writes for you.</li>
+            <li>Your projects' profiles, maintenance logs and settings.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Leaves, and where to</h3>
+          <ul>
+            <li>Your question, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
+            <li>A recall lookup sends the maker, model and year to NHTSA or the CPSC. Never a VIN or serial number.</li>
+            <li>A link you import, and Check for update on a document imported from a link, fetch that link.</li>
+            <li>Web lookup, when you tick it for a message.</li>
+            <li>Setup's update check asks GitHub for the newest release; nothing about you is sent.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small">There is no Manualyst server and no account. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
+    </section>
+
+    <div class="end">
+      <DownloadButton size="lg" />
+      <a class="btn btn-quiet btn-lg" href="/docs">Read the docs</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--space-7); }
+  .intro { max-width: 44rem; margin-bottom: var(--space-7); }
+  .flow { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: var(--space-7); }
+  .flow > li { counter-increment: s; position: relative; padding-left: 3.5rem; max-width: 52rem; }
+  .flow > li::before {
+    content: counter(s);
+    position: absolute; left: 0; top: 0.1rem;
+    width: 2.4rem; height: 2.4rem; display: grid; place-items: center;
+    border-radius: 50%; border: 1.5px solid var(--ink);
+    font-family: var(--font-serif); font-weight: 650;
+  }
+  .flow > li > p { max-width: var(--measure); }
+  .flow h2 { font-size: var(--step-2); }
+  .excerpt { margin: 0 0 var(--space-3); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--surface); border-radius: 0 var(--radius-s) var(--radius-s) 0; }
+  .excerpt p { font-family: var(--font-serif); margin: 0 0 var(--space-2); }
+  .excerpt .tr { font-family: var(--font-sans); }
+  .excerpt footer { font-size: var(--step--1); color: var(--ink-soft); }
+  .pair { max-width: var(--measure); }
+  .shots { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
+  .leaves { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }
+  .cols { display: grid; gap: var(--space-5); }
+  .cols ul { padding-left: 1.1rem; }
+  .cols li { margin-bottom: var(--space-2); }
+  @media (min-width: 52em) { .cols { grid-template-columns: 1fr 1.3fr; gap: var(--space-7); } }
+  .end { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
+  @media (max-width: 30em) { .flow > li { padding-left: 0; padding-top: 3rem; } }
+</style>
