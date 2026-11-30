@@ -75,7 +75,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
         </nav>
         <div class="tools">
           {GITHUB_ON && github && (
-            <a class="icon-link" href={github.repo} aria-label="Manualyst on GitHub"><Icon name="github" size={22} /></a>
+            <a class="icon-link gh-link" href={github.repo} aria-label="Manualyst on GitHub"><Icon name="github" size={22} /></a>
           )}
           <button type="button" class="icon-link theme" data-theme-toggle aria-label="Switch to dark theme">
             <svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>
@@ -195,6 +195,8 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   .nav a:hover { color: var(--ink); }
   .nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
   .tools { grid-area: nav; justify-self: end; display: flex; align-items: center; gap: var(--space-1); }
+  /* Below about 390px the nav row has room for one icon: the GitHub link stays in the footer there. */
+  @media (max-width: 24.4em) { .tools .gh-link { display: none; } }
   .theme { border: 0; background: transparent; cursor: pointer; padding: 0; font: inherit; }
   .theme .i-sun { display: none; }
   .theme[data-current="dark"] .i-sun { display: block; }

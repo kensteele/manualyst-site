@@ -139,7 +139,8 @@ approved by the owner before production (list below).
   dishwasher, a drill, a research paper), labelled as such, to show breadth rather than one product.
 - **Palette:** cool paper and ink, not cream; one deep teal accent, related to the app's project
   colors; highlighter yellow only for cited text. Tokens are in `src/styles/global.css`, primitives
-  then semantic names, with a dark set under `prefers-color-scheme`. Contrast (WCAG): body text 15:1,
+  then semantic names, with a dark set used when the system is dark or the visitor picks dark with
+  the header toggle (`data-theme` on the root; the choice is kept in the browser). Contrast (WCAG): body text 15:1,
   soft text 7.7 to 9.8:1, accent text 5.4 to 9.6:1, button labels 6.4 (light) and 9.1 (dark), marked
   text 13.2 (light) and 6.7 (dark).
 - **Type:** Literata (a serif designed for reading on screens, with Cyrillic, which the Ukrainian
@@ -153,8 +154,8 @@ approved by the owner before production (list below).
 - **Layout:** phone first, left-aligned, one column until 52em. The header is sticky only on wide
   screens and fits 320 px with the GitHub icon on. Every control is at least 44 px tall, focus is a
   3px outline, and nothing scrolls sideways (checked at 320, 360, 402 and 1280 px).
-- **Screens follow the theme:** each app screenshot exists in light and dark, and `<picture>` picks the
-  one matching the visitor's setting.
+- **Screens follow the theme:** each app screenshot exists in light and dark as two lazy images, and
+  CSS shows the one for the current theme (system or toggle), so the other is never downloaded.
 
 ## Lighthouse
 
@@ -216,8 +217,19 @@ Nothing here may go to production before the owner approves it.
    video and screenshots.
 5. **Made-up content:** the hero's three example documents and the Open Graph image's dishwasher
    page are invented and labelled as an illustration.
-6. **Promises:** "The Mac app is coming soon" / "on its way", "A Windows version is planned", "The
+6. **Site text that states facts about the app and the site:** the Privacy page (all of it, marked
+   as a draft, not legal text) and the What's new entries (dates and figures from the README's
+   Status table: $0.47 in 37 s, $0.12 to $0.07).
+7. **Open Graph image** (`public/og.png`): the mark, the headline and a made-up dishwasher answer.
+8. **Promises:** "The Mac app is coming soon" / "on its way", "A Windows version is planned", "The
    source will be published with the first public release".
+
+## Screenshots for review
+
+`review/screenshots/` (git-ignored) has every page at phone (iPhone 17 size) and desktop (1440 px)
+width, light and dark, taken from the local production build (`npm run preview`), since no Vercel
+deployment exists yet. Each is a stack of viewport captures, so the sticky desktop header repeats at
+each seam.
 
 ## Sign-up (not in this pass)
 
@@ -245,6 +257,10 @@ parkingpage.namecheap.com, nameservers dns1/dns2.registrar-servers.com).
 | A | `@` (manualyst.com) | `216.150.1.1` | DNS only (grey cloud) |
 | A | `@` (manualyst.com) | `216.150.16.1` | DNS only (grey cloud) |
 | CNAME | `www` | `1852bb1fbf48ed70.vercel-dns-016.com` | DNS only (grey cloud) |
+
+**Do not point DNS at Vercel before a production deployment exists.** The domains are attached to a
+project with no deployment, so they would serve Vercel's "not found" page instead of the parking
+page.
 
 Vercel lists `76.76.21.21` (A) and `cname.vercel-dns.com` (CNAME) as second choices. Remove the
 parking records Namecheap set when the zone moves to Cloudflare, keep any MX and TXT records, and
