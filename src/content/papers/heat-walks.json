@@ -22,17 +22,15 @@
   "runs": [
     {
       "what": "Project drafted from the paper (name, kind, questions)",
-      "model": "Opus 5.5 (the default)",
+      "model": "the default model",
       "seconds": 14,
-      "usd": 0.16,
-      "effort": "medium"
+      "usd": 0.16
     },
     {
       "what": "Figures described (21 of 21)",
       "model": "Opus 5.5",
       "seconds": 53,
       "usd": 0.45,
-      "effort": "medium",
       "note": "Started by the owner's command: with 21 figures, the automatic rule describes only figures on nearly empty pages, and there were none."
     },
     {
@@ -150,5 +148,6 @@
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. One walk jumps from circle to circle until its time runs out, then walks play automatically while the estimate builds, and a longer time budget changes the answer.",
   "excluded": "Kept out of the explainer on purpose: the paper's figures of the ITER divertor model (third-party geometry).",
-  "motif": "walks"
+  "motif": "walks",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns"
 }

@@ -20,17 +20,15 @@
   "runs": [
     {
       "what": "Project drafted from the paper (name, kind, questions)",
-      "model": "Opus 5.5 (the default)",
+      "model": "the default model",
       "seconds": 15,
-      "usd": 0.17,
-      "effort": "medium"
+      "usd": 0.17
     },
     {
       "what": "Figures described (10 of 10)",
       "model": "Opus 5.5",
       "seconds": 24,
-      "usd": 0.22,
-      "effort": "medium"
+      "usd": 0.22
     },
     {
       "what": "Explainer build",
@@ -149,8 +147,10 @@
         "21"
       ]
     ],
-    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 10 quotations on another page than the one cited, 8 whose wording differed (math inside the quotation, such as subscripts) and 1 not found; my own check also found a script error that stopped the lab and the contents. Three fix turns corrected all of them, including a lab that never started in the app's viewer on a phone (a canvas drawn before its frame had a size). The ten \"number found\" rows are spreads printed in the paper's tables without a % sign (87.71 ± 0.70)."
+    "note": "Check sources, run in the app on the final page. On the first build it found 2 values not on their cited page, 10 quotations on another page than the one cited, 8 whose wording differed (math inside the quotation, such as subscripts) and 1 not found; a browser check at 320, 402 and 1100 px also found a script error that stopped the lab and the contents. Three fix turns corrected all of them, including a lab that never started in the app's viewer on a phone (a canvas drawn before its frame had a size). The ten \"number found\" rows are spreads printed in the paper's tables without a % sign (87.71 ± 0.70)."
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the lab, free oscillators restart at random on the circle and settle under the anchors' pull, then on the sphere; shuffled anchors change the weights, compared with softmax below.",
-  "motif": "oscillators"
+  "motif": "oscillators",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns",
+  "aside": "Not in the table: a first start of this build, stopped after about a minute so the app could run more chats at once (its cost was not recorded), then sent again in a new chat."
 }

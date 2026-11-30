@@ -21,17 +21,15 @@
   "runs": [
     {
       "what": "Project drafted from the paper (name, kind, questions)",
-      "model": "Opus 5.5 (the default)",
+      "model": "the default model",
       "seconds": 9,
-      "usd": 0.07,
-      "effort": "medium"
+      "usd": 0.07
     },
     {
       "what": "Figures described (7 of 7)",
       "model": "Opus 5.5",
       "seconds": 19,
-      "usd": 0.16,
-      "effort": "medium"
+      "usd": 0.16
     },
     {
       "what": "Explainer build",
@@ -143,5 +141,6 @@
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. A reciprocal stroke (both joints out and back) leaves the swimmer where it started; a circle in the joint-angle plane moves it, and the opposite direction moves it back.",
   "motif": "swimmer",
-  "aside": "For comparison, the same request was also sent to Fable 5.2 in a second chat of the same project: 27 min, 73 turns, $10.98, a page with 45 values and 32 quotations checked (2 values and 1 quotation not found) and, on a phone, a contents list that stayed open over the page. The Opus 5.5 page, cheaper and with fewer misses, is the one shown, and Opus 5.5 at high effort made the other three explainers. That comparison run is not in the table."
+  "aside": "For comparison, the same request was also sent to Fable 5.2 (with the same Fable 5.2 advisor, consulted 8 times) in a second chat of the same project: 27 min, 73 turns, $10.98, a page with 45 values and 32 quotations checked (2 values and 1 quotation not found) and, on a phone, a contents list that stayed open over the page. The Opus 5.5 page, cheaper and with fewer misses, is the one shown, and Opus 5.5 at high effort made the other three explainers. That comparison run is not in the table.",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 5 times over the build and fix turns"
 }

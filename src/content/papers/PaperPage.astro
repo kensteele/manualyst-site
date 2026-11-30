@@ -48,7 +48,7 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
       <h2 id="made-h" class="visually-hidden">How it was made</h2>
       <dl class="facts">
         <div><dt>Made with</dt><dd>Manualyst</dd></div>
-        <div><dt>Model</dt><dd>{p.model}{p.effort ? `, ${p.effort} effort` : ""}</dd></div>
+        <div><dt>Model</dt><dd>{p.model}{p.effort ? `, ${p.effort} effort` : ""}{p.advisor && <span class="adv">{p.advisor}</span>}</dd></div>
         <div><dt>Build</dt><dd class="num">{minutes(b.seconds ?? 0)}, {usd(b.usd ?? 0)}</dd></div>
         <div><dt>All runs</dt><dd class="num">{minutes(totalSeconds(p))}, {usd(totalUsd(p))}</dd></div>
       </dl>
@@ -72,9 +72,9 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
         <iframe data-src={frame} sandbox="allow-scripts" title={`Interactive explainer: ${p.title}`} referrerpolicy="no-referrer" hidden></iframe>
       </div>
       <p class="small note">
-        The page exactly as Manualyst wrote it ({Math.round(p.explainer.bytes / 1024)} KB, figures inlined), run in a sandboxed frame: its
-        scripts cannot reach this site. Page references open the paper's page inside the app; here they are plain text.
-        Figures and quotations from the paper: {p.attribution}
+        The page Manualyst wrote ({Math.round(p.explainer.bytes / 1024)} KB, figures inlined), unchanged except for two tags this site adds at its top: a
+        policy that lets it load nothing from anywhere, and a guard that sends a direct visit to this page. It runs in a sandboxed frame, so
+        its scripts cannot reach this site. Its page references are plain text. Figures and quotations from the paper: {p.attribution}
       </p>
     </section>
 
@@ -127,7 +127,8 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
     <section class="runs" aria-labelledby="runs-h">
       <h2 id="runs-h">Every run, measured</h2>
       <p>
-        Each step that ran Claude, in order, with its wall time and the cost Claude Code reported for it. The import itself (Docling) runs on the Mac and costs nothing.
+        Each recorded step that ran Claude, in order, with its wall time and the cost Claude Code reported for it. The import itself (Docling)
+        runs on the Mac and costs nothing. The drafting and figure steps run at the app's background effort (medium unless set otherwise).
       </p>
       <div class="table-wrap">
         <table class="table">
@@ -183,6 +184,7 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
   .facts div { border: 1px solid var(--rule); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); background: var(--surface); }
   .facts dt { font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-soft); font-weight: 700; }
   .facts dd { margin: 0.2rem 0 0; font-weight: 600; }
+  .facts .adv { display: block; font-weight: 400; font-size: var(--step--1); color: var(--ink-soft); }
   .explainer { margin-top: var(--space-7); }
   .ex-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-3); }
   .ex-bar h2 { margin: 0; }

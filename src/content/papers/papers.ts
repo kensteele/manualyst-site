@@ -33,6 +33,8 @@ export interface Paper {
   model: string;
   modelId: string;
   effort: string;
+  /** The advisor the run had (the owner's Claude Code setting) and how often it was consulted, as shown. */
+  advisor?: string;
   /** Every claude run behind the page, in order: import steps, the build, each fix turn. */
   runs: Run[];
   /** The explainer's file size in bytes and its sections, for the page. */

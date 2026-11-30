@@ -19,17 +19,15 @@
   "runs": [
     {
       "what": "Project drafted from the paper (name, kind, questions)",
-      "model": "Opus 5.5 (the default)",
+      "model": "the default model",
       "seconds": 14,
-      "usd": 0.1,
-      "effort": "medium"
+      "usd": 0.1
     },
     {
       "what": "Figures described (9 of 9)",
       "model": "Opus 5.5",
       "seconds": 21,
-      "usd": 0.18,
-      "effort": "medium"
+      "usd": 0.18
     },
     {
       "what": "Explainer build",
@@ -142,9 +140,11 @@
         "8"
       ]
     ],
-    "note": "Check sources, run in the app on the final page. On the first build it found 10 values not on their cited page, 1 value and 2 quotations on another page than the one cited, and 1 quotation not found; two fix turns corrected all but nine values. Those nine are percentages the page reads off the cell labels of the paper's Figure 8 (p. 30): the figure prints them, but its description stored at import lists only a few, so Check sources cannot confirm them. The page labels each one \"read from the cell labels of Figure 8\", and every one was compared with the figure by hand before publishing. The four \"number found\" rows are distances the paper prints on another line than their unit and the page's own animation timing."
+    "note": "Check sources, run in the app on the final page. On the first build it found 10 values not on their cited page, 1 value and 2 quotations on another page than the one cited, and 1 quotation not found; two fix turns corrected all but nine values. Those nine are percentages the page reads off the cell labels of the paper's Figure 8 (p. 30): the figure prints them, but its description stored at import lists only a few, so Check sources cannot confirm them. The page labels each one \"read from the cell labels of Figure 8\", and each one was compared with the figure on p. 30 before publishing. The four \"number found\" rows are distances the paper prints on another line than their unit and the page's own animation timing."
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the comb lab a flat comb tilts to vertical while the direct-pointing dance shrinks and the gravity dance grows; then the food moves to where the comb faces, the worst case for pointing.",
   "excluded": "Kept out of the explainer on purpose: the paper's Figure 2, which is adapted from another publication (Lo et al. 2010) and so is not covered by this paper's license.",
-  "motif": "bee"
+  "motif": "bee",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns",
+  "aside": "Not in the table: a first start of this build, stopped after about a minute so the app could run more chats at once (its cost was not recorded), then sent again in a new chat."
 }

@@ -2,7 +2,8 @@
 // showcase.astro: the real app, recorded on an emulated phone and a Mac-sized window from a copy of a real
 // library with two projects (a 12-page laptop manual printed in Ukrainian and a 50-page research paper),
 // and the command line on a copy of the same library. No chat message was sent for the app clips; they
-// show answers and pages saved earlier. Every item needs the owner's OK before production (README).
+// show answers and pages saved earlier. Every item needs the owner's OK before production (README). The paper
+// explainers at the top come from src/content/papers (src/content/papers/PaperPage.astro has the rest).
 import Base from "../layouts/Base.astro";
 import PhoneClip from "../components/PhoneClip.astro";
 import Screen from "../components/Screen.astro";
@@ -29,7 +30,7 @@ const term = [
 ---
 <Base
   title="Showcase"
-  description="Manualyst in use, recorded from the real app: citations that open their page, a Ukrainian manual searched in English, Check sources, an interactive guide, and the command line."
+  description="Manualyst in use: four research papers turned into interactive explainers by the real app, with their costs and Check sources, then clips of citations, search, Check sources and the command line."
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase: the real app on a phone"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }])]}
