@@ -27,21 +27,37 @@ npm run build      # dist/, then scripts/check-content.mjs over it (fails the bu
 npm run preview    # serves dist/ on http://127.0.0.1:8830
 ```
 
-Vercel (team `ringzero`, project `manualyst-site`). Always pass the folder explicitly, so a command
-run from anywhere else can never link or upload another folder:
+Vercel (team `ringzero`, project `manualyst-site`, created 2026-11-29 and linked to this folder).
+Always pass the folder explicitly, so a command run from anywhere else can never link or upload
+another folder:
 
 ```bash
-vercel deploy --cwd /path/to/manualyst-site --scope ringzero          # a preview
-vercel deploy --cwd /path/to/manualyst-site --scope ringzero --prod   # production: only with the owner's OK
+vercel deploy --cwd /path/to/manualyst-site --scope ringzero --environment preview   # a preview
+vercel deploy --cwd /path/to/manualyst-site --scope ringzero --prod                  # production: only with the owner's OK
 ```
+
+**The project has no deployment yet, and its first one must be Production.** Vercel refuses a
+preview as a project's first deployment ("Can't create a Preview deployment. This project has no
+deployments yet, and a project's first deployment is assigned to Production."). Previews work from
+the second deployment on. Ways forward, all the owner's decision: approve a first production
+deployment of a bare placeholder page (then preview the real site), approve the real site as the
+first production deployment, or connect a Git repository and preview a branch (not checked whether
+that avoids the rule).
+
+Preview deployments in the team are protected by Vercel Authentication (`ssoProtection:
+all_except_custom_domains`): the owner sees them while logged in to Vercel; anyone else gets the
+Vercel login. The custom domains are not protected.
+
+`vercel build` (local, with the project's settings from `vercel pull`) completes; that is the
+closest thing to a preview build log until a deployment exists.
 
 The framework preset is Astro; build command `npm run build`, output `dist`. No functions, no
 middleware, no storage. `.vercel/` (the link) is git-ignored.
 
 ### Domains and DNS
 
-`manualyst.com` and `www.manualyst.com` are added to the project. The DNS records Vercel asked for are
-listed in [DNS](#dns) below. Set them in Cloudflare as **DNS only (grey cloud)**, not proxied, so
+`manualyst.com` and `www.manualyst.com` are added to the project (www redirects to the apex with a
+308). The DNS records Vercel asked for are listed in [DNS](#dns) below. Set them in Cloudflare as **DNS only (grey cloud)**, not proxied, so
 Vercel can issue the certificates. `app.manualyst.com` is the owner's named Cloudflare tunnel (#21)
 and must never point at Vercel.
 
@@ -80,7 +96,16 @@ it is a plain page to edit then.
 ### Switching on GitHub links
 
 When the repository is public (#12), set `PUBLIC_GITHUB_REPO=owner/name` and redeploy. The install
-link points at the README's `#quick-start` heading.
+link points at the README's `#quick-start` heading. The public repository needs a name other than
+the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content check fails the build
+(the first project's name must not appear on the site), by design.
+
+## Pages
+
+`/` (landing), `/how-it-works`, `/showcase`, `/whats-new` (a dated development log from the README's
+Status table), `/docs` with four pages, `/download/mac`, `/download/windows`, `/privacy` (marked as a
+draft, not legal text), a 404 page, `/sitemap.xml` and `/robots.txt`. The header has a light and dark
+toggle (stored in the browser as `manualyst-theme`; without it the system setting decides).
 
 ## Docs pages
 
@@ -138,14 +163,35 @@ Performance / Accessibility / Best practices / SEO:
 
 | Page | Mobile | Desktop |
 | --- | --- | --- |
-| `/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/` | 100 / 100 / 100 / 100 (LCP 1.9 s) | 100 / 100 / 100 / 100 (LCP 0.5 s) |
 | `/how-it-works` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/showcase` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/download/mac` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 | `/docs/install-mac` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/whats-new` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
+| `/privacy` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 |
 
-The remaining suggestions are the screenshots' size: they are 600 px wide for sharp phones and shown
+CLS is 0 on every page. Mobile is Lighthouse's simulated slow 4G and mid-range phone. The remaining suggestions are the screenshots' size: they are 600 px wide for sharp phones and shown
 at 280 to 320 CSS px.
+
+## Held to the reference site
+
+The owner named emptor-ochre.vercel.app as the bar. Only its sign-in, privacy and terms pages are
+reachable without an account (every other address, a missing page included, redirects to sign-in),
+so the comparison covers those, at phone and desktop width, light and dark.
+
+| The reference | manualyst.com |
+| --- | --- |
+| Light and dark with a toggle in the header, remembered | Same: toggle in the header (`manualyst-theme`), system setting by default, no flash on load; screenshots switch with it |
+| Serif display type with a quiet sans body, about 17px, generous line height | Literata headings, Atkinson Hyperlegible Next body, 18px (17px on small phones), 1.6 line height |
+| Footer in columns (brand and blurb, a section, legal) and a copyright bar | Footer in columns (brand, blurb and download; Product; Docs; About) and the copyright bar |
+| Privacy and terms pages, marked as drafts for counsel | Privacy page with plain facts, marked "Draft, not legal text"; no terms page, since the site offers nothing to agree to and the license is still open (#12) |
+| Static, fast (about 20 KB of HTML, 0.25 s to first byte) | Static, CSS inlined, fonts preloaded, Lighthouse 99 to 100, CLS 0 |
+| Visible focus, skip link | Same: 3px focus outline, skip link, 44px targets |
+
+What the reference could not show (its product pages are behind sign-in) was matched by kind: a
+product walkthrough (Showcase, with the video), How it works, download with the install steps,
+docs, What's new and a 404 page.
 
 ## Visuals and quotes needing the owner's approval
 
@@ -189,4 +235,19 @@ own login stays in the Vercel CLI, never in this folder.
 
 ## DNS
 
-Filled in from Vercel's answer when the domains were added; see the section below.
+From `vercel domains verify` on 2026-11-29, after adding both names to the project. Both show
+`verified: true` for the project (no TXT ownership record needed); they are misconfigured only
+because DNS still points at Namecheap's parking page (apex A 192.64.119.97, www CNAME
+parkingpage.namecheap.com, nameservers dns1/dns2.registrar-servers.com).
+
+| Type | Name | Value | Cloudflare proxy |
+| --- | --- | --- | --- |
+| A | `@` (manualyst.com) | `216.150.1.1` | DNS only (grey cloud) |
+| A | `@` (manualyst.com) | `216.150.16.1` | DNS only (grey cloud) |
+| CNAME | `www` | `1852bb1fbf48ed70.vercel-dns-016.com` | DNS only (grey cloud) |
+
+Vercel lists `76.76.21.21` (A) and `cname.vercel-dns.com` (CNAME) as second choices. Remove the
+parking records Namecheap set when the zone moves to Cloudflare, keep any MX and TXT records, and
+leave `app.manualyst.com` (the tunnel) alone. Then run
+`vercel domains verify manualyst.com --project manualyst-site --scope ringzero` (and the same for
+www) to see the certificate issued.
