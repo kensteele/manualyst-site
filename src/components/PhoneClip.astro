@@ -1,7 +1,7 @@
 ---
 // PhoneClip.astro: a short, muted loop of the real app in a phone frame, in the light and dark version
 // that matches the page's theme. Nothing downloads until the clip is near the screen (preload="none",
-// a poster first); it plays only while in view, never with reduced motion (the poster stays, with a
+// a lazy poster image over it until the clip plays, so only the current theme's poster loads); it plays only while in view, never with reduced motion (the poster stays, with a
 // Play button), and the button pauses it at any time. The clip shows what the caption says; `alt`
 // describes it for a screen reader.
 interface Props {
@@ -30,7 +30,6 @@ const height = Math.round((width * 874) / 402);
           playsinline
           preload="none"
           disablepictureinpicture
-          poster={`${base(t)}-poster.webp`}
           width={width}
           height={height}
           aria-label={alt}
@@ -38,6 +37,9 @@ const height = Math.round((width * 874) / 402);
           <source src={`${base(t)}.webm`} type="video/webm" />
           <source src={`${base(t)}.mp4`} type="video/mp4" />
         </video>
+      ))}
+      {themes.map((t) => (
+        <img class:list={["poster", t && `th-${t}`]} src={`${base(t)}-poster.webp`} alt="" width={width} height={height} loading="lazy" decoding="async" />
       ))}
       <button type="button" class="clip-btn" data-clip-btn aria-label="Play video" data-state="paused">
         <svg class="i-play" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
@@ -55,5 +57,7 @@ const height = Math.round((width * 874) / 402);
 <style>
   .clip { margin: 0; width: 100%; }
   .clip .screen video { background: var(--surface-2); }
+  .clip .screen > .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity var(--dur-slow) var(--ease); pointer-events: none; }
+  .clip[data-started] .screen > .poster { opacity: 0; }
   .clip figcaption { font-size: var(--step--1); color: var(--ink-soft); margin-top: var(--space-3); max-width: 34ch; }
 </style>

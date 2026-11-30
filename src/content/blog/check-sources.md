@@ -35,6 +35,11 @@ punctuation or spacing, so a quote is not "wrong" because a PDF split a word ove
 decided from the PDF's own text layer, because a converter files a paragraph that runs over a break whole on
 its first page.
 
+<figure>
+<img src="/media/stills/check-sources-light.webp" alt="The Check sources report on a phone: 67 references, 41 values, 23 found on the cited page, 13 in a figure's description, 3 not found; each value listed under its page." width="402" height="874" loading="lazy" style="width:min(100%,320px);height:auto">
+<figcaption>Check sources on a guide the assistant wrote for a laptop whose manual is printed in Ukrainian. "3 hours" is reported not found; on p. 4 the manual's text reads the 3 as the Cyrillic letter "З".</figcaption>
+</figure>
+
 ## It says "not found", never "wrong"
 
 A heuristic should sound like one. The report says "not found on the cited page", not "wrong". A value can be

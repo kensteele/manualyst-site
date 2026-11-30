@@ -14,7 +14,7 @@
     const shown = visibleVideo(c);
     for (const v of c.querySelectorAll<HTMLVideoElement>("video")) if (v !== shown && !v.paused) v.pause();
     const play = !!shown && s.inView && !s.userPaused && !(reduce.matches && !s.userStarted);
-    if (shown && play) shown.play().catch(() => {});
+    if (shown && play) shown.play().then(() => { c.dataset.started = "1"; }).catch(() => {});
     else if (shown && !shown.paused) shown.pause();
     btn.dataset.state = play ? "playing" : "paused";
     btn.setAttribute("aria-label", play ? "Pause video" : "Play video");

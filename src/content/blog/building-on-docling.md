@@ -75,6 +75,11 @@ of it, and indexed as a fifth column in the search index, weighted like the page
 question now finds the Ukrainian page. When the assistant quotes, it quotes the original and marks its own
 translation as a machine translation.
 
+<figure>
+<img src="/media/stills/viewer-translated-light.webp" alt="The page viewer on a phone showing page 4 of the Ukrainian laptop manual in English, labelled as a machine translation, with a switch to the original." width="402" height="874" loading="lazy" style="width:min(100%,320px);height:auto">
+<figcaption>Page 4 of the laptop manual in the page viewer: the stored English, labelled as a machine translation, with the Ukrainian original one tap away.</figcaption>
+</figure>
+
 ## Tables, cell by cell
 
 Docling writes tables as Markdown pipe tables. That matters later, when Manualyst checks the pages the

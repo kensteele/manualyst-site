@@ -19,15 +19,14 @@ const stillFiles = list("stills");
 const stills = new Set(stillFiles.filter((f) => f.endsWith("-light.webp")).map((f) => f.replace(/-light\.webp$/, "")).filter((n) => stillFiles.includes(`${n}-dark.webp`)));
 
 const TERM: Record<string, { width: number; height: number; caption?: string }> = {
-  "cli-tour": { width: 1200, height: 640 },
-  "cli-ask": { width: 1200, height: 640 },
-  "cli-sources": { width: 1200, height: 640 },
-  "cli-doctor": { width: 1200, height: 640 },
-  "agent-skill": { width: 1200, height: 640 },
+  "cli-tour": { width: 1200, height: 640, caption: "manualyst manual list, then search: a drawing found by its figure description, and a page read in its translation." },
+  "cli-ask": { width: 1200, height: 560, caption: "A real manualyst ask on the laptop manual, low effort, no web: 3 turns, 4.9 s. The line with its estimated cost is hidden." },
+  "cli-sources": { width: 1200, height: 660, caption: "manualyst outputs sources on the guide the assistant wrote for the laptop." },
+  "agent-skill": { width: 1200, height: 680, caption: "A real claude -p run with the manualyst skill (its streamed output formatted for the recording): it runs manualyst commands and answers with pages." },
 };
 const termFiles = list("term");
 const term = new Map(
-  Object.entries(TERM).filter(([n]) => termFiles.includes(`${n}.mp4`) && termFiles.includes(`${n}-poster.webp`) && termFiles.includes(`${n}.webm`)),
+  Object.entries(TERM).filter(([n]) => termFiles.includes(`${n}.mp4`) && termFiles.includes(`${n}-poster.webp`)),
 );
 
 export const media = { clips, stills, term };
