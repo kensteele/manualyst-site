@@ -36,20 +36,13 @@ vercel deploy --cwd /path/to/manualyst-site --scope ringzero --environment previ
 vercel deploy --cwd /path/to/manualyst-site --scope ringzero --prod                  # production: only with the owner's OK
 ```
 
-**The project has no deployment yet, and its first one must be Production.** Vercel refuses a
-preview as a project's first deployment ("Can't create a Preview deployment. This project has no
-deployments yet, and a project's first deployment is assigned to Production."). Previews work from
-the second deployment on. Ways forward, all the owner's decision: approve a first production
-deployment of a bare placeholder page (then preview the real site), approve the real site as the
-first production deployment, or connect a Git repository and preview a branch (not checked whether
-that avoids the rule).
+The project has production deployments (the first ones, 2026-11-29 and 2026-11-30), so previews work.
+Deploy a preview for review with `vercel deploy --cwd /path/to/manualyst-site --scope ringzero` (no
+`--prod`); production only after the owner approves.
 
 Preview deployments in the team are protected by Vercel Authentication (`ssoProtection:
 all_except_custom_domains`): the owner sees them while logged in to Vercel; anyone else gets the
 Vercel login. The custom domains are not protected.
-
-`vercel build` (local, with the project's settings from `vercel pull`) completes; that is the
-closest thing to a preview build log until a deployment exists.
 
 The framework preset is Astro; build command `npm run build`, output `dist`. No functions, no
 middleware, no storage. `.vercel/` (the link) is git-ignored.
@@ -102,10 +95,33 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 
 ## Pages
 
-`/` (landing), `/how-it-works`, `/showcase`, `/whats-new` (a dated development log from the README's
-Status table), `/docs` with four pages, `/download/mac`, `/download/windows`, `/privacy` (marked as a
-draft, not legal text), a 404 page, `/sitemap.xml` and `/robots.txt`. The header has a light and dark
-toggle (stored in the browser as `manualyst-theme`; without it the system setting decides).
+`/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced),
+`/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
+table), `/docs` with four pages, `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
+text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
+(stored in the browser as `manualyst-theme`; without it the system setting decides) and, below 60em, a menu
+button (Escape closes it).
+
+## Blog and the draft switch
+
+Posts are Markdown files in `src/content/blog/` (schema in `src/content.config.ts`: title, description,
+pubDate, updated, tags, draft, author, ogImage). Reading time is computed from the text.
+
+**Drafts.** A post with `draft: true` is built only where `src/lib/drafts.ts` shows drafts:
+
+| Build | Drafts |
+| --- | --- |
+| Vercel preview (`VERCEL_ENV=preview`) | shown, with a Draft banner and chip, `noindex` |
+| Vercel production (`VERCEL_ENV=production`) | never built, listed, linked, fed or mapped |
+| Local `npm run build` | hidden; `SITE_DRAFTS=1 npm run build` shows them |
+
+RSS, the sitemap and `llms.txt` list approved posts only, in every build. With no approved post, production
+has no Blog link in the header or footer and `/blog` is `noindex` with "No posts yet". The content check fails a
+production build that holds a draft marker, a draft's page or a link to one (second lock).
+
+**To publish a post:** the owner approves it, sets `draft: false` in its front matter, commits, and deploys to
+production. Run `node scripts/make-og.mjs` after a title change (it renders `public/og/<slug>.png`; Vercel's
+build has no browser, so the PNGs are committed).
 
 ## Docs pages
 
@@ -120,42 +136,63 @@ toggle (stored in the browser as `manualyst-theme`; without it the system settin
 ## Content rules (and the check that enforces some of them)
 
 `npm run build` ends with `scripts/check-content.mjs`, which fails on any of these in `dist/`:
-"Ford", "Bronco", "order guide", "VIN" outside a sentence saying it is never sent, a `/Users/` path,
-the owner's username, a trycloudflare link, a key in a link, an API key or an em dash.
+"Ford", "Bronco", "order guide", "VIN" outside a sentence saying it is never sent, a `/Users/` path, a
+scratch path, the owner's username or handle, an email address, a trycloudflare link, the owner's tunnel host,
+a claude.ai publish link, a personal shopping link, a key in a link, an API key, the attack command from the
+research-paper explainer, an em dash (character or entity), an en dash in front of a word (a `--flag` that
+smart punctuation rewrote; smart punctuation is off in `astro.config.mjs`), and, in a production build, any
+draft post.
 
-The rest is by review: every claim must be true of the current app (the README's Status table), the
-positioning is "any item or document set", never one product, and every image, video and quote is
-approved by the owner before production (list below).
+The rest is by review: every claim must be true of the current app (the README's Status table: Working may be
+stated as shipped, Built is marked "preview", source-only features say "from the source"), the positioning is
+"any item or document set", never one product, and every image, video and quote is approved by the owner
+before production (list below).
 
 ## Design decisions
 
-- **Framework: Astro**, static output. Every page is plain HTML with its CSS inlined; JavaScript runs
-  only for the hero's example tabs and the download page. Markdown pages make the docs easy to keep
-  in step with the app's own files. Lighthouse is 99 to 100 in all four categories (below).
-- **Direction:** a page and its cited line. The product's promise is "the page for every answer", so
-  the signature element is the hero's cited answer: a question, an answer whose page references are
-  buttons, and the page itself with the cited lines marked like a highlighter, which sweep in once
-  when a reference is tapped (not with reduced motion). The examples are made-up manuals (a
-  dishwasher, a drill, a research paper), labelled as such, to show breadth rather than one product.
-- **Palette:** cool paper and ink, not cream; one deep teal accent, related to the app's project
-  colors; highlighter yellow only for cited text. Tokens are in `src/styles/global.css`, primitives
-  then semantic names, with a dark set used when the system is dark or the visitor picks dark with
-  the header toggle (`data-theme` on the root; the choice is kept in the browser). Contrast (WCAG): body text 15:1,
-  soft text 7.7 to 9.8:1, accent text 5.4 to 9.6:1, button labels 6.4 (light) and 9.1 (dark), marked
-  text 13.2 (light) and 6.7 (dark).
-- **Type:** Literata (a serif designed for reading on screens, with Cyrillic, which the Ukrainian
-  excerpt needs) for headings and quoted page text; Atkinson Hyperlegible Next for body and
-  interface text. Self-hosted through Fontsource, the Latin files preloaded. Scale 1.25 from an 18px
-  body (17px on small phones), lines under about 75 characters.
-- **Mark:** a page with a folded corner whose middle line is the accent color: the cited line. Drawn
-  by hand as SVG (`src/components/Logo.astro`, `public/favicon.svg` with its own dark colors); no
-  generated imagery. `scripts/make-images.sh` renders `public/og.png` (1200 x 630, from
-  `scripts/og/og.html`), the touch icon and `favicon.ico`.
-- **Layout:** phone first, left-aligned, one column until 52em. The header is sticky only on wide
-  screens and fits 320 px with the GitHub icon on. Every control is at least 44 px tall, focus is a
-  3px outline, and nothing scrolls sideways (checked at 320, 360, 402 and 1280 px).
-- **Screens follow the theme:** each app screenshot exists in light and dark as two lazy images, and
-  CSS shows the one for the current theme (system or toggle), so the other is never downloaded.
+- **Framework: Astro**, static output. Every page is plain HTML with its CSS inlined; JavaScript runs only for
+  the theme toggle and phone menu, the looping clips (`src/scripts/clips.ts`), the made-up cited-answer tabs and
+  the download page. Markdown pages and the blog keep the text easy to check against the app's own files.
+- **Direction: the page, checked.** The promise is "the page for every answer", so the site shows the real app
+  doing exactly that: a citation tapped, its page opening, Check sources going value by value. The five owner
+  leads (printed page, Check sources, exact model, drawings and languages, on your Mac) are the five numbered
+  sections of the home page, each with a clip of the real app. Interactive pages (artifacts) are a second tier,
+  framed by the checks around them, as the positioning note asks.
+- **Held to the reference site (2026-11-30 redesign).** The owner's Emptor site (its marketing source and the
+  signed-in product, crawled read-only) set the bar; its patterns were reused, not its branding: an eyebrow over
+  every section heading, fluid display type, sections in alternating tinted bands with fluid padding, a dark
+  closing band, cards with one radius and three shadow steps, a sticky translucent header that stays on one
+  line with a menu button below 60em, a CSS-only staggered reveal in the hero (420 ms, 80 ms steps), colour-only
+  hover at 180 ms on one easing curve, a two-column FAQ, rule-only tables with captions, and CSS-drawn device
+  frames (a Mac window and a phone) around real screens.
+- **Palette:** cool paper and ink, not cream; one deep teal accent, related to the app's project colors;
+  highlighter yellow only for cited text and "unknown". Tokens are in `src/styles/global.css`, primitives then
+  semantic names, with a dark set used when the system is dark or the visitor picks dark (`data-theme` on the
+  root). New in the redesign: `--band`, `--device`, `--shadow-sm`/`--shadow-lg`, `--ease`, `--dur`, `--display`.
+  Contrast (WCAG): body text 15:1, soft text 7.7 to 9.8:1, accent text 5.4 to 9.6:1, button labels 6.4 (light)
+  and 9.1 (dark), marked text 13.2 (light) and 6.7 (dark).
+- **Type:** Literata (a serif designed for reading on screens, with Cyrillic, which the Ukrainian excerpt needs)
+  for headings and quoted page text; Atkinson Hyperlegible Next for body and interface text. Self-hosted through
+  Fontsource, the Latin files preloaded. Headings are fluid (`clamp`), from about 41px on a phone to 79px on a
+  wide screen for the hero; body 18px (17px on small phones), lines under about 75 characters.
+- **Real visuals, honestly labelled.** Phone clips are short muted loops (`PhoneClip`), light and dark, H.264 and
+  VP9, `preload="none"` with a poster, played by `src/scripts/clips.ts` only while at least a third is on screen,
+  paused in a hidden tab, never started on their own with reduced motion (the poster stays and the Play button
+  works), always with a visible pause button. Stills (`Screen`) follow the theme with two lazy images; the hero's
+  Mac still is one `<picture>` that follows the system theme and the toggle, loaded eagerly as the LCP image on
+  wide screens (it is hidden on phones, where the headline is the LCP). Terminal recordings (`TermClip`) are VHS
+  renders with macOS window chrome.
+- **Mark:** a page with a folded corner whose middle line is the accent color: the cited line. Drawn by hand as
+  SVG (`src/components/Logo.astro`, `public/favicon.svg` with its own dark colors); no generated imagery.
+  `scripts/make-images.sh` renders `public/og.png`, the touch icon and `favicon.ico`; `scripts/make-og.mjs`
+  renders one Open Graph image per page and post into `public/og/`.
+- **SEO:** a title and description per page, a canonical URL, Open Graph and Twitter cards with a per-page image,
+  JSON-LD on every page (Organization and WebSite; SoftwareApplication with the download, version and macOS
+  requirement on the home page; FAQPage on the home and compare pages; BlogPosting on posts; BreadcrumbList on
+  inner pages), `sitemap.xml` (approved posts and tags included, drafts never), `robots.txt`, `rss.xml` and
+  `llms.txt`.
+- **Layout:** phone first, one column until 48 to 52em. Every control is at least 44 px, focus is a 3px outline,
+  `main` takes focus from the skip link, and nothing scrolls sideways (checked at 320, 360, 390, 402 and 1440 px).
 
 ## Lighthouse
 

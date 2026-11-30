@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- page.html: the Open Graph image for one page or post: eyebrow, title, a short line. Rendered at
+     1200x630 by scripts/make-og.mjs with ?eyebrow=&title=&line= in the URL. -->
+<html lang="en"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Lit;src:url(../../node_modules/@fontsource-variable/literata/files/literata-latin-wght-normal.woff2) format("woff2");font-weight:200 900}
+@font-face{font-family:Atk;src:url(../../node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+html,body{margin:0;width:1200px;height:630px;overflow:hidden}
+body{background:#f6f8f7;color:#15212a;font-family:Atk,sans-serif;box-sizing:border-box;padding:64px 76px;display:flex;flex-direction:column;position:relative}
+body::after{content:"";position:absolute;right:0;top:0;bottom:0;width:250px;background:repeating-linear-gradient(180deg,transparent 0 34px,#d5dcdf 34px 36px);opacity:.55;-webkit-mask:linear-gradient(90deg,transparent,#000 70%)}
+.brand{display:flex;align-items:center;gap:14px;font-family:Lit,serif;font-weight:650;font-size:32px}
+.eyebrow{margin-top:auto;font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#1f6b5a}
+h1{font-family:Lit,serif;font-weight:650;font-size:66px;line-height:1.07;letter-spacing:-.02em;margin:16px 0 22px;max-width:960px}
+h1 mark{background:linear-gradient(transparent 52%,#fbe78a 52%);color:inherit}
+p{font-size:28px;line-height:1.4;color:#3e4d58;margin:0;max-width:900px}
+.url{margin-top:34px;font-size:22px;font-weight:700;color:#1f6b5a}
+</style></head><body>
+<div class="brand"><svg width="42" height="42" viewBox="0 0 32 32"><path d="M9 3h11l7 7v18a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" fill="none" stroke="#15212a" stroke-width="2" stroke-linejoin="round"/><path d="M20 3v7h7" fill="none" stroke="#15212a" stroke-width="2" stroke-linejoin="round"/><rect x="11.5" y="13" width="10" height="2" rx="1" fill="#3e4d58"/><rect x="10.5" y="17" width="13" height="4.5" rx="1.2" fill="#1f6b5a"/><rect x="11.5" y="24" width="7" height="2" rx="1" fill="#3e4d58"/></svg>Manualyst</div>
+<div class="eyebrow" id="e"></div>
+<h1 id="t"></h1>
+<p id="l"></p>
+<div class="url">manualyst.com</div>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.getElementById("e").textContent = q.get("eyebrow") || "";
+  document.getElementById("l").textContent = q.get("line") || "";
+  // *word* in the title is marked like a highlighter.
+  const t = (q.get("title") || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+  document.getElementById("t").innerHTML = t.replace(/\*([^*]+)\*/g, "<mark>$1</mark>");
+</script>
+</body></html>

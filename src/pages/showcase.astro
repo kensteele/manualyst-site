@@ -1,63 +1,119 @@
 ---
-// showcase.astro: the demo video and screenshots, all from a copy of a real library with two projects:
-// a research paper and a 12-page laptop manual printed in Ukrainian. Every item here needs the owner's OK
-// before production (see README, "Visuals and quotes").
+// showcase.astro: the real app, recorded on an emulated phone and a Mac-sized window from a copy of a real
+// library with two projects (a 12-page laptop manual printed in Ukrainian and a 50-page research paper),
+// and the command line on a copy of the same library. No chat message was sent for the app clips; they
+// show answers and pages saved earlier. Every item needs the owner's OK before production (README).
 import Base from "../layouts/Base.astro";
-import Shot from "../components/Shot.astro";
+import PhoneClip from "../components/PhoneClip.astro";
+import Screen from "../components/Screen.astro";
+import TermClip from "../components/TermClip.astro";
+import { breadcrumbs } from "../lib/seo";
+import { media } from "../lib/media";
 
-const shots = [
-  { name: "answer", alt: "An answer explaining how a backdoor rewrites a neuron's weights, citing p. 1, with the paper's Figure 1 below it.", caption: "A cited answer about a research paper, with the paper's own figure." },
-  { name: "check-sources", alt: "Check sources: 53 values, 49 found on the cited page, 2 found elsewhere, 1 not found; each value listed with its page.", caption: "Check sources on the explainer the assistant wrote for that paper." },
-  { name: "artifact", alt: "An interactive explainer with a step-through: choose a benign or triggered run, then Back, Next or Play.", caption: "One of the explainer's modules: the paper's Figure 2 as something you can step through." },
-  { name: "library", alt: "The Library: a 12-page Ukrainian laptop manual, 3 figures described and 12 pages translated.", caption: "A laptop manual in Ukrainian, described and translated after import." },
-  { name: "figure", alt: "A line drawing of a laptop's ports and keyboard with numbered labels in Ukrainian.", caption: "The manual's drawing, opened from its page." },
-];
+const clips = [
+  { name: "cite", title: "A citation opens its page", text: "An answer about a research paper, with the paper's own figure. Tapping p. 8 opens the page the answer relies on; the PDF is one more tap away.", alt: "An answer about a research paper with the paper's figure; tapping p. 8 opens that page in the page viewer." },
+  { name: "cite-translated", title: "The same, in another language", text: "A laptop manual printed in Ukrainian. The answer shows the manual's drawing of the ports and cites p. 2; the page opens in its stored English translation, labelled as one, with the original a switch away.", alt: "An answer about a laptop's ports with the manual's drawing; p. 2 opens in English with a switch to the Ukrainian original." },
+  { name: "search", title: "Search that reads drawings and translations", text: "Page search in the laptop project: an English word finds Ukrainian pages through their translation, and \"headset jack\" finds a page that is only a drawing, through its figure description.", alt: "Page search: English queries find Ukrainian pages by their machine translation and a drawing page by its figure description; the figure is enlarged." },
+  { name: "check-sources", title: "Check sources", text: "Every value on a page the assistant wrote, looked up on the page it cites: found there, in a figure's description, elsewhere, or not found. Then the quotes.", alt: "The Check sources report for a page the assistant wrote: values with their pages and results, then the quotes." },
+  { name: "artifact", title: "An interactive guide", text: "A page the assistant wrote to check a laptop's Thunderbolt port, opened in the sandboxed viewer: evidence cards, the manual's drawing with English labels, steps to tick and an animated speed test.", alt: "An interactive guide in the sandboxed viewer: evidence cards, a port map, a checklist and an animated speed test." },
+  { name: "start", title: "Projects and the Library", text: "The start screen with both projects, then the Library: a 12-page manual in Ukrainian, its 3 figures described and 12 pages translated after import.", alt: "The start screen with two projects, then the Library row of the Ukrainian manual with figures described and pages translated." },
+].filter((c) => media.clips.has(c.name));
+const term = [
+  { name: "cli-tour", title: "The library from a terminal", alt: "manualyst manual list and manualyst search in a terminal, on the two-project library." },
+  { name: "cli-ask", title: "A real question, with citations", alt: "manualyst ask with a question about the laptop; the answer cites the manual's pages." },
+  { name: "cli-sources", title: "Check sources from the command line", alt: "manualyst outputs sources on the laptop guide: values found on their cited pages." },
+  { name: "agent-skill", title: "An agent using the manualyst skill", alt: "Claude Code in a terminal using the manualyst skill to search the laptop manual and answer with pages." },
+].filter((t) => media.term.has(t.name)).map((t) => ({ ...t, ...media.term.get(t.name)! }));
 ---
-<Base title="Showcase" description="Manualyst in use: a cited answer, Check sources, an interactive explainer and a manual translated from Ukrainian.">
+<Base
+  title="Showcase"
+  description="Manualyst in use, recorded from the real app: citations that open their page, a Ukrainian manual searched in English, Check sources, an interactive guide, and the command line."
+  ogImage="/og/showcase.png"
+  ogAlt="Manualyst showcase: the real app on a phone"
+  schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }])]}
+>
   <div class="wrap page">
-    <header class="intro">
-      <h1>Showcase</h1>
-      <p class="lede">What Manualyst looks like in use, recorded on a copy of a real library with two projects: a research paper from arXiv (2611.15118) and the 12-page user manual of a laptop, printed in Ukrainian.</p>
+    <header class="head">
+      <span class="eyebrow">Showcase</span>
+      <h1>The real app, recorded</h1>
+      <p>
+        Every clip is Manualyst itself on an emulated phone, recorded on a copy of a real library with two projects: the 12-page
+        user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and
+        pages were written earlier by the real assistant; nothing here is staged or edited beyond trimming.
+      </p>
+      <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
     </header>
 
-    <section class="video" aria-labelledby="v-h">
-      <h2 id="v-h">A short tour</h2>
-      <div class="video-grid">
-        <figure class="shot">
-          <video controls muted playsinline preload="none" poster="/media/poster.webp" width="320" height="695" aria-label="Demo of Manualyst on a phone">
-            <source src="/media/demo.webm" type="video/webm" />
-            <source src="/media/demo.mp4" type="video/mp4" />
-          </video>
-        </figure>
-        <ol class="beats">
-          <li>The laptop project, with its suggested questions in Ukrainian and the model picker.</li>
-          <li>The Library: the manual's three figures described and twelve pages translated.</li>
-          <li>The page viewer and the manual's drawing of the ports.</li>
-          <li>The research paper project, its Artifacts gallery and the explainer the assistant wrote.</li>
-          <li>Check sources on that explainer: each value against the page it cites.</li>
-        </ol>
-      </div>
-    </section>
+    <div class="clips">
+      {clips.map((c, i) => (
+        <article class="clip-card">
+          <PhoneClip name={c.name} alt={c.alt} width={280} />
+          <div>
+            <span class="num-mark">{String(i + 1).padStart(2, "0")}</span>
+            <h2>{c.title}</h2>
+            <p>{c.text}</p>
+          </div>
+        </article>
+      ))}
+    </div>
 
-    <section aria-labelledby="s-h">
-      <h2 id="s-h">Screens</h2>
-      <p class="small">Each screenshot follows your light or dark setting.</p>
-      <div class="grid">
-        {shots.map((s) => <Shot name={s.name} alt={s.alt} caption={s.caption} width={300} />)}
-      </div>
+    {media.stills.has("desk-answer") && (
+      <section class="band-tight mac" aria-labelledby="mac-h">
+        <h2 id="mac-h">On a Mac</h2>
+        <p class="lead">The Mac app is the same app in its own window.</p>
+        <div class="mac-grid">
+          <Screen device="mac" name="desk-answer" width={720} alt="A chat about the laptop on a Mac: the answer cites p. 2 and shows the manual's drawing of the rear ports." caption="An answer with the manual's drawing and its page reference." />
+          {media.stills.has("desk-page") && <Screen device="mac" name="desk-page" width={720} alt="The page viewer on a Mac showing a page of the Ukrainian manual in its English translation." caption="The cited page, in English, labelled as a machine translation." />}
+        </div>
+      </section>
+    )}
+
+    {term.length > 0 && (
+      <section class="band-tight" aria-labelledby="term-h">
+        <h2 id="term-h">From the terminal <span class="chip">from the source</span></h2>
+        <p class="lead">The <code>manualyst</code> command and its agent skill on a copy of the same library. They work from the source today and are not in the downloadable app; a public source release is planned.</p>
+        <div class="term-grid">
+          {term.map((t) => (
+            <div>
+              <h3>{t.title}</h3>
+              <TermClip name={t.name} width={t.width} height={t.height} alt={t.alt} caption={t.caption} />
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <section class="band-tight" aria-labelledby="v-h">
+      <h2 id="v-h">A short tour</h2>
+      <p class="lead">29 seconds, recorded earlier at phone size: the laptop project, its Library and drawing, then the paper's explainer and Check sources. No sound.</p>
+      <figure class="tour">
+        <video controls muted playsinline preload="none" poster="/media/poster.webp" width="320" height="695" aria-label="A 29-second tour of Manualyst on a phone">
+          <source src="/media/demo.webm" type="video/webm" />
+          <source src="/media/demo.mp4" type="video/mp4" />
+        </video>
+      </figure>
     </section>
   </div>
 </Base>
 
 <style>
-  .page { padding-block: var(--space-7); }
-  .intro { max-width: 44rem; margin-bottom: var(--space-6); }
-  .video { margin-bottom: var(--space-8); }
-  .video-grid { display: grid; gap: var(--space-6); align-items: start; }
-  .video-grid .shot { max-width: 320px; }
-  .video-grid video { width: 100%; height: auto; aspect-ratio: 600 / 1304; }
-  .beats { max-width: var(--measure); padding-left: 1.25rem; }
-  .beats li { margin-bottom: var(--space-3); }
-  @media (min-width: 52em) { .video-grid { grid-template-columns: 320px 1fr; gap: var(--space-8); } }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-7) var(--space-6); margin-top: var(--space-5); }
+  .page { padding-block: var(--space-7) var(--space-8); }
+  .clips { display: grid; gap: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+  .clip-card { display: grid; gap: var(--space-5); align-items: center; justify-items: center; }
+  .clip-card > div { max-width: var(--measure); justify-self: start; }
+  .clip-card h2 { font-size: var(--step-3); }
+  .clip-card p { color: var(--ink-soft); }
+  .num-mark { display: block; font-family: var(--font-serif); font-size: var(--step-2); color: var(--accent); font-weight: 600; margin-bottom: var(--space-2); }
+  @media (min-width: 48em) {
+    .clip-card { grid-template-columns: 300px 1fr; gap: var(--space-7); justify-items: stretch; }
+  }
+  .band-tight { border-top: 1px solid var(--rule); margin-top: var(--space-8); }
+  .lead { color: var(--ink-soft); max-width: var(--measure); }
+  .mac-grid { display: grid; gap: var(--space-6); margin-top: var(--space-5); }
+  @media (min-width: 72em) { .mac-grid { grid-template-columns: 1fr 1fr; } }
+  .term-grid { display: grid; gap: var(--space-7); margin-top: var(--space-5); }
+  .term-grid h3 { font-size: var(--step-1); }
+  @media (min-width: 72em) { .term-grid { grid-template-columns: 1fr 1fr; } }
+  .tour { margin: var(--space-5) 0 0; max-width: 320px; }
+  .tour video { width: 100%; height: auto; aspect-ratio: 600 / 1304; border-radius: var(--radius-l); border: 1px solid var(--rule-strong); }
 </style>
