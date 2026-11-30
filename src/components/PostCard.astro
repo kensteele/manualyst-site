@@ -1,0 +1,36 @@
+---
+// PostCard.astro: one post in a list: date, title, description, reading time, tags, and a Draft chip
+// where the build shows drafts.
+import { readingMinutes, tagSlug, type Post } from "../lib/drafts";
+interface Props { post: Post; headingLevel?: "h2" | "h3" }
+const { post, headingLevel = "h2" } = Astro.props;
+const H = headingLevel;
+const d = post.data;
+const date = d.pubDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+---
+<article class="post-card">
+  <p class="meta small">
+    <time datetime={d.pubDate.toISOString().slice(0, 10)}>{date}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post.body)} min read</span>
+    {d.draft && <span class="chip chip-preview" data-draft>Draft</span>}
+  </p>
+  <H class="title"><a href={`/blog/${post.id}`}>{d.title}</a></H>
+  <p class="desc">{d.description}</p>
+  {d.tags.length > 0 && (
+    <ul class="tags" aria-label="Tags">
+      {d.tags.map((t) => <li><a class="chip" href={`/blog/tags/${tagSlug(t)}`}>{t}</a></li>)}
+    </ul>
+  )}
+</article>
+<style>
+  .post-card { padding-block: var(--space-5); border-top: 1px solid var(--rule); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); }
+  .title { font-size: var(--step-2); margin-bottom: var(--space-2); }
+  .title a { color: var(--ink); text-decoration: none; }
+  .title a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .desc { color: var(--ink-soft); max-width: var(--measure); }
+  .tags { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tags a { text-decoration: none; min-height: 32px; }
+  .tags a:hover { border-color: var(--accent); color: var(--accent); }
+</style>

@@ -1,0 +1,48 @@
+---
+// blog/index.astro: the blog, newest first. In production only approved posts (draft: false) appear;
+// with none approved yet, the page says so instead of listing anything (src/lib/drafts.ts).
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import { posts, SHOW_DRAFTS, tagSlug } from "../../lib/drafts";
+import { breadcrumbs } from "../../lib/seo";
+
+const list = await posts();
+const tags = [...new Set(list.flatMap((p) => p.data.tags))].sort();
+---
+<Base
+  title="Blog"
+  description="Notes from building Manualyst: page-exact citations, checking every number against its page, Docling for real manuals, and interactive pages with Claude Code."
+  ogImage="/og/blog.png"
+  ogAlt="The Manualyst blog"
+  schema={[breadcrumbs([{ name: "Blog", path: "/blog" }])]}
+>
+  <div class="wrap page">
+    <header class="head">
+      <span class="eyebrow">Blog</span>
+      <h1>Notes from building Manualyst</h1>
+      <p>How it reads real manuals, cites the printed page and checks its own work. Measured, with the numbers.</p>
+      <p class="small"><a href="/rss.xml">RSS feed</a></p>
+    </header>
+    {SHOW_DRAFTS && list.some((p) => p.data.draft) && (
+      <p class="draft-note small" role="note">This is a preview build: posts marked Draft are waiting for the owner's approval and do not appear on manualyst.com.</p>
+    )}
+    {tags.length > 0 && (
+      <nav class="tagnav" aria-label="Tags">
+        <ul>{tags.map((t) => <li><a class="chip" href={`/blog/tags/${tagSlug(t)}`}>{t}</a></li>)}</ul>
+      </nav>
+    )}
+    {list.length > 0 ? (
+      <div class="list">{list.map((p) => <PostCard post={p} />)}</div>
+    ) : (
+      <p class="lede empty">The first posts are on their way. The <a href="/rss.xml">RSS feed</a> will have them.</p>
+    )}
+  </div>
+</Base>
+<style>
+  .page { padding-block: var(--space-7) var(--space-8); }
+  .list { max-width: 48rem; }
+  .tagnav ul { list-style: none; padding: 0; margin: 0 0 var(--space-5); display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tagnav a { text-decoration: none; min-height: 32px; }
+  .draft-note { border: 1px dashed var(--accent); border-radius: var(--radius-m); padding: var(--space-3) var(--space-4); max-width: 48rem; color: var(--ink); }
+  .empty { max-width: 40rem; }
+</style>

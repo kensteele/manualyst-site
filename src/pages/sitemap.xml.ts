@@ -1,14 +1,24 @@
-// sitemap.xml.ts: every public page, built from the page files so a new page is listed by itself.
+// sitemap.xml.ts: every public page, built from the page files so a new page is listed by itself, plus
+// the approved blog posts and their tags. Drafts are never listed, even in a preview build.
 import type { APIRoute } from "astro";
+import { publicPosts, tagSlug } from "../lib/drafts";
 
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)
   .map((f) => f.replace(/^\.\//, "/").replace(/\.(astro|md)$/, "").replace(/\/index$/, "") || "/")
-  .filter((p) => p !== "/404")
+  .filter((p) => p !== "/404" && !p.includes("["))
   .sort();
 
-export const GET: APIRoute = ({ site }) => {
-  const urls = paths.map((p) => `  <url><loc>${new URL(p === "/" ? "/" : p, site)}</loc></url>`).join("\n");
+export const GET: APIRoute = async ({ site }) => {
+  const posts = await publicPosts();
+  const entries: { loc: string; lastmod?: string }[] = paths.map((p) => ({ loc: new URL(p === "/" ? "/" : p, site).toString() }));
+  if (posts.length === 0) {
+    const i = entries.findIndex((e) => e.loc.endsWith("/blog"));
+    if (i >= 0) entries.splice(i, 1); // an empty blog is not worth a crawler's visit
+  }
+  for (const p of posts) entries.push({ loc: new URL(`/blog/${p.id}`, site).toString(), lastmod: (p.data.updated ?? p.data.pubDate).toISOString().slice(0, 10) });
+  for (const t of new Set(posts.flatMap((p) => p.data.tags))) entries.push({ loc: new URL(`/blog/tags/${tagSlug(t)}`, site).toString() });
+  const urls = entries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`).join("\n");
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
     headers: { "Content-Type": "application/xml; charset=utf-8" },
   });

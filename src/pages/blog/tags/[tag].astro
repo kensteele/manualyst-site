@@ -1,0 +1,29 @@
+---
+// blog/tags/[tag].astro: the posts with one tag. Built only for tags that this build's posts use.
+import Base from "../../../layouts/Base.astro";
+import PostCard from "../../../components/PostCard.astro";
+import { posts, tagSlug, type Post } from "../../../lib/drafts";
+import { breadcrumbs } from "../../../lib/seo";
+
+export async function getStaticPaths() {
+  const list = await posts();
+  const tags = new Map<string, string>();
+  for (const p of list) for (const t of p.data.tags) tags.set(tagSlug(t), t);
+  return [...tags].map(([slug, name]) => ({ params: { tag: slug }, props: { name, list: list.filter((p) => p.data.tags.includes(name)) } }));
+}
+interface Props { name: string; list: Post[] }
+const { name, list } = Astro.props;
+const { tag } = Astro.params;
+const drafts = list.every((p) => p.data.draft);
+---
+<Base title={`Posts tagged ${name}`} description={`Manualyst blog posts about ${name}.`} noindex={drafts} ogImage="/og/blog.png" ogAlt="The Manualyst blog" schema={[breadcrumbs([{ name: "Blog", path: "/blog" }, { name, path: `/blog/tags/${tag}` }])]}>
+  <div class="wrap page">
+    <nav class="small" aria-label="Breadcrumb"><a href="/blog">Blog</a> /</nav>
+    <h1>{name}</h1>
+    <div class="list">{list.map((p) => <PostCard post={p} />)}</div>
+  </div>
+</Base>
+<style>
+  .page { padding-block: var(--space-7) var(--space-8); }
+  .list { max-width: 48rem; }
+</style>

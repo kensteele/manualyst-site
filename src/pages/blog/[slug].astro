@@ -1,0 +1,94 @@
+---
+// blog/[slug].astro: one post. Drafts are built only where src/lib/drafts.ts shows them, carry a
+// Draft banner and noindex, and never reach production.
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import DownloadButton from "../../components/DownloadButton.astro";
+import { posts, readingMinutes, tagSlug, type Post } from "../../lib/drafts";
+import { breadcrumbs, ORG_ID } from "../../lib/seo";
+import { SITE } from "../../config";
+
+export async function getStaticPaths() {
+  const list = await posts();
+  return list.map((post) => ({ params: { slug: post.id }, props: { post, others: list.filter((p) => p.id !== post.id).slice(0, 2) } }));
+}
+interface Props { post: Post; others: Post[] }
+const { post, others } = Astro.props;
+const d = post.data;
+const { Content } = await render(post);
+const fmt = (x: Date) => x.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const og = d.ogImage ?? `/og/${post.id}.png`;
+const url = new URL(`/blog/${post.id}`, SITE.url).toString();
+const schema = [
+  {
+    "@type": "BlogPosting",
+    headline: d.title,
+    description: d.description,
+    datePublished: d.pubDate.toISOString(),
+    dateModified: (d.updated ?? d.pubDate).toISOString(),
+    author: { "@type": "Person", name: d.author },
+    publisher: { "@id": ORG_ID },
+    image: new URL(og, SITE.url).toString(),
+    mainEntityOfPage: url,
+    keywords: d.tags.join(", "),
+    wordCount: (post.body ?? "").split(/\s+/).filter(Boolean).length,
+  },
+  breadcrumbs([{ name: "Blog", path: "/blog" }, { name: d.title, path: `/blog/${post.id}` }]),
+];
+---
+<Base title={d.title} description={d.description} ogImage={og} ogAlt={d.ogAlt ?? d.title} ogType="article" published={d.pubDate} modified={d.updated} noindex={d.draft} schema={schema}>
+  <article class="wrap post">
+    <nav class="crumbs small" aria-label="Breadcrumb"><a href="/blog">Blog</a> <span aria-hidden="true">/</span></nav>
+    {d.draft && <p class="draft small" role="note" data-draft>Draft for the owner's review. Not published on manualyst.com.</p>}
+    <header class="post-head">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p class="meta small">
+        <span>By {d.author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={d.pubDate.toISOString().slice(0, 10)}>{fmt(d.pubDate)}</time>
+        {d.updated && <><span aria-hidden="true">·</span><span>Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{fmt(d.updated)}</time></span></>}
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes(post.body)} min read</span>
+      </p>
+      {d.tags.length > 0 && (
+        <ul class="tags" aria-label="Tags">{d.tags.map((t) => <li><a class="chip" href={`/blog/tags/${tagSlug(t)}`}>{t}</a></li>)}</ul>
+      )}
+    </header>
+    <div class="prose post-body">
+      <Content />
+    </div>
+    <aside class="end card" aria-label="Try Manualyst">
+      <div>
+        <h2 class="end-h">Ask your manuals. Get the page.</h2>
+        <p class="small">Manualyst 0.1.0 for Mac. Needs Claude Code signed in with your own paid Claude subscription.</p>
+      </div>
+      <DownloadButton />
+    </aside>
+    {others.length > 0 && (
+      <nav class="more" aria-label="More posts">
+        <h2 class="more-h">More from the blog</h2>
+        <ul>{others.map((p) => <li><a href={`/blog/${p.id}`}>{p.data.title}</a>{p.data.draft && <span class="chip chip-preview">Draft</span>}</li>)}</ul>
+      </nav>
+    )}
+  </article>
+</Base>
+<style>
+  .post { padding-block: var(--space-6) var(--space-8); max-width: 46rem; }
+  .crumbs a { color: var(--ink-soft); }
+  .draft { border: 1px dashed var(--accent); border-radius: var(--radius-m); padding: var(--space-2) var(--space-4); color: var(--ink); }
+  .post-head { margin-bottom: var(--space-6); }
+  .post-head h1 { font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tags { list-style: none; padding: 0; margin: var(--space-3) 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .tags a { text-decoration: none; min-height: 32px; }
+  .end { display: grid; gap: var(--space-4); align-items: center; padding: var(--space-5); margin-top: var(--space-7); }
+  .end-h { font-size: var(--step-2); margin-bottom: var(--space-2); }
+  .end p { margin: 0; }
+  @media (min-width: 40em) { .end { grid-template-columns: 1fr auto; } }
+  .more { margin-top: var(--space-7); }
+  .more-h { font-size: var(--step-1); }
+  .more ul { padding-left: 1.1rem; }
+  .more li { margin-bottom: var(--space-2); }
+  .more .chip { margin-left: var(--space-2); }
+</style>
