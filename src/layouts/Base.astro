@@ -3,6 +3,8 @@
 import "@fontsource-variable/literata/index.css";
 import "@fontsource-variable/atkinson-hyperlegible-next/index.css";
 import "../styles/global.css";
+import serifLatin from "@fontsource-variable/literata/files/literata-latin-wght-normal.woff2?url";
+import sansLatin from "@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url";
 import Logo from "../components/Logo.astro";
 import Icon from "../components/Icon.astro";
 import DownloadButton from "../components/DownloadButton.astro";
@@ -31,6 +33,8 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <link rel="preload" href={sansLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}

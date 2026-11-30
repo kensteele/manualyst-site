@@ -5,6 +5,6 @@ export default defineConfig({
   site: "https://manualyst.com",
   output: "static",
   trailingSlash: "never",
-  build: { format: "directory" },
+  build: { format: "directory", inlineStylesheets: "always" },
   devToolbar: { enabled: false },
 });

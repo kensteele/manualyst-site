@@ -114,7 +114,7 @@ const examples: Example[] = [
             typeof part === "string" ? (
               part
             ) : (
-              <button type="button" class="cite" data-page={`${ex.id}-${part.ref}`} aria-controls={`page-${ex.id}`} aria-label={`Open page ${part.ref} of the ${ex.doc.toLowerCase()}`}>p. {part.ref}</button>
+              <button type="button" class="cite" data-page={`${ex.id}-${part.ref}`} aria-controls={`page-${ex.id}`} aria-label={`p. ${part.ref}, show this page of the ${ex.doc.charAt(0).toLowerCase() + ex.doc.slice(1)}`}>p. {part.ref}</button>
             ),
           )}
         </p>
@@ -126,7 +126,7 @@ const examples: Example[] = [
               <span>{ex.doc}</span>
               <span class="pno">{pg.label}</span>
             </header>
-            <h3 class="sheet-h">{pg.heading}</h3>
+            <p class="sheet-h">{pg.heading}</p>
             {pg.lines.map((ln) => (ln.cited ? <p><mark class="cited">{ln.text}</mark></p> : <p>{ln.text}</p>))}
           </article>
         ))}
@@ -217,7 +217,7 @@ const examples: Example[] = [
     margin-bottom: var(--space-3);
   }
   .pno { font-weight: 700; color: var(--ink); }
-  .sheet-h { font-size: 1rem; margin-bottom: var(--space-2); }
+  .sheet .sheet-h { font-size: 1rem; font-weight: 650; margin-bottom: var(--space-2); }
   .sheet p { margin: 0 0 var(--space-2); }
   .cited {
     background-image: linear-gradient(var(--highlight), var(--highlight));
