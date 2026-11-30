@@ -146,5 +146,5 @@
   "excluded": "Kept out of the explainer on purpose: the paper's Figure 2, which is adapted from another publication (Lo et al. 2010) and so is not covered by this paper's license.",
   "motif": "bee",
   "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns",
-  "aside": "Not in the table: a first start of this build, stopped after about a minute so the app could run more chats at once (its cost was not recorded), then sent again in a new chat."
+  "aside": "Not in the table: a first start of this build, stopped after about 16 seconds (two advisor calls, about 96,000 input tokens mostly from cache and under 1,000 output tokens) so the app could run more chats at once; its cost was not recorded. The request was then sent again in a new chat."
 }
