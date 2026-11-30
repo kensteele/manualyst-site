@@ -4,8 +4,8 @@ title: "Quick start from the terminal"
 description: "Run Manualyst from source on a Mac: requirements, importing a document, asking, and the web UI."
 ---
 
-Most people should [download the Mac app](/download/mac) (version 0.1.0) and
-[open it the first time](/docs/install-mac). This page is for running Manualyst from its source
+Most people should [download the Mac app](/download/mac) (version %APP_VERSION%) and
+[install it](/docs/install-mac). This page is for running Manualyst from its source
 folder instead, which the command line, the phone link and guest links need today: they are not in
 the downloadable app yet. The source is not public yet; a public source release is planned.
 

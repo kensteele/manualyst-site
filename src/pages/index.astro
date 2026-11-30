@@ -9,7 +9,7 @@ import PhoneClip from "../components/PhoneClip.astro";
 import Screen from "../components/Screen.astro";
 import TermClip from "../components/TermClip.astro";
 import Icon from "../components/Icon.astro";
-import { GITHUB_ON, github } from "../config";
+import { APP_VERSION, GITHUB_ON, github } from "../config";
 import { faqPage, softwareApplication } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
@@ -32,7 +32,7 @@ const faq = [
   { q: "Where do my documents go?", a: "Your documents, search index, chats and profiles stay in one folder on your Mac. Your question and the pages the assistant reads go to Claude, under your own account, to write the answer. A recall lookup sends at most the maker, model and year, never a serial number or VIN." },
   { q: "Which documents can I import?", a: "PDF manuals and papers, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling. A PDF keeps the page numbers printed in it, so references match the paper copy." },
   { q: "Does it work with manuals in other languages?", a: "Yes. A document that is not in English has its pages translated into English after import, so an English question finds the page. Quotes stay in the original language, with the translation marked as a machine translation." },
-  { q: "Why does macOS ask me to confirm it?", a: "Version 0.1.0 is not yet signed by Apple, so the first open needs Open Anyway in System Settings. It has no automatic updates yet; both are planned." },
+  { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. It checks for a newer version once a day and tells you; it never installs one by itself.` },
   { q: "Is there a Windows version or a phone app?", a: "Not yet. A Windows version is planned. From the source, the same web UI reaches a phone through a private, key-protected link; that is not in the downloadable app yet." },
   { q: "How is it different from NotebookLM?", a: "Gemini Notebook (formerly NotebookLM) is built for research and study, with audio and video overviews and a free start. Manualyst is built for acting on your own manuals: the printed page on every answer, numbers checked against the page, your exact model." },
 ];
@@ -45,7 +45,7 @@ const faq = [
   <section class="hero" aria-labelledby="hero-h">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <span class="eyebrow reveal">For Mac · Version 0.1.0</span>
+        <span class="eyebrow reveal">For Mac · Version {APP_VERSION}</span>
         <h1 id="hero-h" class="reveal d1"><span>Ask your manuals.</span> <span>Get the page.</span></h1>
         <p class="lede reveal d2">
           Manualyst answers from the manuals and documents you import, and every answer cites the page number printed
@@ -56,8 +56,8 @@ const faq = [
           <a class="btn btn-quiet btn-lg" href="#see">See it work</a>
         </div>
         <p class="small cta-note reveal d4">
-          Needs Claude Code signed in with <strong>your own paid Claude subscription</strong>. Not yet signed by Apple:
-          you confirm it once with <a href="/docs/install-mac">Open Anyway</a>. No automatic updates yet.
+          Needs Claude Code signed in with <strong>your own paid Claude subscription</strong>. <a href="/docs/install-mac">Signed and notarized by Apple</a>.
+          It tells you when a new version is out.
         </p>
       </div>
       <div class="hero-devices" aria-label="Manualyst on a Mac and on a phone">
@@ -301,7 +301,7 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   <section class="closing" aria-labelledby="end-h">
     <div class="wrap closing-inner" data-reveal>
       <h2 id="end-h">Keep the manual. Lose the searching.</h2>
-      <p>Manualyst 0.1.0 for Mac, macOS 12 or later, Apple silicon and Intel.</p>
+      <p>Manualyst {APP_VERSION} for Mac, macOS 12 or later, Apple silicon and Intel.</p>
       <div class="cta-row">
         <DownloadButton size="lg" />
         <a class="btn btn-ghost-inv btn-lg" href="/how-it-works">How it works</a>

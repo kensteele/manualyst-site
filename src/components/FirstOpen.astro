@@ -1,0 +1,19 @@
+---
+// FirstOpen.astro: installing and opening the signed Mac app (0.1.1 on), in short. The full text, with Apple's
+// sources, is /docs/install-mac (synced from the app's docs/install-macos.md).
+---
+<div class="oa">
+  <p>
+    Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens like any app from the internet.
+  </p>
+  <ol>
+    <li>Open the downloaded .dmg and drag Manualyst to Applications.</li>
+    <li>Double-click Manualyst. The first time, macOS may ask whether to open an app downloaded from the internet: click <strong>Open</strong>.</li>
+    <li>The setup screen checks the PDF tools, Claude Code and your Claude sign-in, with a Fix button where it can do the job.</li>
+  </ol>
+  <p class="small" data-old-version>Still on 0.1.0? It was not signed; download this version instead of using Open Anyway.</p>
+</div>
+<style>
+  .oa ol { padding-left: 1.25rem; }
+  .oa li { margin-bottom: var(--space-2); }
+</style>

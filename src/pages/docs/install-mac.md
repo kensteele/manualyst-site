@@ -1,69 +1,23 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Opening Manualyst on a Mac"
-description: "How to open Manualyst the first time while it is not yet signed by Apple."
+title: "Installing Manualyst on a Mac"
+description: "How to install and open Manualyst on a Mac, and how it tells you about updates."
 source: "From the app's docs/install-macos.md, checked against Apple's pages on 2026-11-29."
 ---
 
-Manualyst is not signed with an Apple Developer ID yet. That only means Apple has not checked it,
-so the first time you open it your Mac stops it and asks you to confirm. You do this once; after
-that Manualyst opens with a double-click like any other app.
+1. Download the `.dmg` for your Mac from manualyst.com/download/mac: `arm64` for Apple silicon
+   (M1 and later), `x64` for Intel. (Apple menu > About This Mac: a **Chip** is Apple silicon, a
+   **Processor** is Intel.)
+2. Open the `.dmg` and drag Manualyst to the Applications folder.
+3. Double-click Manualyst in Applications.
 
-Apple's own warning is worth reading: "Overriding security settings to open an app is the most
-common way that a Mac gets infected with malware." Only do the steps below for a copy of
-Manualyst you downloaded from its own release page.
+From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple: Apple
+has checked it for malicious software, so your Mac opens it without Open Anyway or any change in
+System Settings. The first time, macOS may ask "Manualyst is an app downloaded from the Internet.
+Are you sure you want to open it?": click **Open**. It does not ask again.
 
-## If your Mac will not open Manualyst because Apple could not check or verify it
-
-This is the usual message for an app from an unknown developer. On macOS 15 Sequoia and later
-(this includes macOS 26 Tahoe), right-clicking or Control-clicking the app and choosing Open no
-longer gets past it. Apple's way is System Settings:
-
-1. Double-click Manualyst once and close the message that appears. (Your Mac has to block it once
-   before it offers to open it.)
-2. Choose the Apple menu > **System Settings**, then click **Privacy & Security** in the sidebar.
-   You may need to scroll down to find it.
-3. Scroll down to **Security**. You will see a line saying Manualyst was blocked. Click **Open
-   Anyway**. This button is only there for about an hour after you tried to open the app; if it
-   is gone, do step 1 again.
-4. Enter your login password and click **OK**.
-5. When the message comes back, click **Open**.
-
-Your Mac now remembers Manualyst as an exception, so from now on it opens with a double-click.
-
-On macOS 14 Sonoma and earlier you can still Control-click (or right-click) the app, choose
-**Open**, then click **Open** in the message.
-
-## If your Mac says Manualyst "is damaged and can't be opened"
-
-In our experience this message, for an app that is not signed by a known developer, comes from
-the "quarantine" mark your Mac puts on everything you download with a web browser, not from a
-broken file, and System Settings may not offer Open Anyway for it. Removing the mark from
-Manualyst lets it open.
-
-1. Move Manualyst to your Applications folder, if it is not there yet.
-2. Open Terminal (Applications > Utilities > Terminal), type this line exactly, and press Return:
-
-   ```
-   xattr -dr com.apple.quarantine /Applications/Manualyst.app
-   ```
-
-3. Double-click Manualyst again. If your Mac now says it could not check or verify it, follow the
-   section above.
-
-In plain words: `xattr` changes a file's extra labels, `-d com.apple.quarantine` removes the
-"downloaded from the internet" label, and `-r` does it for everything inside the app. It changes
-nothing else, and it applies only to Manualyst.
-
-If Manualyst's setup already runs on this Mac (for example to set up a second copy, or from a
-terminal where the `manualyst` command is installed), it can do the same for you, and asks first:
-
-```
-manualyst setup clear-quarantine /Applications/Manualyst.app --yes
-```
-
-If Manualyst still says it is damaged after that, the download may really be broken: delete it
-and download it again.
+Updating from 0.1.0 is the same: drag the new Manualyst to Applications and replace the old one.
+Your library and chats are kept (they are not inside the app; see below).
 
 ## The first time Manualyst opens
 
@@ -76,24 +30,37 @@ can come back to this screen any time from the Manualyst menu > **Setup and Chec
 Your library is kept in your user folder under Library > Application Support > Manualyst, never
 inside the app, so replacing or removing the app keeps it.
 
-## When this goes away
+## Updates
 
-Once Manualyst is signed with an Apple Developer ID and notarized by Apple, none of this is
-needed: it will open like any app from the internet, with one "Are you sure?" the first time.
+Once a day at launch, and whenever you choose Manualyst > **Check for Updates...**, Manualyst asks
+GitHub whether a newer release is out. The request carries nothing about you or your library.
+When there is one, it shows the version and what is new, and **Open Release Page** opens the
+download page in your browser (after showing you the address). It never downloads or installs
+anything by itself: you download the new `.dmg` and replace the app as above. Manualyst > **Check
+for Updates Automatically** turns the daily check off.
+
+## If you still have Manualyst 0.1.0
+
+0.1.0 was not signed, so your Mac asked you to confirm it once in System Settings > Privacy &
+Security > **Open Anyway** (on macOS 14 Sonoma and earlier, Control-click the app and choose
+**Open**). Apple's own warning applies to that step: "Overriding security settings to open an app
+is the most common way that a Mac gets infected with malware." The simpler fix now is to
+download 0.1.1, which needs none of it.
+
+If your Mac said 0.1.0 "is damaged and can't be opened", that came from the "quarantine" mark
+your Mac puts on everything downloaded with a web browser, on an app that was not signed by a
+known developer. Download 0.1.1 instead. A signed and notarized Manualyst never needs the mark
+removed; if 0.1.1 says it is damaged, the download is broken: delete it and download it again.
 
 ## Sources
 
+- Apple Support, "Safely open apps on your Mac" (published May 27, 2026):
+  https://support.apple.com/en-us/102445 (notarized apps from identified developers; the
+  confirmation the first time an app downloaded from the internet opens; Open Anyway for apps
+  that are not).
 - Apple, Mac User Guide for macOS Tahoe 26, "Open a Mac app from an unknown developer":
   https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/26/mac/26
-  (the steps above, the "about an hour" limit, the login password, the malware warning quoted at
-  the top, and the app being saved as an exception).
-- Apple Support, "Safely open apps on your Mac" (published May 27, 2026):
-  https://support.apple.com/en-us/102445 (try to open the app first, then Privacy & Security >
-  Open Anyway; an app that "has been modified or damaged" is reported as one that can't be opened).
+  (the Open Anyway steps for 0.1.0 and the malware warning quoted above).
 - Apple Developer News, "Updates to runtime protection in macOS Sequoia" (August 6, 2024):
-  https://developer.apple.com/news/?id=saqachfa ("In macOS Sequoia, users will no longer be able
-  to Control-click to override Gatekeeper when opening software that isn't signed correctly or
-  notarized.").
-- `man xattr` on macOS 26.7 for what `-d` and `-r` do. Apple's support pages do not describe
-  removing the quarantine mark; it is the standard fix for the "damaged" message on an unsigned
-  download, and setup only offers it for an app folder you name.
+  https://developer.apple.com/news/?id=saqachfa (no Control-click override on macOS 15 and later
+  for software that is not signed correctly or notarized).

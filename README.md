@@ -78,14 +78,27 @@ A value that is not `owner/name` is treated as unset (with a warning in the buil
    build for both. A release with exactly one `.dmg` is taken as universal.
 3. Set `PUBLIC_RELEASE_REPO=owner/name` in Vercel and redeploy.
 
-From then on the site needs no edit per version: `/download/mac` asks GitHub for the latest release
-each time. On a Mac it picks the build (Chromium reports the architecture; elsewhere the WebGL
+From then on the download page needs no edit per version: `/download/mac` asks GitHub for the latest
+release each time. On a Mac it picks the build (Chromium reports the architecture; elsewhere the WebGL
 renderer may; Safari hides both, so it falls back to Apple silicon and says how to check), starts the
-download, offers the other build, shows the version, size and release date, and then the
-"Open Anyway" steps. On a phone or another computer it starts nothing and offers both builds. If the
+download, offers the other build, shows the version, size and release date, and then the install
+steps (`src/components/FirstOpen.astro`: the app is signed and notarized from 0.1.1, with one line for anyone
+still on 0.1.0). On a phone or another computer it starts nothing and offers both builds. If the
 API cannot be reached, the buttons go to the release page. `?nostart` shows the page without starting
 a download (for testing). Windows (`/download/windows`) stays "coming later" until that build exists;
 it is a plain page to edit then.
+
+### Releasing a new version
+
+The rest of the site names the released version from one constant: `APP_VERSION` (and `APP_RELEASED`) in
+`src/config.ts`. The home page, the blog's closing card, the docs (written as `%APP_VERSION%` in their Markdown,
+replaced by `Doc.astro`), What's new's lede, `llms.txt` and the JSON-LD read it. For a release: change those two
+lines, add an entry at the top of `src/pages/whats-new.astro` from the app's `desktop/release-notes/`, and re-sync
+the install doc if it changed. `test/static/version.test.mjs` fails a build that shows any other version, except
+history (What's new, "from 0.1.1", "Still on 0.1.0?"), or that says "Open Anyway", "unsigned", "not (yet) signed"
+or "no automatic updates" outside a paragraph about 0.1.0 (the synced install doc is the app's own text and keeps
+its section for 0.1.0). It is not read from GitHub at build time: the tests never reach the network, and the
+download page already shows the live version.
 
 ### Switching on GitHub links
 
@@ -262,7 +275,12 @@ foreground process stopped by its PID) and stops it at the end.
 - negatives (`test/static/negatives.test.mjs`): each check above fails on a mutated copy of `dist/` (a typo
   link, a missing anchor, image or srcset entry, a second canonical, broken or non-canonical JSON-LD, a
   sitemap missing a page or listing a noindex one, broken RSS);
-- the release check's logic on fixtures (`test/fixtures/release.mjs`) and the `.dmg` matching.
+- the release check's logic on fixtures (`test/fixtures/release.mjs`, the 0.1.0 release's answer, kept as a
+  fixture for the matching and checksum logic) and the `.dmg` matching;
+- the version (`test/static/version.test.mjs`, rules in `test/lib/version.mjs`): every page shows `APP_VERSION`
+  and no unsigned-app wording outside text about 0.1.0, the pages that name the version read the constant, and
+  negatives on a mutated copy (a stale hero version, a stale JSON-LD version, "Open Anyway" on another page, an
+  unreplaced `%APP_VERSION%`, a version newer than the release).
 
 **`npm run test:browser`** (`test/browser/`, Playwright's library with node:test):
 
@@ -440,7 +458,11 @@ for review.
 16. **Motion pieces** (2026-11-30): the Check sources meters on the home page (the three guides' numbers as bars)
    and the Docling pipeline on How it works (six stages, worded from the app's README "How it works"). Both are
    drawn in HTML and CSS from facts already on the site; no new image or claim.
-17. **Earlier promises:** "A Windows version is planned" / "Windows comes later", "a public source release is
+17. **0.1.1 copy** (2026-11-30, the release lane's wording, at the lead's request): signed and notarized,
+   the install steps (`FirstOpen.astro`), "checks for a newer version once a day and tells you", the home FAQ
+   "Is it signed by Apple?", What's new's 0.1.1 entry (from the app's `desktop/release-notes/v0.1.1.md`), the
+   install doc re-synced from the app at b1add35, `llms.txt`, and the Gemini post's update note.
+18. **Earlier promises:** "A Windows version is planned" / "Windows comes later", "a public source release is
    planned", and the comparison with Gemini Notebook (formerly NotebookLM) on How it works. The
    0.1.0 copy (2026-11-30) replaced "coming soon" and "on its way", and marks the phone link, guest
    links and the command line as from the source only, and the maintenance log as a preview.

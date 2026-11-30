@@ -2,7 +2,7 @@
 // worth reading. Same facts as the pages; only approved blog posts are listed.
 import type { APIRoute } from "astro";
 import { publicPosts } from "../lib/drafts";
-import { SITE } from "../config";
+import { APP_RELEASED, APP_VERSION, SITE } from "../config";
 
 export const GET: APIRoute = async () => {
   const u = (p: string) => new URL(p, SITE.url).toString();
@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
 > Manualyst is a Mac app that answers questions from the manuals and documents you import. Every answer cites the page number printed in the document, and tapping a reference opens that page. It runs on your Mac with Claude Code signed in with your own paid Claude subscription.
 
 Facts:
-- Released: Manualyst 0.1.0 for Mac (macOS 12 or later, Apple silicon and Intel), 2026-11-30. Not yet signed by Apple (first open needs Open Anyway); no automatic updates yet.
+- Released: Manualyst ${APP_VERSION} for Mac (macOS 12 or later, Apple silicon and Intel), ${APP_RELEASED}, signed with an Apple Developer ID and notarized. It checks for a newer version once a day and tells you; it does not install updates itself.
 - Requires Claude Code signed in with the user's own paid Claude subscription. No Manualyst account or server.
 - Imports PDF, Word, HTML, Markdown and text files, or links to them. Docling is optional (better tables, figures; needed for Word and HTML).
 - Citations use the page labels printed in the document (for example "p. 251", "p. iv", "p. e878"), or "pdf-N" and "sec-N" for unnumbered pages and sections.
@@ -28,7 +28,7 @@ Facts:
 - [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-11-30
 - [Showcase](${u("/showcase")}): clips and screens of the real app
 - [Download for Mac](${u("/download/mac")})
-- [Open it on a Mac](${u("/docs/install-mac")}): the first open of the unsigned app
+- [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
 - [Docs](${u("/docs")})
 - [Privacy](${u("/privacy")})
 ${posts.length ? `\n## Blog\n${posts.map((p) => `- [${p.data.title}](${u(`/blog/${p.id}`)}): ${p.data.description}`).join("\n")}\n` : ""}`;

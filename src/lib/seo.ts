@@ -1,6 +1,7 @@
 // seo.ts: structured data (JSON-LD) shared by the pages. Every value here is a fact about the site or
-// the released app (README of the app: 0.1.0, macOS 12 or later, Apple silicon and Intel, unsigned).
-import { SITE } from "../config";
+// the released app (README of the app: APP_VERSION in src/config.ts, macOS 12 or later, Apple silicon and Intel,
+// signed and notarized).
+import { APP_RELEASED, APP_VERSION, SITE } from "../config";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const APP_ID = `${SITE.url}/#app`;
@@ -29,8 +30,8 @@ export const softwareApplication = {
   name: "Manualyst",
   applicationCategory: "UtilitiesApplication",
   operatingSystem: "macOS 12 or later (Apple silicon and Intel)",
-  softwareVersion: "0.1.0",
-  datePublished: "2026-11-30",
+  softwareVersion: APP_VERSION,
+  datePublished: APP_RELEASED,
   downloadUrl: `${SITE.url}/download/mac`,
   installUrl: `${SITE.url}/docs/install-mac`,
   url: SITE.url,

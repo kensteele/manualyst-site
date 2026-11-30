@@ -6,7 +6,7 @@ import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { posts, readingMinutes, tagSlug, type Post } from "../../lib/drafts";
 import { breadcrumbs, ORG_ID } from "../../lib/seo";
-import { SITE } from "../../config";
+import { APP_VERSION, SITE } from "../../config";
 
 export async function getStaticPaths() {
   const list = await posts();
@@ -61,7 +61,7 @@ const schema = [
     <aside class="end card" aria-label="Try Manualyst">
       <div>
         <h2 class="end-h">Ask your manuals. Get the page.</h2>
-        <p class="small">Manualyst 0.1.0 for Mac. Needs Claude Code signed in with your own paid Claude subscription.</p>
+        <p class="small">Manualyst {APP_VERSION} for Mac. Needs Claude Code signed in with your own paid Claude subscription.</p>
       </div>
       <DownloadButton />
     </aside>

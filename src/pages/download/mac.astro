@@ -1,11 +1,11 @@
 ---
 // download/mac.astro: the stable "Download for Mac" address. With no release repository configured
-// (PUBLIC_RELEASE_REPO unset) it says the app is coming soon and previews the first-open steps.
+// (PUBLIC_RELEASE_REPO unset) it says the app is coming soon and previews the install steps.
 // With one, a small script picks the .dmg for this Mac's chip from the latest GitHub release, starts
 // the download, offers the other build and shows the version, size and date. GitHub's API is public
 // and needs no key, so this works on a static site; if it fails, the links go to the releases page.
 import Base from "../../layouts/Base.astro";
-import OpenAnyway from "../../components/OpenAnyway.astro";
+import FirstOpen from "../../components/FirstOpen.astro";
 import { DOWNLOADS_ON, RELEASE_REPO } from "../../config";
 const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/latest` : "";
 ---
@@ -20,7 +20,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
           <a class="btn btn-quiet" data-other href={releases}>All downloads</a>
         </div>
         <p class="small" data-meta></p>
-        <p class="small">Needs macOS 12 or later and Claude Code signed in with your own Claude subscription (a paid plan). No automatic updates yet: a new version is a new download from this page.</p>
+        <p class="small">Needs macOS 12 or later and Claude Code signed in with your own Claude subscription (a paid plan). Manualyst checks for a newer version once a day and tells you; a new version is a new download from this page.</p>
         <details class="which">
           <summary>Which Mac do I have?</summary>
           <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
@@ -44,7 +44,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
 
     <section class="after" aria-labelledby="after-h">
       <h2 id="after-h">{DOWNLOADS_ON ? "Then open it the first time" : "What opening it will look like"}</h2>
-      <OpenAnyway />
+      <FirstOpen />
     </section>
 
     <p class="small"><a href="/download/windows">Looking for Windows?</a></p>
