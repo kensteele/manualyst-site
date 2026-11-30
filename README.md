@@ -14,7 +14,8 @@ Its own repository (this folder), not a `site/` folder in the app repository, be
 - the Vercel build never sees the app's code. The one file taken from it, `docs/install-macos.md`, is
   copied in by hand (below) and committed.
 
-No GitHub repository has been created for it yet; the owner decides that.
+It is on GitHub as the private `kensteele/manualyst-site`, with CI (see [Testing](#testing)); Vercel deploys from its
+CLI, not from the repository.
 
 ## Run, preview, deploy
 
@@ -194,6 +195,96 @@ before production (list below).
   `llms.txt`.
 - **Layout:** phone first, one column until 48 to 52em. Every control is at least 44 px, focus is a 3px outline,
   `main` takes focus from the skip link, and nothing scrolls sideways (checked at 320, 360, 390, 402 and 1440 px).
+
+## Testing
+
+Everything below runs against a fresh **production build**: `astro build` and the content check with
+`VERCEL_ENV=production`, `PUBLIC_RELEASE_REPO=kensteele/manualyst-releases` (as the live site) and no
+`SITE_DRAFTS`, whatever the shell has set (`test/lib/build.mjs`). Nothing in the tests reaches the network,
+except `npm run check:release`.
+
+```bash
+npm test                  # build, then the static checks (about 20 s)
+npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 45 s)
+npm run test:lighthouse   # build, then Lighthouse CI on desktop and mobile (about 4 min)
+npm run test:all          # all three on one build
+npm run check:release     # the live release check (network)
+```
+
+`--no-build` (`npm run test:browser -- --no-build`) reuses the `dist/` an earlier step built. The browser
+checks and Lighthouse use the installed Google Chrome (`CHROME_PATH` to name another); GitHub's Ubuntu
+runners have it. Each starts `astro preview` on a free port on 127.0.0.1 (with `--ignore-lock`, so it is a
+foreground process stopped by its PID) and stops it at the end.
+
+**`npm test`** (`test/static/`, node:test):
+
+- the content check (`scripts/check-content.mjs`, its draft lock included);
+- internal links and assets: every `href`, `src`, `data-src`, `srcset`, poster, Open Graph image and CSS
+  `url()` that points inside the site resolves to a built file, every `#anchor` exists on its page, and the
+  site URLs in the sitemap, RSS, `llms.txt` and `robots.txt` resolve; `www.` or `http:` links to the site fail;
+- head metadata per page: exactly one title, description and canonical URL (the page's own, no trailing
+  slash), `og:url` equal to it, and an Open Graph and Twitter image that exists, is a PNG and has the size the
+  page states; no two indexable pages share a title or description;
+- JSON-LD: one block per page, it parses, every node's `@type` has its required properties
+  (`REQUIRED` in `test/lib/site.mjs`; a new type fails until it is added there), every site URL in it is
+  canonical and built, `@id` references resolve, breadcrumbs end at the page itself;
+- the sitemap lists exactly the indexable pages (not noindex, not a draft, not the 404 page);
+- RSS parses, and each item links an indexable built post;
+- the same checks on a second build in a throwaway copy with every post approved, so the posts, their
+  BlogPosting data and RSS items are checked before the first one goes out;
+- drafts (`test/static/drafts.test.mjs`): a planted draft post is left out of a production build even with
+  `SITE_DRAFTS=1`; a preview build that shows it fails the content check when checked as production; a
+  production build whose approved post links a draft fails; none of the site's own drafts is in the build;
+- negatives (`test/static/negatives.test.mjs`): each check above fails on a mutated copy of `dist/` (a typo
+  link, a missing anchor, image or srcset entry, a second canonical, broken or non-canonical JSON-LD, a
+  sitemap missing a page or listing a noindex one, broken RSS);
+- the release check's logic on fixtures (`test/fixtures/release.mjs`) and the `.dmg` matching.
+
+**`npm run test:browser`** (`test/browser/`, Playwright's library with node:test):
+
+- every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
+  out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host (GitHub's
+  release API gets the fixture; a `.dmg` gets an empty 204). The download page opens with `?nostart`;
+- **device frames**: for every phone, Mac and terminal frame the page renders, every media file in it (both
+  themes, each source, each poster) has the frame's screen aspect ratio within 1%, and the shown image or
+  video fills the frame. `test/browser/frames.test.mjs` proves it catches the clipping bug of 2026-11-30 on a
+  mutated copy of the home page: a 1200 x 640 clip in the hero phone, a phone frame 3% narrower than its
+  clip (the clip still covers it, so only the aspect check sees it), and a video that does not fill its frame;
+- the download page with the fixture release: on another computer it offers the arm64 and x64 builds and
+  starts nothing; on a Mac it starts the one it names; when the API fails both buttons go to the release page;
+- full-page screenshots of home, compare, how-it-works, showcase and download at each width and theme, in
+  `test-results/screenshots/`. They are for looking at, not compared with a baseline: there is nothing to
+  update when a page changes on purpose.
+
+**`npm run test:lighthouse`** (`scripts/lighthouse.mjs`, `@lhci/cli`): `/`, `/compare/notebooklm` and
+`/how-it-works`, three runs each, desktop and mobile; a page fails when its median run misses a budget.
+Reports (HTML and JSON) and `summary.md` go to `test-results/lighthouse/`, never to a public server.
+
+| Budget | Desktop | Mobile |
+| --- | --- | --- |
+| Performance | 99 or more | 95 or more |
+| Accessibility, Best practices, SEO | 100 | 100 |
+| Cumulative layout shift | 0 | 0 |
+
+**`npm run check:release`** (`scripts/check-release.mjs`): the latest release of
+`kensteele/manualyst-releases` (GitHub's public API) is not a draft or prerelease, has the arm64 and x64
+`.dmg` files, and `SHA256SUMS.txt` lists both with the sha256 GitHub reports for each asset (or, without
+GitHub's digest, of a download, skipped in CI above 300 MB in all); the site's own matching
+(`src/lib/pick-dmg.js`, the module the download page imports) picks `arm64.dmg` and `x64.dmg`; and
+https://manualyst.com/download/mac answers 200 and is built for that repository. Run it after every
+`gh release create`.
+
+**CI** (GitHub Actions, private repository, so mind the minutes): `.github/workflows/ci.yml` runs `npm test`,
+the browser checks and Lighthouse on every push and on pull requests from forks (a branch of this repository
+was already tested by its push), on ubuntu-latest with Node 22, and uploads the screenshots and Lighthouse
+reports as artifacts (14 days). `.github/workflows/release-check.yml` runs the release check every Monday, by
+hand (Run workflow) and on a push that changes it. Vercel still deploys from its CLI; CI never deploys.
+
+**Changing a budget or a check on purpose.** The budgets are `BUDGETS` in `scripts/lighthouse.mjs`; lower one
+only with the owner's OK, and say why in the commit. A check that fails on a real change is fixed in the site,
+not in the test; when the rule itself changes (a new JSON-LD type, a new page kind), change the check in
+`test/lib/site.mjs` or `test/lib/browser.mjs` and keep its negative in `negatives.test.mjs` or
+`frames.test.mjs` failing for the defect it is for. A new frame kind belongs in `collectFrames`' selector.
 
 ## Lighthouse
 

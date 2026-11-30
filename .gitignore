@@ -1,4 +1,4 @@
-# .gitignore: build output, dependencies, local env files and the Vercel link folder stay out of git.
+# .gitignore: build output, dependencies, local env files, test output and the Vercel link folder stay out of git.
 node_modules/
 dist/
 .astro/
@@ -8,3 +8,5 @@ dist/
 !.env.example
 .DS_Store
 review/
+test-results/
+.lighthouseci/

@@ -8,15 +8,26 @@
     "build": "astro build && node scripts/check-content.mjs",
     "preview": "astro preview --port 8830 --host 127.0.0.1",
     "check:content": "node scripts/check-content.mjs",
-    "sync:docs": "node scripts/sync-docs.mjs"
+    "sync:docs": "node scripts/sync-docs.mjs",
+    "test": "node scripts/run-tests.mjs static",
+    "test:browser": "node scripts/run-tests.mjs browser",
+    "test:lighthouse": "node scripts/lighthouse.mjs",
+    "test:all": "npm test && npm run test:browser -- --no-build && npm run test:lighthouse -- --no-build",
+    "check:release": "node scripts/check-release.mjs"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
     "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
     "@fontsource-variable/literata": "5.3.0",
-    "astro": "7.4.13",
-    "@astrojs/markdown-satteri": "0.4.10"
+    "astro": "7.4.13"
   },
   "engines": {
     "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@lhci/cli": "0.16.1",
+    "fast-xml-parser": "5.12.1",
+    "node-html-parser": "9.0.7",
+    "playwright": "1.65.1"
   }
 }
