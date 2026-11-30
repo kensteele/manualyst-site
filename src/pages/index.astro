@@ -352,6 +352,9 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
   .profile .unk { background: var(--highlight); color: var(--highlight-ink); border-radius: 3px; padding: 0 0.25em; }
 
   .art-grid, .cli-grid { display: grid; gap: var(--space-7); align-items: center; }
+  /* A grid item is never narrower than its content by default; without this the commands' <pre> widened the
+     column to 555 px and the band scrolled sideways on a phone. Now the <pre> scrolls inside itself. */
+  .cli-grid > :global(*) { min-width: 0; }
   .art-grid { justify-items: center; }
   .art-grid > div { justify-self: start; }
   @media (min-width: 52em) { .art-grid { grid-template-columns: 1fr 300px; justify-items: stretch; } }
