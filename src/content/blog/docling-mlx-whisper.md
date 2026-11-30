@@ -97,7 +97,8 @@ Manualyst's `page_markdown()` reuses one serializer for every page. Its indexes 
 set comes from a page index, and the walk over the body visits only the items that can print something on that
 page, with their parents. The same step now takes 1.0 second, and its output is byte for byte what
 `export_to_markdown(page_no=n)` returns, on all 643 pages. A unit test compares the two on a synthetic document
-and guards the shortcut, which leans on one of docling-core's internal methods.
+and guards the shortcut, which leans on one of docling-core's internal methods (checked against Docling 2.151.1
+with docling-core 2.108).
 
 ### Checking an upgrade page by page
 

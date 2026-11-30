@@ -192,7 +192,8 @@ before production (list below).
   renders with macOS window chrome.
 - **Motion (2026-11-30 polish), held to "motion that means something":** CSS and one small inline script, no
   library. A block marked `data-reveal` that starts wholly below the first screen fades and rises 18 px into place
-  when it scrolls in (IntersectionObserver, 560 ms on the one easing curve, 90 ms steps between neighbours); a
+  when it scrolls in (IntersectionObserver, 560 ms on the one easing curve, 90 ms steps between neighbours). The
+  script starts after the load event and the fonts, so a late font never reflows the page under a rising block; a
   block already on screen is never hidden, so the hero and the LCP image are untouched. Only the script hides
   anything, so without JavaScript, with reduced motion (also when it is switched on mid-visit) and in print every
   block is simply there. Opacity and `transform` only, vertical only (nothing can scroll sideways or shift the
@@ -283,11 +284,15 @@ foreground process stopped by its PID) and stops it at the end.
 
 - on `/`, `/how-it-works`, `/compare/notebooklm`, `/blog` and the newest post at 390 and 1440 px: layout-shift
   entries summed from the loaded page on, while it is scrolled in small steps and every reveal and count-up runs,
-  are exactly 0 (measured after every font face has loaded: a late font swaps in and reflows the text whatever moves, 0.125
-  on the home page at 390 px with the fonts held back 2.5 s, and that is the load's business, Lighthouse's CLS
-  budget), nothing in the first screen is hidden at load, blocks below it really wait, and after the
+  are exactly 0 (measured after every font face has loaded: a late font swaps in and reflows the text whatever
+  moves, about 0.035 on the home page at 390 px with the fonts held back 2.5 s, before the motion too, and that is
+  the load's business, Lighthouse's CLS budget), nothing in the first screen is hidden at load, blocks below it really wait, and after the
   scroll every `data-reveal` block is at full opacity with no transform and every count-up shows its number;
 - with reduced motion, and with JavaScript off, every block and count is final at load, without scrolling;
+- a late font (held back 2.5 s while the home page is scrolled at 390 px) shifts the layout no more with motion than
+  with reduced motion: a block rising when the font swapped in added its transform to the shift (0.125 against
+  0.035) until the reveal waited for the load event and the fonts;
+- the Check sources meters start counting only once they are on screen (at 390 and 1440 px);
 - the Docling pipeline has its stages, stacked in order at 320 and 390 px and in one row at 1440 px;
 - negatives on the real pages: a block hidden under reduced motion, a hidden block in the first screen, an
   unfinished count and a block pushed in at the top must each be caught;
@@ -325,8 +330,10 @@ not in the test; when the rule itself changes (a new JSON-LD type, a new page ki
 
 ## Lighthouse
 
-Local production build with drafts shown (`SITE_DRAFTS=1 npm run build`, served by `astro preview`), Lighthouse
-12.8, headless Chrome, 2026-11-30, after the redesign. Performance / Accessibility / Best practices / SEO:
+CI runs Lighthouse on every push (the run's summary has the table; after the motion polish of 2026-11-30 every page
+it measures, the newest post included, was 100 in all four categories on desktop and mobile, CLS 0). The table
+below is the earlier hand run: local production build with drafts shown (`SITE_DRAFTS=1 npm run build`, served by
+`astro preview`), Lighthouse 12.8, headless Chrome, 2026-11-30, after the redesign. Performance / Accessibility / Best practices / SEO:
 
 | Page | Mobile | Desktop |
 | --- | --- | --- |
@@ -355,7 +362,9 @@ is marked with `aria-current`, Escape closes the phone menu, and the menu icon a
 ## Visuals and quotes needing the owner's approval
 
 Nothing here may go to production before the owner approves it. Items 1 to 8 are new in the 2026-11-30
-redesign; 9 onward were on the list before.
+redesign; 9 onward were on the list before. The blog posts (item 5) are live with the owner's approval; the new post
+in item 5 and the motion pieces (item 16) went live in the same round under the owner's go-ahead and are listed here
+for review.
 
 1. **Phone clips** (`public/media/clips/<name>-<light|dark>.mp4`, `.webm`, `-poster.webp`; 804 x 1748, from
    3x captures of an exact 402 x 874 viewport, 11 to 15 s, 0.6 to 1.2 MB each): recorded from the real web UI on

@@ -261,7 +261,12 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
             }
           });
         }, { rootMargin: "0px 0px -10% 0px" });
-        els.forEach(function (el) { io.observe(el); });
+        // Only after the load event and the fonts: a font that swaps in late reflows the page, and a block rising
+        // at that moment would add its transform to the shift (0.125 instead of 0.035 at 390 px with the fonts held
+        // back 2.5 s). At parse time no font has been asked for yet, so document.fonts alone would not wait.
+        var start = function () { els.forEach(function (el) { io.observe(el); }); };
+        var afterFonts = function () { if (document.fonts) document.fonts.ready.then(start, start); else start(); };
+        if (document.readyState === "complete") afterFonts(); else window.addEventListener("load", afterFonts, { once: true });
         var showAll = function () {
           document.querySelectorAll(".rv-wait").forEach(function (el) { io.unobserve(el); el.classList.add("rv-in"); counts(el, finish); });
         };

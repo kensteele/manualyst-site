@@ -25,9 +25,10 @@ export const CLS_INIT = () => {
 
 /**
  * Starts the layout-shift sum again once the page has loaded and every font face it declares has arrived. A font
- * that arrives late swaps in and reflows the text (font-display: swap): with the fonts held back 2.5 s the home page
- * shifts 0.125 at 390 px with or without motion, and a slow CI runner showed small shifts that way. That is the
- * load's business (Lighthouse's CLS budget, with the Latin files preloaded); this sum is about the motion.
+ * that arrives late swaps in and reflows the text (font-display: swap): about 0.035 on the home page at 390 px with
+ * the fonts held back 2.5 s, with or without motion, and a slow CI runner showed small shifts that way. That is the
+ * load's business (Lighthouse's CLS budget, with the Latin files preloaded); this sum is about the motion. The
+ * case where the two meet (a late font while blocks rise) has its own test in motion.test.mjs.
  */
 export const resetShift = (page) =>
   page.evaluate(async () => {

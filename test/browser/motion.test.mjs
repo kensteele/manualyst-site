@@ -153,6 +153,40 @@ test("the Check sources meters start counting only once they are on screen", asy
   }
 });
 
+test("a late font: scrolling with motion shifts the layout no more than with reduced motion", async () => {
+  // The fonts held back 2.5 s and the home page scrolled in steps meanwhile, so the swap lands mid-scroll. A late
+  // font reflows text whatever moves (about 0.035 at 390 px, before the motion too); a block rising at that
+  // moment added its transform to the shift (0.125) until the reveal waited for the load event and the fonts.
+  const run = async (reducedMotion) => {
+    const ctx = await context(390, { reducedMotion });
+    await ctx.addInitScript(CLS_INIT);
+    await ctx.route("**/*.woff2", async (route) => {
+      await new Promise((r) => setTimeout(r, 2500));
+      await route.continue();
+    });
+    try {
+      const page = await ctx.newPage();
+      await page.goto(server.url + "/", { waitUntil: "domcontentloaded" });
+      await page.waitForTimeout(300);
+      await page.evaluate(async () => {
+        const step = Math.floor(innerHeight * 0.5);
+        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
+          scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 80));
+        }
+        scrollTo(0, document.documentElement.scrollHeight);
+      });
+      await page.waitForTimeout(3000);
+      return await layoutShift(page);
+    } finally {
+      await ctx.close();
+    }
+  };
+  const still = await run("reduce");
+  const moving = await run("no-preference");
+  assert.ok(moving.total <= still.total + 0.001, `with motion ${moving.total.toFixed(4)}, with reduced motion ${still.total.toFixed(4)}:${list(moving.entries)}`);
+});
+
 describe("negatives: each check fails on the defect it is for", () => {
   test("a block left hidden with reduced motion is caught", async () => {
     const ctx = await context(390, { reducedMotion: "reduce" });
