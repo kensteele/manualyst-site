@@ -206,9 +206,10 @@ Local production build with drafts shown (`SITE_DRAFTS=1 npm run build`, served 
 | `/showcase` | 99 / 100 / 100 / 100 (LCP 2.2 s) | 100 / 100 / 100 / 100 (LCP 0.4 s) |
 | `/compare/notebooklm` | 100 / 100 / 100 / 100 (LCP 1.5 s) | 100 / 100 / 100 / 100 (LCP 0.3 s) |
 | `/blog/check-sources` (as a draft) | 100 / 100 / 100 / 69 | 100 / 100 / 100 / 69 |
+| `/blog/check-sources` (built as approved) | 100 / 100 / 100 / 100 (LCP 1.6 s) | 100 / 100 / 100 / 100 (LCP 0.3 s) |
 
 CLS is 0 on every page. A draft post's SEO score is 69 only because drafts carry `noindex`; see the
-approved-post figure below. Clips start only after the page's load event and an idle moment, and their posters
+approved-post row. Clips start only after the page's load event and an idle moment, and their posters
 get their source then too, so neither competes with the first paint; with posters loading eagerly the
 showcase was 95 on mobile.
 
