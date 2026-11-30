@@ -99,8 +99,8 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
 table), `/docs` with four pages, `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
-(stored in the browser as `manualyst-theme`; without it the system setting decides) and, below 60em, a menu
-button (Escape closes it).
+(stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
+button below 64em (Escape closes it).
 
 ## Blog and the draft switch
 
@@ -120,7 +120,8 @@ has no Blog link in the header or footer and `/blog` is `noindex` with "No posts
 production build that holds a draft marker, a draft's page or a link to one (second lock).
 
 **To publish a post:** the owner approves it, sets `draft: false` in its front matter, commits, and deploys to
-production. Run `node scripts/make-og.mjs` after a title change (it renders `public/og/<slug>.png`; Vercel's
+production. Mind the links between posts: three posts link to `/blog/check-sources`, so approve that one first (or
+together with them); a production build that links a draft fails the content check, by design. Run `node scripts/make-og.mjs` after a title change (it renders `public/og/<slug>.png`; Vercel's
 build has no browser, so the PNGs are committed).
 
 ## Docs pages
@@ -162,7 +163,7 @@ before production (list below).
   signed-in product, crawled read-only) set the bar; its patterns were reused, not its branding: an eyebrow over
   every section heading, fluid display type, sections in alternating tinted bands with fluid padding, a dark
   closing band, cards with one radius and three shadow steps, a sticky translucent header that stays on one
-  line with a menu button below 60em, a CSS-only staggered reveal in the hero (420 ms, 80 ms steps), colour-only
+  line with a menu button below 64em, a CSS-only staggered reveal in the hero (420 ms, 80 ms steps), colour-only
   hover at 180 ms on one easing curve, a two-column FAQ, rule-only tables with captions, and CSS-drawn device
   frames (a Mac window and a phone) around real screens.
 - **Palette:** cool paper and ink, not cream; one deep teal accent, related to the app's project colors;

@@ -17,8 +17,8 @@ not a claude.ai artifact, although it can be published to claude.ai as one (less
 
 ## 1. A run with no built-in tools can still build things
 
-Every Manualyst run starts Claude Code with its built-in tools off (`--tools ""`): no shell, no file edits, no
-web unless you tick it. What it gets are a few tools over the Model Context Protocol: read-only tools for the
+Every Manualyst chat run starts Claude Code with its built-in tools off (`--tools ""`): no shell, no file edits.
+Only when you tick web lookup does the run get two built-in tools back, `WebSearch` and `WebFetch`. What it gets are a few tools over the Model Context Protocol: read-only tools for the
 project's documents, and for artifacts four more: read the artifact guide, write a file, patch a file, and
 check a page. Writes land only in the chat's own folder.
 

@@ -19,7 +19,7 @@ Facts:
 - Check sources looks up each value and quote in a page the assistant wrote on the page it cites, without a model call. It is a heuristic and reports "not found on the cited page", never "wrong".
 - Figures in PDFs are described by Claude and searchable; pages in other languages are translated into English for search, and quotes stay in the original.
 - The assistant's Claude Code built-in tools are off: it reads documents through read-only tools for one project and writes only requested pages into their own folder.
-- From the source only (not in the app yet; a public source release is planned): phone access through a private link, the manualyst command line with --json, and an agent skill.
+- From the source only (not in the app yet; a public source release is planned): phone access through a private link; and, as a preview, the manualyst command line with --json and an agent skill.
 - Not available: Windows (planned), phone apps, audio or video overviews, a free tier.
 
 ## Pages

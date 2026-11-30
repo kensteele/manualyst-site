@@ -214,7 +214,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && menu?.getAttribute("aria-expanded") === "true") { setOpen(false); menu.focus(); }
       });
-      window.matchMedia("(min-width: 60em)").addEventListener("change", () => setOpen(false));
+      window.matchMedia("(min-width: 64em)").addEventListener("change", () => setOpen(false));
     </script>
   </body>
 </html>
@@ -246,6 +246,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   .nav ul { list-style: none; margin: 0; padding: 0; display: grid; }
   .nav li + li { border-top: 1px solid var(--rule); }
   .nav a {
+    white-space: nowrap;
     display: flex;
     align-items: center;
     min-height: 48px;
@@ -268,7 +269,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   /* Below about 390px the bar has room for the theme and menu buttons only: GitHub stays in the footer. */
   @media (max-width: 24.4em) { .tools .gh-link { display: none; } }
 
-  @media (min-width: 60em) {
+  @media (min-width: 64em) {
     .bar { grid-template-columns: auto 1fr auto; grid-template-areas: "home nav tools"; column-gap: var(--space-5); min-height: 68px; }
     .nav { display: block !important; padding: 0; }
     .nav ul { display: flex; gap: var(--space-1); }

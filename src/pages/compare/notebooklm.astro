@@ -48,7 +48,7 @@ const rows: Row[] = [
   { topic: "Sharing", m: "Not in the Mac app yet. From the source, a private, key-protected link for your own phone.", g: `Restricted, anyone with a link, or public; a chat view that "hides sources and artifacts".${ref("g-share")}` },
   { topic: "Your data", m: "Documents, search index, chats and profiles stay on your Mac; no Manualyst server or account. Your question and the pages the assistant reads go to Claude under your account. The assistant's tools can read your documents, never run commands.", g: `Personal accounts: "The content in Gemini Notebook will not be used to directly train our foundational AI models, unless you choose to provide feedback." Workspace: uploads, queries and responses "will not be reviewed by human reviewers".${ref("g-privacy")}` },
   { topic: "Regulated work", m: "No compliance certifications.", g: `Gemini Notebook Enterprise is on Google Cloud's HIPAA covered-products list, and FedRAMP High authorized through Gemini for Government, excluding Audio Overview, Infographic, Slide Deck and Video Overview.${ref("g-hipaa", "g-gov")}` },
-  { topic: "For developers", m: "A <code>manualyst</code> command with <code>--json</code> on every command, and an agent skill. From the source today; a public source release is planned.", g: `An API and MCP server in "early access Public Preview" for personal accounts.${ref("g-api")}` },
+  { topic: "For developers", m: "A <code>manualyst</code> command with <code>--json</code> on every command, and an agent skill. From the source today; a public source release is planned <span class=\"chip chip-preview\">preview</span>", g: `An API and MCP server in "early access Public Preview" for personal accounts.${ref("g-api")}` },
 ];
 
 const faq = [
@@ -68,7 +68,7 @@ const faq = [
     <header class="head intro">
       <span class="eyebrow">Compare</span>
       <h1>Manualyst vs Gemini Notebook <span class="aka">(NotebookLM)</span></h1>
-      <p>Two different tools that both answer from your own documents. Gemini Notebook is Google's notebook for research and study, renamed from NotebookLM in July 2026.<sup>{n["g-rename"]}</sup> Manualyst is a Mac app for the manuals and documents of the things you own, built around the page.</p>
+      <p>Two different tools that both answer from your own documents. Gemini Notebook is Google's notebook for research and study, renamed from NotebookLM in July 2026.<sup><a href="#src-g-rename">{n["g-rename"]}</a></sup> Manualyst is a Mac app for the manuals and documents of the things you own, built around the page.</p>
       <p class="small">Checked against Google's own pages on {CHECKED}. Gemini Notebook changes often; every claim below links to its source.</p>
     </header>
 
@@ -123,9 +123,9 @@ const faq = [
       <p>
         It turns a stack of sources into something to listen to, watch, study or share: Audio Overviews in four formats and
         more than 80 languages, Video Overviews, reports, flashcards, quizzes, slide decks and, since November, interactive
-        sites.<sup>{n["g-audio"]}</sup><sup>{n["g-sites"]}</sup> It starts free, lives in the browser and on phones, takes
+        sites.<sup><a href="#src-g-audio">{n["g-audio"]}</a></sup><sup><a href="#src-g-sites">{n["g-sites"]}</a></sup> It starts free, lives in the browser and on phones, takes
         almost any kind of source, and keeps Drive files in sync. For teams in regulated fields, Google lists an Enterprise
-        edition as HIPAA covered and FedRAMP High authorized.<sup>{n["g-hipaa"]}</sup><sup>{n["g-gov"]}</sup>
+        edition as HIPAA covered and FedRAMP High authorized.<sup><a href="#src-g-hipaa">{n["g-hipaa"]}</a></sup><sup><a href="#src-g-gov">{n["g-gov"]}</a></sup>
       </p>
       <h3>Manualyst</h3>
       <p>
@@ -136,8 +136,9 @@ const faq = [
         and a manual printed in another language becomes searchable in English while quotes stay in the original.
       </p>
       <p>
-        Manualyst runs on your Mac with your own Claude subscription. Anthropic's terms allow "an end user" to sign in "to the
-        unmodified Claude Code binary with their own Claude subscription", which is exactly how it runs.<sup>{n["a-terms"]}</sup>
+        Manualyst runs on your Mac through Claude Code, signed in with your own Claude subscription. Anthropic's terms say
+        they do not prevent "an end user from signing in to the unmodified Claude Code binary with their own Claude
+        subscription", which is how Manualyst is set up.<sup><a href="#src-a-terms">{n["a-terms"]}</a></sup>
         The other side of that: it needs a Mac and a paid Claude plan, and it has no audio, video or study features.
       </p>
       <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.</p>

@@ -15,11 +15,11 @@ const clips = [
   { name: "cite-translated", title: "The same, in another language", text: "A laptop manual printed in Ukrainian. The answer shows the manual's drawing of the ports and cites p. 2; the page opens in its stored English translation, labelled as one, with the original a switch away.", alt: "An answer about a laptop's ports with the manual's drawing; p. 2 opens in English with a switch to the Ukrainian original." },
   { name: "search", title: "Search that reads drawings and translations", text: "Page search in the laptop project: an English word finds Ukrainian pages through their translation, and \"headset jack\" finds a page that is only a drawing, through its figure description.", alt: "Page search: English queries find Ukrainian pages by their machine translation and a drawing page by its figure description; the figure is enlarged." },
   { name: "check-sources", title: "Check sources", text: "Every value on a page the assistant wrote, looked up on the page it cites: found there, in a figure's description, elsewhere, or not found. Then the quotes.", alt: "The Check sources report for a page the assistant wrote: values with their pages and results, then the quotes." },
-  { name: "artifact", title: "An interactive guide", text: "A page the assistant wrote to check a laptop's Thunderbolt port, opened in the sandboxed viewer: evidence cards, the manual's drawing with English labels, steps to tick and an animated speed test.", alt: "An interactive guide in the sandboxed viewer: evidence cards, a port map, a checklist and an animated speed test." },
+  { name: "artifact", title: "An interactive guide", text: "A page the assistant wrote to check a laptop's Thunderbolt port, opened in the sandboxed viewer: an evidence card, the rear and side ports, an animation of plugging a device in, and a step ticked off.", alt: "An interactive guide in the sandboxed viewer: an evidence card, a tap on the rear and side ports, a plug-in animation and a ticked step." },
   { name: "start", title: "Projects and the Library", text: "The start screen with both projects, then the Library: a 12-page manual in Ukrainian, its 3 figures described and 12 pages translated after import.", alt: "The start screen with two projects, then the Library row of the Ukrainian manual with figures described and pages translated." },
 ].filter((c) => media.clips.has(c.name));
 const term = [
-  { name: "cli-tour", title: "The library from a terminal", alt: "manualyst manual list and manualyst search in a terminal, on the two-project library." },
+  { name: "cli-tour", title: "The library from a terminal", alt: "manualyst project list, then manualyst search finding a drawing page by its figure description, and a page read in its English translation." },
   { name: "cli-ask", title: "A real question, with citations", alt: "manualyst ask with a question about the laptop; the answer cites the manual's pages." },
   { name: "cli-sources", title: "Check sources from the command line", alt: "manualyst outputs sources on the laptop guide: values found on their cited pages." },
   { name: "agent-skill", title: "An agent using the manualyst skill", alt: "Claude Code in a terminal using the manualyst skill to search the laptop manual and answer with pages." },
@@ -39,7 +39,9 @@ const term = [
       <p>
         Every clip is Manualyst itself on an emulated phone, recorded on a copy of a real library with two projects: the 12-page
         user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and
-        pages were written earlier by the real assistant; nothing here is staged or edited beyond trimming.
+        pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the
+        laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed,
+        and the clips are only trimmed.
       </p>
       <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
     </header>
@@ -70,8 +72,9 @@ const term = [
 
     {term.length > 0 && (
       <section class="band-tight" aria-labelledby="term-h">
-        <h2 id="term-h">From the terminal <span class="chip">from the source</span></h2>
-        <p class="lead">The <code>manualyst</code> command and its agent skill on a copy of the same library. They work from the source today and are not in the downloadable app; a public source release is planned.</p>
+        <h2 id="term-h">From the terminal <span class="chip">from the source</span> <span class="chip chip-preview">preview</span></h2>
+        <p class="lead">The <code>manualyst</code> command and its agent skill on a copy of the same library. They work from the source today and are not in the downloadable app; a public source release is planned. They
+          are a preview: covered by tests, and these recordings are real runs.</p>
         <div class="term-grid">
           {term.map((t) => (
             <div>

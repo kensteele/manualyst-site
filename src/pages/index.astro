@@ -192,7 +192,7 @@ const faq = [
           <li><strong>Versions and publishing</strong> <span class="chip chip-preview">preview</span> Earlier versions are kept to view or restore, and a page can be published to claude.ai as a private artifact; publishing refuses a page that holds a serial number from your profile.</li>
         </ul>
       </div>
-      <PhoneClip name="artifact" alt="An interactive page the assistant wrote about checking a laptop's Thunderbolt port: evidence cards, a port map, steps to tick and an animated speed test." caption="An interactive guide the assistant wrote for the laptop, opened in the sandboxed viewer." />
+      <PhoneClip name="artifact" alt="An interactive page the assistant wrote about checking a laptop's Thunderbolt port: an evidence card, the rear and side ports, a plug-in animation and a ticked step." caption="An interactive guide the assistant wrote for the laptop, opened in the sandboxed viewer." />
     </div>
   </section>
 
@@ -231,7 +231,7 @@ const faq = [
     <div class="wrap cli-grid">
       <div>
         <header class="head">
-          <span class="eyebrow">For developers <span class="chip">from the source</span></span>
+          <span class="eyebrow">For developers <span class="chip">from the source</span> <span class="chip chip-preview">preview</span></span>
           <h2 id="cli-h">Every action has a command</h2>
           <p>
             Everything the web UI can change, the <code>manualyst</code> command can too, with <code>--json</code> on every command,
@@ -240,11 +240,17 @@ const faq = [
           </p>
         </header>
         <p class="small">
-          The command line and the skill work from the source today and are not in the downloadable app.
+          The command line and the skill work from the source today, are not in the downloadable app, and are a preview (covered by tests; the recordings here are real runs).
           {GITHUB_ON && github ? <> <a href={github.repo}>Source on GitHub</a>.</> : <> The source is not public yet; a public source release is planned. <a href="/docs/cli">Read the command reference</a>.</>}
         </p>
       </div>
-      <TermClip name="cli-tour" width={1200} height={640} alt="A terminal: manualyst manual list shows a Ukrainian laptop manual and a research paper; manualyst search finds the drawing page by its figure description." caption="manualyst on a copy of the same library." />
+      <TermClip name="cli-tour" width={1200} height={640} alt="A terminal: manualyst project list shows the laptop and paper projects; manualyst search finds the drawing page by its figure description and reads a page in its English translation." caption="manualyst on a copy of the same library.">
+        <pre class="term-cmds"><code>manualyst project list --json
+manualyst search --assistant thunderobot-zero-18-pro-5090 \
+  -n 3 "headset jack"
+manualyst search --assistant thunderobot-zero-18-pro-5090 \
+  --read --translation 4</code></pre>
+      </TermClip>
     </div>
   </section>
 
@@ -367,6 +373,7 @@ const faq = [
   .deep-card .more { color: var(--accent); font-weight: 700; }
 
   @media (min-width: 60em) { .cli-grid { grid-template-columns: 0.85fr 1.15fr; } }
+  .term-cmds { margin: var(--space-4) 0 0; }
 
   .cmp-grid { display: grid; gap: var(--space-6); align-items: start; }
   @media (min-width: 60em) { .cmp-grid { grid-template-columns: 1fr 1.2fr; gap: var(--space-8); } }
