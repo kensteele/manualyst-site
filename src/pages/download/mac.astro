@@ -14,7 +14,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
     {DOWNLOADS_ON ? (
       <section aria-labelledby="dl-h" data-release={RELEASE_REPO} id="dl">
         <h1 id="dl-h">Download Manualyst for Mac</h1>
-        <p class="lede" data-status aria-live="polite">Finding the newest version…</p>
+        <p class="lede" data-status aria-live="polite">Finding the newest version.</p>
         <div class="choices">
           <a class="btn btn-primary btn-lg" data-primary href={releases}>Download for Mac</a>
           <a class="btn btn-quiet" data-other href={releases}>All downloads</a>
@@ -50,20 +50,27 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
   </div>
 </Base>
 
-{DOWNLOADS_ON && (
-  <script>
-    // Picks the build: Chromium tells the architecture; elsewhere WebGL's renderer may; Safari hides both,
-    // so the default is Apple silicon (every Mac sold since 2023) with Intel always one tap away.
-    type Asset = { name: string; browser_download_url: string; size: number };
-    const root = document.getElementById("dl") as HTMLElement;
+<script>
+  // Runs only when the page was built with a release repository (#dl exists). Picks the build: Chromium
+  // tells the architecture, elsewhere WebGL's renderer may, and Safari hides both, so the default is
+  // Apple silicon with Intel always one tap away. The download starts by itself only on a Mac, and not
+  // with ?nostart (for testing, or for someone coming back to read the steps).
+  type Arch = "arm64" | "x64";
+  type Asset = { name: string; browser_download_url: string; size: number };
+  const root = document.getElementById("dl");
+  if (root) {
     const repo = root.dataset.release as string;
     const status = root.querySelector("[data-status]") as HTMLElement;
     const meta = root.querySelector("[data-meta]") as HTMLElement;
     const primary = root.querySelector("[data-primary]") as HTMLAnchorElement;
     const other = root.querySelector("[data-other]") as HTMLAnchorElement;
-    const label = { arm64: "Apple silicon", x64: "Intel" } as const;
+    const label: Record<Arch, string> = { arm64: "Apple silicon", x64: "Intel" };
+    const ua = navigator.userAgent;
+    // iPadOS Safari says "Macintosh" too; it has touch points, a Mac does not.
+    const onMac = /Macintosh/.test(ua) && !/iPhone|iPad|iPod/.test(ua) && navigator.maxTouchPoints < 2;
+    const autostart = onMac && !new URLSearchParams(location.search).has("nostart");
 
-    async function chip(): Promise<{ arch: "arm64" | "x64"; sure: boolean }> {
+    const chip = async (): Promise<{ arch: Arch; sure: boolean }> => {
       try {
         const uad = (navigator as any).userAgentData;
         if (uad?.getHighEntropyValues) {
@@ -80,46 +87,56 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
         if (/Intel|AMD|Radeon/i.test(r)) return { arch: "x64", sure: true };
       } catch {}
       return { arch: "arm64", sure: false };
-    }
+    };
 
-    function pick(assets: Asset[], arch: "arm64" | "x64"): Asset | undefined {
+    const pick = (assets: Asset[], arch: Arch): Asset | undefined => {
       const dmgs = assets.filter((a) => /\.dmg$/i.test(a.name));
       const arm = dmgs.find((a) => /arm64|aarch64|apple[-_ ]?silicon/i.test(a.name));
       const intel = dmgs.find((a) => /x64|x86[-_]?64|intel/i.test(a.name));
       const universal = dmgs.find((a) => /universal/i.test(a.name)) ?? (dmgs.length === 1 ? dmgs[0] : undefined);
       return (arch === "arm64" ? arm : intel) ?? universal;
-    }
+    };
 
-    const mb = (n: number) => `${(n / 1048576).toFixed(0)} MB`;
+    const mb = (n: number) => `${Math.round(n / 1048576)} MB`;
 
     (async () => {
       const { arch, sure } = await chip();
-      const otherArch = arch === "arm64" ? "x64" : "arm64";
+      const otherArch: Arch = arch === "arm64" ? "x64" : "arm64";
       try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: { Accept: "application/vnd.github+json" } });
+        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
+          headers: { Accept: "application/vnd.github+json" },
+        });
         if (!res.ok) throw new Error(String(res.status));
         const rel = await res.json();
-        const mine = pick(rel.assets ?? [], arch);
-        const theirs = pick(rel.assets ?? [], otherArch);
-        if (!mine) throw new Error("no dmg");
+        const assets: Asset[] = rel.assets ?? [];
+        const mine = pick(assets, arch);
+        const theirs = pick(assets, otherArch);
+        if (!mine) throw new Error("no .dmg in the latest release");
         const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
+        const universal = mine === theirs;
         primary.href = mine.browser_download_url;
-        primary.textContent = `Download for ${label[arch]}`;
-        if (theirs && theirs !== mine) {
+        primary.textContent = universal ? "Download for Mac" : `Download for ${label[arch]}`;
+        if (theirs && !universal) {
           other.href = theirs.browser_download_url;
           other.textContent = `Download for ${label[otherArch]} instead`;
         }
         meta.textContent = `Version ${String(rel.tag_name).replace(/^v/, "")}, ${mb(mine.size)}, released ${date}.`;
-        status.textContent = sure
-          ? `Your download for ${label[arch]} should start in a moment.`
-          : `Your download for ${label[arch]} should start in a moment. If your Mac has an Intel processor, take the other build.`;
-        window.location.href = mine.browser_download_url;
+        if (autostart) {
+          status.textContent = universal
+            ? "Your download should start in a moment."
+            : sure
+              ? `Your download for ${label[arch]} should start in a moment.`
+              : `Your download for ${label[arch]} should start in a moment. If your Mac has an Intel processor, take the other build.`;
+          window.location.href = mine.browser_download_url;
+        } else {
+          status.textContent = onMac ? "Choose your build." : "Manualyst is a Mac app. Open this page on your Mac, or download it here to copy it over.";
+        }
       } catch {
         status.textContent = "Pick your build on the release page.";
       }
     })();
-  </script>
-)}
+  }
+</script>
 
 <style>
   .dl { padding-block: var(--space-7); max-width: 46rem; }

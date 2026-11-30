@@ -12,4 +12,6 @@ const { size = "md", label = "Download for Mac" } = Astro.props;
 <style>
   .dl { white-space: nowrap; }
   .dl-sm { font-size: 0.86rem; padding-inline: 0.9em; gap: 0.4em; }
+  @media (max-width: 24em) { .dl-sm { font-size: 0.8rem; padding-inline: 0.7em; gap: 0.3em; } }
+  @media (max-width: 21em) { .dl-sm :global(svg) { display: none; } }
 </style>

@@ -69,10 +69,10 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
             ))}
           </ul>
         </nav>
+        {GITHUB_ON && github && (
+          <a class="icon-link gh" href={github.repo} aria-label="Manualyst on GitHub"><Icon name="github" size={22} /></a>
+        )}
         <div class="actions">
-          {GITHUB_ON && github && (
-            <a class="icon-link" href={github.repo} aria-label="Manualyst on GitHub"><Icon name="github" size={22} /></a>
-          )}
           <DownloadButton size="sm" />
         </div>
       </div>
@@ -118,9 +118,9 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   .bar {
     display: grid;
     grid-template-columns: auto 1fr auto;
-    grid-template-areas: "home . actions" "nav nav nav";
+    grid-template-areas: "home . actions" "nav nav gh";
     align-items: center;
-    column-gap: var(--space-4);
+    column-gap: var(--space-2);
     padding-block: var(--space-2);
   }
   .home { grid-area: home; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
@@ -140,11 +140,12 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   .nav li:first-child a { padding-left: 0; }
   .nav a:hover { color: var(--ink); }
   .nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.4em; }
+  .gh { grid-area: gh; justify-self: end; }
   .icon-link { display: inline-grid; place-items: center; width: 44px; height: 44px; color: var(--ink); border-radius: 50%; }
   .icon-link:hover { background: var(--surface-2); }
   @media (min-width: 52em) {
     .site-header { position: sticky; top: 0; }
-    .bar { grid-template-columns: auto 1fr auto; grid-template-areas: "home nav actions"; column-gap: var(--space-6); }
+    .bar { grid-template-columns: auto 1fr auto auto; grid-template-areas: "home nav gh actions"; column-gap: var(--space-4); }
     .nav li:first-child a { padding-left: var(--space-3); }
   }
 

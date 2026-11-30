@@ -3,7 +3,9 @@
 // matches the visitor's theme. Width and height are set so nothing shifts while it loads.
 interface Props { name: string; alt: string; caption?: string; eager?: boolean; width?: number }
 const { name, alt, caption, eager = false, width = 320 } = Astro.props;
-const height = Math.round((width * 2622) / 1206);
+// Pixel heights of the 600-wide images in public/shots (both themes have the same size).
+const HEIGHTS: Record<string, number> = { answer: 1114, artifact: 1070, "check-sources": 970, figure: 1030, library: 816 };
+const height = Math.round((width * (HEIGHTS[name] ?? 1304)) / 600);
 ---
 <figure class="shot" style={`max-width:${width}px`}>
   <picture>

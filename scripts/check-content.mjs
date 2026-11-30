@@ -15,7 +15,7 @@ const rules = [
   [/\bwerd\b/i, "a username"],
   [/trycloudflare\.com/i, "a tunnel link"],
   [/[?&]k=[A-Za-z0-9_-]{16,}/, "a key in a link"],
-  [/—/, "an em dash"],
+  [/\u2014/, "an em dash"],
   [/sk-ant-[A-Za-z0-9]/, "an API key"],
 ];
 

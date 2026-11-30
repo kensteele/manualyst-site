@@ -11,7 +11,7 @@ let md = readFileSync(src, "utf8");
 
 md = md.replace(/^<!--[\s\S]*?-->\s*/, "");          // the file's own header comment
 md = md.replace(/^# .*\n+/, "");                      // the title comes from the frontmatter
-if (md.includes("—")) throw new Error("install-macos.md has an em dash; fix it upstream first");
+if (md.includes("\u2014")) throw new Error("install-macos.md has an em dash; fix it upstream first");
 
 const out = `---
 layout: ../../layouts/Doc.astro
