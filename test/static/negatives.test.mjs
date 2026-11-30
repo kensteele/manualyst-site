@@ -74,10 +74,13 @@ test("JSON-LD that does not parse, lacks a required property or has a non-canoni
 });
 
 test("a sitemap without an indexable page, or with a noindex page, is caught", () => {
-  edit("sitemap.xml", (s) => s.replace("<url><loc>https://manualyst.com/showcase</loc></url>", "<url><loc>https://manualyst.com/blog</loc></url>"));
+  // The site has no noindex page in production once the blog is published, so the copy gets one: the
+  // compare page turned noindex while the sitemap still lists it, and the showcase dropped from the sitemap.
+  edit("compare/notebooklm/index.html", (s) => s.replace("</head>", '<meta name="robots" content="noindex"></head>'));
+  edit("sitemap.xml", (s) => s.replace("<url><loc>https://manualyst.com/showcase</loc></url>", ""));
   const problems = checkSitemap(dist);
   hasProblem(problems, /missing the indexable page https:\/\/manualyst\.com\/showcase/);
-  hasProblem(problems, /https:\/\/manualyst\.com\/blog is noindex/);
+  hasProblem(problems, /https:\/\/manualyst\.com\/compare\/notebooklm is noindex/);
 });
 
 test("RSS that does not parse is caught", () => {

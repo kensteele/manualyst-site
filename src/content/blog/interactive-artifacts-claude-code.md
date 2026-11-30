@@ -3,7 +3,7 @@ title: "Interactive artifacts with Claude Code: what we learned"
 description: "Manualyst has a locked-down headless Claude Code run write interactive pages from your documents, check them in a fenced browser and patch them. Eight lessons, with the measurements behind them."
 pubDate: 2026-11-30
 tags: ["Claude Code", "Artifacts"]
-draft: true
+draft: false
 ogAlt: "Interactive artifacts with Claude Code: what we learned"
 ---
 

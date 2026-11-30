@@ -3,7 +3,7 @@ title: "Check sources: verifying every number on a page without another model ca
 description: "When the assistant writes you a guide, Check sources looks up each value and quote on the page it cites, with plain code and no second model. What it checks, how it reads tables, and how often it is right."
 pubDate: 2026-11-30
 tags: ["Check sources", "Citations"]
-draft: true
+draft: false
 ogAlt: "Check sources: every number looked up on the page it cites"
 ---
 

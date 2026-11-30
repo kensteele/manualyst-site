@@ -3,7 +3,7 @@ title: "Manualyst vs Gemini Notebook: when to use which"
 description: "Gemini Notebook (formerly NotebookLM) and Manualyst both answer from your own documents. They are built for different jobs. A short, sourced guide to picking one, or using both."
 pubDate: 2026-11-30
 tags: ["Comparison", "Citations"]
-draft: true
+draft: false
 ogAlt: "Manualyst vs Gemini Notebook: when to use which"
 ---
 
@@ -52,7 +52,7 @@ The full, sourced table is on the [comparison page](/compare/notebooklm). This i
 
 Manualyst needs a Mac and Claude Code signed in with a paid Claude subscription; there is no free tier, no
 audio or video, no phone app (a private phone link works from the source today), and the 0.1.0 app is not yet
-signed by Apple. Gemini Notebook needs a Google account, and how it handles your data is set out on its
+signed by Apple (the next version, 0.1.1, is planned to be signed and notarized). Gemini Notebook needs a Google account, and how it handles your data is set out on its
 [privacy page](https://support.google.com/gemininotebook/answer/17004255).
 
 ## Using both

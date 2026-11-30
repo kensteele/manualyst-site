@@ -11,7 +11,7 @@ the downloadable app yet. The source is not public yet; a public source release 
 
 ## What you need
 
-- Node.js 22.13 or later.
+- Node.js 24.15 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
 - Claude Code (`claude`), signed in with your Claude subscription.
 - Optional and recommended: Docling, for better tables, reading order and the figures in PDFs.

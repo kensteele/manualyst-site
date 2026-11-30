@@ -3,7 +3,7 @@ title: "Building on Docling: page labels, figures and tables for real manuals"
 description: "Docling turns a PDF into clean structure. Here is what Manualyst adds on top so an answer can cite the page printed in the manual, find a label in a drawing and check a table cell."
 pubDate: 2026-11-30
 tags: ["Docling", "PDF", "Search"]
-draft: true
+draft: false
 ogAlt: "Building on Docling: page labels, figures and tables for real manuals"
 ---
 
@@ -113,4 +113,6 @@ Some limits, plainly:
   (warnings it had missed, 7 more figures), with one regression: a heading lost and a warning moved to the page
   before. The stored extraction stays on 2.148.0 for now.
 
-Docling makes all of this possible. Thanks to the Docling project and its contributors.
+Docling makes all of this possible. Thanks to the Docling project and its contributors. For the one change that
+did go into Docling, on its speech side rather than its PDF side, see
+[MLX Whisper in Docling, and what Manualyst adds on top](/blog/docling-mlx-whisper).
