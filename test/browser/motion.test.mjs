@@ -60,12 +60,17 @@ describe("with motion", { concurrency: 2 }, () => {
           problems.push(...(await unfinishedCounts(page)).map((d) => `${path}: a count-up ended at ${d}`));
           const shift = await layoutShift(page);
           if (!(shift.total === 0)) problems.push(`${path}: layout shift ${shift.total}:${list(shift.entries)}`);
-          if (path === "/" ) {
+          if (path === "/") {
             await page.evaluate(() => scrollTo(0, 0));
             await page.waitForTimeout(150);
             await page.screenshot({ path: join(SCREENSHOT_DIR, `hero-${width}-light.png`) });
           }
-          if (path === "/blog/docling-mlx-whisper") await page.screenshot({ path: join(SCREENSHOT_DIR, `post-docling-mlx-whisper-${width}-light.png`), fullPage: true });
+          if (path === "/blog/docling-mlx-whisper") {
+            // From the top, so the sticky header is drawn at the top of the full-page capture.
+            await page.evaluate(() => scrollTo(0, 0));
+            await page.waitForTimeout(150);
+            await page.screenshot({ path: join(SCREENSHOT_DIR, `post-docling-mlx-whisper-${width}-light.png`), fullPage: true });
+          }
           problems.push(...errors.map((e) => `${path}: ${e}`));
           await page.close();
         }
