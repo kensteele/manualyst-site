@@ -1,9 +1,16 @@
 ---
 // whats-new.astro: notable changes to the app, from its README's Status table (dates as recorded there).
-// There is no public release yet, so this is a development log, not release notes.
+// The first entry is the first public release (0.1.0 for Mac); the rest is the development log before it.
 import Base from "../layouts/Base.astro";
 
 const entries = [
+  {
+    date: "2026-11-30",
+    items: [
+      { title: "Manualyst 0.1.0 for Mac", text: "The first public release: one app on your Mac that imports your manuals and documents (PDF, Word, HTML, Markdown and text), answers your questions with the page for every answer, and keeps your library in one folder on this Mac. A setup screen checks the PDF tools, Claude Code and your Claude sign-in at every start, with a Fix button where it can do the job for you. Builds for Apple silicon and Intel, macOS 12 or later." },
+      { title: "What to know before you install it", text: "It needs Claude Code signed in with your own Claude subscription (a paid plan). It is not yet signed by Apple, so the first time you open it you confirm it once with Open Anyway in System Settings. There are no automatic updates yet: a new version is a new download. The phone link, guest links and the manualyst command are not in the app yet; they work from the source, which is not public yet. Windows comes later." },
+    ],
+  },
   {
     date: "2026-11-29",
     items: [
@@ -35,7 +42,7 @@ const entries = [
 <Base title="What's new" description="Recent changes to Manualyst, from its development log.">
   <div class="wrap page">
     <h1>What's new</h1>
-    <p class="lede">Manualyst has no public release yet. These are recent changes to the app as it is being built, with the dates they were recorded.</p>
+    <p class="lede">Manualyst 0.1.0 for Mac is the first public release (<a href="/download/mac">download it here</a>). Below it is the development log: changes to the app as it was built, with the dates they were recorded. Some of them, such as the tunnel and guest links, work from the source today and are not in the downloadable app yet.</p>
     <ol class="log">
       {entries.map((e) => (
         <li>

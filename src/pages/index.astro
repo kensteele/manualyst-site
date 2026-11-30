@@ -22,7 +22,7 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
           <DownloadButton size="lg" />
           <a class="btn btn-quiet btn-lg" href="/how-it-works">How it works</a>
         </div>
-        <p class="small cta-note">The Mac app is coming soon. Manualyst runs on your computer and answers with your own Claude subscription.</p>
+        <p class="small cta-note"><strong>Manualyst 0.1.0 for Mac is out.</strong> It needs a Mac and Claude Code signed in with your own Claude subscription (a paid plan). It is not yet signed by Apple, so you confirm it once with <a href="/docs/install-mac">Open Anyway</a>, and it has no automatic updates yet.</p>
       </div>
       <div class="hero-demo">
         <CitedAnswer />
@@ -43,11 +43,11 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
         </li>
         <li>
           <h3>Ask</h3>
-          <p>In plain words, in the browser or the terminal. Attach a photo of a warning light or an error screen. The assistant searches the documents and reads the pages before it answers.</p>
+          <p>In plain words. Attach a photo of a warning light or an error screen. The assistant searches the documents and reads the pages before it answers.</p>
         </li>
         <li>
           <h3>Check the page</h3>
-          <p>Every answer cites its pages. Tap a reference and that page opens, so you can read it yourself.</p>
+          <p>Every answer cites the page number printed in your manual. Tap a reference and that page opens, so you can read it yourself.</p>
         </li>
       </ol>
     </div>
@@ -56,11 +56,11 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
   <section class="section video-section" aria-labelledby="video-h">
     <div class="wrap video-grid">
       <div>
-        <h2 id="video-h">See it on a phone</h2>
+        <h2 id="video-h">See it in use</h2>
         <p class="measure">
-          A 46-second look at the web UI on a phone: a laptop manual printed in Ukrainian, with its drawing described
-          and its pages translated, then a research paper turned into an interactive explainer whose sources and
-          quotes are checked against the paper.
+          A 29-second look at Manualyst, recorded at phone size: a laptop manual printed in Ukrainian, with its drawing
+          described and its pages translated, then a research paper turned into an interactive explainer whose values
+          are checked against the paper.
         </p>
         <p class="small measure">Recorded on a copy of a real library. No sound.</p>
       </div>
@@ -73,30 +73,6 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
     </div>
   </section>
 
-  <section class="section" aria-labelledby="local-h">
-    <div class="wrap split">
-      <div class="measure">
-        <h2 id="local-h">Your library stays on your computer</h2>
-        <p>
-          Manualyst runs on your own computer. The documents you import, the search index, your chats and the notes
-          about the things you own are kept in one folder there. There is no Manualyst server and no Manualyst
-          account.
-        </p>
-        <p>
-          Answers come from Claude, through Claude Code signed in with your own subscription. Your question and the
-          pages the assistant reads go to Claude to write the answer. In the web UI, web lookup is a box you tick
-          per message; the terminal client and a profile draft for a named model may look things up too. One
-          setting switches the web off for all of it.
-        </p>
-      </div>
-      <ul class="facts" role="list">
-        <li><Icon name="lock" /><span>Claude Code's own tools are switched off: no shell, no file edits. The assistant reads your documents through read-only tools and writes only the pages you ask for, into their own folder.</span></li>
-        <li><Icon name="page" /><span>Each reply shows what it would cost at API prices, so you can see what a question used.</span></li>
-        <li><Icon name="globe" /><span>A recall lookup sends at most the maker, model and year. Never a serial number or VIN.</span></li>
-      </ul>
-    </div>
-  </section>
-
   <section class="section" aria-labelledby="feat-h">
     <div class="wrap">
       <div class="section-head">
@@ -105,19 +81,45 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
 
       <div class="feature">
         <div class="feature-copy">
+          <h3>The page printed in your manual</h3>
+          <p>
+            Every answer cites the page number printed in your manual, so a reference to page 31 means the page printed
+            31, not the 31st sheet of the PDF. With several documents in a project, the reference names the document
+            too. Tap it and that page opens.
+          </p>
+        </div>
+        <Shot name="answer" alt="An answer about a research paper with a p. 1 citation and the paper's Figure 1 shown under it." caption="An answer cites its page and shows the paper's own figure." />
+      </div>
+
+      <div class="feature">
+        <div class="feature-copy">
           <h3>Check sources</h3>
           <p>
-            When the assistant builds a page for you, Check sources looks up every value next to a page reference on
-            that page of your documents, and every quoted passage word for word. It is a heuristic and says so: a value
-            it cannot find is "not found on the cited page", never "wrong".
+            When the assistant writes a guide, a checklist or an explainer for you, Check sources looks up every number
+            and quote on the page it cites: values next to a page reference, and quoted passages word for word. It
+            lists what it found on the cited page, what it found elsewhere in your documents and what it could not
+            find. It is a heuristic and says so: a value it cannot find is "not found on the cited page", never "wrong".
           </p>
         </div>
         <Shot name="check-sources" alt="Check sources report on a phone: 53 values, 49 found on the cited page, 2 found elsewhere, 1 not found, with each value and its page." caption="Check sources on an explainer of a research paper." />
       </div>
 
+      <div class="feature feature-solo">
+        <div class="feature-copy">
+          <h3>Your exact model and trim</h3>
+          <p>
+            A manual covers every variant; your profile says which one you have. Name the project with your model and
+            trim, and Manualyst drafts the profile from your documents (a brochure or spec sheet among them), or from
+            the maker's published specs when web lookup is on, naming the source of each line. What no source states
+            stays "unknown"; nothing is filled in from memory.
+          </p>
+          <p>Edit it any time. Every answer takes it into account.</p>
+        </div>
+      </div>
+
       <div class="feature">
         <div class="feature-copy">
-          <h3>Manuals in other languages</h3>
+          <h3>Drawings and other languages, searchable in English</h3>
           <p>
             A document that is not in English has its pages translated into English after it is imported, so an
             English question finds a page printed in Ukrainian. When the assistant quotes, it quotes the original and
@@ -127,21 +129,14 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
             <p>Заряджайте портативний ПК протягом З годин перед першим користуванням.</p>
             <footer lang="en">A laptop manual, p. 4, as printed (the "З" is the scan's reading of "3"). The stored English: "Charge the portable PC for 3 hours before first use."</footer>
           </blockquote>
+          <p>
+            With Docling installed, the figures in a PDF are cut out and stored with their page. Once they are
+            described, a search finds a port that is labelled only in a drawing, and the assistant can look at the
+            picture itself and show it in the answer.
+          </p>
           <p class="small">Small documents are described and translated on their own. For a large one Manualyst shows the estimate first and waits for your go.</p>
         </div>
         <Shot name="library" alt="The Library on a phone: a 12-page Ukrainian laptop manual with 3 figures described and 12 pages translated." caption="The Library says what was described and translated." />
-      </div>
-
-      <div class="feature">
-        <div class="feature-copy">
-          <h3>Pictures count too</h3>
-          <p>
-            With Docling installed, the figures in a PDF are cut out and stored with their page. Once they are described
-            (on their own for a small document), a search finds a port that is labelled only in a drawing. The
-            assistant can look at a picture itself and show it in the answer.
-          </p>
-        </div>
-        <Shot name="figure" alt="A line drawing from a laptop manual with numbered ports, opened from the page viewer." caption="A drawing from the manual, opened from its page." />
       </div>
 
       <div class="feature">
@@ -150,7 +145,7 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
           <p>
             Ask for a guide, a checklist or an explainer and the assistant writes an interactive page: tabs,
             step-throughs, calculators, every value with its page. It opens in a sandbox that cannot reach the app, your
-            cookies or your other documents.
+            cookies or your other documents. Then Check sources looks up every number and quote on the page it cites.
           </p>
         </div>
         <Shot name="artifact" alt="An interactive explainer of a research paper with a step-through: run benign or triggered, Back, Next and Play." caption="A step-through the assistant built from a paper's figure." />
@@ -158,27 +153,47 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
     </div>
   </section>
 
+  <section class="section" aria-labelledby="local-h">
+    <div class="wrap split">
+      <div class="measure">
+        <h2 id="local-h">Your library stays on your Mac</h2>
+        <p>
+          The documents you import, the search index, your chats and the profiles of the things you own are kept in
+          one folder on your Mac. There is no Manualyst server and no Manualyst account. The assistant can only read
+          your documents, never run commands.
+        </p>
+        <p>
+          Answers come from Claude, through Claude Code signed in with your own subscription. Your question and the
+          pages the assistant reads go to Claude to write the answer. In the web UI, web lookup is a box you tick
+          per message; the terminal client and a profile draft for a named model may look things up too. One
+          setting switches the web off for all of it.
+        </p>
+      </div>
+      <ul class="facts" role="list">
+        <li><Icon name="lock" /><span>Claude Code's own tools are switched off: no shell, no commands, no file edits. The assistant reads your documents through read-only tools for one project and writes only the pages you ask for, into their own folder.</span></li>
+        <li><Icon name="page" /><span>Each reply shows what it would cost at API prices, so you can see what a question used.</span></li>
+        <li><Icon name="globe" /><span>A recall lookup sends at most the maker, model and year. Never a serial number or VIN.</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="more-h">
     <div class="wrap">
       <div class="section-head">
         <h2 id="more-h">For anything with a manual, or a stack of papers</h2>
-        <p>Each project is one thing you own or one set of documents, with its own notes, chats and color.</p>
+        <p>Each project is one thing you own or one set of documents, with its own profile, chats and color.</p>
       </div>
       <ul class="kinds" role="list">
         {kinds.map((k) => <li>{k}</li>)}
       </ul>
       <div class="more-grid">
         <div>
-          <h3><Icon name="phone" /> From your phone</h3>
-          <p>The web UI works on a phone. Share it through a private Cloudflare link protected by a key, or hand out a guest link that can read and ask but not change anything.</p>
-        </div>
-        <div>
           <h3><Icon name="check" /> Things you own</h3>
-          <p>Item projects keep a maintenance log and look up recalls: NHTSA for a vehicle, the CPSC for appliances, electronics and tools.</p>
+          <p>Item projects look up recalls: NHTSA for a vehicle, the CPSC for appliances, electronics and tools, never sending a serial number. A maintenance log is in preview.</p>
         </div>
         <div>
-          <h3><Icon name="spark" /> Your item, not every variant</h3>
-          <p>Add a short profile of your own item, its model, options and changes, and answers take it into account.</p>
+          <h3><Icon name="phone" /> From your phone</h3>
+          <p>The web UI works on a phone. From the source today, share it through a private Cloudflare link protected by a key, or hand out a guest link that can read and ask but not change anything. This is not in the downloadable app yet; a public source release is planned.</p>
         </div>
       </div>
     </div>
@@ -189,15 +204,15 @@ const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research paper
       <div class="measure">
         <h2 id="need-h">What you need</h2>
         <ul class="need">
-          <li><strong>A Mac.</strong> A Windows version is planned and not ready yet.</li>
-          <li><strong>Claude Code, signed in with a Claude subscription.</strong> Every answer runs through it.</li>
+          <li><strong>A Mac</strong> with macOS 12 or later, Apple silicon or Intel. A Windows version is planned and not ready yet.</li>
+          <li><strong>Claude Code, signed in with your own Claude subscription</strong> (a paid plan). Every answer runs through it. The app's setup screen can install it and sign you in.</li>
           <li><strong>Optional: Docling</strong>, for better tables and the pictures in PDFs.</li>
         </ul>
         <p><a href="/docs/install-mac">How to open Manualyst on a Mac the first time</a></p>
       </div>
       <div class="dev" aria-labelledby="dev-h">
         <h2 id="dev-h" class="dev-h"><Icon name="terminal" /> For developers</h2>
-        <p>Everything the web UI can change, a command can too, with <code>--json</code> on every command and an Agent Skill for other agents.</p>
+        <p>From the source, everything the web UI can change, a command can too, with <code>--json</code> on every command for scripts. The <code>manualyst</code> command is not in the downloadable app yet.</p>
         <pre><code>manualyst import dishwasher.pdf \
   --new-assistant Kitchen --kind appliance
 manualyst ask --assistant kitchen \
@@ -211,7 +226,7 @@ manualyst search --assistant kitchen "E4"</code></pre>
             <a href={github.issues}>Issues</a>
           </p>
         ) : (
-          <p class="small">The source will be published with the first public release. <a href="/docs/cli">Read the command reference</a>.</p>
+          <p class="small">The source is not public yet; a public source release is planned. <a href="/docs/cli">Read the command reference</a>.</p>
         )}
       </div>
     </div>
@@ -278,6 +293,7 @@ manualyst search --assistant kitchen "E4"</code></pre>
     .feature { grid-template-columns: 1fr 320px; gap: var(--space-8); align-items: center; }
     .feature:nth-of-type(even) { grid-template-columns: 320px 1fr; }
     .feature:nth-of-type(even) .feature-copy { order: 2; }
+    .feature.feature-solo { grid-template-columns: 1fr; }
   }
 
   .excerpt {
@@ -296,7 +312,7 @@ manualyst search --assistant kitchen "E4"</code></pre>
   .more-grid h3 { display: flex; align-items: center; gap: var(--space-2); }
   .more-grid h3 :global(svg) { color: var(--accent); }
   .more-grid p { color: var(--ink-soft); margin: 0; }
-  @media (min-width: 52em) { .more-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-6); } }
+  @media (min-width: 52em) { .more-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-6); max-width: 60rem; } }
 
   .need { padding-left: 1.1rem; }
   .need li { margin-bottom: var(--space-3); }

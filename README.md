@@ -220,8 +220,10 @@ Nothing here may go to production before the owner approves it.
    as a draft, not legal text) and the What's new entries (dates and figures from the README's
    Status table: $0.47 in 37 s, $0.12 to $0.07).
 7. **Open Graph image** (`public/og.png`): the mark, the headline and a made-up dishwasher answer.
-8. **Promises:** "The Mac app is coming soon" / "on its way", "A Windows version is planned", "The
-   source will be published with the first public release".
+8. **Promises:** "A Windows version is planned" / "Windows comes later", "a public source release is
+   planned", and the comparison with Gemini Notebook (formerly NotebookLM) on How it works. The
+   0.1.0 copy (2026-11-30) replaced "coming soon" and "on its way", and marks the phone link, guest
+   links and the command line as from the source only, and the maintenance log as a preview.
 
 ## Screenshots for review
 

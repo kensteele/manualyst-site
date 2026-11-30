@@ -65,6 +65,17 @@ manualyst setup clear-quarantine /Applications/Manualyst.app --yes
 If Manualyst still says it is damaged after that, the download may really be broken: delete it
 and download it again.
 
+## The first time Manualyst opens
+
+Manualyst opens on its setup screen and checks this Mac: the PDF text tools, Claude Code, and
+whether you are signed in to Claude. When everything it needs is ready it goes straight on to
+its window; otherwise each item says what is wrong, and a **Fix** button does it for you where
+Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). You
+can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
+
+Your library is kept in your user folder under Library > Application Support > Manualyst, never
+inside the app, so replacing or removing the app keeps it.
+
 ## When this goes away
 
 Once Manualyst is signed with an Apple Developer ID and notarized by Apple, none of this is

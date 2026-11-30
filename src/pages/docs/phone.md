@@ -4,6 +4,9 @@ title: "Phone, tunnel and guest links"
 description: "Reach Manualyst's web UI from a phone through a private link, and share a guest link safely."
 ---
 
+This works from the source today ([quick start](/docs/quick-start)); the downloadable Mac app does
+not open a phone link yet. The source is not public yet; a public source release is planned.
+
 The web UI listens on `127.0.0.1` only, so by default it is reachable from your own computer and
 nothing else.
 

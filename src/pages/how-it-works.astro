@@ -108,6 +108,15 @@ import DownloadButton from "../components/DownloadButton.astro";
       <p class="small">There is no Manualyst server and no account. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
     </section>
 
+    <section class="fit" aria-labelledby="fit-h">
+      <h2 id="fit-h">Is it the right tool for you?</h2>
+      <p>
+        If you want audio or video summaries of a stack of sources, study material, or a free start, Gemini Notebook
+        (formerly NotebookLM) is a better fit. Manualyst is for page-exact answers from your own manuals, about your
+        own model, checked. It needs a Mac and Claude Code signed in with your own Claude subscription (a paid plan).
+      </p>
+    </section>
+
     <div class="end">
       <DownloadButton size="lg" />
       <a class="btn btn-quiet btn-lg" href="/docs">Read the docs</a>
@@ -140,6 +149,8 @@ import DownloadButton from "../components/DownloadButton.astro";
   .cols ul { padding-left: 1.1rem; }
   .cols li { margin-bottom: var(--space-2); }
   @media (min-width: 52em) { .cols { grid-template-columns: 1fr 1.3fr; gap: var(--space-7); } }
+  .fit { margin-top: var(--space-8); padding-top: var(--space-7); border-top: 1px solid var(--rule); }
+  .fit p { max-width: var(--measure); }
   .end { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-7); }
   @media (max-width: 30em) { .flow > li { padding-left: 0; padding-top: 3rem; } }
 </style>

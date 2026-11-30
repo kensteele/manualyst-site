@@ -4,6 +4,9 @@ title: "Command line"
 description: "The manualyst command, its JSON output and exit codes."
 ---
 
+The `manualyst` command comes with the source today, not with the downloadable Mac app. The source
+is not public yet; a public source release is planned.
+
 Everything the web UI can change, the command line can too. Each `npm run <x> --` command is also
 `manualyst <x>` from any folder once the command is linked. A project is called an assistant here.
 
@@ -26,7 +29,7 @@ manualyst manual list | show <id> | rebuild <id> | remove <id>
 manualyst manual check <id>                      # a newer version at the link it came from?
 manualyst assistant list | show <id> | set <id> web=off color=#2f7d6b
 manualyst profile show | edit | import <file> | export [file]
-manualyst service log <project>                  # the maintenance log (item projects)
+manualyst service log <project>                  # the maintenance log (item projects, in preview)
 manualyst service recalls <project> --check      # NHTSA for a vehicle, CPSC for other items
 ```
 
@@ -41,4 +44,3 @@ manualyst service recalls <project> --check      # NHTSA for a vehicle, CPSC for
   terminal. `--dry-run` shows what a change would do.
 - What is printed of a profile or a chat hides identifiers such as serial numbers as
   `[hidden: Serial number]`; `--reveal` shows them.
-- The source includes an Agent Skill, `skills/manualyst`, that teaches other agents these commands.
