@@ -1,0 +1,6 @@
+# .vercelignore: what the CLI must not upload; Vercel installs and builds from source.
+node_modules
+dist
+.astro
+.env
+.env.*
