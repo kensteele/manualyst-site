@@ -50,7 +50,7 @@ const term = [
         <span class="eyebrow">Paper explainers</span>
         <h2 id="papers-h">Research papers, made interactive</h2>
         <p class="lead">
-          {papers.length === 1 ? "A recent arXiv paper" : `${papers.length} recent arXiv papers`} under CC BY 4.0, each imported into Manualyst and turned into an explainer you can drive, in one chat,
+          {papers.length === 1 ? "A recent arXiv paper" : `${["Two", "Three", "Four", "Five", "Six"][papers.length - 2] ?? papers.length} recent arXiv papers`} under CC BY 4.0, each imported into Manualyst and turned into an explainer you can drive, in one chat,
           by the real app. Each page shows the model, the time and the measured cost of every run, and what Check sources found.
         </p>
         <ul class="paper-grid">
