@@ -8,7 +8,7 @@ const blog = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/blog" }),
   schema: z.object({
     title: z.string().max(90),
-    description: z.string().min(50).max(170),
+    description: z.string().min(50).max(220),
     pubDate: z.coerce.date(),
     updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
