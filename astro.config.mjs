@@ -4,11 +4,27 @@
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
 
+/** A Shiki transformer that lifts the theme's comment colour to one that passes WCAG AA on its background. */
+function commentContrast() {
+  return {
+    name: "comment-contrast",
+    span(node) {
+      const s = node.properties?.style;
+      if (typeof s === "string") node.properties.style = s.replace(/#6a737d/gi, "#959DA5");
+    },
+  };
+}
+
 export default defineConfig({
   site: "https://manualyst.com",
   output: "static",
   trailingSlash: "never",
   build: { format: "directory", inlineStylesheets: "always" },
   devToolbar: { enabled: false },
-  markdown: { processor: satteri({ features: { smartPunctuation: false } }) },
+  markdown: {
+    processor: satteri({ features: { smartPunctuation: false } }),
+    // Shiki's github-dark prints comments in #6a737d on #24292e, 3.0:1; GitHub's own lighter grey is 5.3:1
+    // (WCAG AA wants 4.5). test/browser/a11y.test.mjs runs axe over the docs' code blocks.
+    shikiConfig: { theme: "github-dark", transformers: [commentContrast()] },
+  },
 });

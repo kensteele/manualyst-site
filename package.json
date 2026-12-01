@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@lhci/cli": "0.16.1",
+    "axe-core": "4.14.0",
     "fast-xml-parser": "5.12.1",
     "node-html-parser": "9.0.7",
     "playwright": "1.65.1"

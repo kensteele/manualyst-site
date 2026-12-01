@@ -18,7 +18,7 @@ const drafts = list.every((p) => p.data.draft);
 ---
 <Base title={`Posts tagged ${name}`} description={`Manualyst blog posts about ${name}.`} noindex={drafts} ogImage="/og/blog.png" ogAlt="The Manualyst blog" schema={[breadcrumbs([{ name: "Blog", path: "/blog" }, { name, path: `/blog/tags/${tag}` }])]}>
   <div class="wrap page">
-    <nav class="small" aria-label="Breadcrumb"><a href="/blog">Blog</a> /</nav>
+    <nav class="crumbs small" aria-label="Breadcrumb"><a href="/blog">Blog</a> /</nav>
     <h1>{name}</h1>
     <div class="list">{list.map((p) => <PostCard post={p} />)}</div>
   </div>

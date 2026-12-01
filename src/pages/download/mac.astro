@@ -140,5 +140,11 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
   .tag { display: inline-block; font-weight: 700; font-size: var(--step--1); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.2em 0.8em; margin-bottom: var(--space-3); }
   .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
   .which summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+  /* display: flex drops the browser's triangle, so the summary draws its own: without one it reads as a heading. */
+  .which summary { gap: 0.5em; list-style: none; }
+  .which summary::-webkit-details-marker { display: none; }
+  .which summary::before { content: ""; width: 0.5em; height: 0.5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur) var(--ease); }
+  .which[open] summary::before { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .which summary::before { transition: none; } }
   .after { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--rule); }
 </style>

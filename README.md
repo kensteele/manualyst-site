@@ -230,8 +230,12 @@ before production (list below).
   requirement on the home page; FAQPage on the home and compare pages; BlogPosting on posts; BreadcrumbList on
   inner pages), `sitemap.xml` (approved posts and tags included, drafts never), `robots.txt`, `rss.xml` and
   `llms.txt`.
-- **Layout:** phone first, one column until 48 to 52em. Every control is at least 44 px, focus is a 3px outline,
-  `main` takes focus from the skip link, and nothing scrolls sideways (checked at 320, 360, 390, 402 and 1440 px).
+- **Layout:** phone first, one column until 48 to 52em. Controls that stand alone are at least 44 px (a short link on a
+  small line, such as a breadcrumb, gets its 44 px from padding taken back by a negative margin), and every control
+  outside running text has a target of at least 24 px (WCAG 2.5.8, `test/browser/a11y.test.mjs`); focus is a 3px
+  outline, `main` takes focus from the skip link, a box that scrolls sideways (a table, a command block) can take
+  focus, and nothing scrolls sideways (checked at 320, 360, 390, 402 and 1440 px). Code blocks use Shiki's
+  github-dark with its comment colour lifted from 3.0:1 to 5.3:1 (`astro.config.mjs`).
 
 ## Testing
 
@@ -297,6 +301,15 @@ foreground process stopped by its PID) and stops it at the end.
 - full-page screenshots of home, compare, how-it-works, showcase and download at each width and theme, in
   `test-results/screenshots/`. They are for looking at, not compared with a baseline: there is nothing to
   update when a page changes on purpose.
+
+**Accessibility** (`test/browser/a11y.test.mjs`), in the same `npm run test:browser`: every built page at 390 and
+1440 px, light and dark, with axe-core (an exact dev dependency; its default rules, best practices included) finding
+nothing, every link, button and summary outside running text with a target of at least 24 by 24 px (padding and a
+pseudo-element's hit area count, measured with `elementFromPoint`), and every `<summary>` showing a marker. Lighthouse
+runs axe on four pages only; this found the docs' code comments at 3.0:1, two scrollable boxes no keyboard could
+reach, the showcase cards' names hiding their text, the full-screen explainers without a heading, the breadcrumbs'
+20 px targets and the download page's "Which Mac do I have?" with no sign that it opens (2026-11-30). Negatives inject
+each defect into a real page.
 
 **Motion** (`test/browser/motion.test.mjs`, helpers in `test/lib/motion.mjs`), in the same `npm run test:browser`:
 

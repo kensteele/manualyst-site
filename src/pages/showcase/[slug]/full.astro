@@ -19,6 +19,7 @@ const { p } = Astro.props as { p: Paper };
   ogImage="/og/showcase.png"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }, { name: "Full screen", path: `/showcase/${p.slug}/full` }])]}
 >
+  <h1 class="visually-hidden">{p.shortTitle}: the explainer, full screen</h1>
   <div class="full-bar wrap">
     <a href={`/showcase/${p.slug}`}>{p.shortTitle}: about this explainer</a>
   </div>
@@ -28,5 +29,7 @@ const { p } = Astro.props as { p: Paper };
 <style>
   .full-bar { padding-block: var(--space-2); font-size: var(--step--1); }
   .full-bar a::before { content: "\2190\00a0"; }
+  /* A 44 px tall target on a slim bar: the padding is taken back by the margin, so the frame does not move. */
+  .full-bar a { display: inline-block; padding-block: 0.75rem; margin-block: -0.75rem; }
   .full-frame { display: block; width: 100%; height: calc(100dvh - 8rem); min-height: 480px; border: 0; border-top: 1px solid var(--rule); background: var(--bg); }
 </style>
