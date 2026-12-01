@@ -1,0 +1,73 @@
+// claims.test.mjs: two content rules the review of 2026-11-30 found broken, checked on the production build.
+// 1. A feature that works only from the source (the tunnel, guest and phone links, the terminal client and its
+//    --no-web) is never presented as part of the Mac app: every paragraph, list item or cell that names one also
+//    says "source", except on the pages that are about running from the source as a whole (each says so at the
+//    top, which is checked too) and What's new's development log (its lede says so).
+// 2. Where the site lists what leaves the computer (Privacy, How it works), it names the Mac app's update check
+//    and that it asks GitHub. Privacy had left it out, and How it works called it "Setup's".
+// Negatives on a mutated copy of dist/ must each be caught.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ROOT } from "../lib/build.mjs";
+import { pages } from "../lib/site.mjs";
+
+const DIST = join(ROOT, "dist");
+const SOURCE_ONLY = /\btunnel|guest link|--no-web|terminal client|phone link/i;
+// Pages about running from the source as a whole; their first paragraph must say so.
+const SOURCE_PAGES = ["/docs/cli", "/docs/phone", "/docs/quick-start"];
+const UPDATE_PAGES = ["/privacy", "/how-it-works"];
+
+const blocks = (page) =>
+  page.root
+    .querySelectorAll("main p, main li, main td, main dd")
+    .filter((el) => !el.querySelector("p, li"))
+    .map((el) => el.text.replace(/\s+/g, " ").trim());
+
+export function claimProblems(dist) {
+  const problems = [];
+  const all = pages(dist);
+  const by = new Map(all.map((p) => [p.path, p]));
+  for (const page of all) {
+    if (SOURCE_PAGES.includes(page.path) || page.path === "/whats-new") continue;
+    for (const t of blocks(page)) if (SOURCE_ONLY.test(t) && !/\bsource\b/i.test(t)) problems.push(`${page.path}: a source-only feature without "from the source": "${t.slice(0, 140)}"`);
+  }
+  for (const path of SOURCE_PAGES) {
+    // The first paragraph of the page's own text, after the title block.
+    const first = by.get(path)?.root.querySelectorAll("article.prose > p").map((p) => p.text.replace(/\s+/g, " "))[0];
+    if (!first || !/\bsource\b/i.test(first)) problems.push(`${path}: the first paragraph does not say it is from the source`);
+  }
+  const lede = by.get("/whats-new")?.root.querySelector(".lede")?.text ?? "";
+  if (!/from the source/i.test(lede)) problems.push(`/whats-new: the lede does not say the tunnel and guest links are from the source`);
+  for (const path of UPDATE_PAGES) {
+    const hit = by.get(path) && blocks(by.get(path)).some((t) => /Check for Updates/.test(t) && /GitHub/.test(t) && !/\bSetup's\b/.test(t));
+    if (!hit) problems.push(`${path}: does not name the Mac app's update check (Check for Updates, GitHub)`);
+  }
+  return problems;
+}
+
+test("source-only features say so, and the pages about what leaves name the app's update check", () => {
+  const problems = claimProblems(DIST);
+  assert.deepEqual(problems, [], "\n" + problems.join("\n"));
+});
+
+test("negatives: a tunnel line without its qualifier, a lost update check and a source page that stops saying so are caught", () => {
+  const dir = mkdtempSync(join(tmpdir(), "manualyst-site-claims-"));
+  try {
+    const dist = join(dir, "dist");
+    cpSync(DIST, dist, { recursive: true });
+    const edit = (f, fn) => writeFileSync(join(dist, f), fn(readFileSync(join(dist, f), "utf8")));
+    edit("privacy/index.html", (s) => s.replace("</main>", "<ul><li>If you share the web UI through a tunnel link, anyone with it can use the app.</li></ul></main>"));
+    edit("how-it-works/index.html", (s) => s.replaceAll("Check for Updates", "Setup's check"));
+    edit("docs/phone/index.html", (s) => s.replace(/source/gi, "app"));
+    const problems = claimProblems(dist);
+    const has = (re) => assert.ok(problems.some((p) => re.test(p)), `expected ${re} in:\n${problems.join("\n")}`);
+    has(/^\/privacy: a source-only feature without "from the source": "If you share the web UI through a tunnel/);
+    has(/^\/how-it-works: does not name the Mac app's update check/);
+    has(/^\/docs\/phone: the first paragraph does not say/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

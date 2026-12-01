@@ -281,6 +281,10 @@ foreground process stopped by its PID) and stops it at the end.
   sitemap missing a page or listing a noindex one, broken RSS);
 - the release check's logic on fixtures (`test/fixtures/release.mjs`, the 0.1.0 release's answer, kept as a
   fixture for the matching and checksum logic) and the `.dmg` matching;
+- claims (`test/static/claims.test.mjs`): a paragraph, list item or cell that names a source-only feature (a
+  tunnel, a guest or phone link, the terminal client, `--no-web`) says "source", except on the docs pages about
+  running from the source (whose first paragraph must say so) and What's new (whose lede must); Privacy and How it
+  works name the Mac app's update check (Check for Updates, GitHub); negatives on a mutated copy;
 - the version (`test/static/version.test.mjs`, rules in `test/lib/version.mjs`): every page shows `APP_VERSION`
   and no unsigned-app wording outside text about 0.1.0, the pages that name the version read the constant, and
   negatives on a mutated copy (a stale hero version, a stale JSON-LD version, "Open Anyway" on another page, an
@@ -479,6 +483,10 @@ for review.
    planned", and the comparison with Gemini Notebook (formerly NotebookLM) on How it works. The
    0.1.0 copy (2026-11-30) replaced "coming soon" and "on its way", and marks the phone link, guest
    links and the command line as from the source only, and the maintenance log as a preview.
+19. **Review fixes** (2026-11-30, branch `release-0.1.2`): Privacy now names the Mac app's update check (GitHub, nothing
+   about you, the menu item that turns it off) and marks the tunnel and guest links, the terminal client and
+   `--no-web` as from the source; How it works says the same where it lists what leaves the computer, and its
+   update-check line names the app's Check for Updates instead of "Setup's".
 
 ## Screenshots for review
 

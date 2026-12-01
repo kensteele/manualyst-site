@@ -83,10 +83,11 @@ const stages = [
         </p>
         {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
         <p>
-          In the web UI, web lookup is a box you tick per message, and only then may the assistant search the web or fetch
-          a page. The terminal client may use it unless you pass <code>--no-web</code>, and drafting the profile of an item
-          you have named may look up the maker's spec sheet. Starting the app with <code>--no-web</code> turns it off
-          everywhere. Fetches go through a guard on your computer that refuses addresses on your own network.
+          In the app, web lookup is a box you tick per message, and only then may the assistant search the web or fetch a
+          page; drafting the profile of an item you have named may look up the maker's spec sheet, and a project's own
+          setting turns web lookup off. From the source, the terminal client may also use it unless you pass
+          <code>--no-web</code>, and starting the server with <code>--no-web</code> turns it off everywhere. Fetches go
+          through a guard on your computer that refuses addresses on your own network.
         </p>
       </li>
       <li id="check" data-reveal>
@@ -156,8 +157,8 @@ const stages = [
             <li>Your question, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
             <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
             <li>A link you import, and Check for update on a document imported from a link, fetch that link.</li>
-            <li>Web lookup: in the web UI when you tick it for a message, in the terminal client unless you pass <code>--no-web</code>, and for a drafted profile of an item you have named. <code>--no-web</code> on the server turns it off.</li>
-            <li>Setup's update check asks GitHub for the newest release; nothing about you is sent.</li>
+            <li>Web lookup: in the app when you tick it for a message, and for a drafted profile of an item you have named. From the source, also in the terminal client unless you pass <code>--no-web</code>; <code>--no-web</code> on the server turns it off.</li>
+            <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks GitHub whether a newer release is out; nothing about you is sent.</li>
           </ul>
         </div>
       </div>
