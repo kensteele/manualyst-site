@@ -1,6 +1,7 @@
-// papers.ts: the paper explainers of the showcase, read at build time from src/content/papers/*.json (one file
-// per paper: the paper, its license and attribution, the runs that made the explainer with their measured time
-// and cost, and its Check sources summary). A paper is shown
+// papers.ts: the paper and patent explainers of the showcase, read at build time from src/content/papers/*.json
+// (one file each: the paper or patent, its license or reuse note and attribution, the runs that made the
+// explainer with their measured time and cost, and its Check sources summary). A patent has kind "patent" and
+// a `patent` block in place of the arXiv fields. A paper is shown
 // only when its explainer and posters are in public/showcase/<slug>/ and its clip in public/media/papers/.
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -14,16 +15,30 @@ export interface Run {
   turns?: number;
   note?: string;
 }
+/** A US patent's front-page facts, as printed (the inventors as the patent lists them). */
+export interface Patent {
+  /** "US 9,256,420 B2" */
+  number: string;
+  granted: string;
+  filed: string;
+  assignee: string;
+  inventors: string[];
+  /** A public page for the patent without any session token (Google Patents). */
+  url: string;
+}
 export interface Paper {
   slug: string;
+  /** "patent" for a patent explainer; a paper otherwise. */
+  kind?: "paper" | "patent";
+  patent?: Patent;
   order: number;
   field: string;
   title: string;
   shortTitle: string;
   authors: string[];
-  arxiv: string;
-  version: string;
-  submitted: string;
+  arxiv?: string;
+  version?: string;
+  submitted?: string;
   attribution: string;
   /** What the explainer lets a reader do, one paragraph. */
   summary: string;
@@ -47,7 +62,11 @@ export interface Paper {
   excluded?: string;
   /** Anything else worth knowing about how it was made (a comparison run not in the table). */
   aside?: string;
-  motif: "swimmer" | "oscillators" | "bee" | "walks";
+  /** The message that asked for the explainer, as sent (shown for patents, whose request was a button's text). */
+  request?: string;
+  /** The app version (or pre-release build) that made it. */
+  appBuild?: string;
+  motif: "swimmer" | "oscillators" | "bee" | "walks" | "boot" | "profiles";
 }
 
 const pub = join(process.cwd(), "public");
@@ -57,7 +76,11 @@ const ready = (p: Paper) =>
   ["explainer.htm", "poster-light.webp", "poster-dark.webp", "poster-wide-light.webp", "poster-wide-dark.webp"].every((f) => existsSync(join(pub, "showcase", p.slug, f))) &&
   ["light", "dark"].every((t) => ["mp4", "webm"].every((x) => existsSync(join(pub, "media", "papers", `${p.slug}-${t}.${x}`))) && existsSync(join(pub, "media", "papers", `${p.slug}-${t}-poster.webp`)));
 
-export const papers: Paper[] = found.filter(ready).sort((a, b) => a.order - b.order);
+export const all: Paper[] = found.filter(ready).sort((a, b) => a.order - b.order);
+export const isPatent = (p: Paper) => p.kind === "patent";
+/** The paper explainers, and the patent explainers: the showcase lists them apart. */
+export const papers: Paper[] = all.filter((p) => !isPatent(p));
+export const patents: Paper[] = all.filter(isPatent);
 
 export const totalSeconds = (p: Paper) => p.runs.reduce((s, r) => s + (r.seconds ?? 0), 0);
 export const totalUsd = (p: Paper) => p.runs.reduce((s, r) => s + (r.usd ?? 0), 0);

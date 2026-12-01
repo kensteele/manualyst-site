@@ -1,14 +1,14 @@
 ---
-// showcase/[slug]/full.astro: a paper explainer on its own, filling the window under the header, in the same
+// showcase/[slug]/full.astro: a paper or patent explainer on its own, filling the window under the header, in the same
 // sandboxed frame as on its showcase page (sandbox="allow-scripts" only, never allow-same-origin). The file is
 // never linked directly: opened at the top level it would run with this site's origin. noindex: the paper's
 // showcase page is the one to find.
 import Base from "../../../layouts/Base.astro";
 import { breadcrumbs } from "../../../lib/seo";
-import { papers, type Paper } from "../../../content/papers/papers";
+import { all, type Paper } from "../../../content/papers/papers";
 
 export function getStaticPaths() {
-  return papers.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+  return all.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 const { p } = Astro.props as { p: Paper };
 ---

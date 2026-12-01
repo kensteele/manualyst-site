@@ -13,7 +13,7 @@ import { APP_VERSION, GITHUB_ON, github } from "../config";
 import { faqPage, softwareApplication } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
-const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research papers", "Contracts and policies", "Reports and work papers"];
+const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research papers", "Patents", "Contracts and policies", "Reports and work papers"];
 
 // Blog links appear only for posts this build shows (drafts are never in production).
 const shown = new Set((await posts()).map((p) => p.id));

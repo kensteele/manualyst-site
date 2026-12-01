@@ -1,8 +1,10 @@
 ---
-// PaperPage.astro: the page of one paper explainer, rendered by src/pages/showcase/<slug>.astro (a wrapper per
+// PaperPage.astro: the page of one paper or patent explainer, rendered by src/pages/showcase/<slug>.astro (a wrapper per
 // paper, so the sitemap lists it by its file) from src/content/papers/<slug>.json (read by papers.ts). It
 // shows the paper and its CC BY 4.0 attribution, what made the explainer (model, effort, time and the measured
 // cost of every run), the explainer itself, a phone clip of it in the real app, and its Check sources summary.
+// A patent (kind "patent") shows its number, grant date, inventors and assignee in place of the arXiv line, the
+// request that made it, and the USPTO's own words on reusing a patent's text and drawings in place of CC BY.
 // The explainer is the file Manualyst wrote (public/showcase/<slug>/explainer.htm), run only after a tap and
 // only in an iframe with sandbox="allow-scripts" and nothing more: its scripts get an origin of their own, so
 // they never reach this site's storage or pages. Its poster stands in until then, so the page itself stays
@@ -11,23 +13,29 @@ import Base from "../../layouts/Base.astro";
 import { breadcrumbs } from "../../lib/seo";
 import { mediaUrl } from "../../lib/media";
 import Motif from "./Motif.astro";
-import { papers, totalSeconds, totalUsd, usd, minutes, build } from "./papers";
+import { all, isPatent, totalSeconds, totalUsd, usd, minutes, build } from "./papers";
 
 interface Props {
   slug: string;
 }
-const p = papers.find((x) => x.slug === Astro.props.slug);
+const p = all.find((x) => x.slug === Astro.props.slug);
 if (!p) throw new Error(`no paper ${Astro.props.slug} (its data, explainer, posters and clips must all be there)`);
 const b = build(p);
-const abs = `https://arxiv.org/abs/${p.arxiv}${p.version}`;
+const pat = isPatent(p) ? p.patent : undefined;
+if (isPatent(p) && !pat) throw new Error(`${p.slug}: a patent without its patent block`);
+const abs = pat ? pat.url : `https://arxiv.org/abs/${p.arxiv}${p.version}`;
+const what = pat ? "patent" : "paper";
+const list = (xs: string[]) => (xs.length > 2 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs.join(" and "));
 const frame = `/showcase/${p.slug}/explainer.htm`;
 const clipBase = (t: string) => `/media/papers/${p.slug}-${t}`;
 const W = 280, H = Math.round((W * 874) / 402);
-const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and ${p.authors.at(-1)}` : p.authors.join(" and ");
+const authors = list(pat ? pat.inventors : p.authors);
 ---
 <Base
-  title={`${p.shortTitle}: a paper explainer`}
-  description={`An interactive explainer of "${p.title}" (arXiv ${p.arxiv}), written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`}
+  title={`${p.shortTitle}: a ${what} explainer`}
+  description={pat
+    ? `An interactive explainer of ${pat.number}, "${p.title}", written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`
+    : `An interactive explainer of "${p.title}" (arXiv ${p.arxiv}), written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`}
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }])]}
@@ -36,9 +44,11 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
     <header class="paper-head">
       <div class="paper-intro">
         <a class="back" href="/showcase">Showcase</a>
-        <span class="eyebrow">Paper explainer · {p.field}</span>
+        <span class="eyebrow">{pat ? "Patent" : "Paper"} explainer · {p.field}</span>
         <h1>{p.title}</h1>
-        <p class="by">{authors}. <a href={abs}>arXiv:{p.arxiv}{p.version}</a>, {p.submitted}.</p>
+        {pat
+          ? <p class="by"><a href={abs}>{pat.number}</a>, granted {pat.granted} (filed {pat.filed}). Inventors: {authors}. Assignee: {pat.assignee}.</p>
+          : <p class="by">{authors}. <a href={abs}>arXiv:{p.arxiv}{p.version}</a>, {p.submitted}.</p>}
         <p class="lede">{p.summary}</p>
       </div>
       <div class="paper-motif" aria-hidden="true"><Motif motif={p.motif} label="" /></div>
@@ -47,7 +57,7 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
     <section class="made" aria-labelledby="made-h">
       <h2 id="made-h" class="visually-hidden">How it was made</h2>
       <dl class="facts">
-        <div><dt>Made with</dt><dd>Manualyst</dd></div>
+        <div><dt>Made with</dt><dd>Manualyst{p.appBuild && <span class="adv">{p.appBuild}</span>}</dd></div>
         <div><dt>Model</dt><dd>{p.model}{p.effort ? `, ${p.effort} effort` : ""}{p.advisor && <span class="adv">{p.advisor}</span>}</dd></div>
         <div><dt>Build</dt><dd class="num">{minutes(b.seconds ?? 0)}, {usd(b.usd ?? 0)}</dd></div>
         <div><dt>All runs</dt><dd class="num">{minutes(totalSeconds(p))}, {usd(totalUsd(p))}</dd></div>
@@ -74,7 +84,7 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
       <p class="small note">
         The page Manualyst wrote ({Math.round(p.explainer.bytes / 1024)} KB, figures inlined), unchanged except for two tags this site adds at its top: a
         policy that lets it load nothing from anywhere, and a guard that sends a direct visit to this page. It runs in a sandboxed frame, so
-        its scripts cannot reach this site. Its page references are plain text. Figures and quotations from the paper: {p.attribution}
+        its scripts cannot reach this site. Its page references are plain text. {pat ? "Drawings and quotations from the patent" : "Figures and quotations from the paper"}: {p.attribution}
       </p>
     </section>
 
@@ -111,7 +121,7 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
         <p>{p.check.note}</p>
         <div class="table-wrap">
           <table class="table">
-            <caption>Values next to a page reference, looked up on that page of the paper</caption>
+            <caption>Values next to a page reference, looked up on that page of the {what}</caption>
             <tbody>{p.check.values.map(([k, v]) => <tr><th scope="row">{k}</th><td class="num">{v}</td></tr>)}</tbody>
           </table>
         </div>
@@ -123,6 +133,14 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
         </div>
       </section>
     </div>
+
+    {p.request && (
+      <section class="request" aria-labelledby="req-h">
+        <h2 id="req-h">What it was asked</h2>
+        <p>The whole message sent in the patent's chat, as typed. Its first paragraph is the app's Create an Animated Explainer button, worded for a patent; the rest names the part to make drivable and this site's publishing rules.</p>
+        <pre class="req">{p.request}</pre>
+      </section>
+    )}
 
     <section class="runs" aria-labelledby="runs-h">
       <h2 id="runs-h">Every run, measured</h2>
@@ -148,7 +166,9 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
       </div>
       {p.aside && <p class="small">{p.aside}</p>}
       {p.excluded && <p class="small">{p.excluded}</p>}
-      <p class="small">License: the paper is published on arXiv under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {p.attribution}</p>
+      {pat
+        ? <p class="small">Reuse: the USPTO says that, subject to limited exceptions, "the text and drawings of a patent are typically not subject to copyright restrictions" (<a href="https://www.uspto.gov/terms-use-uspto-websites">USPTO terms of use</a>); this patent carries no copyright or mask work notice. {p.attribution}</p>
+        : <p class="small">License: the paper is published on arXiv under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. {p.attribution}</p>}
     </section>
   </div>
 </Base>
@@ -209,6 +229,9 @@ const authors = p.authors.length > 2 ? `${p.authors.slice(0, -1).join(", ")} and
   .clip[data-started] .screen > .poster { opacity: 0; }
   .table-wrap + .table-wrap { margin-top: var(--space-4); }
   .table th[scope="row"] { font-weight: 500; }
+  .request { margin-top: var(--space-8); border-top: 1px solid var(--rule); padding-top: var(--space-6); }
+  .request p { max-width: var(--measure); color: var(--ink-soft); }
+  .req { white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--step--1); line-height: 1.55; max-width: 80ch; padding: var(--space-4); border: 1px solid var(--rule); border-radius: var(--radius-m); background: var(--surface); }
   .runs { margin-top: var(--space-8); border-top: 1px solid var(--rule); padding-top: var(--space-6); }
   .runs .table td, .runs .table th { white-space: normal; }
   .run-note { display: block; color: var(--ink-soft); font-weight: 400; }

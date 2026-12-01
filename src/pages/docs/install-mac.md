@@ -63,7 +63,7 @@ has it.
 Security > **Open Anyway** (on macOS 14 Sonoma and earlier, Control-click the app and choose
 **Open**). Apple's own warning applies to that step: "Overriding security settings to open an app
 is the most common way that a Mac gets infected with malware." The simpler fix now is to
-download 0.1.1, which needs none of it.
+download the newest version, which needs none of it.
 
 If your Mac said 0.1.0 "is damaged and can't be opened", that came from the "quarantine" mark
 your Mac puts on everything downloaded with a web browser, on an app that was not signed by a

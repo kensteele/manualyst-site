@@ -1,0 +1,160 @@
+{
+  "slug": "patent-widget-profiles",
+  "order": 6,
+  "field": "Connected devices",
+  "title": "Configurable Personal Audiovisual Device for Use in Application-Sharing System",
+  "shortTitle": "Profiles from the server",
+  "authors": [
+    "Steven M. Adler",
+    "Joseph B. Grand",
+    "Andrew S. Huang",
+    "Duane S. Maxwell",
+    "Kenneth E. Steele",
+    "Stephen L. Tomlin"
+  ],
+  "patent": {
+    "number": "US 9,654,589 B2",
+    "granted": "May 16, 2017",
+    "filed": "Aug. 24, 2007",
+    "assignee": "BBY Solutions, Inc.",
+    "inventors": [
+      "Steven M. Adler",
+      "Joseph B. Grand",
+      "Andrew S. Huang",
+      "Duane S. Maxwell",
+      "Kenneth E. Steele",
+      "Stephen L. Tomlin"
+    ],
+    "url": "https://patents.google.com/patent/US9654589B2/en"
+  },
+  "attribution": "US 9,654,589 B2, \"Configurable personal audiovisual device for use in application-sharing system\", inventors Steven M. Adler, Joseph B. Grand, Andrew S. Huang, Duane S. Maxwell, Kenneth E. Steele and Stephen L. Tomlin, assignee BBY Solutions, Inc. The page names CHUMBY™ as the patent prints it; this site is not affiliated with the assignee.",
+  "summary": "A family of small screens fed by one service. The description covers a whole world (sharing widgets between friends, channels, a hotel device), but the single claim is narrower: a server that sends each device a profile naming which applications it runs, in an order the server sets, at absolute times. Compose a profile yourself, send it to one device and watch it play while the others keep theirs, with everything only the description shows marked as described, not claimed.",
+  "teaser": "Compose a profile on the server, send it to a device and watch it play: what the one claim covers, and what it does not.",
+  "kind": "patent",
+  "model": "Fable 5.2",
+  "modelId": "claude-fable-5-2",
+  "effort": "high",
+  "appBuild": "a pre-release build of 0.1.3",
+  "request": "Create an animated explainer of the whole of this patent: a cinematic, scene-by-scene story with rich visualizations and action scenes that show the invention at work, step by step, its numbered parts labelled as the drawings label them. Open with a title scene that sets up the problem or purpose. Then one scene for each main part, in order (about six to eight scenes), covering the problem, how the invention works with its drawings and numbered parts, what the independent claims cover, and the key dates, where the mechanism moves on screen: things flowing, transforming, built up stage by stage or compared side by side, with short captions that cite their pages. Every scene can be played, paused, scrubbed and replayed, and any part tapped for its detail. Close with a recap scene that ties it all together. Make it stunning: one consistent look, and every motion explaining something.\n\nThe centerpiece, one the reader drives: the system of the single claim, run live. The reader composes a profile on the service provider's server: picks a subset of the software applications (widgets) from its database, puts them in the order the server specifies and sets absolute times of execution, then sends the profile to one of several devices and watches that device play the applications in that sequence and at those times, while another device with a different profile plays its own. Keep what the claim covers apart from what only the description adds (sharing widgets between users, channels, the hotel device): show those too, each marked as described but not claimed. Say on the page which part of the claim and which page each behaviour comes from; anything the patent does not specify (timings, widget names beyond the patent's own examples) is labelled \"for illustration\".\n\nWorking from this patent:\n- Its text is OCR of a scanned patent. Never copy the scan's stray marks (a line number in the middle of a sentence, \"CHUMBY™M\" for CHUMBY™, a broken word); quote only passages that read cleanly, word for word, and paraphrase the rest without quotation marks.\n- It prints column numbers, not page numbers, so its pages are PDF pages: cite them as \"p. 12\" for PDF page 12, and say so once near the top of the page.\n- In the claims section, a few short exact quotations from the patent, each with its page.\n- Readable from a 320 px phone column up to a wide desktop column (it will be shown inside a frame narrower than the phone's screen): nothing scrolls sideways, every label at least 10 px.\n\nThis page will also be published on a public static website with a strict policy, so:\n- Fully self-contained: no external scripts, stylesheets, fonts or images, and no CDN library of any kind (plain JavaScript, canvas and inline SVG); write math with HTML, Unicode and SVG, never a math renderer.\n- No em dash and no en dash anywhere, in text or code: use a comma, a colon, parentheses or a plain hyphen (ranges as \"10-20\"). A quotation that would hold a dash is cut with \"...\" before it, or paraphrased without quotation marks.\n- No email addresses.\n\nSize is not a concern: make it as big and complete as the patent deserves, and build it in parts. Check it in the browser as you go and fix what the check finds.",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 4 times over the build and fix turn",
+  "runs": [
+    {
+      "what": "Project drafted from the patent (name, kind, questions), on the first reading",
+      "model": "the default model",
+      "seconds": 14,
+      "usd": 0.16,
+      "note": "Read before the scan fix: the first OCR interleaved the patent's two columns line by line. The text was read again, then the project drafted again (next row)."
+    },
+    {
+      "what": "Project drafted again from the clean reading",
+      "model": "the default model",
+      "seconds": 14,
+      "usd": 0.12
+    },
+    {
+      "what": "Drawings described (55 of 55)",
+      "model": "Opus 5.5",
+      "seconds": 122,
+      "usd": 1.26
+    },
+    {
+      "what": "Explainer build",
+      "model": "Fable 5.2",
+      "effort": "high",
+      "seconds": 2425,
+      "turns": 98,
+      "usd": 17.74
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Fable 5.2",
+      "effort": "high",
+      "seconds": 26,
+      "turns": 2,
+      "usd": 0.16,
+      "note": "The page check reported two marks outside a drawing's axes; the fix turn found the drawing is no chart (tiles inside the service provider's box, joined to the devices by lines) and left the file as it was."
+    }
+  ],
+  "explainer": {
+    "bytes": 157915,
+    "sections": [
+      "The Internet is stuck at the desk",
+      "The system 100: devices, a provider, and the networks between",
+      "Inside the device: a widget's trip through FIG. 3",
+      "A soft body you squeeze, and the control panel it opens",
+      "The other end: servers and one database",
+      "From power-up to playing: six round trips",
+      "What the single claim covers, built up piece by piece",
+      "Run the system of claim 1",
+      "Described, but not claimed: sharing, channels, the hotel device",
+      "Key dates, from the front page",
+      "The whole patent in one loop"
+    ],
+    "built": "2026-12-01"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "486"
+      ],
+      [
+        "Values with a unit, checked",
+        "11"
+      ],
+      [
+        "Found on the cited page",
+        "3"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "0"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "5"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "3"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "72"
+      ],
+      [
+        "Found word for word on the cited page",
+        "66"
+      ],
+      [
+        "Found, running over a page break",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "6"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page. The three values not found are this page's own and say so: the 60 seconds a timed widget keeps the screen in the simulation (the page adds that the patent does not give a time), and the 9 years and 9 months from filing to grant, by the page's arithmetic from the front page's dates. Every quotation of the patent was also compared with Google Patents' text of it and matched word for word. This patent prints column numbers, not page numbers, so its pages are PDF pages."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the live system three applications are picked from the server's database, the profile is sent to the bedroom device, and the devices play their profiles in the server's order.",
+  "motif": "profiles"
+}

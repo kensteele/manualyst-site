@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<script>if (window.top === window.self) { window.stop(); location.replace("/showcase/patent-self-update"); }</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US 9,256,420 B2: boot, update, try, retry (animated explainer)</title>
+<style>
+:root{--bg:#0a0e16;--bg2:#0f1522;--card:#141b2b;--card2:#1b2439;--line:#2b3757;--line2:#5a6a92;--fg:#eef1f8;--mut:#a9b4cc;--amb:#ffb84a;--ambbg:rgba(255,184,74,.14);--up:#55d2ff;--upbg:rgba(85,210,255,.13);--ok:#66e59c;--okbg:rgba(102,229,156,.13);--bad:#ff7a7a;--badbg:rgba(255,122,122,.16);--net:#bfaaff;--netbg:rgba(191,170,255,.14);--stage:#06090f;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:light){:root{--bg:#f4f1ea;--bg2:#ebe6da;--card:#fffdf8;--card2:#f1ecdf;--line:#cdc5b1;--line2:#7d7663;--fg:#1a2030;--mut:#535d74;--amb:#9a5400;--ambbg:rgba(190,110,0,.13);--up:#00678c;--upbg:rgba(0,120,165,.11);--ok:#0f6e37;--okbg:rgba(20,130,65,.12);--bad:#b3261e;--badbg:rgba(180,40,30,.11);--net:#5a3fc0;--netbg:rgba(90,63,192,.10);--stage:#fbf9f3}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 var(--sans);overflow-wrap:break-word;-webkit-text-size-adjust:100%}
+main{max-width:1080px;margin:0 auto;padding:0 10px 60px}
+h1{font-size:clamp(26px,6vw,46px);line-height:1.08;margin:.2em 0 .3em;letter-spacing:-.01em}
+h2{font-size:clamp(21px,4.4vw,30px);line-height:1.15;margin:0 0 .35em}
+h3{font-size:17px;margin:1.1em 0 .4em}
+h4{font-size:15px;margin:0 0 .3em}
+p{margin:.5em 0}
+a{color:var(--up)}
+.kick{font:600 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--amb)}
+.lede{font-size:17px;color:var(--mut);max-width:62ch}
+.hero{padding:26px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0}
+.card.sm{font-size:14px}
+.tag{display:inline-block;font:600 11px/1.5 var(--mono);padding:0 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mut);vertical-align:1px;white-space:normal}
+.tag.ill{border-style:dashed;border-color:var(--amb);color:var(--amb)}
+.tag.rd{border-color:var(--net);color:var(--net)}
+.tag.ns{border-style:dotted;color:var(--mut);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--card2) 5px 10px)}
+.tag.src{border-color:var(--up);color:var(--up)}
+.legend{display:grid;gap:6px;font-size:14px}
+#nav{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -10px;padding:6px 10px}
+#nav .row{display:flex;gap:8px;align-items:center}
+#nav .ttl{flex:1;min-width:0;font:600 13px/1.25 var(--sans)}
+#nav .ttl small{display:block;font:500 11px/1.3 var(--mono);color:var(--mut);letter-spacing:.06em}
+#nav .dots{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#nav .dots a{flex:1 1 14px;height:6px;min-width:10px;border-radius:3px;background:var(--line);display:block}
+#nav .dots a.on{background:var(--amb)}
+.btn{font:600 14px/1 var(--sans);color:var(--fg);background:var(--card2);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;min-height:40px;cursor:pointer}
+.btn:hover{border-color:var(--fg)}
+.btn:focus-visible,.beats li:focus-visible,.part:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.btn.pri{background:var(--amb);border-color:var(--amb);color:#1a1200}
+@media (prefers-color-scheme:light){.btn.pri{color:#fff}}
+.btn[disabled]{opacity:.45;cursor:default}
+.scene{padding:34px 0 26px;border-top:1px solid var(--line);scroll-margin-top:64px}
+.wrap{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:880px){.wrap{grid-template-columns:minmax(0,540px) minmax(0,1fr);gap:22px;align-items:start}}
+.stage{background:var(--stage);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.stage svg text{font-family:var(--sans);font-size:12px;font-weight:500;fill:var(--fg)}
+.stage svg text.s{fill:var(--mut);font-weight:400}
+.stage svg text.b{font-weight:700}
+.stage svg text.big{font-size:15px;font-weight:700}
+.stage svg .n{fill:var(--amb);font-weight:700;font-family:var(--mono)}
+.bx rect,.bx ellipse,.bx polygon{fill:var(--card2);stroke:var(--line2);stroke-width:1.5}
+.bx.up rect,.bx.up polygon{fill:var(--upbg);stroke:var(--up)}
+.bx.ok rect,.bx.ok polygon{fill:var(--okbg);stroke:var(--ok)}
+.bx.amb rect,.bx.amb polygon{fill:var(--ambbg);stroke:var(--amb)}
+.bx.net rect,.bx.net ellipse{fill:var(--netbg);stroke:var(--net)}
+.bx.bad rect,.bx.bad polygon{fill:var(--badbg);stroke:var(--bad)}
+.bx.lit rect,.bx.lit ellipse,.bx.lit polygon{stroke-width:3.5}
+.bx.dim{opacity:.32}
+.part{cursor:pointer}
+.part.sel rect,.part.sel ellipse,.part.sel polygon{stroke:var(--fg);stroke-width:3;stroke-dasharray:5 3}
+.bx .bk{fill:var(--stage)!important;stroke:none!important}
+.ln{fill:none;stroke:var(--line2);stroke-width:1.5}
+.ln.hot{stroke:var(--amb);stroke-width:4;stroke-linecap:round}
+.ln.hot.bad{stroke:var(--bad)}.ln.hot.up{stroke:var(--up)}.ln.hot.ok{stroke:var(--ok)}.ln.hot.net{stroke:var(--net)}
+.ah{fill:var(--line2)}
+.tok{fill:var(--amb);stroke:var(--stage);stroke-width:2}
+.tok.up{fill:var(--up)}.tok.ok{fill:var(--ok)}.tok.bad{fill:var(--bad)}.tok.net{fill:var(--net)}
+.blk{fill:var(--card2);stroke:var(--line2);stroke-width:1.5}
+.blk.on{fill:var(--amb);stroke:var(--amb)}
+.blk.badb{stroke:var(--bad);stroke-dasharray:3 2}
+.scr{fill:var(--bg2);stroke:var(--line2);stroke-width:1.5}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px;border-top:1px solid var(--line);background:var(--card)}
+.ctl input[type=range]{flex:1 1 90px;min-width:0;height:32px;accent-color:var(--amb)}
+.ctl .tm{font:500 12px/1 var(--mono);color:var(--mut);min-width:86px;text-align:right}
+.ctl .ti{flex-basis:100%;font:500 11px/1.3 var(--mono);color:var(--mut)}
+.cap{min-height:6.2em;padding:10px 12px;font-size:15px;line-height:1.42;border-top:1px solid var(--line);background:var(--card)}
+@media (min-width:880px){.cap{min-height:4.6em}}
+.side h3:first-child{margin-top:0}
+.beats{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px;counter-reset:b}
+.beats li{counter-increment:b;position:relative;padding:8px 10px 8px 38px;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.4;cursor:pointer;background:var(--card)}
+.beats li::before{content:counter(b);position:absolute;left:9px;top:8px;width:20px;height:20px;border-radius:50%;background:var(--card2);border:1px solid var(--line2);font:600 11px/18px var(--mono);text-align:center;color:var(--mut)}
+.beats li.on{border-color:var(--amb);background:var(--ambbg)}
+.beats li.on::before{background:var(--amb);color:var(--stage);border-color:var(--amb)}
+.detail{border:1px dashed var(--line2);border-radius:12px;padding:10px 12px;font-size:14px;min-height:5.5em;background:var(--bg2)}
+.detail p{margin:.2em 0}
+.hint{font-size:13px;color:var(--mut)}
+.q{border-left:3px solid var(--amb);margin:10px 0;padding:4px 0 4px 12px;font-size:15px}
+.q cite{display:block;font:500 12px/1.4 var(--mono);color:var(--mut);font-style:normal;margin-top:3px}
+.err{padding:12px;color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="kick">United States Patent 9,256,420 B2 &middot; an animated explainer</div>
+<h1>Boot, update, try, retry</h1>
+<p class="lede">The patent is titled System and method for automatically updating the software of a networked personal audiovisual device (p. 1). This page plays it as a story in scenes, with a simulation of claim 1 that you drive yourself.</p>
+<div class="card sm">
+<p><b>Page numbers.</b> The patent prints column numbers, not page numbers, so every reference here is a page of the PDF: "p. 12" means PDF page 12.</p>
+<p><b>The source text.</b> The text was read from a scan. Quotation marks hold only passages that read cleanly, word for word, cut with "..." where needed; everything else is paraphrase.</p>
+<div class="legend">
+<div><span class="tag src">claim 1, p. 90</span> where a behaviour comes from: a claim or the description, with its page.</div>
+<div><span class="tag ill">for illustration</span> made up for the animation: timings, block counts, version names, what a failure looks like.</div>
+<div><span class="tag rd">this page's reading</span> a link this page draws between the claims and the description; the patent does not draw it in these words.</div>
+<div><span class="tag ns">not stated in the patent</span> the patent is silent; nothing is filled in.</div>
+</div>
+<p class="hint">Every drawing on this page is a schematic drawn for illustration, labelled with the words and numerals of the patent's own drawings; the page of the patent's figure is given under each one. This page reports what the patent says. Whether anything infringes it, or whether a claim is valid, is a question for a patent attorney.</p>
+</div>
+</header>
+
+<nav id="nav" aria-label="Scenes"></nav>
+
+<section class="scene" id="s0" data-nav="Title">
+<div class="kick">Title scene</div>
+<h2>A device that updates itself, and what happens when that goes wrong</h2>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap" aria-live="off"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>The story in six beats</h3>
+<ol class="beats">
+<li data-t="0">A networked audiovisual device 102 gets its application programs, called widgets, from a central service provider 106 (p. 68). The same provider is set up to update the device's own software over the Internet (p. 87).</li>
+<li data-t="2">When the device polls it, the service provider tells the device that a firmware update is available (p. 87, stage 4204).</li>
+<li data-t="4.5">A flag records that an update is waiting. In the claims the flag "is determined from data values stored in a plurality of memory blocks" (claim 2, p. 90).</li>
+<li data-t="7.5">Claim 1 in four moves: boot into an update mode, update the operating software, reset the flag, and attempt to reboot into a normal mode (claim 1, p. 90).</li>
+<li data-t="11.5">The fifth move: if the attempt to reboot into the normal mode fails, the device reboots into the update mode and tries the update again (claim 1, p. 90; the same step is printed cleanly in claim 7, p. 90).</li>
+<li data-t="16">The stated aim is to avoid "an indefinitely long sequence of failed attempts to boot the device into normal mode operation due to a corrupted kernel or file system, premature power loss, or other device failures" (p. 87).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap any box or node in the drawing for its detail and its page.</p></div>
+<p class="hint">Drawn for illustration. The patent's figures for this scene: FIG. 1 (p. 4) and FIGS. 42A-C (pp. 62-64). Front page: p. 1.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg';
+var X=window.PX={};
+X.RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+X.cl=function(v){return v<0?0:v>1?1:v};
+X.ph=function(t,a,b){return X.cl((t-a)/(b-a))};
+X.ez=function(k){return k*k*(3-2*k)};
+X.el=function(tag,at,par){var e=document.createElementNS(NS,tag);if(at)for(var k in at)e.setAttribute(k,at[k]);if(par)par.appendChild(e);return e};
+X.fit=function(t,w){try{var L=t.getComputedTextLength();if(L>w&&w>0){t.setAttribute('textLength',w);t.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}};
+X.tx=function(par,x,y,s,cls,anc,num,maxw){var t=X.el('text',{x:x,y:y,'text-anchor':anc||'middle'},par);if(cls)t.setAttribute('class',cls);t.textContent=s;if(num!=null){var n=X.el('tspan',{'class':'n'},t);n.textContent=(s?' ':'')+num}if(maxw)X.fit(t,maxw);return t};
+X.part=function(g,key,label){g.setAttribute('data-part',key);g.classList.add('part');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',label||key);return g};
+X.box=function(par,x,y,w,h,o){o=o||{};var g=X.el('g',{'class':'bx'+(o.cls?' '+o.cls:'')},par);
+ if(o.dec){var m=y+h/2,pts=[x+10,y,x+w-10,y,x+w,m,x+w-10,y+h,x+10,y+h,x,m].join(' ');X.el('polygon',{points:pts,'class':'bk'},g);X.el('polygon',{points:pts},g)}
+ else{X.el('rect',{x:x,y:y,width:w,height:h,rx:o.rx==null?7:o.rx,'class':'bk'},g);X.el('rect',{x:x,y:y,width:w,height:h,rx:o.rx==null?7:o.rx},g)}
+ var L=o.lines||[],n=L.length+(o.numLine?1:0),lh=14,y0=y+h/2-n*lh/2+10.5;
+ for(var i=0;i<L.length;i++){X.tx(g,x+w/2,y0+i*lh,L[i],o.tc||'', 'middle',(!o.numLine&&i===L.length-1)?o.num:null,w-(o.dec?22:8))}
+ if(o.numLine)X.tx(g,x+w/2,y0+L.length*lh,'','', 'middle',o.num);
+ if(o.part)X.part(g,o.part,L.join(' ')+(o.num?' '+o.num:''));
+ return g};
+X.arrow=function(svg,id){var d=X.el('defs',null,svg),m=X.el('marker',{id:id,viewBox:'0 0 10 10',refX:'9',refY:'5',markerWidth:'7',markerHeight:'7',orient:'auto-start-reverse'},d);X.el('path',{d:'M0 0L10 5L0 10z','class':'ah'},m);return 'url(#'+id+')'};
+X.line=function(par,d,cls,mk){var p=X.el('path',{d:d,'class':cls||'ln'},par);if(mk)p.setAttribute('marker-end',mk);return p};
+X.hot=function(par,d,cls){return X.el('path',{d:d,'class':'ln hot'+(cls?' '+cls:''),pathLength:'1','stroke-dasharray':'0 1'},par)};
+X.seg=function(p,a,b){a=X.cl(a);b=X.cl(b);if(b<=a){p.style.opacity=0;return}p.style.opacity=1;p.setAttribute('stroke-dasharray',(b-a).toFixed(4)+' 2');p.setAttribute('stroke-dashoffset',(-a).toFixed(4))};
+X.at=function(p,k){var L=p.getTotalLength();return p.getPointAtLength(L*X.cl(k))};
+X.put=function(e,p){e.setAttribute('cx',p.x.toFixed(1));e.setAttribute('cy',p.y.toFixed(1))};
+X.op=function(e,v){e.style.opacity=v};
+X.on=function(e,c,b){e.classList.toggle(c,!!b)};
+X.setText=function(t,s){if(t.firstChild&&t.firstChild.nodeType===3){if(t.firstChild.nodeValue!==s)t.firstChild.nodeValue=s}else t.textContent=s};
+/* the loop of claim 1, shared by the title scene and the recap */
+X.ring=function(svg,oy,L){var g=X.el('g',null,svg);
+ var d='M160 '+oy+' H238 Q254 '+oy+' 254 '+(oy+16)+' V'+(oy+144)+' Q254 '+(oy+160)+' 238 '+(oy+160)+' H82 Q66 '+(oy+160)+' 66 '+(oy+144)+' V'+(oy+16)+' Q66 '+oy+' 82 '+oy+' Z';
+ var p=X.line(g,d,'ln'),h=X.hot(g,d);
+ var ex=X.line(g,'M66 '+(oy+80)+' H160','ln');
+ var n=[X.box(g,96,oy-18,128,36,{lines:L[0],cls:'up',part:'n1'}),X.box(g,198,oy+62,112,36,{lines:L[1],cls:'up',part:'n2'}),X.box(g,96,oy+142,128,36,{lines:L[2],cls:'amb',part:'n3'}),X.box(g,10,oy+62,112,36,{lines:L[3],cls:'ok',part:'n4'})];
+ var c=X.box(g,131,oy+62,58,36,{lines:['NORMAL','MODE'],cls:'ok',part:'nm'});
+ var rt=X.tx(g,12,oy+44,L[4],'b','start');
+ X.part(rt,'n5',L[4]);
+ var tok=X.el('circle',{r:7,'class':'tok'},g);
+ return {g:g,p:p,h:h,n:n,c:c,rt:rt,tok:tok,oy:oy}};
+/* scene engine: draw(t) is a pure function of time, so every scene can be scrubbed */
+X.scene=function(id,dur,H,build,D){
+ var root=document.getElementById(id);if(!root)return;
+ var stage=root.querySelector('.stage'),cap=root.querySelector('.cap'),det=root.querySelector('.detail'),ctl=root.querySelector('.ctl');
+ var beats=[].slice.call(root.querySelectorAll('.beats li'));
+ var svg=X.el('svg',{viewBox:'0 0 320 '+H,role:'group','aria-label':root.querySelector('h2').textContent+': animated schematic'},stage);
+ var draw;
+ try{draw=build(svg)}catch(e){stage.insertAdjacentHTML('beforeend','<p class="err">This scene could not be drawn in this browser.</p>');return}
+ ctl.innerHTML='<button type="button" class="btn pri pp">▶ Play</button><button type="button" class="btn rp">↻ Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub through the scene"><span class="tm"></span><span class="ti">Timing for illustration. Drag the slider to scrub; tap a beat to jump.</span>';
+ var bp=ctl.querySelector('.pp'),br=ctl.querySelector('.rp'),rg=ctl.querySelector('input'),tm=ctl.querySelector('.tm');
+ var t=0,playing=false,last=0,cur=-2,auto=false;
+ function render(){try{draw(auto?t:dur)}catch(e){}
+  rg.value=Math.round(t/dur*1000);tm.textContent=t.toFixed(1)+' / '+dur+' s';
+  var i=-1;for(var j=0;j<beats.length;j++){if(+beats[j].getAttribute('data-t')<=t+1e-6)i=j}
+  if(i!==cur){cur=i;for(j=0;j<beats.length;j++)beats[j].classList.toggle('on',j===i);if(cap)cap.innerHTML=i>=0?'<b>'+(i+1)+'/'+beats.length+'</b> '+beats[i].innerHTML:''}}
+ function setP(p){playing=p;bp.textContent=p?'❚❚ Pause':'▶ Play';if(p){last=performance.now();requestAnimationFrame(tick)}}
+ function tick(now){if(!playing)return;var dt=Math.min(.1,(now-last)/1000);last=now;t+=dt;if(t>=dur){t=dur;render();setP(false);return}render();requestAnimationFrame(tick)}
+ bp.onclick=function(){auto=true;if(!playing&&t>=dur)t=0;setP(!playing)};
+ br.onclick=function(){auto=true;t=0;render();setP(true)};
+ rg.oninput=function(){auto=true;setP(false);t=rg.value/1000*dur;render()};
+ beats.forEach(function(b){b.tabIndex=0;b.setAttribute('role','button');
+  function go(){auto=true;t=+b.getAttribute('data-t');render();setP(true)}
+  b.onclick=go;b.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ function pick(g){var d=D&&D[g.getAttribute('data-part')];if(!d||!det)return;[].forEach.call(svg.querySelectorAll('.part.sel'),function(n){n.classList.remove('sel')});g.classList.add('sel');det.innerHTML='<h4>'+d[0]+'</h4><p>'+d[1]+'</p>'}
+ svg.addEventListener('click',function(e){var g=e.target.closest&&e.target.closest('[data-part]');if(g)pick(g)});
+ svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var g=e.target.closest&&e.target.closest('[data-part]');if(g){e.preventDefault();pick(g)}}});
+/* before a scene has played, render() draws its complete picture (draw(dur)), so no stage is empty; a scene starts by itself once about a third of its stage is in view */
+render();
+ if(X.RM)t=dur;
+ render();
+ if(!X.RM&&'IntersectionObserver' in window){new IntersectionObserver(function(en){en.forEach(function(x){var vh=(x.rootBounds&&x.rootBounds.height)||window.innerHeight||0,fills=!!(vh&&x.intersectionRect&&x.intersectionRect.height>=vh*.5);if(x.isIntersecting&&(x.intersectionRatio>=.3||fills)){if(!auto){auto=true;setP(true)}}else if(playing&&x.intersectionRatio<.15&&!fills){setP(false)}})},{threshold:[0,.05,.1,.15,.2,.25,.3,.34,.4,.5,.6]}).observe(stage)}
+};
+})();
+</script>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph;
+X.scene('s0',18,330,function(svg){
+ var e=X.el;
+ var link=X.line(svg,'M150 28 H196','ln');
+ var pv=X.box(svg,8,8,142,40,{lines:['CHUMBY™ SERVICE','PROVIDER'],num:'106',cls:'net',part:'106'});
+ var dv=e('g',{'class':'bx'},svg);X.part(dv,'102','Device 102');
+ e('rect',{x:196,y:6,width:116,height:86,rx:22},dv);
+ e('rect',{x:206,y:14,width:96,height:44,rx:5,'class':'scr'},dv);
+ var st=X.tx(dv,254,41,'12:00','b');
+ X.tx(dv,254,79,'DEVICE','', 'middle','102');
+ var fg=e('g',null,svg);X.part(fg,'flag','Flag kept in memory blocks');
+ e('rect',{x:4,y:54,width:146,height:42,rx:6,fill:'transparent'},fg);
+ var fl=[];for(var i=0;i<8;i++)fl.push(e('rect',{x:8+17*i,y:58,width:13,height:13,rx:2,'class':'blk'},fg));
+ X.tx(fg,8,90,'FLAG: MEMORY BLOCKS','s','start');
+ var R=X.ring(svg,140,[['1 BOOT INTO','UPDATE MODE'],['2 UPDATE THE','SOFTWARE'],['3 RESET','THE FLAG'],['4 TRY THE','NORMAL BOOT'],'5 RETRY']);
+ var pk=e('circle',{r:6,'class':'tok net'},svg);
+ function lvl(t){if(t<4.5)return 0;if(t<10)return ph(t,4.5,6.5);if(t<11.6)return 1-ph(t,10,10.8);if(t<14.6)return ph(t,11.6,12.2);return 1-ph(t,14.6,15.2)}
+ return function(t){
+  X.op(pv,ph(t,0,.8));X.op(dv,ph(t,.3,1.1));X.op(link,ph(t,.6,1.4));X.op(fg,ph(t,3.6,4.6));
+  var kp=ph(t,2,4.5);X.op(pk,t>2&&t<4.5?1:0);pk.setAttribute('cx',(79+175*X.ez(kp)).toFixed(1));pk.setAttribute('cy',(28+8*kp).toFixed(1));
+  X.on(pv,'lit',t>1.6&&t<3);
+  var n=Math.round(lvl(t)*8);for(var i=0;i<8;i++)X.on(fl[i],'on',i<n);
+  X.op(R.g,ph(t,6.5,7.5));
+  var k=0,fail=t>=11.5&&t<13,exit=ph(t,16,17),lap=0;
+  if(t<11.5){k=.75*ph(t,7.5,11.5);lap=1}else if(t<13){k=.75+.25*ph(t,12.2,13)}else{k=.75*ph(t,13,16);lap=2}
+  var pt=X.at(R.p,k);
+  if(exit>0){pt={x:66+94*X.ez(exit),y:R.oy+80}}
+  X.put(R.tok,pt);X.op(R.tok,t>=7.5?1:0);
+  R.tok.setAttribute('class','tok'+(fail?' bad':exit>0?' ok':' up'));
+  R.h.setAttribute('class','ln hot'+(fail?' bad':' up'));
+  if(fail)X.seg(R.h,.75,k);else if(t>=7.5&&exit<=0)X.seg(R.h,0,k);else X.seg(R.h,0,0);
+  var on=t>=7.5&&exit<=0;
+  X.on(R.n[0],'lit',on&&(k<.12||k>.93));X.on(R.n[1],'lit',on&&k>.17&&k<.36);X.on(R.n[2],'lit',on&&k>.42&&k<.6);X.on(R.n[3],'lit',on&&k>.68&&k<=.93);
+  X.on(R.n[3],'bad',fail);X.on(R.n[3],'ok',!fail);
+  X.on(R.c,'lit',exit>=1);X.on(R.c,'dim',exit<1);
+  X.op(R.rt,fail||t>=13?1:.3);
+  var s='12:00';
+  if(t>=17)s='v2  12:00';else if(fail)s='BOOT FAILED';else if(t>=7.5){s=k<.2?'UPDATE MODE':k<.45?'UPDATING':k<.7?'FLAG RESET':'BOOTING'}else if(t>=4.5)s='UPDATE READY';
+  X.setText(st,s);
+ }},{
+ '106':['Service provider 106','The central service provider 106 holds a repository of widgets and reaches the devices 102 through access networks 110 and the Internet 116 (p. 68). In one embodiment it is also configured to update the software inside each device automatically, over the Internet and the wireless LAN (p. 87).'],
+ '102':['Device 102','A personal audiovisual device, expected to be sold under the CHUMBY™ trademark (p. 66). The claims speak more broadly of an "electronic device" (claim 1, p. 90). Screen texts in this drawing are <span class="tag ill">for illustration</span>.'],
+ 'flag':['The flag','In claim 1 the device boots into update mode "in response to a flag indicating that an update to operating software of the electronic device is available" (p. 90). Claims 2 to 4 keep the flag in several memory blocks and decide it by counting (p. 90). Eight blocks are drawn <span class="tag ill">for illustration</span>.'],
+ 'n1':['1. Boot into update mode','Claim 1: "booting the electronic device into an update mode in response to a flag indicating that an update to operating software of the electronic device is available" (p. 90). The update software sits in "a first portion of a non-volatile memory" (claim 1, p. 90).'],
+ 'n2':['2. Update the operating software','Claim 1: the updating is performed in the update mode, and "the operating software is stored in a second portion of the non-volatile memory of the electronic device" (p. 90).'],
+ 'n3':['3. Reset the flag','Claim 1: "resetting the flag to indicate that no additional update to the ..." operating software is available (p. 90). In the description this is stage 4254, clearing the semaphore on the MSP (p. 87). <span class="tag rd">this page\'s reading</span>'],
+ 'n4':['4. Try the normal boot','Claim 1: "attempting to reboot the electronic device into a normal mode, wherein the operating software is configured to be executed in the normal mode" (p. 90).'],
+ 'n5':['5. Retry','Claim 1 ends with rebooting into the update mode and trying the update again when the attempt to reboot into the normal mode fails; the scan of that last step of claim 1 is incomplete (p. 90). Claim 7 prints it cleanly: "rebooting into the update mode and re-attempting to update the operating software of the electronic device if attempting to reboot into the normal mode fails and the flag indicates that no additional update is available for the operating software" (p. 90).'],
+ 'nm':['Normal mode','The mode in which "the operating software is configured to be executed" (claim 1, p. 90). In the description: normal operation, stage 4210, running kernel K1 and root file system RFS1 (pp. 87, 89).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s1" data-nav="The setting and the device">
+<div class="kick">Scene 1 &middot; the problem and the machine</div>
+<h2>A screen in every room, fed from the network</h2>
+<p class="lede">The background starts from a complaint: Internet services reach people through a desktop or notebook PC, so users have to stay near their computers, and the alternative of a powerful central hub is costly (p. 65). The patent sees that spreading wireless bandwidth "creates an opportunity for economically leveraging this bandwidth in a flexible, consumer-friendly manner" (p. 65). Its answer is a small networked device, and such a device needs a safe way to replace its own software.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">FIG. 1, system 100: devices 102 communicate with a central service provider 106 through access networks 110 and the Internet 116 (p. 68).</li>
+<li data-t="2">Each device acts in a pull mode: it periodically polls the service provider and asks whether anything new is available to load (p. 76).</li>
+<li data-t="4.2">The provider answers with widgets, the application programs the devices execute, from its repository (p. 68).</li>
+<li data-t="6.6">A user at a computer 120 configures a device through Web pages shown by a Web browser 122 (p. 68).</li>
+<li data-t="10">FIG. 3, inside one device: a CPU 302, volatile memory (SDRAM) 306 and non-volatile memory 310 such as flash memory (p. 69).</li>
+<li data-t="12.6">The non-volatile memory 310 holds widgets 350, a Flash Player 360 and a copy of the operating system 364 (p. 69). FIG. 3 also shows widget parameters 352 (p. 6).</li>
+<li data-t="14">Around them: a wireless communications interface 314, an audio interface 312, a sensor interface 370, and an LCD 320 with its controller 322 under a touchscreen 330 with its controller 334 (p. 69).</li>
+<li data-t="16.4">To boot, a boot loader loads a kernel image from non-volatile memory 310 into SDRAM 306 and runs it (p. 87). Widgets received from the service provider are stored in memory 310 (p. 69).</li>
+<li data-t="20.6">The update of this patent is there "to automatically update all or part of the software maintained within non-volatile memory 310" (p. 87).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a numbered part for what the patent says about it.</p></div>
+<p class="hint">Drawn for illustration, with the labels and numerals of the patent's drawings. The patent's figures: FIG. 1 on p. 4, FIG. 3 on p. 6. FIG. 1 draws three devices 102 under each access network 110, as here.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s1',22,330,function(svg){
+ var e=X.el,mk=X.arrow(svg,'ar1');
+ var A=e('g',null,svg),B=e('g',null,svg);
+ /* act A: FIG. 1 */
+ var la=[X.line(A,'M79 48 L120 80','ln'),X.line(A,'M241 50 L200 80','ln'),X.line(A,'M120 114 L79 150','ln'),X.line(A,'M200 114 L241 150','ln')];
+ var dx=[33,79,125,195,241,287];
+ dx.forEach(function(x,i){la.push(X.line(A,'M'+(i<3?79:241)+' 190 L'+x+' 232','ln'))});
+ var pv=X.box(A,8,8,142,40,{lines:['CHUMBY™ SERVICE','PROVIDER'],num:'106',cls:'net',part:'106'});
+ var clg=e('g',{'class':'bx'},A);X.part(clg,'120','Client 120 with Web browser 122');
+ e('rect',{x:170,y:6,width:142,height:46,rx:7,'class':'bk'},clg);e('rect',{x:170,y:6,width:142,height:46,rx:7},clg);
+ X.tx(clg,241,22,'CLIENT','', 'middle','120');
+ e('rect',{x:180,y:28,width:122,height:19,rx:3,style:'fill:none;stroke-dasharray:4 3'},clg);
+ X.tx(clg,241,42,'WEB BROWSER','', 'middle','122',114);
+ var ing=e('g',{'class':'bx net'},A);X.part(ing,'116','Internet 116');
+ e('ellipse',{cx:160,cy:97,rx:78,ry:24,'class':'bk'},ing);e('ellipse',{cx:160,cy:97,rx:78,ry:24},ing);
+ X.tx(ing,160,101,'INTERNET','', 'middle','116');
+ var an=[X.box(A,8,150,142,40,{lines:['ACCESS NETWORK'],num:'110',numLine:true,part:'110'}),X.box(A,170,150,142,40,{lines:['ACCESS NETWORK'],num:'110',numLine:true,part:'110'})];
+ var dv=dx.map(function(x){var g=e('g',{'class':'bx'},A);X.part(g,'102','Device 102');
+  e('rect',{x:x-19,y:232,width:38,height:34,rx:11},g);e('rect',{x:x-12,y:238,width:24,height:14,rx:2,'class':'scr'},g);
+  X.tx(g,x,284,'','', 'middle','102');return g});
+ X.tx(A,160,312,'SYSTEM 100','s');
+ var pPoll=X.line(A,'M79 232 L79 150 L120 114 L160 97 L120 80 L79 48','ln'),pR=X.line(A,'M79 48 L120 80 L160 97 L200 114 L241 150 L241 232','ln'),pC=X.line(A,'M241 50 L200 80 L160 97 L120 80 L79 48','ln');
+ [pPoll,pR,pC].forEach(function(p){p.style.opacity=0});
+ var tPoll=e('circle',{r:6,'class':'tok'},A),tW=[0,1,2].map(function(){return e('circle',{r:6,'class':'tok net'},A)}),tC=e('circle',{r:6,'class':'tok ok'},A);
+ /* act B: FIG. 3 */
+ var bus=X.line(B,'M160 18 V140','ln');bus.setAttribute('stroke-width','3');
+ var stubs=[X.line(B,'M148 33 H160','ln',mk),X.line(B,'M148 84 H160','ln'),X.line(B,'M148 130 H160','ln'),X.line(B,'M160 26 H172','ln',mk),X.line(B,'M160 70 H172','ln',mk),X.line(B,'M160 108 H172','ln',mk)];
+ var chain=[X.line(B,'M60 148 V172','ln',mk),X.line(B,'M60 208 V232','ln',mk),X.line(B,'M148 276 H154 V310 H172','ln',mk),X.line(B,'M172 294 H160 V160 H110 V148','ln',mk)];
+ var wifi=X.box(B,8,8,140,50,{lines:['WI-FI','COMMUNICATIONS','INTERFACE'],num:'314',cls:'net',part:'314'});
+ var sens=X.box(B,8,66,140,36,{lines:['SENSOR INTERFACE'],num:'370',numLine:true,part:'370'});
+ var cpu=X.box(B,8,112,140,36,{lines:['CPU'],num:'302',cls:'amb',part:'302'});
+ var aud=X.box(B,172,8,140,36,{lines:['AUDIO INTERFACE'],num:'312',numLine:true,part:'312'});
+ var sd=X.box(B,172,52,140,36,{lines:['SDRAM'],num:'306',part:'306'});
+ var nv=e('g',{'class':'bx'},B);X.part(nv,'310','Non-volatile memory 310');
+ e('rect',{x:172,y:98,width:140,height:172,rx:7,'class':'bk'},nv);e('rect',{x:172,y:98,width:140,height:172,rx:7},nv);
+ X.tx(nv,242,114,'NON-VOLATILE','');X.tx(nv,242,128,'MEMORY','', 'middle','310');
+ var it=[X.box(B,180,134,124,24,{lines:['WIDGETS'],num:'350',part:'350'}),X.box(B,180,162,124,36,{lines:['WIDGET-','PARAMETERS'],num:'352',part:'352'}),X.box(B,180,202,124,24,{lines:['FLASH PLAYER'],num:'360',part:'360'}),X.box(B,180,230,124,34,{lines:['OPERATING','SYSTEM'],num:'364',cls:'ok',part:'364'})];
+ var lcdc=X.box(B,8,172,140,36,{lines:['LCD CONTROLLER'],num:'322',numLine:true,part:'322'});
+ var dsp=e('g',{'class':'bx'},B);X.part(dsp,'320','Touchscreen display 320 and 330');
+ e('rect',{x:8,y:232,width:140,height:62,rx:7,'class':'bk'},dsp);e('rect',{x:8,y:232,width:140,height:62,rx:7},dsp);
+ e('rect',{x:14,y:238,width:128,height:50,rx:4,style:'fill:none;stroke-dasharray:4 3'},dsp);
+ X.tx(dsp,78,255,'TOUCHSCREEN','');X.tx(dsp,78,269,'DISPLAY','');X.tx(dsp,78,283,'','', 'middle','320 / 330');
+ var tsc=X.box(B,172,284,140,36,{lines:['TOUCHSCREEN','CONTROLLER'],num:'334',part:'334'});
+ var q1=X.line(B,'M200 247 H166 V108 H160 V70 H242','ln'),q2=X.line(B,'M242 70 H160 V130 H78','ln'),q3=X.line(B,'M78 33 H160 V108 H166 V146 H242','ln');
+ [q1,q2,q3].forEach(function(p){p.style.opacity=0});
+ var tk=e('circle',{r:6,'class':'tok ok'},B),tn=e('circle',{r:6,'class':'tok net'},B);
+ function tokOn(c,p,k,rev){var on=k>0&&k<1;X.op(c,on?1:0);if(on)X.put(c,X.at(p,rev?1-ez(k):ez(k)))}
+ return function(t){
+  var fa=1-ph(t,9.2,10),fb=ph(t,10,10.8);
+  A.style.opacity=fa;A.style.pointerEvents=fa>.5?'auto':'none';A.style.visibility=fa<=0?'hidden':'visible';
+  B.style.opacity=fb;B.style.pointerEvents=fb>.5?'auto':'none';B.style.visibility=fb<=0?'hidden':'visible';
+  X.op(pv,ph(t,0,.6));X.op(ing,ph(t,.3,.9));an.forEach(function(a,i){X.op(a,ph(t,.6+i*.2,1.2+i*.2))});
+  dv.forEach(function(d,i){X.op(d,ph(t,1+i*.12,1.5+i*.12))});X.op(clg,ph(t,1.4,2));
+  la.forEach(function(l,i){X.op(l,ph(t,.5+i*.12,1.3+i*.12))});
+  tokOn(tPoll,pPoll,ph(t,2,4.2));
+  tokOn(tW[0],pPoll,ph(t,4.2,6.2),true);tokOn(tW[1],pR,ph(t,4.6,6.6));tokOn(tW[2],pPoll,ph(t,8.2,9.4),true);
+  tokOn(tC,pC,ph(t,6.6,8.2));
+  X.on(pv,'lit',(t>3.9&&t<4.8)||(t>8&&t<8.6));X.on(clg,'lit',t>6.4&&t<7.2);
+  X.on(dv[1],'lit',(t>1.8&&t<2.6)||(t>6&&t<6.6)||t>9);
+  /* act B */
+  X.op(cpu,ph(t,10.4,11));X.op(bus,ph(t,11,11.5));
+  X.op(sd,ph(t,11.3,11.9));X.op(nv,ph(t,11.7,12.3));
+  it.forEach(function(b,i){X.op(b,ph(t,12.6+i*.3,13+i*.3))});
+  X.op(wifi,ph(t,14,14.4));X.op(aud,ph(t,14.3,14.7));X.op(sens,ph(t,14.6,15));
+  X.op(lcdc,ph(t,15,15.4));X.op(dsp,ph(t,15.3,15.7));X.op(tsc,ph(t,15.6,16));
+  stubs.forEach(function(s,i){X.op(s,ph(t,11.2+i*.1,11.8+i*.1)*([0,1,3].indexOf(i)>=0?ph(t,14,15):1))});
+  chain.forEach(function(s,i){X.op(s,ph(t,15.2+i*.2,15.8+i*.2))});
+  tokOn(tk,t<18.2?q1:q2,t<18.2?ph(t,16.4,18.2):ph(t,18.2,19.2));
+  tokOn(tn,q3,ph(t,19.2,20.6));
+  X.on(it[3],'lit',t>16.2&&t<17);X.on(sd,'lit',t>17.9&&t<18.6);X.on(cpu,'lit',t>19&&t<19.8);X.on(wifi,'lit',t>19&&t<19.6);X.on(it[0],'lit',t>20.3&&t<21);
+  X.on(nv,'lit',t>=20.6);X.on(nv,'amb',t>=20.6);
+ }},{
+ '106':['Service provider 106','It typically contains a repository of widgets and has access to other content that can be sent to a device 102 at the request of its authorized user (p. 68). Its servers include Web servers 710, a system database 712, widget servers 718 and content servers 724 (pp. 75-76).'],
+ '120':['Client 120 and Web browser 122','User computers 120 run a Web browser 122 that displays Web pages generated by the service provider 106, through which a user configures one or more devices 102, for example the set of widgets sent to a device and their sequence (p. 68).'],
+ '116':['Internet 116','The devices 102 reach the service provider 106 "via one or more access networks 110 and the Internet 116" (p. 68).'],
+ '110':['Access network 110','The access networks 110 stand for the routing and other elements between the Internet 116 and the devices 102, such as gateways and the infrastructure of Internet service providers (p. 68).'],
+ '102':['Device 102','In FIG. 2 the devices 102 are spread through a residence 200 with rooms 204, each with a wireless transceiver that talks to one or more access points 210 (p. 68). Each device is a client of the service provider; devices do not talk to each other directly (p. 76).'],
+ '302':['CPU 302','In an exemplary implementation, a microprocessor (for example based on an ARM core) configured to run a Linux kernel, with graphics rendering capabilities (p. 69).'],
+ '306':['SDRAM 306','Volatile memory (p. 69). The boot loader loads a kernel image into SDRAM 306 from non-volatile memory 310 (p. 87). In update mode: "All temporary storage occurs through the SDRAM disk." (p. 89)'],
+ '310':['Non-volatile memory 310','For example flash memory (p. 69), for example NAND flash (p. 87). It is where the boot loaders, both kernels, both root file systems and the flag live; the next scene opens it up (pp. 88-89).'],
+ '350':['Widgets 350','Widgets are not stored permanently: they are executed and then discarded or cached in temporary memory, so the provider can push a stream of widgets to each device (p. 69).'],
+ '352':['Widget parameters 352','Labelled in FIG. 3 (p. 6). The parameters of a widget instance are the user\'s customized settings, for example the stock symbols of a stock ticker widget, not the live content (p. 79).'],
+ '360':['Flash Player 360','In one embodiment widgets arrive as Flash movies and are played by a Flash Player 360 held in memory 310 (p. 69).'],
+ '364':['Operating system 364','Memory 310 includes "a copy of the operating system 364 executed by the CPU 302" (p. 69). The claims call the thing being updated the "operating software" (claim 1, p. 90).'],
+ '314':['Wi-Fi communications interface 314','The wireless communications interface (p. 69). At first power-up it searches for access points 210 that emit a beacon signal (p. 83). In update mode it carries the new firmware (p. 87).'],
+ '312':['Audio interface 312','One of the principal components listed for FIG. 3 (p. 69).'],
+ '370':['Sensor interface 370','One of the principal components listed for FIG. 3 (p. 69). The device can sense a squeeze of its soft housing with a squeeze sensor 650 (p. 73).'],
+ '322':['LCD controller 322','Controls the liquid crystal display 320; it "may or may not be integrated into the CPU 302" (p. 69).'],
+ '320':['Touchscreen display 320 and 330','A liquid crystal display (LCD) 320 with a touchscreen 330 laid over it (p. 69). The update prompt is shown on screen 320, and a touch held at boot can force the update mode (pp. 87-88).'],
+ '334':['Touchscreen controller 334','Tells the CPU 302 that the touchscreen was touched at a specific location (p. 69).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s2" data-nav="Two systems in one memory">
+<div class="kick">Scene 2 &middot; the memory map</div>
+<h2>Two systems in one memory: one to run, one to repair</h2>
+<p class="lede">The trick that makes a failed update survivable is in how the non-volatile memory 310 is divided. One small system exists only to update the other, and it is kept out of the update's reach (p. 89).</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">The software sits in partitions. An initial bootloader, BL, runs first from a predefined location and jumps to a second bootloader, 2BL (p. 88).</li>
+<li data-t="1.2">Two complete systems share the memory. K2 and RFS2 are the kernel image and root file system image used by the autoupdater; K1 and RFS1 are the primary images, active during normal user operation (p. 89).</li>
+<li data-t="3.6">Three more partitions: TST for factory testing, PSP for persistent storage such as the wireless configuration and the automatic update flags, and MSP, the mode sense page (p. 89).</li>
+<li data-t="5.5">The update software is protected. Of the update kernel the patent says: "This kernel image is meant to be never overwritten" (p. 89). RFS2 is a read-only file system (p. 87). Claim 1 calls this place the "first portion" (p. 90). <span class="tag rd">this page's reading</span></li>
+<li data-t="8">The operating software is what an update rewrites: the downloaded partition images are written to their offsets in non-volatile memory 310 (p. 87, stage 4252). Claim 1 calls this place the "second portion" (p. 90). <span class="tag rd">this page's reading</span></li>
+<li data-t="11">The MSP is placed at the highest point in memory (p. 88) and "Reliably stores one bit, autoupdate or normal mode." (p. 89)</li>
+<li data-t="13">At every start the boot loader checks that bit, the MSP semaphore (p. 87, stage 4222).</li>
+<li data-t="14.3">Set: the boot loader loads K2 into SDRAM 306, the auto update mode (p. 87, stage 4226).</li>
+<li data-t="16">Cleared: it loads K1 instead, the normal operation mode (p. 87; stage 4264 in FIG. 42C, p. 64).</li>
+</ol>
+<h3>Tap a partition</h3>
+<div class="detail"><p class="hint">Tap a partition for its entry in the patent's terminology list and partition specifications.</p></div>
+<p class="hint">Drawn for illustration from the terminology list and partition specifications on p. 89; the patent has no drawing of the memory layout. Only the position of the MSP is stated (p. 88); the order of the other partitions is <span class="tag ns">not stated in the patent</span>. The scan of p. 89 runs two columns together, so formats are given as this page reads them.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s2',18,398,function(svg){
+ var e=X.el;
+ X.tx(svg,160,17,'NON-VOLATILE MEMORY','b','middle','310');
+ var hi=X.tx(svg,8,70,'↑ HIGHEST POINT IN MEMORY','s','start');
+ var rd=X.tx(svg,312,70,'','b','end');
+ var fr2=e('g',{'class':'bx ok'},svg);e('rect',{x:8,y:146,width:304,height:86,rx:9},fr2);X.tx(fr2,160,160,'SECOND PORTION: OPERATING SOFTWARE','', 'middle',null,290);
+ var fr1=e('g',{'class':'bx up'},svg);e('rect',{x:8,y:238,width:304,height:86,rx:9},fr1);X.tx(fr1,160,252,'FIRST PORTION: UPDATE SOFTWARE','', 'middle',null,290);
+ function row(k,y,x,w,h,name,desc,cls){var g=e('g',{'class':'bx'+(cls?' '+cls:'')},svg);X.part(g,k,name+': '+desc);
+  e('rect',{x:x,y:y,width:w,height:h,rx:6,'class':'bk'},g);e('rect',{x:x,y:y,width:w,height:h,rx:6},g);
+  X.tx(g,x+10,y+h/2+4.5,name,'b','start');X.tx(g,x+56,y+h/2+4.5,desc,'s','start',null,w-90);return g}
+ var R={MSP:row('MSP',26,8,304,30,'MSP','mode sense page: the flag','amb'),
+  PSP:row('PSP',76,8,304,30,'PSP','persistent storage partition'),
+  TST:row('TST',110,8,304,30,'TST','test partition'),
+  RFS1:row('RFS1',166,14,292,28,'RFS1','primary root FS image','ok'),
+  K1:row('K1',198,14,292,28,'K1','primary kernel image','ok'),
+  RFS2:row('RFS2',258,14,292,28,'RFS2','root FS for the autoupdater','up'),
+  K2:row('K2',290,14,292,28,'K2','kernel for the autoupdater','up'),
+  B2:row('2BL',330,8,304,30,'2BL','second bootloader'),
+  BL:row('BL',362,8,304,30,'BL','initial bootloader')};
+ function lock(g,x,y){var p=e('g',null,g);e('path',{d:'M'+(x+2)+' '+y+' v-4 a4 4 0 0 1 8 0 v4',style:'fill:none;stroke:var(--up);stroke-width:2'},p);e('rect',{x:x,y:y,width:12,height:9,rx:2,style:'fill:var(--up);stroke:none'},p);return p}
+ var lk=[lock(R.RFS2,286,270),lock(R.K2,286,302)];
+ var sw=[e('rect',{x:14,y:166,width:0,height:28,rx:6,style:'fill:var(--ok);opacity:.4'},svg),e('rect',{x:14,y:198,width:0,height:28,rx:6,style:'fill:var(--ok);opacity:.4'},svg)];
+ var p0=X.line(svg,'M160 377 V345 H300 V41 H262','ln'),p1=X.line(svg,'M262 41 H300 V304 H262','ln'),p2=X.line(svg,'M262 41 H300 V212 H262','ln');
+ [p0,p1,p2].forEach(function(p){p.style.opacity=0});
+ var tok=e('circle',{r:7,'class':'tok'},svg);
+ var order=['BL','B2','K2','RFS2','K1','RFS1','TST','PSP','MSP'];
+ return function(t){
+  order.forEach(function(k,i){var a=ph(t,i*.6,i*.6+.5);X.op(R[k],a)});
+  X.op(fr1,ph(t,5.5,6.3));lk.forEach(function(l){X.op(l,ph(t,6.2,6.8))});
+  X.op(fr2,ph(t,8,8.8));
+  var s=ph(t,8.8,10.6),f=1-ph(t,10.6,11);sw.forEach(function(r,i){r.setAttribute('width',(292*X.cl(s*1.3-i*.3)).toFixed(1));r.style.opacity=.4*f});
+  X.op(hi,ph(t,11,11.6));
+  X.on(R.MSP,'lit',t>=11&&t<14.6);
+  var on=false,pt={x:0,y:0},cls='tok',txt='';
+  if(t>=13&&t<14.3){on=true;pt=X.at(p0,ez(ph(t,13,14.3)))}
+  else if(t>=14.3&&t<16){on=true;pt=X.at(p1,ez(ph(t,14.3,15.3)));cls='tok up';txt='SET → K2'}
+  else if(t>=16){on=true;pt=X.at(p2,ez(ph(t,16,17)));cls='tok ok';txt='CLEARED → K1'}
+  X.op(tok,on?1:0);if(on)X.put(tok,pt);tok.setAttribute('class',cls);X.setText(rd,txt);
+  X.on(R.BL,'lit',t>=13&&t<13.5);X.on(R.B2,'lit',t>=13.4&&t<14.3);
+  X.on(R.K2,'lit',(t>=6&&t<8)||(t>=15.2&&t<16));X.on(R.RFS2,'lit',(t>=6&&t<8)||(t>=15.4&&t<16));
+  X.on(R.K1,'lit',t>=17);X.on(R.RFS1,'lit',t>=17.3);
+ }},{
+ 'MSP':['MSP: mode sense page','The page that stores the semaphore read at boot. "Reliably stores one bit, autoupdate or normal mode." (p. 89) Its format is binary, with no file system structure written into it, and it is located at the highest point in memory (pp. 88-89). The claims do not use the words MSP or semaphore; this page treats the MSP semaphore as the flag of the claims. <span class="tag rd">this page\'s reading</span>'],
+ 'PSP':['PSP: persistent storage partition','Format JFFS2. Its listed contents include the wireless configuration, time zone, boot flags, touch screen settings and automatic update flags (p. 89). The description keeps a second flag here: a file saying a software update is available (p. 87, stages 4211 and 4235).'],
+ 'TST':['TST: test partition','A statically linked binary that works without any kernel or drivers, used for factory testing (p. 89). The second bootloader copies it into memory and jumps to it when the manufacturing test pin is pulled up (p. 88).'],
+ 'RFS1':['RFS1','"Primary root file service (FS) image, active during normal user operation" (p. 89). The normal user-mode file system; format JFFS2 as this page reads the jumbled list on p. 89. Mounted by Kernel 1 at stage 4270 (p. 87).'],
+ 'K1':['K1: Kernel 1','"Primary kernel image, active during normal user operation" (p. 89). The normal user-mode kernel; it has to support the MSP driver so the semaphore can be set from normal operation (p. 89).'],
+ 'RFS2':['RFS2','"Root FS image used by the autoupdater" (p. 89). In the exemplary embodiment a read-only cramfs file system, so that anything exploited during an update will typically not survive a reboot (p. 87). It carries the updater client, progress and error animations, and the autoupdate scripts (p. 89). "All temporary storage occurs through the SDRAM disk." (p. 89)'],
+ 'K2':['K2: Kernel 2','"Kernel image used by the autoupdater" (p. 89). The partition holds the "golden" auto-update kernel, with hardware support for WiFi, the display, the touchscreen and the MSP driver, among others (p. 89). "This kernel image is meant to be never overwritten" (p. 89).'],
+ '2BL':['2BL: second bootloader','Runs out of SDRAM 306. It clears the screen frame buffer, displays a logo screen, can jump to the TST code, and checks the touchscreen 330: a touch held at boot leads to the auto update mode with the message "Continue to hold touch screen to enter auto-update. Release screen to continue." Otherwise it goes on to check the MSP semaphore (p. 88).'],
+ 'BL':['BL: initial bootloader','"Initial bootloader (hardware init, copies boot sectors from FLASH and jumps to 2BL)" (p. 89). It runs when the device leaves the reset state, from a predefined location in non-volatile memory 310, initializes SDRAM 306 and copies the second bootloader into it (p. 88).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s3" data-nav="One bit, many blocks">
+<div class="kick">Scene 3 &middot; the flag</div>
+<h2>One bit, kept in many blocks, read by majority</h2>
+<p class="lede">Everything hangs on a single bit, so the patent spends care on storing it. The description explains why one bit becomes several blocks (p. 88); claims 2 to 4 turn the same idea into a count (p. 90).</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">The MSP has one job: "Reliably stores one bit, autoupdate or normal mode." (p. 89)</li>
+<li data-t="3">"Since it is impossible to erase just a single bit on a block-erase device, the bit is actually implemented as several erase blocks." (p. 88) Eight are drawn here. <span class="tag ill">for illustration</span></li>
+<li data-t="6">To set the flag, all of the erase blocks are programmed to the same state (p. 88). Watch the count of set blocks pass half.</li>
+<li data-t="9">Blocks can go bad, and because the MSP is aligned to the top of memory there is no space to replace one (p. 88).</li>
+<li data-t="10.4">So the flag is read by a vote: the entire set of storage blocks is read back, the ones are counted against the zeros, "and the majority vote wins" (p. 88).</li>
+<li data-t="12.4">Clearing works the same way. A block that reads wrong is simply outvoted. <span class="tag ill">a whole block reading wrong is for illustration</span></li>
+<li data-t="15">Claims 3 and 4 put the vote in numbers: count the blocks set to the determined value, count the total, and the flag says an update is available when the first is "greater than half the total count of memory blocks" (claim 4, p. 90).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap the bit, a block, the tally or a mode for its detail.</p></div>
+<p class="hint">Drawn for illustration; the patent has no drawing of the MSP. The number of blocks is given only as "several" (p. 88).</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph;
+X.scene('s3',18,326,function(svg){
+ var e=X.el;
+ var bit=X.box(svg,8,8,304,36,{lines:[''],cls:'amb',part:'bit'}),bt=bit.querySelector('text');
+ var how=X.tx(svg,160,66,'KEPT AS SEVERAL ERASE BLOCKS','s');
+ var bg=e('g',null,svg),B=[],T=[];
+ for(var i=0;i<8;i++){var g=e('g',null,bg);X.part(g,i===2?'badblk':'blk','Erase block '+(i+1));
+  B.push(e('rect',{x:10+38*i,y:78,width:34,height:44,rx:5,'class':'blk'},g));T.push(X.tx(g,27+38*i,106,'0','big'));}
+ var tg=e('g',null,svg);X.part(tg,'tally','Tally of set and cleared blocks');
+ e('rect',{x:4,y:134,width:312,height:84,fill:'transparent'},tg);
+ var ls=X.tx(tg,8,154,'SET 0','b','start'),lc=X.tx(tg,8,180,'CLEAR 8','s','start');
+ var bs=e('rect',{x:76,y:141,width:0,height:18,rx:4,style:'fill:var(--amb)'},tg),bc=e('rect',{x:76,y:167,width:0,height:18,rx:4,style:'fill:var(--line2)'},tg);
+ e('path',{d:'M192 134 V194','class':'ln',style:'stroke-dasharray:4 3;stroke:var(--fg)'},tg);
+ X.tx(tg,192,210,'HALF OF 8 = 4','s');
+ var vd=X.box(svg,8,222,304,36,{lines:[''],part:'verdict'}),vt=vd.querySelector('text');
+ var mu=X.box(svg,8,270,148,44,{lines:['AUTO UPDATE MODE','LOAD K2'],cls:'up',part:'mup'}),mn=X.box(svg,164,270,148,44,{lines:['NORMAL MODE','LOAD K1'],cls:'ok',part:'mnorm'});
+ return function(t){
+  var v=[],i,m,n=0;
+  for(i=0;i<8;i++){
+   if(t<6)v[i]=0;
+   else if(t<12.4){v[i]=i<Math.round(ph(t,6,8.6)*8)?1:0;if(i===2&&t>=9.6)v[i]=(t<10.3&&Math.floor(t*8)%2)?1:0}
+   else{m=Math.round(ph(t,12.4,14.6)*8);v[i]=i<m?0:1;if(i===2)v[i]=t<13.6?0:1}
+   n+=v[i]}
+  var bad=t>=9.6,set=n>4;
+  X.op(how,ph(t,3,3.6));
+  for(i=0;i<8;i++){X.op(B[i].parentNode,ph(t,3+i*.25,3.5+i*.25));X.on(B[i],'on',v[i]===1);X.on(B[i],'badb',bad&&i===2);X.setText(T[i],String(v[i]));T[i].style.fill=v[i]?'var(--stage)':''}
+  X.op(tg,ph(t,5.2,6));X.op(vd,ph(t,5.6,6.4));X.op(mu,ph(t,5.8,6.6));X.op(mn,ph(t,5.8,6.6));
+  X.setText(ls,'SET '+n);X.setText(lc,'CLEAR '+(8-n));
+  bs.setAttribute('width',(n*29).toFixed(0));bc.setAttribute('width',((8-n)*29).toFixed(0));
+  X.setText(bt,t<3?'MSP: ONE BIT, AUTOUPDATE OR NORMAL':set?'MSP BIT READS: SET':'MSP BIT READS: CLEAR');
+  X.on(bit,'lit',t<3||set);
+  X.setText(vt,set?n+' SET > 4: UPDATE AVAILABLE':n+' SET, NOT > 4: NO UPDATE');
+  X.on(vd,'amb',set);X.on(vd,'lit',t>=15);
+  X.on(mu,'lit',set&&t>=6);X.on(mu,'dim',!set);X.on(mn,'lit',!set&&t>=6);X.on(mn,'dim',set);
+ }},{
+ 'bit':['The one bit','The mode sense page stores a semaphore: set means auto update mode at the next boot, cleared means normal mode (p. 87). "While the MSP partition needs to store just a single bit, the implementation of the MSP should reflect the limitations of the physical media device used to store the MSP." (p. 88)'],
+ 'blk':['An erase block','The embodiment uses a block-erase device with fault-tolerance mechanisms, for example a NAND FLASH device, and the bit is implemented as several erase blocks, all programmed to the same state to mean set or clear (p. 88). Claim 2: "wherein the flag is determined from data values stored in a plurality of memory blocks" (p. 90).'],
+ 'badblk':['A block that went bad','Bad blocks evolve unpredictably in the hardware, and the top-aligned MSP has no space for block replacement (p. 88). "The bad block markings can be ignored for this case because typically only a tiny fraction of a block will fail, leaving the majority of the data in the block pristine." (p. 88) The animation flips a whole block to keep the picture simple. <span class="tag ill">for illustration</span>'],
+ 'tally':['The tally','Description: "the MSP is actually implemented as a voting algorithm, where the entire set of storage blocks are read back regardless of the state of the bad block mark" (p. 88). Claim 3: "determining a count of memory blocks in the plurality of memory blocks that are set to a determined value and a total count of memory blocks in the plurality of memory blocks" (p. 90).'],
+ 'verdict':['The verdict','Claim 4 sets the threshold: available when the count is "greater than half the total count of memory blocks" (p. 90). Claims 11 and 18 say the same for the device and the medium (pp. 90-91). An exact tie is not greater than half, so under claim 4 it reads as no update; the description does not discuss a tie. <span class="tag ns">a tie is not stated in the description</span>'],
+ 'mup':['Set: auto update mode','A set semaphore makes the device start in the auto update mode when it is rebooted: the boot loader loads Kernel 2, K2 (p. 87, stages 4222 and 4226).'],
+ 'mnorm':['Cleared: normal mode','A cleared semaphore makes the device start its normal mode of operation when it is rebooted: the boot loader loads Kernel 1, K1 (p. 87; FIG. 42C on p. 64).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s4" data-nav="The update is announced">
+<div class="kick">Scene 4 &middot; FIG. 42C (lower part) and FIG. 42A</div>
+<h2>An update is announced, and the boot loader decides</h2>
+<p class="lede">The description walks through the update with three flowcharts, 4200A, 4200B and 4200C (p. 87). This scene follows the path from a running device to the fork in the boot loader. The box texts and stage numbers are those of the patent's flowcharts.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">Normal operation (stage 4210). In the exemplary embodiment the device and the service provider both know which firmware version the device is using (p. 87).</li>
+<li data-t="1.2">On being polled by the device, the service provider says whether a firmware update is available for that version (p. 87, stage 4204). The first answer drawn here is no, the second yes. <span class="tag ill">for illustration</span></li>
+<li data-t="4.2">The device asks through its screen 320 whether the user wants to go ahead with the auto update (p. 87, stage 4206). If not, normal operation continues (stage 4210).</li>
+<li data-t="5.4">If so, the device sets a flag on the Persistent Storage Partition, the PSP, saying that a software update is available (p. 87, stage 4211).</li>
+<li data-t="6.6">Then it sets the semaphore stored by the Mode Sense Page, the MSP (p. 87, stage 4212).</li>
+<li data-t="8">And it reboots (p. 87, stage 4214).</li>
+<li data-t="9.2">FIG. 42A: the boot loader is initialized (stage 4218) and checks the status of the MSP semaphore (stage 4222) (p. 87).</li>
+<li data-t="12">Set: the device is booted into the auto update mode (p. 87, stage 4226). This is the first step of claim 1, booting into an update mode in response to the flag (p. 90). <span class="tag rd">this page's reading</span></li>
+</ol>
+<h3>Tap a stage</h3>
+<div class="detail"><p class="hint">Tap a box for what the description says happens at that stage.</p></div>
+<p class="hint">Drawn for illustration from the patent's flowcharts: FIG. 42C on p. 64 and FIG. 42A on p. 62. Only the path to the fork is drawn; the download branch of FIG. 42C is described in scene 5.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.way=function(w,t){if(t<=w[0][0])return{x:w[0][1],y:w[0][2]};for(var i=1;i<w.length;i++){if(t<=w[i][0]){var k=ez((t-w[i-1][0])/(w[i][0]-w[i-1][0]));return{x:w[i-1][1]+(w[i][1]-w[i-1][1])*k,y:w[i-1][2]+(w[i][2]-w[i-1][2])*k}}}var l=w[w.length-1];return{x:l[1],y:l[2]}};
+X.scene('s4',16,478,function(svg){
+ var e=X.el,mk=X.arrow(svg,'ar4');
+ var ys=[8,60,112,164,216,268,320,372];
+ for(var i=0;i<7;i++)X.line(svg,'M160 '+(ys[i]+36)+' V'+(ys[i+1]-1),'ln',mk);
+ X.line(svg,'M260 78 H282 V26 H262','ln',mk);X.line(svg,'M260 130 H298 V18 H262','ln',mk);
+ X.line(svg,'M160 408 V418 H80 V429','ln',mk);X.line(svg,'M160 408 V418 H240 V429','ln',mk);
+ X.tx(svg,168,108,'AVAILABLE','s','start');X.tx(svg,168,160,'YES','s','start');X.tx(svg,292,146,'NO','s');
+ var S=[X.box(svg,60,8,200,36,{lines:['CONTINUE NORMAL','OPERATION'],num:'4210',cls:'ok',part:'4210'}),
+  X.box(svg,60,60,200,36,{lines:['CHECK CHUMBY.COM FOR','FIRMWARE UPDATE'],num:'4204',dec:1,part:'4204'}),
+  X.box(svg,60,112,200,36,{lines:['USER DESIRES','TO UPDATE?'],num:'4206',dec:1,part:'4206'}),
+  X.box(svg,60,164,200,36,{lines:['SET UPDATE AVAILABLE','FLAG ON PSP'],num:'4211',part:'4211'}),
+  X.box(svg,60,216,200,36,{lines:['SET SEMAPHORE','ON MSP'],num:'4212',cls:'amb',part:'4212'}),
+  X.box(svg,60,268,200,36,{lines:['REBOOT'],num:'4214',part:'4214'}),
+  X.box(svg,60,320,200,36,{lines:['BL INITIALIZED'],num:'4218',part:'4218'}),
+  X.box(svg,60,372,200,36,{lines:['CHECK SEMAPHORE','ON MSP'],num:'4222',dec:1,cls:'amb',part:'4222'})];
+ var bl=X.box(svg,8,430,144,40,{lines:['SET: AUTO UPDATE','MODE'],num:'4226',cls:'up',part:'4226'}),br=X.box(svg,168,430,144,40,{lines:['CLEARED: GO TO','STAGE'],num:'4260',cls:'ok',part:'4260'});
+ var pg=e('g',null,svg);X.part(pg,'psp','PSP flag');
+ e('rect',{x:6,y:162,width:48,height:48,fill:'transparent'},pg);
+ var pf=e('path',{d:'M18 166 H36 L42 172 V190 H18 Z','class':'blk'},pg);X.tx(pg,30,206,'PSP','s');
+ var mg=e('g',null,svg);X.part(mg,'msp','MSP semaphore');
+ e('rect',{x:6,y:214,width:48,height:76,fill:'transparent'},mg);
+ var mb=[];for(i=0;i<8;i++)mb.push(e('rect',{x:16+15*(i%2),y:218+13*Math.floor(i/2),width:12,height:10,rx:2,'class':'blk'},mg));X.tx(mg,30,286,'MSP','s');
+ var tok=e('circle',{r:7,'class':'tok'},svg);
+ var W=[[0,160,26],[1.2,160,26],[2,160,78],[2.3,160,78],[2.6,282,78],[2.9,282,26],[3.2,160,26],[4,160,78],[4.2,160,78],[5,160,130],[5.4,160,130],[6.2,160,182],[6.6,160,182],[7.4,160,234],[8,160,234],[8.7,160,286],[9.2,160,286],[10,160,338],[10.6,160,338],[11.4,160,390],[12,160,390],[12.5,160,418],[13,80,418],[13.5,80,450]];
+ var win=[[0,1.6],[1.6,2.5],[4.6,5.7],[5.8,6.9],[7,8.3],[8.4,9.6],[9.7,11],[11.1,12.6]];
+ return function(t){
+  X.put(tok,X.way(W,t));
+  for(var i=0;i<8;i++)X.on(S[i],'lit',(t>=win[i][0]&&t<win[i][1])||(i===0&&t>=2.9&&t<3.6)||(i===1&&t>=3.6&&t<4.6));
+  X.on(pf,'on',t>=6.1);
+  var n=Math.round(ph(t,7.2,8)*8);for(i=0;i<8;i++)X.on(mb[i],'on',i<n);
+  X.on(bl,'lit',t>=13.3);X.on(br,'dim',t>=12);
+  tok.setAttribute('class','tok'+(t>=12?' up':''));
+ }},{
+ '4210':['Stage 4210: continue normal operation','The resting state of FIG. 42C. If no update is available, or the user declines, normal operation is continued (p. 87).'],
+ '4204':['Stage 4204: is a firmware update available?','The service provider sets a flag or gives some other indication that an update is available for the version the device uses, where version may mean a software version, a hardware version, the putative ID of the device, or a combination (p. 87). FIG. 42C labels the two exits UNAVAILABLE and AVAILABLE (p. 64).'],
+ '4206':['Stage 4206: the user is asked','On receiving the update indication the device issues a prompt through the screen 320 asking whether the user wants to proceed with the auto update process (p. 87). The numeral is taken from the description on p. 87; in the scanned drawing on p. 64 it is hard to read.'],
+ '4211':['Stage 4211: flag on the PSP','The device sets a flag on the Persistent Storage Partition indicating that a software update is available (p. 87). The update mode checks this flag again later, at stage 4235 (p. 87). When this flag is removed again is <span class="tag ns">not stated in the patent</span>.'],
+ '4212':['Stage 4212: semaphore on the MSP','Setting the semaphore makes the device start in the auto update mode at the next reboot; clearing it makes the device start a normal mode of operation (p. 87). The normal kernel has to support the MSP driver so the semaphore can be set from normal operation (p. 89).'],
+ '4214':['Stage 4214: reboot','With the semaphore set, the device is rebooted (p. 87). FIG. 42C sends this to stage 4218 of FIG. 42A (p. 64).'],
+ '4218':['Stage 4218: BL initialized','In one embodiment two boot loaders run in turn: the initial bootloader BL initializes SDRAM 306, copies the second bootloader 2BL into it and jumps to it (p. 88). The second bootloader also checks the touchscreen 330: if it stays touched, the message is "Continue to hold touch screen to enter auto-update. Release screen to continue." and the device goes straight to stage 4226 (p. 88).'],
+ '4222':['Stage 4222: check the semaphore','The boot loader checks the status of the MSP semaphore (p. 87). FIG. 42A labels the exits SET, to stage 4226 of FIG. 42B, and CLEARED, to stage 4260 of FIG. 42C (p. 62). How the bit is read is the vote of the previous scene (p. 88).'],
+ '4226':['Stage 4226: auto update mode','The initial bootloader loads the kernel image used during the auto update process, Kernel 2 or K2, into SDRAM 306 from non-volatile memory 310 (p. 87). Claim 1: the update mode is "provided from an execution of update software on the electronic device" (p. 90).'],
+ '4260':['Stage 4260: the other exit','With the semaphore cleared, the boot loader first sets it again, then boots the normal operation mode. FIG. 42C labels this box as setting the semaphore for a paranoid boot (p. 64). Scene 6 follows this branch (p. 87).'],
+ 'psp':['The PSP flag','A second flag, separate from the MSP semaphore: a flag or file on the Persistent Storage Partition that records that an update was determined to be available (p. 87, stages 4211, 4235 and 4272). The claims speak of one flag only (claim 1, p. 90).'],
+ 'msp':['The MSP semaphore','Eight blocks are drawn <span class="tag ill">for illustration</span>; the patent says the bit is implemented as several erase blocks (p. 88). The semaphore is set at stage 4212 (p. 87).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s5" data-nav="Update mode at work">
+<div class="kick">Scene 5 &middot; FIG. 42B</div>
+<h2>Update mode: the small system rewrites the big one</h2>
+<p class="lede">Now the protected software runs. It fetches the new firmware in validated chunks, writes it over the operating software, and only then lets go of the flag (p. 87).</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">Auto update mode: the boot loader loads Kernel 2, K2, from non-volatile memory 310 into SDRAM 306 (p. 87, stage 4226).</li>
+<li data-t="2.4">K2 mounts and initializes RFS2, in the exemplary embodiment a read-only file system (p. 87, stage 4230).</li>
+<li data-t="4.4">The script in RFS2 tries to join the wireless network with the configuration stored in the PSP (p. 87, stage 4234). If that fails, a Special Options mode offers a restart to normal operation (p. 87, stages 4238 and 4240).</li>
+<li data-t="6">Once connected, the device checks the PSP flag set earlier (stage 4235), then fetches a torrent file, a small metadata file, from a predefined network location or a supplied address (stage 4241) (p. 87).</li>
+<li data-t="8">A locally stored client receives the firmware by the BitTorrent&trade; protocol (p. 87, stage 4244). As each chunk arrives, "the chunk will be validated against a hash and written to the non-volatile memory 310; otherwise, the chunk is re-fetched" (p. 87).</li>
+<li data-t="14">The client's exit code is checked (stage 4245). Had it failed, the device would fall back to an alternative transport protocol such as HTTP, HTTPS or FTP (stage 4246), and after that to a redundant alternative transport client (stage 4248) (p. 87).</li>
+<li data-t="15">With the image complete, the device writes each applicable partition to its offset in non-volatile memory 310 (p. 87, stage 4252). This is the second step of claim 1: updating the operating software, which is stored in the second portion (p. 90). <span class="tag rd">this page's reading</span></li>
+<li data-t="19">Only once all the partition images have been written does the device clear the MSP semaphore (p. 87, stage 4254). This is the third step of claim 1: resetting the flag (p. 90). <span class="tag rd">this page's reading</span></li>
+<li data-t="20.6">Reboot (stage 4258), back to the boot loader of FIG. 42A (stage 4218) (p. 87).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a part: the three transport clients, the chunks, the two portions, the MSP.</p></div>
+<p class="hint">Drawn for illustration from FIG. 42B on p. 63 and its description on p. 87. Sixteen chunks, one failed hash and the names v1 and v2 are <span class="tag ill">for illustration</span>.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s5',22,428,function(svg){
+ var e=X.el,mk=X.arrow(svg,'ar5'),i;
+ var wl=X.hot(svg,'M150 36 H172','net'),dl=X.hot(svg,'M241 66 V96','net'),wr=X.hot(svg,'M241 194 V226','ok');
+ X.line(svg,'M241 194 V225','ln',mk);X.line(svg,'M150 402 H169','ln',mk);
+ var sd=e('g',{'class':'bx'},svg);X.part(sd,'sdram','SDRAM 306');
+ e('rect',{x:8,y:8,width:142,height:58,rx:7,'class':'bk'},sd);e('rect',{x:8,y:8,width:142,height:58,rx:7},sd);X.tx(sd,79,23,'SDRAM','', 'middle','306');
+ var c1=X.box(svg,14,30,62,30,{lines:['K2'],cls:'up',tc:'b'}),c2=X.box(svg,82,30,62,30,{lines:['RFS2'],cls:'up',tc:'b'});
+ var cloud=X.box(svg,172,8,140,58,{lines:['TORRENT TRACKER','AND PEERS'],cls:'net',rx:26,part:'cloud'});
+ var L=[X.box(svg,8,78,142,36,{lines:['BIT TORRENT','CLIENT'],num:'4244',part:'4244'}),X.box(svg,8,118,142,36,{lines:['ALTERNATIVE','TRANSPORT'],num:'4246',part:'4246'}),X.box(svg,8,158,142,36,{lines:['REDUNDANT','ALTERNATIVE'],num:'4248',part:'4248'})];
+ var cg=e('g',null,svg);X.part(cg,'chunks','Image chunks');
+ e('rect',{x:170,y:76,width:142,height:78,fill:'transparent'},cg);
+ X.tx(cg,241,90,'FIRMWARE IMAGE CHUNKS','s','middle',null,138);
+ var C=[];for(i=0;i<16;i++)C.push(e('rect',{x:173+17*(i%8),y:98+18*Math.floor(i/8),width:15,height:15,rx:3,'class':'blk'},cg));
+ var hs=X.tx(cg,241,148,'','b');
+ var wb=X.box(svg,172,158,140,36,{lines:['EXTRACT, WRITE','TO NAND'],num:'4252',part:'4252'});
+ X.tx(svg,8,219,'NON-VOLATILE MEMORY','s','start','310');
+ var sp=e('g',{'class':'bx ok'},svg);X.part(sp,'second','Second portion: K1 and RFS1');
+ e('rect',{x:8,y:226,width:148,height:28,rx:6},sp);e('rect',{x:164,y:226,width:148,height:28,rx:6},sp);
+ var f1=e('rect',{x:8,y:226,width:0,height:28,rx:6,style:'fill:var(--ok);stroke:none;opacity:.45'},sp),f2=e('rect',{x:164,y:226,width:0,height:28,rx:6,style:'fill:var(--ok);stroke:none;opacity:.45'},sp);
+ var k1t=X.tx(sp,82,245,'K1  v1','b'),r1t=X.tx(sp,238,245,'RFS1  v1','b');
+ var fp=e('g',{'class':'bx up'},svg);X.part(fp,'first','First portion: K2 and RFS2');
+ e('rect',{x:8,y:262,width:148,height:28,rx:6},fp);e('rect',{x:164,y:262,width:148,height:28,rx:6},fp);
+ X.tx(fp,82,281,'K2  LOCKED','b');X.tx(fp,238,281,'RFS2  READ-ONLY','b','middle',null,140);
+ var mg=e('g',null,svg);X.part(mg,'msp','MSP semaphore');
+ e('rect',{x:4,y:296,width:312,height:26,fill:'transparent'},mg);
+ X.tx(mg,8,314,'MSP','b','start');var M=[];for(i=0;i<8;i++)M.push(e('rect',{x:48+19*i,y:302,width:15,height:15,rx:3,'class':'blk on'},mg));
+ var ms=X.tx(mg,312,314,'SET','b','end');
+ var bn=e('g',{'class':'bx amb'},svg);e('rect',{x:8,y:330,width:304,height:44,rx:8},bn);
+ var b1=X.tx(bn,132,349,'','b'),b2=X.tx(bn,132,364,''),bnum=X.tx(bn,300,358,'','n big','end');
+ var rb=X.box(svg,8,384,142,36,{lines:['REBOOT'],num:'4258',part:'4258'}),bi=X.box(svg,170,384,142,36,{lines:['BL INITIALIZED'],num:'4218',numLine:true,part:'4218'});
+ var pA=X.line(svg,'M82 262 L45 46','ln'),pB=X.line(svg,'M238 262 L113 46','ln'),pT=X.line(svg,'M241 60 L79 50','ln');
+ [pA,pB,pT].forEach(function(p){p.style.opacity=0});
+ var tk=e('circle',{r:7,'class':'tok up'},svg),tt=e('circle',{r:5,'class':'tok net'},svg);
+ var BN=[[2.4,'AUTO UPDATE MODE','LOAD/EXECUTE K2','4226'],[4.4,'MOUNT RFS2','','4230'],[6,'LOAD WIFI CONFIG FROM PSP,','CONNECT','4234'],[7,'CHECK UPDATE AVAILABLE','FLAG ON PSP: YES','4235'],[8,'DOWNLOAD TORRENT FILE','VIA HTTP','4241'],[14,'EXECUTE BIT TORRENT CLIENT,','VALIDATE EACH CHUNK','4244'],[15,'BIT TORRENT SUCCEEDED?','YES','4245'],[19,'EXTRACT IMAGE, WRITE','PARTITION IMAGE(S) TO NAND','4252'],[20.6,'CLEAR SEMAPHORE ON MSP','','4254'],[99,'REBOOT','','4258']];
+ return function(t){
+  var k=ph(t,0,2),on=k>0&&k<1;if(!on){k=ph(t,2.4,4);on=k>0&&k<1;if(on)X.put(tk,X.at(pB,ez(k)))}else X.put(tk,X.at(pA,ez(k)));
+  X.op(tk,on?1:0);
+  X.op(c1,ph(t,1.8,2.2));X.op(c2,ph(t,3.8,4.2));
+  X.seg(wl,0,t>=4.4?ph(t,4.4,5.2):0);
+  k=ph(t,7,7.9);X.op(tt,k>0&&k<1?1:0);if(k>0&&k<1)X.put(tt,X.at(pT,ez(k)));
+  X.seg(dl,0,(t>=8&&t<14)?1:0);
+  var st='';
+  for(var i=0;i<16;i++){var a=8+i*.33,got=t>=a,badNow=(i===6&&t>=a&&t<13.5);
+   X.on(C[i],'on',got&&!badNow);C[i].style.fill=badNow?'var(--bad)':(got?'var(--up)':'');C[i].style.stroke=badNow?'var(--bad)':(got?'var(--up)':'')}
+  if(t>=8&&t<14)st=(t>=10&&t<11.2)?'HASH FAILED: RE-FETCH':(t>=13.5?'RE-FETCHED: HASH OK':'HASH OK');else if(t>=14)st='IMAGE COMPLETE';
+  X.setText(hs,st);hs.style.fill=(t>=10&&t<11.2)?'var(--bad)':'';
+  X.on(L[0],'lit',t>=8&&t<15);X.on(L[0],'up',t>=8);X.on(L[1],'dim',t>=14);X.on(L[2],'dim',t>=14);
+  X.on(cloud,'lit',t>=7&&t<14);
+  var w=ph(t,15,19);X.seg(wr,0,(t>=15&&t<19)?1:0);X.on(wb,'lit',t>=15&&t<19);X.on(wb,'ok',t>=15);
+  f1.setAttribute('width',(148*X.cl(w*2)).toFixed(1));f2.setAttribute('width',(148*X.cl(w*2-1)).toFixed(1));
+  X.setText(k1t,w>=.5?'K1  v2':(w>0?'K1  WRITING':'K1  v1'));X.setText(r1t,w>=1?'RFS1  v2':(w>.5?'RFS1  WRITING':'RFS1  v1'));
+  var n=8-Math.round(ph(t,19.2,20.4)*8);for(i=0;i<8;i++)X.on(M[i],'on',i<n);X.setText(ms,n>4?'SET':'CLEARED');
+  X.on(rb,'lit',t>=20.6&&t<21.4);X.on(bi,'lit',t>=21.4);
+  for(i=0;i<BN.length;i++){if(t<BN[i][0]){X.setText(b1,BN[i][1]);X.setText(b2,BN[i][2]);X.setText(bnum,BN[i][3]);break}}
+ }},{
+ 'sdram':['SDRAM 306','The boot loader loads K2 into SDRAM 306 from non-volatile memory 310 (p. 87). The update system keeps its scratch files in memory: "All temporary storage occurs through the SDRAM disk." (p. 89)'],
+ 'cloud':['Tracker and peers','A torrent file holds no actual data, only information about the data and about the tracker, "which is a computer that coordinates the behavior of the sharing peers" (p. 87). The torrent file points to an update torrent tracker and gives the chunk sizes and hashes of the firmware (p. 87).'],
+ '4244':['Stage 4244: BitTorrent&trade; client','A conventional client, modified for the device: among the listed requirements, it exits when the download completes and has direct access to the frame buffer to show status messages and progress bars (p. 89). When the torrent file is loaded, the full size of the image is optionally pre-allocated directly in non-volatile memory 310 (p. 87).'],
+ '4246':['Stage 4246: alternative transport','If the BitTorrent&trade; client exits with a non-zero exit code, the device falls back to an alternative transport protocol such as HTTP, HTTPS or FTP; that client\'s exit code is checked in turn at stage 4247 (p. 87).'],
+ '4248':['Stage 4248: redundant alternative','If the alternative transport client also fails, a redundant alternative transport client is tried and checked at stage 4249. If the transfer still fails, a message that the update was unsuccessful is shown on the screen 320 (stage 4250), and the user may choose to reboot the device (stage 4251) (p. 87).'],
+ 'chunks':['Chunks and hashes','The torrent file specifies the chunk sizes and the hashes for the portions of the firmware. Each downloaded chunk is validated against a hash and written to non-volatile memory 310; a chunk that does not validate is fetched again (p. 87). The completed image optionally passes a checksum validation as well (p. 87).'],
+ '4252':['Stage 4252: write the partitions','The device optionally extracts the downloaded image and writes each applicable partition to the appropriate offset directly in non-volatile memory 310 (p. 87). Claim 1: "wherein the operating software is stored in a second portion of the non-volatile memory of the electronic device" (p. 90).'],
+ 'second':['Second portion: K1 and RFS1','The primary kernel image and primary root file system image, active during normal user operation (p. 89). These are what the written partition images replace. Which partitions a given update rewrites is described only as each applicable partition (p. 87). Mapping them to the second portion of claim 1 is <span class="tag rd">this page\'s reading</span>.'],
+ 'first':['First portion: K2 and RFS2','The update kernel "is meant to be never overwritten", and the update file system is read-only, so the update system cannot be corrupted while it runs (p. 89). Claim 1: "wherein the update software is stored in a first portion of a non-volatile memory of the electronic device" (p. 90). The mapping is <span class="tag rd">this page\'s reading</span>.'],
+ 'msp':['MSP semaphore','It stays set through the whole download and write. It is cleared at stage 4254, once all of the available partition images have been written, to indicate that the device should boot into the normal operation mode (p. 87).'],
+ '4258':['Stage 4258: reboot','After the semaphore is cleared the device is rebooted, and FIG. 42B sends it to stage 4218 of FIG. 42A (p. 63). Claim 1 calls the next step "attempting to reboot the electronic device into a normal mode" (p. 90).'],
+ '4218':['Stage 4218: BL initialized','The boot loader starts again and checks the semaphore at stage 4222 (p. 87). This time it reads cleared.']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s6" data-nav="Paranoid boot">
+<div class="kick">Scene 6 &middot; FIG. 42A and FIG. 42C (upper part)</div>
+<h2>The paranoid boot: one device, two outcomes, side by side</h2>
+<p class="lede">The update is written and the semaphore is clear. Before the boot loader trusts the new software, it sets the semaphore again. What happens next depends on whether the new software comes up.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">After the reboot, the boot loader checks the MSP semaphore (stage 4222), finds it cleared, and then sets it (stage 4260) (p. 87). FIG. 42C labels this step a paranoid boot (p. 64).</li>
+<li data-t="3">The boot loader loads the primary kernel, K1, into SDRAM 306 and executes it (p. 87). The drawing numbers this stage 4264 (p. 64); the text on p. 87 prints a different number for it.</li>
+<li data-t="5">Left: K1 mounts and initializes RFS1 (p. 87, stage 4270). Right: the new software does not come up. Which fault, and how it shows, is <span class="tag ill">for illustration</span>.</li>
+<li data-t="7">Left: the script in RFS1 connects to the wireless network (stage 4271) and checks a file in the PSP to see whether an update is required (stage 4272) (p. 87). Right: the device starts again. What triggers that restart is <span class="tag ns">not stated in the patent</span>.</li>
+<li data-t="11">Left: the semaphore is cleared (stage 4216) and the device continues into normal operation (stage 4210) (p. 87). Right: the boot loader finds the semaphore still set (stage 4222).</li>
+<li data-t="13">Right: the device goes to the auto update mode again (stage 4226). The semaphore was set so that a failed attempt to boot into normal mode forces the next boot into auto update mode, "hence avoiding an indefinitely long sequence of failed attempts to boot the device into normal mode operation due to a corrupted kernel or file system, premature power loss, or other device failures" (p. 87).</li>
+<li data-t="15.5">The claims put the same safeguard in their own words: claim 1 ends with rebooting into the update mode and trying the update again if the normal boot fails, and claim 5 adds "setting the flag to indicate an update is available, if attempting to reboot the electronic device into the normal mode fails" (p. 90).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a stage in either column, or the MSP blocks under it.</p></div>
+<div class="card sm"><b>Two wordings, shown as they are.</b> In the description, the semaphore is set before the normal boot is attempted and cleared after it succeeds (p. 87). In claims 5, 12 and 19 the flag is set if the attempt to reboot into the normal mode fails, and the last step of claims 1, 7 and 14 applies when the attempt fails and the flag indicates that no additional update is available (pp. 90-91). This page shows both and does not decide how they relate: that is a question of claim interpretation for a patent attorney or agent.</div>
+<p class="hint">Drawn for illustration from FIG. 42A on p. 62 and FIG. 42C on p. 64. When the PSP file says an update is required, FIG. 42C continues through a download sequence in normal mode (stages 4273 to 4282, p. 87), which this scene does not animate.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s6',18,440,function(svg){
+ var e=X.el,i,mk=X.arrow(svg,'ar6');
+ var YS=[30,78,126,174,222,270,318];
+ X.tx(svg,81,18,'IT BOOTS','b');X.tx(svg,239,18,'IT DOES NOT BOOT','b');
+ X.line(svg,'M160 6 V434','ln');
+ for(i=0;i<6;i++){X.line(svg,'M81 '+(YS[i]+36)+' V'+(YS[i]+47),'ln',mk);X.line(svg,'M239 '+(YS[i]+36)+' V'+(YS[i]+47),'ln',mk)}
+ var LD=[[['SET SEMAPHORE','ON MSP'],'4260','L4260'],[['LOAD/EXECUTE','K1'],'4264','L4264'],[['MOUNT RFS1'],'4270','4270'],[['WIFI CONFIG,','CONNECT'],'4271','4271'],[['UPDATE NEEDED?','NO'],'4272','4272'],[['CLEAR','SEMAPHORE'],'4216','4216'],[['CONTINUE NORMAL','OPERATION'],'4210','4210']];
+ var RD=[[['SET SEMAPHORE','ON MSP'],'4260','L4260'],[['LOAD/EXECUTE','K1'],'4264','L4264'],[['NORMAL BOOT','FAILS'],null,'fail'],[['DEVICE','RESTARTS'],null,'restart'],[['BL INITIALIZED'],'4218','R4218'],[['CHECK SEMAPHORE','ON MSP: SET'],'4222','R4222'],[['AUTO UPDATE','MODE: K2'],'4226','R4226']];
+ var LB=[],RB=[];
+ for(i=0;i<7;i++){
+  LB.push(X.box(svg,8,YS[i],146,36,{lines:LD[i][0],num:LD[i][1],part:LD[i][2],numLine:LD[i][0].length<2}));
+  RB.push(X.box(svg,166,YS[i],146,36,{lines:RD[i][0],num:RD[i][1],part:RD[i][2],numLine:RD[i][0].length<2&&!!RD[i][1]}));
+ }
+ function msp(x,key){var g=e('g',null,svg),a=[];X.part(g,key,'MSP semaphore');e('rect',{x:x,y:364,width:146,height:44,fill:'transparent'},g);
+  for(var j=0;j<8;j++)a.push(e('rect',{x:x+19+14*j,y:368,width:11,height:11,rx:2,'class':'blk'},g));
+  return {b:a,t:X.tx(g,x+73,398,'','b')}}
+ var ML=msp(8,'mspL'),MR=msp(166,'mspR');
+ var vl=X.tx(svg,81,426,'','big'),vr=X.tx(svg,239,426,'','big');vl.style.fill='var(--ok)';vr.style.fill='var(--up)';
+ var tl=e('circle',{r:6,'class':'tok ok'},svg),tr=e('circle',{r:6,'class':'tok up'},svg);
+ var T0=[1,3,5,7,9,11,13];
+ function row(t){var r=-1;for(var j=0;j<7;j++)if(t>=T0[j])r=j;return r}
+ function ty(t){var r=row(t);if(r<0)return YS[0]-10;if(r>=6)return YS[6]+18;var k=ez(ph(t,T0[r+1]-.7,T0[r+1]));return YS[r]+18+(YS[r+1]-YS[r])*k}
+ return function(t){
+  var r=row(t),y=ty(t),j;
+  tl.setAttribute('cx',14);tl.setAttribute('cy',y);tr.setAttribute('cx',172);tr.setAttribute('cy',y);
+  X.op(tl,t>=.6?1:0);X.op(tr,t>=.6?1:0);
+  for(j=0;j<7;j++){
+   X.on(LB[j],'lit',r===j);X.on(RB[j],'lit',r===j);
+   X.on(LB[j],'ok',j<=r&&j>=1);X.on(LB[j],'amb',j<=r&&j===0);
+   X.on(RB[j],'amb',j<=r&&j===0);X.on(RB[j],'bad',j<=r&&(j===1||j===2));X.on(RB[j],'up',j<=r&&j>=4);
+   X.op(LB[j],j<=r?1:.5);X.op(RB[j],j<=r?1:.5);
+  }
+  var s=Math.round(ph(t,1.2,2.2)*8),c=Math.round(ph(t,11.2,12.2)*8);
+  for(j=0;j<8;j++){X.on(ML.b[j],'on',j<s&&j>=c);X.on(MR.b[j],'on',j<s)}
+  X.setText(ML.t,(s-c)>4?'MSP: SET':'MSP: CLEARED');X.setText(MR.t,s>4?'MSP: SET':'MSP: CLEARED');
+  X.setText(vl,t>=13?'NORMAL MODE':'');X.setText(vr,t>=13?'UPDATE MODE':'');
+ }},{
+ 'L4260':['Stage 4260: set the semaphore','On the reboot that follows the update, the boot loader checks the MSP semaphore and then sets it (p. 87). FIG. 42C words the step as setting the semaphore on the MSP for a paranoid boot (p. 64). From here until stage 4216, a restart for any reason leads to the auto update mode.'],
+ 'L4264':['Stage 4264: load and execute K1','The boot loader boots the device into normal operation mode by loading the primary kernel image, K1, into SDRAM 306 and executing it (p. 87). FIG. 42C numbers the stage 4264 (p. 64). In claim 1 this is "attempting to reboot the electronic device into a normal mode, wherein the operating software is configured to be executed in the normal mode" (p. 90). <span class="tag rd">this page\'s reading</span>'],
+ '4270':['Stage 4270: mount RFS1','K1 mounts and initializes the primary root file system image, RFS1, active during normal mode operation (p. 87).'],
+ '4271':['Stage 4271: wireless connection','The initialization script in RFS1 tries to connect to a wireless access point with the configuration stored in the PSP. If the attempt is unsuccessful, the semaphore is cleared (stage 4216) and the user may optionally be prompted for a new configuration through the touch screen 330 (p. 87).'],
+ '4272':['Stage 4272: is an update required?','The device checks a file stored in the PSP. If the file exists and references a torrent address, the device downloads and writes the update from normal mode (stages 4273 to 4282) before clearing the semaphore (p. 87). Here the file says no.'],
+ '4216':['Stage 4216: clear the semaphore','Clearing the semaphore means the next boot goes to normal operation (p. 87). In the simulation below, this is the moment a normal boot counts as successful. <span class="tag rd">this page\'s reading</span>'],
+ '4210':['Stage 4210: continue normal operation','Once the MSP semaphore is cleared, the device continues into normal operation (p. 87).'],
+ 'fail':['The normal boot fails','The description names the causes it has in mind: "a corrupted kernel or file system, premature power loss, or other device failures" (p. 87). It does not describe what a failed boot looks like on the device. The red boxes are <span class="tag ill">for illustration</span>.'],
+ 'restart':['The device restarts','The description says a failed attempt to boot into normal mode will force the device to next be booted into the auto update mode (p. 87). What causes that next boot (a watchdog, the user, a power cycle) is <span class="tag ns">not stated in the patent</span>.'],
+ 'R4218':['Stage 4218: BL initialized','The boot loader is initialized, as on every start (p. 87, FIG. 42A on p. 62).'],
+ 'R4222':['Stage 4222: check the semaphore','Still set from stage 4260, because the failed boot never reached stage 4216. A set semaphore sends the device to the auto update mode (p. 87).'],
+ 'R4226':['Stage 4226: auto update mode again','The boot loader loads K2, the kernel image used by the autoupdater (p. 89), and the update can be carried out again as in scene 5. Claim 1 ends with this behaviour, and claim 6 calls it "repeating the updating of the operating software of the electronic device" (p. 90). Whether the second attempt succeeds is <span class="tag ns">not stated in the patent</span>.'],
+ 'mspL':['MSP semaphore, booting side','Set at stage 4260, cleared at stage 4216 once normal mode has come up (p. 87). Eight blocks are <span class="tag ill">for illustration</span>; the patent says the bit is implemented as several erase blocks (p. 88).'],
+ 'mspR':['MSP semaphore, failing side','Set at stage 4260 and never cleared, because the boot did not get as far as stage 4216. The next check at stage 4222 reads it as set (p. 87).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="sim" data-nav="Live simulation">
+<style>
+.sim{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:14px}
+@media(min-width:780px){.sim{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sim .wide{grid-column:1 / -1}}
+.pan{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.pan h3{margin:0 0 8px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pan p{margin:6px 0;font-size:13px;line-height:1.45}
+.sim .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.sim .row .lab{font-size:12px;color:var(--mut);flex:1 1 100%}
+.sim .btn[aria-pressed="true"]{background:var(--amb);border-color:var(--amb);color:var(--stage)}
+.sim .btn:disabled{opacity:.45}
+.dev{border:2px solid var(--line2);border-radius:20px;padding:10px;background:var(--card2);transition:border-color .3s}
+.dscr{border-radius:11px;background:var(--stage);border:1px solid var(--line);padding:12px 10px;min-height:136px;display:flex;flex-direction:column;gap:7px;justify-content:center;text-align:center;transition:opacity .3s}
+.dev.off .dscr{opacity:.4}
+.dmode{font:700 12px var(--mono);letter-spacing:.08em;padding:3px 8px;border-radius:99px;border:1px solid var(--line2);align-self:center;color:var(--mut)}
+.dstg{font:600 12px var(--mono);color:var(--amb);min-height:16px}
+.dmsg{font-weight:700;font-size:14px;line-height:1.3;min-height:36px;overflow-wrap:anywhere}
+.dbar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.dbar i{display:block;height:100%;width:0;background:var(--mut)}
+.dev.m-bl{border-color:var(--amb)}.dev.m-bl .dmode{color:var(--amb);border-color:var(--amb)}.dev.m-bl .dbar i{background:var(--amb)}
+.dev.m-up{border-color:var(--up)}.dev.m-up .dmode{color:var(--up);border-color:var(--up)}.dev.m-up .dbar i{background:var(--up)}
+.dev.m-try{border-color:var(--ok)}.dev.m-try .dmode{color:var(--ok);border-color:var(--ok);border-style:dashed}.dev.m-try .dbar i{background:var(--ok)}
+.dev.m-ok{border-color:var(--ok)}.dev.m-ok .dmode{color:var(--stage);background:var(--ok);border-color:var(--ok)}
+.dev.m-bad{border-color:var(--bad)}.dev.m-bad .dmode{color:var(--bad);border-color:var(--bad)}.dev.m-bad .dbar i{background:var(--bad)}
+.dev.off{border-color:var(--line2)}.dev.off .dmode{color:var(--mut);border-color:var(--line2);background:none}
+.dcap{font-size:11px;color:var(--mut);text-align:center;margin-top:6px}
+.fbs{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.fb{width:30px;height:34px;border-radius:7px;border:1.5px solid var(--line2);background:var(--card2);color:var(--mut);font:700 13px var(--mono);cursor:pointer;padding:0}
+.fb[aria-pressed="true"]{background:var(--amb);border-color:var(--amb);color:var(--stage)}
+.fb:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.meter{position:relative;height:12px;border-radius:9px;background:var(--line);margin:10px 0 4px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:var(--amb);width:0;transition:width .15s}
+.meter b{position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:var(--fg)}
+.mlab{font-size:11px;color:var(--mut);text-align:center}
+.rdo{font-size:13px;line-height:1.45;margin:6px 0}
+.rdo .ya{color:var(--up)}.rdo .na{color:var(--ok)}
+.por{border:1.5px solid var(--line2);border-radius:10px;padding:8px 10px;margin:8px 0;position:relative;overflow:hidden;transition:box-shadow .2s}
+.por .pt{font:700 11px var(--mono);letter-spacing:.06em;color:var(--mut)}
+.por .pn{font-weight:700;font-size:13px;position:relative}
+.por .ps{font-size:12px;position:relative;overflow-wrap:anywhere}
+.por .pf{position:absolute;left:0;top:0;bottom:0;width:100%;opacity:.14}
+.por.p1{border-color:var(--up)}.por.p1 .pf{background:var(--up)}
+.por.p2{border-color:var(--ok)}.por.p2 .pf{background:var(--ok)}
+.por.p2.bad{border-color:var(--bad)}.por.p2.bad .pf{background:var(--bad)}.por.p2.bad .ps{color:var(--bad);font-weight:700}
+.por.pb{border-color:var(--amb)}.por.pb .pf{background:var(--amb)}
+.por.run{box-shadow:0 0 0 3px var(--fg)}
+.por .arm{display:none;font-size:11px;color:var(--bad);font-weight:700;position:relative}
+.por.armed .arm{display:block}
+.trk{list-style:none;margin:0;padding:0;counter-reset:tk}
+.trk li{counter-increment:tk;border-left:4px solid var(--line2);padding:6px 8px 6px 10px;margin:6px 0;font-size:13px;line-height:1.4;background:var(--card2);border-radius:0 8px 8px 0}
+.trk li::before{content:counter(tk) ". ";font-weight:700}
+.trk li em{font-style:normal;font:700 11px var(--mono);margin-left:4px;text-transform:uppercase}
+.trk li.now{border-left-color:var(--amb)}.trk li.now em{color:var(--amb)}
+.trk li.done{border-left-color:var(--ok)}.trk li.done em{color:var(--ok)}
+.trk li.fail{border-left-color:var(--bad)}.trk li.fail em{color:var(--bad)}
+.trk li.cut{border-left-style:dashed}.trk li.cut em{color:var(--mut)}
+.slog{list-style:none;margin:0;padding:0;max-height:330px;overflow-y:auto;overflow-x:hidden}
+.slog li{font-size:12.5px;line-height:1.45;padding:7px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.slog li:first-child{font-size:13.5px}
+.srcl{margin:0;padding:0;list-style:none}
+.srcl li{font-size:13px;line-height:1.45;padding:7px 0;border-bottom:1px solid var(--line)}
+.srcl li:last-child{border-bottom:0}
+</style>
+<div class="kick">Centerpiece &middot; claim 1 as a live device</div>
+<h2>Run the loop yourself</h2>
+<p class="lede">Set the flag, power the device on, and watch claim 1 happen. Break the software in the second portion to force the retry. Cut the power at any moment and see what the next start does. Every line of the event log says which claim and which page it comes from.</p>
+<div class="card sm">The five numbered steps follow claim 1 (p. 90). The stage numbers on the screen follow FIGS. 42A-C (pp. 62-64) and their description (p. 87). Treating the flag as the MSP semaphore, the first portion as K2 with RFS2 and the second portion as K1 with RFS1 is <span class="tag rd">this page's reading</span>. All durations, block counts, version names and the look of a failure are <span class="tag ill">for illustration</span>.</div>
+
+<div class="sim">
+<div class="pan">
+<h3>The device</h3>
+<div class="dev off" id="sv-dev">
+<div class="dscr">
+<div class="dmode" id="sv-mode">POWER OFF</div>
+<div class="dstg" id="sv-stg"></div>
+<div class="dmsg" id="sv-msg"></div>
+<div class="dbar"><i id="sv-bar"></i></div>
+</div>
+<div class="dcap">Screen 320 (p. 69). Stage wording after FIGS. 42A-C.</div>
+</div>
+<div class="row" role="group" aria-label="Power">
+<button class="btn pri" id="sv-pw" type="button">Power on</button>
+<button class="btn" id="sv-ps" type="button" disabled>Pause</button>
+<button class="btn" id="sv-rs" type="button">Reset</button>
+</div>
+<div class="row" role="group" aria-label="Speed"><span class="lab">Speed <span class="tag ill">for illustration</span></span>
+<button class="btn" type="button" data-sp="0.5" aria-pressed="false">Slow</button>
+<button class="btn" type="button" data-sp="1" aria-pressed="true">Normal</button>
+<button class="btn" type="button" data-sp="3" aria-pressed="false">Fast</button>
+</div>
+<div class="row" role="group" aria-label="Software in the second portion"><span class="lab">The software in the second portion: <span class="tag ill">for illustration</span></span>
+<button class="btn" type="button" data-f="none" aria-pressed="true">Boots</button>
+<button class="btn" type="button" data-f="once" aria-pressed="false">Fails once</button>
+<button class="btn" type="button" data-f="always" aria-pressed="false">Fails every time</button>
+</div>
+<p class="hint">"Fails once" breaks the next attempt to boot into normal mode; the copy written by the re-attempted update then works. "Fails every time" keeps the device in the loop until you switch it back. Whether a re-attempt succeeds is <span class="tag ns">not stated in the patent</span>.</p>
+<div class="row" role="group" aria-label="When the flag is set again around the normal boot"><span class="lab">When the flag is set again around the normal boot:</span>
+<button class="btn" type="button" data-pm="desc" aria-pressed="true">Before the attempt</button>
+<button class="btn" type="button" data-pm="claim" aria-pressed="false">If the attempt fails</button>
+</div>
+<p class="hint">The first option follows the description: stage 4260 sets the semaphore before the attempt and stage 4216 clears it after a good boot (p. 87). The second option is this page's name for the order in claim 5, which adds "setting the flag to indicate an update is available, if attempting to reboot the electronic device into the normal mode fails" (p. 90). Claims 12 and 19 add the same step for the device and for the medium (pp. 90-91). With the second option, the flag still says no additional update at the moment of failure, which is the condition in the last step of claim 1 (p. 90), and the flag is then set. How a device that failed to boot sets its flag is <span class="tag ns">not stated in the patent</span>.</p>
+</div>
+
+<div class="pan">
+<h3>Non-volatile memory 310</h3>
+<div class="por pb" id="sv-pb"><div class="pf"></div><div class="pt">THE FLAG &middot; claims 2-4 (p. 90) &middot; MSP (p. 88)</div>
+<div class="fbs" id="sv-fb" role="group" aria-label="Flag memory blocks, tap to flip"></div>
+<div class="meter"><i id="sv-mt"></i><b></b></div><div class="mlab">set blocks against half the total</div>
+<div class="rdo" id="sv-rd"></div>
+<div class="row"><button class="btn" id="sv-all" type="button">Set all</button><button class="btn" id="sv-non" type="button">Clear all</button></div>
+<div class="row" role="group" aria-label="Number of blocks"><span class="lab">Blocks in the flag <span class="tag ill">for illustration</span></span>
+<button class="btn" type="button" data-n="5" aria-pressed="false">5</button>
+<button class="btn" type="button" data-n="8" aria-pressed="true">8</button>
+<button class="btn" type="button" data-n="9" aria-pressed="false">9</button>
+</div>
+</div>
+<div class="por p2" id="sv-p2"><div class="pf" id="sv-p2f"></div><div class="pt">SECOND PORTION &middot; operating software</div><div class="pn">K1 + RFS1</div><div class="ps" id="sv-p2s">v1: intact</div><div class="arm" id="sv-arm">Fault armed: the next normal boot fails</div></div>
+<div class="por p1" id="sv-p1"><div class="pf"></div><div class="pt">FIRST PORTION &middot; update software</div><div class="pn">K2 + RFS2</div><div class="ps">Never overwritten, read-only (p. 89)</div></div>
+<p class="hint">Tap a block to flip it, with the power on or off. The patent says only that the bit is implemented as several erase blocks (p. 88).</p>
+</div>
+
+<div class="pan">
+<h3>Claim 1, step by step (p. 90)</h3>
+<ol class="trk" id="sv-trk">
+<li>Boot into an update mode, in response to the flag saying an update is available.<em></em></li>
+<li>Update the operating software (second portion), by running the update software (first portion).<em></em></li>
+<li>Reset the flag: no additional update is available.<em></em></li>
+<li>Attempt to reboot into the normal mode.<em></em></li>
+<li>If that attempt fails and the flag indicates that no additional update is available: reboot into the update mode and re-attempt the update.<em></em></li>
+</ol>
+<p class="hint">Paraphrased from claim 1; the claim's own words are quoted in the claims scene below.</p>
+</div>
+
+<div class="pan">
+<h3>Event log, newest first</h3>
+<ol class="slog" id="sv-log" aria-live="polite"><li>Nothing has happened yet. Set the flag (tap blocks, or Set all), then press Power on.</li></ol>
+</div>
+
+<div class="pan wide">
+<h3>Five things to try</h3>
+<ol class="srcl" style="list-style:decimal;padding-left:20px">
+<li><b>The clean run.</b> Set all, Power on. Steps 1 to 4 turn green and the device ends in normal mode with the flag clear.</li>
+<li><b>Break the new software.</b> Choose "Fails once", set the flag, power on. Step 4 fails, the device comes back in update mode, and step 5 runs the update again.</li>
+<li><b>Cut the power during the update.</b> Press Cut power while the screen shows the download or the write, then power on again.</li>
+<li><b>The vote.</b> With 8 blocks, set exactly 4 and power on: no update. Flip one more and start again.</li>
+<li><b>Cut the power while the flag itself is changing</b> (stages 4254, 4260 or 4216) and see which way the majority falls at the next start.</li>
+</ol>
+</div>
+
+<div class="pan wide">
+<h3>Where each behaviour comes from</h3>
+<ul class="srcl">
+<li><b>Update mode when the flag says so.</b> Claim 1 (p. 90). In the description the boot loader checks the MSP semaphore at stage 4222 and starts the auto update mode at stage 4226 (p. 87).</li>
+<li><b>Update software in one portion, operating software in another.</b> Claim 1 (p. 90). Naming them K2 with RFS2 and K1 with RFS1 follows the partition list on p. 89 and is <span class="tag rd">this page's reading</span>.</li>
+<li><b>The flag as memory blocks, counted against half the total.</b> Claims 2, 3 and 4 (p. 90). The description stores the MSP bit as several erase blocks read back by a voting algorithm (p. 88).</li>
+<li><b>An exact tie.</b> Claim 4 requires a count "greater than half the total count of memory blocks" (p. 90), so the simulation treats a tie as no update. The description says the majority vote wins (p. 88) and is silent on a tie: <span class="tag ns">not stated in the patent</span>.</li>
+<li><b>Resetting the flag only after the write.</b> Claim 1 (p. 90); stage 4254 follows the writing of all partition images (p. 87).</li>
+<li><b>Setting the flag again before the normal boot, clearing it after.</b> Stages 4260 and 4216 of the description (p. 87). Claim 1 does not recite this step; claims 5, 12 and 19 speak of setting the flag if the attempt fails (pp. 90-91). The switch "When the flag is set again" runs either order.</li>
+<li><b>The condition in the last step.</b> In claim 7 the device goes back to update mode "if attempting to reboot into the normal mode fails and the flag indicates that no additional update is available for the operating software" (p. 90); the last steps of claims 1 and 14 carry the same two conditions (pp. 90-91). In the description's flow the semaphore has already been set again at stage 4260 before a normal boot can fail (p. 87). This page shows both and does not decide how they relate.</li>
+<li><b>Failed normal boot, back to update mode, update again.</b> Last step of claim 1 and claim 6 (p. 90); the description on p. 87.</li>
+<li><b>Power cut during the normal boot attempt.</b> The description names premature power loss among the failures the set semaphore guards against (p. 87).</li>
+<li><b>Power cut during the update.</b> The patent does not narrate it: <span class="tag ns">not stated in the patent</span>. What the simulation shows follows from two things the description does state: the semaphore is cleared only after the images are written (p. 87), and the update kernel is never overwritten while its file system is read-only (p. 89). That inference is <span class="tag rd">this page's reading</span>.</li>
+<li><b>What a failed boot looks like, and what restarts the device afterwards.</b> <span class="tag ns">not stated in the patent</span> The simulation shows a red screen and restarts by itself: <span class="tag ill">for illustration</span>.</li>
+<li><b>Left out of the simulation.</b> The second flag kept in the PSP (stages 4211, 4235 and 4272, p. 87; the patent does not say when it is removed), the user prompt (stage 4206), the Special Options mode (stages 4238 and 4240), the fallback transports (stages 4246 and 4248), the download from normal mode (stages 4273 to 4282), and the factory test partition (p. 89). The simulation assumes the network and the download succeed.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var $=function(id){return document.getElementById(id)};
+function tg(c,s){return ' <span class="tag '+c+'">'+s+'</span>'}
+var ILL=tg('ill','for illustration'),RD=tg('rd','this page\'s reading'),NS=tg('ns','not stated in the patent');
+function src(s){return tg('src',s)}
+var P={
+ OFF:{d:0,st:'',mode:'off',msg:''},
+ BL_INIT:{d:900,st:'4218',mode:'bl',msg:'BL INITIALIZED',next:'BL_CHECK'},
+ BL_CHECK:{d:1500,st:'4222',mode:'bl',msg:'CHECK SEMAPHORE ON MSP'},
+ UPD_LOAD:{d:1300,st:'4226',mode:'up',msg:'AUTO UPDATE MODE: LOAD/EXECUTE K2',next:'UPD_MOUNT'},
+ UPD_MOUNT:{d:900,st:'4230',mode:'up',msg:'MOUNT RFS2',next:'UPD_NET'},
+ UPD_NET:{d:1200,st:'4234, 4235',mode:'up',msg:'CONNECT, CHECK UPDATE AVAILABLE FLAG ON PSP',next:'UPD_FETCH'},
+ UPD_FETCH:{d:3000,st:'4241, 4244',mode:'up',msg:'DOWNLOAD THE IMAGE, VALIDATE EACH CHUNK',next:'UPD_WRITE'},
+ UPD_WRITE:{d:3200,st:'4252',mode:'up',msg:'WRITE PARTITION IMAGE(S) TO NAND'},
+ UPD_CLEAR:{d:1600,st:'4254',mode:'up',msg:'CLEAR SEMAPHORE ON MSP',next:'UPD_REBOOT'},
+ UPD_REBOOT:{d:900,st:'4258',mode:'up',msg:'REBOOT'},
+ NB_SET:{d:1600,st:'4260',mode:'bl',msg:'SET SEMAPHORE ON MSP FOR PARANOID BOOT',next:'NB_LOAD'},
+ NB_LOAD:{d:1500,st:'4264',mode:'try',msg:'NORMAL OPERATION MODE: LOAD/EXECUTE K1'},
+ NB_MOUNT:{d:900,st:'4270',mode:'try',msg:'MOUNT RFS1',next:'NB_NET'},
+ NB_NET:{d:1200,st:'4271, 4272',mode:'try',msg:'CONNECT, UPDATE NEEDED? NO',next:'NB_CLEAR'},
+ NB_CLEAR:{d:1600,st:'4216',mode:'try',msg:'CLEAR SEMAPHORE',next:'NORMAL'},
+ NORMAL:{d:0,st:'4210',mode:'ok',msg:'CONTINUE NORMAL OPERATION'},
+ FAIL:{d:2400,st:'',mode:'bad',msg:'NORMAL BOOT FAILED'}
+};
+var MODE={off:'POWER OFF',bl:'BOOT LOADER',up:'UPDATE MODE',try:'NORMAL MODE: ATTEMPT',ok:'NORMAL MODE',bad:'BOOT FAILED'};
+var S;
+function fresh(){return {on:false,paused:false,phase:'OFF',el:0,speed:S?S.speed:1,blocks:[false,false,false,false,false,false,false,false],total:8,ver:1,target:1,sp:'ok',broken:false,wp:1,fails:0,fmode:'none',retry:false,retries:0,trk:['idle','idle','idle','idle','idle'],ptr:0,why:'power',pmode:'desc',failSet:false}}
+S=fresh();
+var dev=$('sv-dev'),mode=$('sv-mode'),stg=$('sv-stg'),msg=$('sv-msg'),bar=$('sv-bar'),pw=$('sv-pw'),ps=$('sv-ps'),fb=$('sv-fb'),mt=$('sv-mt'),rd=$('sv-rd'),p1=$('sv-p1'),p2=$('sv-p2'),p2f=$('sv-p2f'),p2s=$('sv-p2s'),pb=$('sv-pb'),L=$('sv-log'),TR=$('sv-trk').children;
+var nlog=0;
+function log(m,tags){nlog++;var li=document.createElement('li');li.innerHTML='<b>'+nlog+'.</b> '+m+(tags||'');L.insertBefore(li,L.firstChild);while(L.children.length>40)L.removeChild(L.lastChild)}
+function count(){var c=0;for(var i=0;i<S.total;i++)if(S.blocks[i])c++;return c}
+function vote(){var c=count();return c+' of '+S.total+' blocks set'}
+function build(){fb.innerHTML='';for(var i=0;i<S.total;i++){var b=document.createElement('button');b.type='button';b.className='fb';b.setAttribute('data-i',i);fb.appendChild(b)}}
+function render(){
+ var p=P[S.phase],on=S.on,c=count(),a=c*2>S.total,i,h=S.total/2;
+ dev.className='dev'+(on?' m-'+p.mode:' off');
+ mode.textContent=on?MODE[p.mode]:'POWER OFF';
+ stg.textContent=on?(p.st?'Stage '+p.st:'No stage number in the patent'):'';
+ msg.textContent=on?p.msg:'';
+ bar.style.width=(on&&p.d?Math.min(100,100*S.el/p.d):0).toFixed(1)+'%';
+ pw.textContent=on?'Cut power':'Power on';pw.className='btn'+(on?'':' pri');
+ ps.textContent=S.paused?'Resume':'Pause';ps.disabled=!on;
+ for(i=0;i<S.total;i++){var b=fb.children[i];if(!b)continue;b.setAttribute('aria-pressed',S.blocks[i]?'true':'false');b.textContent=S.blocks[i]?'1':'0';b.setAttribute('aria-label','Block '+(i+1)+(S.blocks[i]?', set':', clear'))}
+ mt.style.width=(100*c/S.total).toFixed(1)+'%';
+ rd.innerHTML='<b>'+c+' of '+S.total+'</b> blocks set. Half of '+S.total+' is '+h+'. '+(a?c+' is greater than '+h+': <b class="ya">UPDATE AVAILABLE</b>':c+' is not greater than '+h+': <b class="na">NO UPDATE</b>')+(c===h?'. A tie: claim 4 asks for more than half (p. 90); the description is silent on ties.'+NS:'');
+ var bad=S.sp==='partial'||S.broken,s2;
+ if(S.sp==='writing')s2='Writing v'+S.target+': '+Math.round(S.wp*100)+'%';
+ else if(S.sp==='partial')s2='Partly written ('+Math.round(S.wp*100)+'% of v'+S.target+'): does not boot';
+ else if(S.broken)s2='v'+S.ver+': does not boot';
+ else s2='v'+S.ver+': intact';
+ p2s.textContent=s2;p2f.style.width=((S.sp==='ok'?1:S.wp)*100).toFixed(1)+'%';
+ p2.className='por p2'+(bad?' bad':'')+(S.fails>0?' armed':'')+(on&&(p.mode==='try'||p.mode==='ok'||S.phase==='UPD_WRITE')?' run':'');
+ p1.className='por p1'+(on&&p.mode==='up'?' run':'');
+ pb.className='por pb'+(on&&p.mode==='bl'||on&&(S.phase==='UPD_CLEAR'||S.phase==='NB_CLEAR')?' run':'');
+ var W={idle:'',now:'now',done:'done',fail:'failed',cut:'interrupted'};
+ for(i=0;i<5;i++){TR[i].className=S.trk[i];TR[i].lastChild.textContent=W[S.trk[i]]+(i===4&&S.retries?' (re-attempts so far: '+S.retries+')':'')}
+ var q=document.querySelectorAll('#sim [data-f]');for(i=0;i<q.length;i++)q[i].setAttribute('aria-pressed',q[i].getAttribute('data-f')===S.fmode?'true':'false');
+ q=document.querySelectorAll('#sim [data-sp]');for(i=0;i<q.length;i++)q[i].setAttribute('aria-pressed',(+q[i].getAttribute('data-sp'))===S.speed?'true':'false');
+ q=document.querySelectorAll('#sim [data-n]');for(i=0;i<q.length;i++)q[i].setAttribute('aria-pressed',(+q[i].getAttribute('data-n'))===S.total?'true':'false');
+ q=document.querySelectorAll('#sim [data-pm]');for(i=0;i<q.length;i++)q[i].setAttribute('aria-pressed',q[i].getAttribute('data-pm')===S.pmode?'true':'false');
+}
+function go(p){S.phase=p;S.el=0;S.ptr=0;enter(p)}
+function enter(p){
+ switch(p){
+ case 'BL_INIT':
+  if(S.why==='fail')log('The device starts again and the boot loader is initialized (stage 4218). What restarts a device after a failed boot is not described; the simulation does it by itself.',NS+ILL);
+  else if(S.why==='reboot')log('After the reboot the boot loader is initialized again (stage 4218).',src('p. 87; FIG. 42A, p. 62'));
+  else log('Power on. The boot loader is initialized (stage 4218).',src('p. 87; FIG. 42A, p. 62'));
+  break;
+ case 'UPD_LOAD':
+  if(S.retry){S.trk=['now','idle','idle','fail','now'];log('Back in update mode after the failed attempt: the update software loads again from the first portion (stage 4226).',src('claim 1, last step, p. 90')+src('p. 87'))}
+  else{S.trk=['now','idle','idle','idle','idle'];log('Booting into update mode: the update software (K2) loads from the first portion (stage 4226).',src('claim 1, p. 90')+src('p. 87')+RD)}
+  break;
+ case 'UPD_MOUNT':log('K2 mounts RFS2, a read-only file system (stage 4230).',src('p. 87'));break;
+ case 'UPD_NET':log('Wireless connection made and the PSP flag found (stages 4234, 4235). The simulation assumes both succeed.',src('p. 87')+ILL);break;
+ case 'UPD_FETCH':
+  S.trk[0]='done';S.trk[1]='now';
+  if(S.retry){S.retry=false;S.retries++;S.trk[4]='done';log('Re-attempting the update: the firmware is fetched and validated again (stages 4241, 4244). Whether a real device downloads again or reuses what it has is not described.',src('claim 6, p. 90')+NS)}
+  else log('Torrent file fetched; the client downloads the firmware and validates each chunk against a hash (stages 4241, 4244).',src('p. 87'));
+  break;
+ case 'UPD_WRITE':
+  if(S.sp==='ok'&&!S.broken)S.target=S.ver+1;
+  S.sp='writing';S.wp=0;
+  log('Updating the operating software: partition images are written over the second portion (stage 4252).',src('claim 1, p. 90')+src('p. 87'));
+  break;
+ case 'UPD_CLEAR':S.trk[1]='done';S.trk[2]='now';log('All images written. Resetting the flag, block by block (stage 4254).',src('claim 1, p. 90')+src('p. 87')+tg('ill','block order for illustration'));break;
+ case 'UPD_REBOOT':S.trk[2]='done';S.trk[3]='now';log('Reboot (stage 4258): the device now attempts the normal mode.',src('claim 1, p. 90')+src('p. 87'));break;
+ case 'NB_SET':log('Before trusting the operating software, the boot loader sets the flag again (stage 4260, the paranoid boot).',src('p. 87; FIG. 42C, p. 64'));break;
+ case 'NB_LOAD':log('Normal mode attempt: the boot loader loads and executes K1 from the second portion (stage 4264).',src('p. 87')+src('claim 1, p. 90')+RD);break;
+ case 'NB_MOUNT':log('K1 mounts RFS1 (stage 4270).',src('p. 87'));break;
+ case 'NB_NET':log('Wireless connection made; the PSP file says no further update is needed (stages 4271, 4272). The simulation assumes this.',src('p. 87')+ILL);break;
+ case 'NB_CLEAR':log('The normal mode is up: clearing the flag (stage 4216).',src('p. 87'));break;
+ case 'NORMAL':
+  if(S.trk[3]==='now')S.trk[3]='done';
+  log('Normal operation continues (stage 4210). The flag is clear, so the next start will attempt the normal mode.',src('p. 87'));
+  break;
+ case 'FAIL':
+  S.trk[3]='fail';S.trk[4]='now';S.retry=true;
+  S.failSet=S.pmode==='claim'&&!(count()*2>S.total);
+  if(S.failSet)log('The attempt to boot into normal mode failed while the flag still indicated no additional update: the condition in the last step of claim 1. The flag is now being set, as claim 5 words it, so the next start goes to update mode. How a failed device sets its flag is not described; the red screen is the simulation\'s.',src('claims 1 and 5, p. 90')+NS+ILL);
+  else log('The attempt to boot into normal mode failed. The flag is still set from stage 4260, so the next start goes to update mode. A failed boot is not pictured in the patent; the red screen is the simulation\'s.',src('p. 87')+src('claims 1 and 5, p. 90')+ILL);
+  break;
+ }
+}
+function tick(p,k){
+ if(p==='UPD_WRITE')S.wp=k;
+ else if(p==='UPD_CLEAR'||p==='NB_CLEAR'||p==='NB_SET'||(p==='FAIL'&&S.failSet)){var n=Math.floor(k*S.total+1e-6),v=(p==='NB_SET'||p==='FAIL');while(S.ptr<n&&S.ptr<S.total){S.blocks[S.ptr]=v;S.ptr++}}
+}
+function leave(p){
+ switch(p){
+ case 'BL_CHECK':
+  var c=count(),a=c*2>S.total;
+  log('Flag check (stage 4222): '+vote()+', half of '+S.total+' is '+(S.total/2)+'. '+(a?'More than half: an update is available.':'Not more than half: no update is available.'),src('claims 3 and 4, p. 90')+src('majority vote, p. 88'));
+  if(a)go('UPD_LOAD');else{S.retry=false;go(S.pmode==='claim'?'NB_LOAD':'NB_SET')}
+  break;
+ case 'NB_NET':go(S.pmode==='desc'||count()*2>S.total?'NB_CLEAR':'NORMAL');break;
+ case 'UPD_WRITE':S.sp='ok';S.broken=false;S.wp=1;S.ver=S.target;log('The second portion now holds version v'+S.ver+'. Version names are the simulation\'s.',ILL);go('UPD_CLEAR');break;
+ case 'UPD_REBOOT':S.why='reboot';go('BL_INIT');break;
+ case 'NB_LOAD':
+  if(S.sp==='partial'||S.broken||S.fails>0){
+   if(S.fails>0&&S.fails<50){S.fails--;if(!S.fails)S.fmode='none'}
+   if(S.sp!=='partial')S.broken=true;
+   go('FAIL');
+  }else go('NB_MOUNT');
+  break;
+ case 'FAIL':S.why='fail';go('BL_INIT');break;
+ default:go(P[p].next);
+ }
+}
+var raf=0,last=0;
+function frame(ts){raf=0;if(!S.on||S.paused)return;var dt=last?Math.min(120,ts-last):16;last=ts;var p=P[S.phase];
+ if(p.d){S.el+=dt*S.speed;var k=Math.min(1,S.el/p.d);tick(S.phase,k);if(k>=1)leave(S.phase)}
+ render();if(S.on&&!S.paused&&P[S.phase].d)raf=requestAnimationFrame(frame)}
+function kick(){last=0;if(!raf&&S.on&&!S.paused&&P[S.phase].d)raf=requestAnimationFrame(frame)}
+function cut(){
+ var p=S.phase,i,v=vote();
+ switch(p){
+ case 'BL_INIT':case 'BL_CHECK':log('Power cut in the boot loader. Nothing was written; the next start checks the flag again.',RD);break;
+ case 'UPD_LOAD':case 'UPD_MOUNT':case 'UPD_NET':case 'UPD_FETCH':
+  log('Power cut in update mode, before anything was written to the second portion. The flag has not been reset, because that happens only after the images are written (stage 4254, p. 87), so the next start returns to update mode. The patent does not narrate a power cut during the update, nor whether a download resumes; the simulation starts it again.',NS+RD+ILL);break;
+ case 'UPD_WRITE':
+  S.sp='partial';
+  log('Power cut while the second portion was being written: it is left '+Math.round(S.wp*100)+'% written. The flag is still set (it is cleared only after the write, p. 87) and the update software is untouched (K2 is never overwritten, RFS2 is read-only, p. 89), so the next start returns to update mode and writes again. The patent does not narrate this case.',NS+RD);break;
+ case 'UPD_CLEAR':log('Power cut while the flag was being reset: '+v+'. The next start takes the majority.',src('vote, p. 88; claim 4, p. 90')+RD);break;
+ case 'UPD_REBOOT':log('Power cut during the reboot. The flag is already clear, so the next start attempts the normal mode.',RD);break;
+ case 'NB_SET':log('Power cut while the flag was being set for the paranoid boot: '+v+'. The next start takes the majority.',src('vote, p. 88; claim 4, p. 90')+RD);break;
+ case 'NB_LOAD':case 'NB_MOUNT':case 'NB_NET':
+  if(!(count()*2>S.total)){log('Power cut during the attempt to boot into normal mode, with the flag reading clear, so the next start simply attempts the normal mode again. The description sets the semaphore before the attempt (stage 4260) so that premature power loss also leads to update mode.',src('p. 87')+RD);break}
+  S.retry=true;if(S.trk[3]==='now'){S.trk[3]='fail';S.trk[4]='now'}
+  log('Power cut during the attempt to boot into normal mode. The flag was set at stage 4260 and not yet cleared, so the next start goes to update mode. The description lists premature power loss among the failures this guards against.',src('p. 87'));break;
+ case 'NB_CLEAR':log('Power cut while the flag was being cleared after a good boot: '+v+'. The next start takes the majority.',src('vote, p. 88; claim 4, p. 90')+RD);break;
+ case 'NORMAL':log('Power cut in normal operation. The flag is clear, so the next start attempts the normal mode again.',src('p. 87')+RD);break;
+ case 'FAIL':if(S.failSet)log('Power cut while the flag was being set after the failed boot: '+v+'. The next start takes the majority.',src('vote, p. 88; claim 4, p. 90')+RD);else log('Power cut after the failed boot. The flag is still set, so the next start goes to update mode.',src('p. 87'));break;
+ }
+ for(i=0;i<5;i++)if(S.trk[i]==='now'&&!(i===4&&S.retry))S.trk[i]='cut';
+ S.on=false;S.paused=false;S.phase='OFF';S.el=0;render();
+}
+pw.addEventListener('click',function(){if(S.on)cut();else{S.on=true;S.why='power';go('BL_INIT');render();kick()}});
+ps.addEventListener('click',function(){if(!S.on)return;S.paused=!S.paused;render();kick()});
+$('sv-rs').addEventListener('click',function(){S=fresh();nlog=0;L.innerHTML='<li>Reset. Set the flag (tap blocks, or Set all), then press Power on.</li>';build();render()});
+$('sv-all').addEventListener('click',function(){for(var i=0;i<S.total;i++)S.blocks[i]=true;log('You set every block of the flag: '+vote()+'.');render()});
+$('sv-non').addEventListener('click',function(){for(var i=0;i<S.total;i++)S.blocks[i]=false;log('You cleared every block of the flag: '+vote()+'.');render()});
+fb.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.getAttribute||t.getAttribute('data-i')===null)return;var i=+t.getAttribute('data-i');S.blocks[i]=!S.blocks[i];log('You flipped block '+(i+1)+' to '+(S.blocks[i]?'set':'clear')+': '+vote()+'.');render()});
+document.getElementById('sim').addEventListener('click',function(ev){var t=ev.target;if(!t||!t.getAttribute)return;
+ var f=t.getAttribute('data-f'),sp=t.getAttribute('data-sp'),n=t.getAttribute('data-n'),pm=t.getAttribute('data-pm');
+ if(pm){S.pmode=pm;log(pm==='desc'?'Flag handling: set before each attempt at the normal mode and cleared after a good boot, as in the description (stages 4260 and 4216).':'Flag handling: set only if an attempt at the normal mode fails, following the wording of claims 5, 12 and 19.',pm==='desc'?src('p. 87'):src('pp. 90-91')+RD);render()}
+ else if(f){S.fmode=f;S.fails=f==='once'?1:(f==='always'?99:0);log(f==='none'?'Fault removed: the software in the second portion boots, once any damaged copy has been written again.':(f==='once'?'Fault armed: the next attempt to boot into normal mode will fail, once.':'Fault armed: every attempt to boot into normal mode will fail until you switch this back.'),ILL);render()}
+ else if(sp){S.speed=+sp;render()}
+ else if(n){var nb=[],N=+n;for(var i=0;i<N;i++)nb.push(!!S.blocks[i]);S.blocks=nb;S.total=N;if(S.ptr>N)S.ptr=N;build();log('The flag now has '+N+' blocks: '+vote()+'.',ILL);render()}
+});
+build();render();
+}catch(err){if(window.console)console.error('simulation script',err)}})();
+</script>
+
+<section class="scene" id="s7" data-nav="The claims">
+<div class="kick">Scene 7 &middot; the claims (pp. 90-91)</div>
+<h2>What the three independent claims cover</h2>
+<p class="lede">The claims define what is covered; the description and the drawings explain it. Three independent claims (a method, a device, a stored program) walk the same five steps, and seventeen dependent claims narrow them.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">Three independent claims: claim 1, a method; claim 7, an electronic device; claim 14, a non-transitory machine-readable medium (p. 90). The front page counts 20 claims in all (p. 1).</li>
+<li data-t="2">Step one, in all three: boot into an update mode in response to a flag that says an update is available. The update mode comes from a first portion of memory (claim 1), a first place in the storage memory (claim 7), a first logical storage unit (claim 14) (p. 90).</li>
+<li data-t="3.6">Step two: update the operating software, kept in a second portion, place or logical storage unit (p. 90).</li>
+<li data-t="5.2">Step three: reset the flag, so that it indicates no additional update is available (p. 90).</li>
+<li data-t="6.8">Step four: attempt to reboot into the normal mode, in which the updated operating software runs (p. 90).</li>
+<li data-t="8.4">Step five: reboot into the update mode and re-attempt the update, if the attempt to reach the normal mode fails and the flag indicates that no additional update is available (pp. 90-91).</li>
+<li data-t="10.4">Dependent claims 2 to 4, 9 to 11 and 16 to 18: the flag is determined from data values in several memory blocks, and it indicates an update when the count of set blocks is greater than half the total (pp. 90-91).</li>
+<li data-t="13">Dependent claims 5 and 6, 12 and 13, 19 and 20: set the flag if the attempt to reboot into the normal mode fails, then reboot into the update mode and repeat the update (pp. 90-91).</li>
+<li data-t="15.6">Dependent claims 8 and 15: reboot into the update mode if the attempt to reboot into the normal mode fails (pp. 90-91).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a claim number or a step to read what that claim says, with its page.</p></div>
+<p class="hint">Diagram drawn for illustration. The printed claims are on pp. 90-91; in the scan, claim 12 is printed before claim 11 and is cut short, and the last steps of claims 1 and 14 are broken, so those are paraphrased here, never quoted.</p>
+</div>
+</div>
+
+<h3 style="margin-top:22px">In the claims' own words</h3>
+<p class="hint">Short passages that read cleanly in the scan, word for word, each with its page.</p>
+<div class="q">"booting the electronic device into an update mode in response to a flag indicating that an update to operating software of the electronic device is available"<cite>Claim 1, p. 90</cite></div>
+<div class="q">"wherein the update software is stored in a first portion of a non-volatile memory of the electronic device"<cite>Claim 1, p. 90</cite></div>
+<div class="q">"wherein the operating software is stored in a second portion of the non-volatile memory of the electronic device"<cite>Claim 1, p. 90</cite></div>
+<div class="q">"resetting the flag to indicate no additional update is available for the operating software of the electronic device"<cite>Claim 7, p. 90</cite></div>
+<div class="q">"rebooting into the update mode and re-attempting to update the operating software of the electronic device if attempting to reboot into the normal mode fails and the flag indicates that no additional update is available for the operating software"<cite>Claim 7, p. 90</cite></div>
+<div class="q">"wherein the flag is determined from data values stored in a plurality of memory blocks"<cite>Claim 2, p. 90</cite></div>
+<div class="q">"greater than half the total count of memory blocks"<cite>Claim 4, p. 90</cite></div>
+<div class="q">"set the flag to indicate an update is available if operations to attempt to reboot into the normal mode fail"<cite>Claim 19, p. 91</cite></div>
+<div class="card sm"><b>What the claims do not name.</b> The claims speak of a flag, an update mode, a normal mode and two portions (or places, or logical storage units) of memory. They do not name the MSP, the PSP, K1, K2, the root file systems or the BitTorrent&trade; protocol: those belong to the embodiment described on pp. 87-89. The description closes by saying of its specific embodiments: "They are not intended to be exhaustive or to limit the invention to the precise forms disclosed" (p. 90).</div>
+<div class="card sm"><b>Not legal advice.</b> This page reports what the document states. Whether something infringes, whether a claim is valid, and how the claims are to be construed are legal judgements for a patent attorney or agent.</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s7',20,452,function(svg){
+ var e=X.el,i,j;
+ var HX=[8,111,214],CX=[57,160,263];
+ var th=[];for(i=0;i<3;i++)th.push(X.hot(svg,'M'+CX[i]+' 48 V246','up'));
+ var H=[X.box(svg,8,8,98,40,{lines:['CLAIM 1','METHOD'],part:'c1',tc:'b'}),X.box(svg,111,8,98,40,{lines:['CLAIM 7','DEVICE'],part:'c7',tc:'b'}),X.box(svg,214,8,98,40,{lines:['CLAIM 14','MEDIUM'],part:'c14',tc:'b'})];
+ var RL=['1  BOOT INTO UPDATE MODE ON THE FLAG','2  UPDATE THE OPERATING SOFTWARE','3  RESET THE FLAG','4  ATTEMPT THE NORMAL MODE','5  IF IT FAILS: UPDATE MODE, RETRY'];
+ var R=[],DOT=[];
+ for(i=0;i<5;i++){R.push(X.box(svg,8,62+38*i,304,32,{lines:[RL[i]],part:'r'+(i+1)}));
+  for(j=0;j<3;j++)DOT.push(e('circle',{cx:CX[j],cy:62+38*i,r:4,'class':'tok up'},svg))}
+ var G=[[['2','3','4'],['9','10','11'],['16','17','18']],[['5','6'],['12','13'],['19','20']],[[],['8'],['15']]];
+ var GL=['THE FLAG AS MEMORY BLOCKS, COUNTED AGAINST HALF','SET THE FLAG IF THE NORMAL BOOT FAILS, THEN REPEAT','REBOOT INTO UPDATE MODE IF THE NORMAL BOOT FAILS'];
+ var GT=[],GC=[[],[],[]];
+ for(i=0;i<3;i++){GT.push(X.tx(svg,160,266+60*i,GL[i],'s','middle',null,300));
+  for(j=0;j<3;j++){var a=G[i][j];for(var k=0;k<a.length;k++)GC[i].push(X.box(svg,HX[j]+35*k,274+60*i,28,26,{lines:[a[k]],part:'d'+a[k],tc:'b'}))}}
+ var ft=X.tx(svg,160,444,'3 INDEPENDENT, 17 DEPENDENT: 20 CLAIMS','b','middle',null,300);
+ var T0=[2,3.6,5.2,6.8,8.4],G0=[10.4,13,15.6];
+ return function(t){
+  var i,j;
+  for(i=0;i<3;i++){X.op(H[i],.3+.7*ph(t,i*.4,i*.4+.8));X.on(H[i],'amb',t>=i*.4+.8)}
+  var r=-1;for(i=0;i<5;i++)if(t>=T0[i])r=i;
+  var k=r<0?0:(r>=4?1:(r+ez(ph(t,T0[r+1]-.6,T0[r+1])))/4);
+  for(i=0;i<3;i++)X.seg(th[i],0,t>=1.4?Math.max(.06,k*.92+.08):0);
+  for(i=0;i<5;i++){X.on(R[i],'lit',r===i&&t<10.4);X.on(R[i],i===4?'bad':(i===3?'ok':(i===2?'amb':'up')),i<=r);X.op(R[i],i<=r?1:.45);
+   for(j=0;j<3;j++)X.op(DOT[i*3+j],i<=r?1:0)}
+  for(i=0;i<3;i++){var g=ph(t,G0[i],G0[i]+1.6);X.op(GT[i],.25+.75*X.cl(g*3));
+   for(j=0;j<GC[i].length;j++){var o=X.cl(g*GC[i].length-j);X.op(GC[i][j],.25+.75*o);X.on(GC[i][j],i===0?'amb':(i===1?'bad':'up'),o>=1)}}
+  X.op(ft,ph(t,17.6,18.4));
+ }},{
+ 'c1':['Claim 1: a method','Independent. It opens: "A method, performed by at least one processor of an electronic device" (p. 90). Its five steps are the five rungs of this diagram. Claims 2 to 6 depend on it.'],
+ 'c7':['Claim 7: an electronic device','Independent. A processor, "a memory configured for maintaining a flag", and a storage memory providing software instructions for execution in an update mode and a normal mode, including instructions for the same five steps (p. 90). Claims 8 to 13 depend on it.'],
+ 'c14':['Claim 14: a machine-readable medium','Independent. A non-transitory machine-readable medium whose instructions cause a machine to carry out the steps: "boot the machine into an update mode in response to a flag indicating that an update is available, the update mode provided from executable instructions stored in a first logical storage unit in a memory of the machine" (p. 90). The claim runs over onto p. 91, where the scan of its last step is broken. Claims 15 to 20 depend on it.'],
+ 'r1':['Step 1: boot into update mode','Claim 1: "booting the electronic device into an update mode in response to a flag indicating that an update to operating software of the electronic device is available" (p. 90). Claim 7: "booting into the update mode from a first place in the storage memory in response to the flag indicating that the update is available" (p. 90).'],
+ 'r2':['Step 2: update the operating software','Claim 1 says the updating is performed in the update mode, "wherein the operating software is stored in a second portion of the non-volatile memory of the electronic device" (p. 90). Claim 14: "update software of the machine stored in a second logical storage unit in the memory of the machine" (p. 90).'],
+ 'r3':['Step 3: reset the flag','Claim 7: "resetting the flag to indicate no additional update is available for the operating software of the electronic device" (p. 90). Claim 14: "reset the flag to indicate that no additional update to the software of the machine is available" (p. 90).'],
+ 'r4':['Step 4: attempt the normal mode','Claim 1: "attempting to reboot the electronic device into a normal mode, wherein the operating software is configured to be executed in the normal mode" (p. 90). Claim 7: "attempting to reboot into the normal mode from a second place in the storage memory having applied the updating to the operating software of the electronic device" (p. 90).'],
+ 'r5':['Step 5: on failure, update mode and retry','Claim 7: "rebooting into the update mode and re-attempting to update the operating software of the electronic device if attempting to reboot into the normal mode fails and the flag indicates that no additional update is available for the operating software" (p. 90). The last steps of claims 1 and 14 say the same in substance, but their printed text is broken in the scan (pp. 90-91), so they are not quoted here.'],
+ 'd2':['Claim 2 (depends on claim 1)','"wherein the flag is determined from data values stored in a plurality of memory blocks" (p. 90).'],
+ 'd3':['Claim 3 (depends on claim 2)','Adds "determining a count of memory blocks in the plurality of memory blocks that are set to a determined value and a total count of memory blocks in the plurality of memory blocks" (p. 90).'],
+ 'd4':['Claim 4 (depends on claim 3)','The flag indicates an update is available when the count of blocks set to the determined value is "greater than half the total count of memory blocks" (p. 90).'],
+ 'd5':['Claim 5 (depends on claim 1)','Adds "setting the flag to indicate an update is available, if attempting to reboot the electronic device into the normal mode fails" (p. 90).'],
+ 'd6':['Claim 6 (depends on claim 5)','Adds rebooting the device into the update mode and "repeating the updating of the operating software of the electronic device" (p. 90).'],
+ 'd8':['Claim 8 (depends on claim 7)','"wherein the storage memory further includes instructions for rebooting into the update mode, if attempting to reboot into the normal mode fails" (p. 90).'],
+ 'd9':['Claim 9 (depends on claim 7)','For the device: "wherein the flag is determined from data values stored in a plurality of memory blocks" (p. 90).'],
+ 'd10':['Claim 10 (depends on claim 9)','Adds instructions for determining a count of the memory blocks that indicate a particular value, and a count of the memory blocks (p. 90).'],
+ 'd11':['Claim 11 (depends on claim 10)','"the flag indicates an update is available when the count of memory blocks in the plurality of memory blocks that indicate the particular value is greater than half the count of memory blocks in the plurality of memory blocks" (p. 90).'],
+ 'd12':['Claim 12 (depends on claim 7)','Adds instructions for setting the flag to indicate that an update is available for the operating software, if the attempt to reboot into the normal mode fails (p. 90). In the scan this claim is printed before claim 11 and its end is cut off, so it is paraphrased.'],
+ 'd13':['Claim 13 (depends on claim 12)','Adds instructions for "rebooting into the update mode and repeating the updating to the operating software, if attempting to reboot into the normal mode fails" (p. 90).'],
+ 'd15':['Claim 15 (depends on claim 14)','Adds instructions that cause the machine to reboot into the update mode if the operations to attempt to reboot into the normal mode fail (p. 91). Paraphrased: the scan has a stray mark in this claim.'],
+ 'd16':['Claim 16 (depends on claim 14)','The flag is determined from data values stored in several memory blocks of the machine (p. 91). Paraphrased: the scan of this claim has misread letters.'],
+ 'd17':['Claim 17 (depends on claim 16)','Instructions to "determine a count of memory blocks in the plurality of memory blocks that are set and a count of memory blocks in the plurality of memory blocks" (p. 91).'],
+ 'd18':['Claim 18 (depends on claim 17)','The flag indicates an update is available when the count of set blocks "is greater than half the count of memory blocks in the plurality of memory blocks" (p. 91).'],
+ 'd19':['Claim 19 (depends on claim 14)','Instructions to "set the flag to indicate an update is available if operations to attempt to reboot into the normal mode fail" (p. 91).'],
+ 'd20':['Claim 20 (depends on claim 19)','Instructions to "reboot into the update mode and repeat the update to the software of the machine stored in the second logical storage unit" (p. 91).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s8" data-nav="Key dates">
+<div class="kick">Scene 8 &middot; front page (p. 1) and cross-reference (p. 65)</div>
+<h2>Ten years from first filing to this patent</h2>
+<p class="lede">This patent is the third in a chain of continuations. The dates below are the ones printed on the document itself.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">Aug. 24, 2006: three provisional applications are filed (p. 65).</li>
+<li data-t="2">Between September 2006 and June 2007, three more provisional applications follow (p. 65).</li>
+<li data-t="4">Aug. 24, 2007: application 11/845,027 is filed, later U.S. Pat. No. 8,261,256 (p. 1).</li>
+<li data-t="6">Aug. 28, 2012: application 13/596,364 is filed as a continuation, later U.S. Pat. No. 8,839,224 (p. 1).</li>
+<li data-t="8">Aug. 14, 2014: this application, 14/459,906, is filed as a continuation of 13/596,364 (p. 1).</li>
+<li data-t="10">Feb. 5, 2015: it is published as US 2015/0040118 A1 (p. 1).</li>
+<li data-t="12">Feb. 9, 2016: it is granted as US 9,256,420 B2, with 20 claims and 61 drawing sheets (p. 1).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a date for the application numbers and where they are printed.</p></div>
+<div class="card sm"><b>People and parties (p. 1).</b> Applicant and assignee: BBY Solutions, Inc., Richfield, MN. Inventors: Steven Michael Adler, Joseph B. Grand, Andrew Shane Huang, Duane Stewart Maxwell, Kenneth Earl Steele and Stephen L. Tomlin. Primary examiner: Chuck Kendall.</div>
+<div class="card sm"><b>What the document cannot tell you.</b> It prints no expiry date. Its notice says the term is extended or adjusted under 35 U.S.C. 154(b) by 0 days (p. 1). Status, ownership, term and fees change after publication: check the patent office's own records for the current position.</div>
+<p class="hint">Timeline drawn for illustration; spacing is not to scale.</p>
+</div>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s8',16,400,function(svg){
+ var e=X.el,i;
+ var EV=[['AUG. 24, 2006','THREE PROVISIONAL APPLICATIONS','net','e1'],['SEP. 2006 TO JUN. 2007','THREE MORE PROVISIONALS','net','e2'],['AUG. 24, 2007','APPLICATION 11/845,027 FILED','amb','e3'],['AUG. 28, 2012','CONTINUATION 13/596,364 FILED','amb','e4'],['AUG. 14, 2014','THIS APPLICATION 14/459,906 FILED','up','e5'],['FEB. 5, 2015','PUBLISHED: US 2015/0040118 A1','up','e6'],['FEB. 9, 2016','GRANTED: US 9,256,420 B2','ok','e7']];
+ X.line(svg,'M22 22 V366','ln');
+ var hot=X.hot(svg,'M22 22 V366','ok');
+ var G=[],D=[];
+ for(i=0;i<7;i++){var y=14+50*i,g=e('g',null,svg);X.part(g,EV[i][3],EV[i][0]);
+  e('rect',{x:34,y:y,width:278,height:44,fill:'transparent'},g);
+  X.tx(g,40,y+18,EV[i][0],'big','start',null,268);X.tx(g,40,y+36,EV[i][1],'','start',null,268);
+  G.push(g);D.push(e('circle',{cx:22,cy:y+22,r:7,'class':'tok '+EV[i][2]},svg))}
+ var ft=X.tx(svg,160,388,'NO EXPIRY DATE IS PRINTED ON THE PATENT','s','middle',null,300);
+ return function(t){
+  for(var i=0;i<7;i++){var k=ph(t,i*2,i*2+.8);X.op(G[i],.2+.8*k);X.op(D[i],k>0?1:.25);D[i].setAttribute('r',(5+2*ez(k)).toFixed(1))}
+  X.seg(hot,0,X.cl((t/2)/6.9)*.9+(t>0?.04:0));
+  X.op(ft,ph(t,14,15));
+ }},{
+ 'e1':['Aug. 24, 2006','Provisional applications 60/823,491, 60/823,493 and 60/823,496 were filed on this date, the last of them under the same title as this patent (p. 65).'],
+ 'e2':['September 2006 to June 2007','Three more provisional applications are listed: 60/805,830, filed Sep. 5, 2006; 60/869,297, filed Dec. 8, 2006; and 60/945,900, filed Jun. 22, 2007 (p. 65). The front-page listing of these on p. 2 is badly scanned, so the dates here are taken from p. 65.'],
+ 'e3':['Aug. 24, 2007','U.S. patent application Ser. No. 11/845,027 was filed, claiming priority to the provisional applications (p. 65). It became U.S. Pat. No. 8,261,256 (p. 1).'],
+ 'e4':['Aug. 28, 2012','Application No. 13/596,364 was filed as a continuation of 11/845,027. It became U.S. Pat. No. 8,839,224 (p. 1).'],
+ 'e5':['Aug. 14, 2014','Application No. 14/459,906, the application for this patent, was filed as a continuation of 13/596,364 (p. 1).'],
+ 'e6':['Feb. 5, 2015','Prior publication: US 2015/0040118 A1 (p. 1). That is the published application; its claims were not yet granted.'],
+ 'e7':['Feb. 9, 2016','Date of patent: US 9,256,420 B2, titled "System and method for automatically updating the software of a networked personal audiovisual device", with 20 claims and 61 drawing sheets (p. 1).']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<section class="scene" id="s9" data-nav="Recap">
+<div class="kick">Recap</div>
+<h2>The whole invention in one loop</h2>
+<p class="lede">A flag sends the device into a small, protected update system. That system rewrites the main software, resets the flag and tries it. If the try fails, the device comes back to the update system and does it again.</p>
+<div class="wrap">
+<div>
+<div class="stage"></div>
+<div class="cap"></div>
+<div class="ctl"></div>
+</div>
+<div class="side">
+<h3>Beats</h3>
+<ol class="beats">
+<li data-t="0">A flag says an update is available, and the device boots into update mode from the first portion of memory (claim 1, p. 90).</li>
+<li data-t="2.5">In update mode the operating software in the second portion is updated, and the flag is reset (claim 1, p. 90).</li>
+<li data-t="4.5">The device attempts to reboot into normal mode (claim 1, p. 90). This time the attempt fails. <span class="tag ill">for illustration</span></li>
+<li data-t="6.5">It reboots into update mode and re-attempts the update (last step of claim 1, p. 90).</li>
+<li data-t="11.2">The second attempt at the normal mode works, and normal operation continues (p. 87). That a second attempt works is <span class="tag ill">for illustration</span>.</li>
+<li data-t="13">Three safeguards in the description make the loop dependable: an update kernel and file system that are never rewritten (p. 89), a flag stored as a majority vote over several erase blocks (p. 88), and a semaphore set before every attempt at the normal mode (p. 87).</li>
+</ol>
+<h3>Tap a part</h3>
+<div class="detail"><p class="hint">Tap a step of the loop or one of the three safeguards.</p></div>
+<p class="hint">Drawn for illustration from claim 1 (p. 90) and FIGS. 42A-C (pp. 62-64).</p>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">Quick reference</h3>
+<p><b>Patent.</b> US 9,256,420 B2, granted Feb. 9, 2016, on application 14/459,906 filed Aug. 14, 2014; applicant and assignee BBY Solutions, Inc. (p. 1).</p>
+<p><b>Independent claims.</b> 1 (method), 7 (electronic device), 14 (non-transitory machine-readable medium) (p. 90).</p>
+<p><b>The loop.</b> Flag says update, boot into update mode, update the operating software, reset the flag, attempt the normal mode, and on failure go back to update mode and re-attempt (claim 1, p. 90).</p>
+<p><b>The flag.</b> Determined from several memory blocks; an update is available when more than half are set (claims 2 to 4, p. 90). In the description: the MSP, read by majority vote (p. 88).</p>
+<p><b>The drawings.</b> System, FIG. 1 (p. 4); device, FIG. 3 (p. 6); update flowcharts, FIGS. 42A, 42B and 42C (pp. 62, 63 and 64); their description (pp. 87-89).</p>
+<p><b>Page numbers.</b> Every "p." on this page is a PDF page of the scanned patent, which prints column numbers and no page numbers.</p>
+</div>
+</section>
+
+<script>
+(function(){try{
+var X=window.PX,ph=X.ph,ez=X.ez;
+X.scene('s9',16,352,function(svg){
+ var e=X.el,mk=X.arrow(svg,'ar9');
+ X.line(svg,'M140 50 H178','ln',mk);X.line(svg,'M246 70 V118','ln',mk);X.line(svg,'M180 140 H142','ln',mk);X.line(svg,'M74 160 V208','ln',mk);
+ var back=X.hot(svg,'M40 120 V70','bad');
+ X.line(svg,'M40 120 V72','ln',mk);
+ var A=X.box(svg,8,30,132,40,{lines:['FLAG SAYS','UPDATE'],part:'ra'}),
+  B=X.box(svg,180,30,132,40,{lines:['UPDATE MODE','FIRST PORTION'],part:'rb'}),
+  C=X.box(svg,180,120,132,40,{lines:['WRITE SECOND','PORTION, RESET FLAG'],part:'rc'}),
+  Dn=X.box(svg,8,120,132,40,{lines:['ATTEMPT','NORMAL MODE'],part:'rd'}),
+  N=X.box(svg,8,210,132,36,{lines:['NORMAL MODE'],part:'rn',tc:'b'});
+ var lap=X.tx(svg,246,224,'','big','middle',null,128),lap2=X.tx(svg,246,242,'','s','middle',null,128);
+ X.tx(svg,160,270,'THREE SAFEGUARDS IN THE DESCRIPTION','s','middle',null,300);
+ var S1=X.box(svg,8,280,98,56,{lines:['GOLDEN','K2 + RFS2'],part:'g1'}),S2=X.box(svg,111,280,98,56,{lines:['MAJORITY','VOTE FLAG'],part:'g2'}),S3=X.box(svg,214,280,98,56,{lines:['PARANOID','BOOT'],part:'g3'});
+ var tok=e('circle',{r:7,'class':'tok up'},svg);
+ var W=[[0,74,18],[1,74,30],[2.5,246,30],[4.5,246,160],[5.6,74,160],[6.5,74,160],[7.4,40,120],[8,40,70],[9,246,30],[10.4,246,160],[11.2,74,160],[12.4,74,228]];
+ function way(t){if(t<=W[0][0])return [W[0][1],W[0][2]];for(var i=1;i<W.length;i++){if(t<=W[i][0]){var k=ez((t-W[i-1][0])/(W[i][0]-W[i-1][0]));return [W[i-1][1]+(W[i][1]-W[i-1][1])*k,W[i-1][2]+(W[i][2]-W[i-1][2])*k]}}return [W[W.length-1][1],W[W.length-1][2]]}
+ return function(t){
+  var p=way(t);tok.setAttribute('cx',p[0].toFixed(1));tok.setAttribute('cy',p[1].toFixed(1));
+  var red=t>=5.6&&t<8;tok.style.fill=red?'var(--bad)':'';tok.style.stroke=red?'var(--bad)':'';
+  X.on(A,'amb',t>=.6);X.on(A,'lit',(t>=.6&&t<1.6)||(t>=8&&t<8.6));
+  X.on(B,'up',t>=2);X.on(B,'lit',(t>=2&&t<3)||(t>=8.8&&t<9.6));
+  X.on(C,'up',t>=4);X.on(C,'lit',(t>=3.6&&t<4.8)||(t>=10&&t<10.8));
+  X.on(Dn,'bad',t>=5.6&&t<11.2);X.on(Dn,'ok',t>=11.2);X.on(Dn,'lit',(t>=5.6&&t<6.5)||(t>=11.2&&t<12));
+  X.seg(back,0,(t>=6.5&&t<9)?ph(t,6.5,8):0);
+  X.on(N,'ok',t>=12.4);X.on(N,'lit',t>=12.4&&t<13.4);X.op(N,t>=12.4?1:.45);
+  X.setText(lap,t<1?'':(t<5.6?'LAP 1':(t<8?'BOOT FAILS':(t<11.2?'LAP 2: RETRY':'IT BOOTS'))));
+  X.setText(lap2,t<5.6?'':(t<8?'BACK TO UPDATE MODE':(t<11.2?'UPDATE AGAIN':'FLAG CLEAR')));
+  lap.style.fill=(t>=5.6&&t<8)?'var(--bad)':(t>=11.2?'var(--ok)':'');
+  var s=[S1,S2,S3];for(var i=0;i<3;i++){var k=ph(t,13+i*.8,13.6+i*.8);X.op(s[i],.4+.6*k);X.on(s[i],i===0?'up':(i===1?'amb':'ok'),k>=1);X.on(s[i],'lit',k>0&&t<13.6+i*.8+.6)}
+ }},{
+ 'ra':['The flag says an update is available','Claim 1 starts from "a flag indicating that an update to operating software of the electronic device is available" (p. 90). In the description the device sets the MSP semaphore at stage 4212, after the service provider has announced an update and the user has agreed (p. 87). See scenes 3 and 4.'],
+ 'rb':['Update mode, from the first portion','The update mode is "provided from an execution of update software on the electronic device", stored in a first portion of the non-volatile memory (claim 1, p. 90). In the description: K2 and RFS2 (pp. 87, 89). See scenes 2 and 5.'],
+ 'rc':['Update the second portion, reset the flag','The operating software, stored in a second portion of the non-volatile memory, is updated in the update mode, and the flag is reset (claim 1, p. 90). In the description: stages 4252 and 4254 (p. 87). See scene 5.'],
+ 'rd':['Attempt the normal mode','Claim 1: "attempting to reboot the electronic device into a normal mode, wherein the operating software is configured to be executed in the normal mode" (p. 90). If the attempt fails, the device reboots into update mode and re-attempts the update. See scene 6 and the simulation.'],
+ 'rn':['Normal mode','The mode in which the operating software runs (claim 1, p. 90). In the description, once the semaphore is cleared at stage 4216 the device continues into normal operation at stage 4210 (p. 87).'],
+ 'g1':['Safeguard 1: a golden update system','K2 is described as a kernel image that "is meant to be never overwritten", and RFS2 as a read-only file system (pp. 87, 89). Whatever happens to the main software, the software that can repair it is still there. See scene 2.'],
+ 'g2':['Safeguard 2: a flag that survives bad blocks','"Since it is impossible to erase just a single bit on a block-erase device, the bit is actually implemented as several erase blocks." All the blocks are read back "and the majority vote wins" (p. 88). Claims 2 to 4 recite the count against half the total (p. 90). See scene 3.'],
+ 'g3':['Safeguard 3: the paranoid boot','The boot loader sets the semaphore before each attempt at the normal mode and the semaphore is cleared only once the normal mode is up, so a failed attempt leads to the auto update mode instead of an endless series of failed boots (p. 87). See scene 6.']
+ });
+}catch(err){if(window.console)console.error('scene script',err)}})();
+</script>
+
+<p class="hint" style="margin:26px 0 40px">Made from US 9,256,420 B2 as scanned. Diagrams are schematic redrawings, not the patent's own figures. This page explains the document; it is not legal advice.</p>
+
+<style>
+#nav{position:sticky;top:0;z-index:30;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+#nav .row{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin:0}
+#nav .ttl{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;text-align:center;line-height:1.3}
+#nav .dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+#nav .dots a{display:block;width:20px;height:10px;border-radius:9px;background:var(--line2);padding:0;min-width:0}
+#nav .dots a.on{background:var(--amb)}
+section.scene{scroll-margin-top:84px}
+</style>
+<script>
+(function(){try{
+var nav=document.getElementById('nav');if(!nav)return;
+var secs=[].slice.call(document.querySelectorAll('section.scene[data-nav]'));if(!secs.length)return;
+var RM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var cur=0;
+nav.innerHTML='<div class="row"><button class="btn" type="button" id="nv-p" aria-label="Previous scene">Prev</button><span class="ttl" id="nv-t"></span><button class="btn" type="button" id="nv-n" aria-label="Next scene">Next</button></div><div class="dots" id="nv-d"></div>';
+var d=document.getElementById('nv-d'),tt=document.getElementById('nv-t'),links=[];
+secs.forEach(function(s,i){var a=document.createElement('a');a.href='#'+s.id;a.setAttribute('aria-label',(i+1)+' of '+secs.length+': '+s.getAttribute('data-nav'));a.title=s.getAttribute('data-nav');
+ a.addEventListener('click',function(ev){ev.preventDefault();jump(i)});d.appendChild(a);links.push(a)});
+function show(){tt.textContent=(cur+1)+' / '+secs.length+': '+secs[cur].getAttribute('data-nav');for(var i=0;i<links.length;i++)links[i].className=i===cur?'on':''}
+function jump(i){cur=Math.max(0,Math.min(secs.length-1,i));show();try{secs[cur].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}catch(e){secs[cur].scrollIntoView()}}
+document.getElementById('nv-p').addEventListener('click',function(){jump(cur-1)});
+document.getElementById('nv-n').addEventListener('click',function(){jump(cur+1)});
+var tick=false;
+function spy(){tick=false;var h=window.innerHeight||600,best=0;for(var i=0;i<secs.length;i++){if(secs[i].getBoundingClientRect().top<=h*0.4)best=i}if(best!==cur){cur=best;show()}}
+window.addEventListener('scroll',function(){if(!tick){tick=true;(window.requestAnimationFrame||setTimeout)(spy)}},{passive:true});
+show();
+}catch(err){if(window.console)console.error('nav script',err)}})();
+</script>
+</main>
+</body>
+</html>

@@ -3,7 +3,7 @@
 // library with two projects (a 12-page laptop manual printed in Ukrainian and a 50-page research paper),
 // and the command line on a copy of the same library. No chat message was sent for the app clips; they
 // show answers and pages saved earlier. Every item needs the owner's OK before production (README). The paper
-// explainers at the top come from src/content/papers (src/content/papers/PaperPage.astro has the rest).
+// and patent explainers at the top come from src/content/papers (src/content/papers/PaperPage.astro has the rest).
 import Base from "../layouts/Base.astro";
 import PhoneClip from "../components/PhoneClip.astro";
 import Screen from "../components/Screen.astro";
@@ -11,7 +11,7 @@ import TermClip from "../components/TermClip.astro";
 import { breadcrumbs } from "../lib/seo";
 import { media } from "../lib/media";
 import Motif from "../content/papers/Motif.astro";
-import { papers, totalUsd, usd, minutes, build } from "../content/papers/papers";
+import { papers, patents, totalUsd, usd, minutes, build } from "../content/papers/papers";
 
 const clips = [
   { name: "cite", title: "A citation opens its page", text: "An answer about a research paper, with the paper's own figure. Tapping p. 8 opens the page the answer relies on; the PDF is one more tap away.", alt: "An answer about a research paper with the paper's figure; tapping p. 8 opens that page in the page viewer." },
@@ -30,7 +30,7 @@ const term = [
 ---
 <Base
   title="Showcase"
-  description="Manualyst in use: four research papers turned into interactive explainers by the real app, with their costs and Check sources, then clips of citations, search, Check sources and the command line."
+  description="Manualyst in use: research papers and patents turned into interactive explainers by the real app, with their costs and Check sources, then clips of citations, search, Check sources and the command line."
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase: the real app on a phone"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }])]}
@@ -40,7 +40,7 @@ const term = [
       <span class="eyebrow">Showcase</span>
       <h1>The real app, recorded</h1>
       <p class="lede">
-        Manualyst itself, recorded: research papers it turned into explainers you can drive, then the app on a phone, clip by clip.
+        Manualyst itself, recorded: research papers and patents it turned into explainers you can drive, then the app on a phone, clip by clip.
       </p>
     </header>
 
@@ -59,6 +59,34 @@ const term = [
               <a href={`/showcase/${p.slug}`}>
                 <div class="paper-art" aria-hidden="true"><Motif motif={p.motif} label="" /></div>
                 <span class="paper-field">{p.field}</span>
+                <h3>{p.shortTitle}</h3>
+                <p>{p.teaser}</p>
+                <span class="paper-meta num">{p.model} · {minutes(build(p).seconds ?? 0)} · {usd(totalUsd(p))} in all</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {patents.length > 0 && (
+      <section class="papers patents" aria-labelledby="patents-h">
+        <span class="eyebrow">Patent explainers</span>
+        <h2 id="patents-h">Patents, claim by claim</h2>
+        <p class="lead">
+          From 0.1.3, import a patent PDF by its link and choose the Patent kind, or let Manualyst choose it from the patent's pages. Answers
+          keep what the claims cover apart from what the description only shows, cite the page with the patent's own paragraph, claim or
+          figure number, tie each drawing to its numbered parts, and give no opinion on infringement or validity. A scanned patent is read
+          column by column. {patents.length === 1 ? "This explainer was" : "These explainers were"} made in one chat each, starting from the
+          app's Create an Animated Explainer button, with the part to drive and this site's publishing rules added; each page shows the whole
+          message, every run and what Check sources found.
+        </p>
+        <ul class="paper-grid">
+          {patents.map((p) => (
+            <li class="paper-card">
+              <a href={`/showcase/${p.slug}`}>
+                <div class="paper-art" aria-hidden="true"><Motif motif={p.motif} label="" /></div>
+                <span class="paper-field">{p.patent?.number}</span>
                 <h3>{p.shortTitle}</h3>
                 <p>{p.teaser}</p>
                 <span class="paper-meta num">{p.model} · {minutes(build(p).seconds ?? 0)} · {usd(totalUsd(p))} in all</span>

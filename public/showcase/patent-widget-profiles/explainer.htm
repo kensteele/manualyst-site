@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; worker-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<script>if (window.top === window.self) { window.stop(); location.replace("/showcase/patent-widget-profiles"); }</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>US 9,654,589 B2: an animated explainer</title>
+<style>
+:root{--bg:#090c18;--fg:#e9ecf8;--mut:#a7afcc;--card:#11162a;--line:#2a3257;--soft:#1a2140;--claim:#ffc35a;--desc:#62e6d2;--ill:#c3b2ff;--read:#ff9fbd;--acc:#8fb0ff;--btn:#1d2548;--btnfg:#e9ecf8}
+@media (prefers-color-scheme: light){:root{--bg:#f5f3ec;--fg:#171a2b;--mut:#565c78;--card:#ffffff;--line:#d3d0c4;--soft:#ebe8dc;--claim:#8f5300;--desc:#00665c;--ill:#5438b8;--read:#a3214c;--acc:#2a49b8;--btn:#ffffff;--btnfg:#171a2b}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+main{max-width:1080px;margin:0 auto;padding:0 8px 60px}
+h1{font-size:clamp(26px,6vw,46px);line-height:1.08;margin:8px 0 10px;letter-spacing:-.01em}
+h2{font-size:clamp(21px,4.4vw,30px);line-height:1.15;margin:4px 0 8px}
+h3{font-size:17px;margin:14px 0 6px}
+h4{font-size:15px;margin:0 0 4px}
+p{margin:8px 0}
+small,.sm{font-size:13px}
+.mut{color:var(--mut)}
+.kick{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.hero{padding:26px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.meta span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--card)}
+.tg{display:inline-block;font-size:11px;line-height:1.3;font-weight:700;border-radius:4px;padding:1px 6px;border:1px solid currentColor;vertical-align:1px;white-space:nowrap}
+.tg.c{color:var(--claim)}.tg.d{color:var(--desc);border-style:dashed}.tg.i{color:var(--ill);border-style:dotted}.tg.r{color:var(--read)}
+.legend{display:grid;gap:6px;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13px}
+.nav{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;flex-wrap:wrap;gap:4px;padding:6px 0;border-bottom:1px solid var(--line)}
+.nav a{font-size:12px;min-width:30px;height:28px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none;background:var(--card)}
+.nav a.on{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.sc{padding:30px 0 22px;border-top:1px solid var(--line);scroll-margin-top:44px}
+.sc:first-of-type{border-top:0}
+.grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:860px){.grid{grid-template-columns:minmax(0,470px) minmax(0,1fr);align-items:start}}
+.stage{--fg:#e9ecf8;--mut:#a7afcc;--claim:#ffc35a;--desc:#62e6d2;--ill:#c3b2ff;--read:#ff9fbd;background:radial-gradient(120% 90% at 30% 0%,#1b2452 0%,#0d1230 55%,#080b1c 100%);border:1px solid #2a3257;border-radius:14px;overflow:hidden;color:#e9ecf8}
+.stage svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.stage .note{font-size:11px;color:#a7afcc;padding:4px 10px 7px;margin:0;border-top:1px solid #222a52}
+svg.st text{font-family:inherit;font-size:12px;fill:#e9ecf8;pointer-events:none}
+svg.st .num{fill:#ffd98a;text-decoration:underline}
+svg.st .dim{fill:#a7afcc}
+svg.st .big{font-size:15px;font-weight:700}
+svg.st .bx{fill:#182048;stroke:#7f93e6;stroke-width:1.2}
+svg.st .bx.db{fill:#12303a;stroke:#62e6d2}
+svg.st .bx.cl{fill:#3a2b10;stroke:#ffc35a}
+svg.st .bx.gh{fill:none;stroke:#5d6aa8;stroke-dasharray:4 3}
+svg.st .ln{stroke:#7f93e6;stroke-width:1.2;fill:none}
+svg.st .dl{stroke:#5d6aa8;stroke-width:1;fill:none;stroke-dasharray:4 3}
+svg.st .chb{fill:#27306a;stroke:#aab6ff;stroke-width:1.2}
+svg.st .chs{fill:#0a0e22;stroke:#62e6d2;stroke-width:1}
+svg.st .part{cursor:pointer;outline:none}
+svg.st .part:hover .bx,svg.st .part:focus .bx,svg.st .part.sel .bx{stroke:#fff;stroke-width:2.2}
+svg.st .part:hover .chb,svg.st .part:focus .chb,svg.st .part.sel .chb{stroke:#fff;stroke-width:2.2}
+svg.st .part.sel .num{fill:#fff}
+.side{min-width:0}
+.cap{min-height:92px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;background:var(--card);font-size:15px}
+.cap b{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);display:block;margin-bottom:2px}
+.ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.b{font:inherit;font-size:14px;min-height:36px;padding:5px 12px;border-radius:9px;border:1px solid var(--line);background:var(--btn);color:var(--btnfg);cursor:pointer}
+.b:hover{border-color:var(--acc)}
+.b:focus-visible,.nav a:focus-visible,.beats button:focus-visible,.chips button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.b.pri{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:700}
+.b.on{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.b[disabled]{opacity:.45;cursor:default}
+.ctl input[type=range]{flex:1 1 120px;min-width:100px;accent-color:var(--acc)}
+.ctl .tm{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.beats{list-style:none;margin:6px 0;padding:0;display:grid;gap:3px}
+.beats button{font:inherit;font-size:13px;width:100%;text-align:left;padding:5px 9px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--mut);cursor:pointer}
+.beats button.on{border-color:var(--line);background:var(--soft);color:var(--fg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.chips button{font:inherit;font-size:12px;min-height:28px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.chips button.on{border-color:var(--claim);color:var(--claim)}
+.det{padding:10px 12px;border:1px dashed var(--line);border-radius:10px;background:var(--card);font-size:14px;min-height:64px}
+.card{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.q{font-style:italic}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;overflow-wrap:anywhere;word-break:break-word}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+  <div class="kick">United States Patent, animated</div>
+  <h1>Configurable Personal Audiovisual Device for Use in Application-Sharing System</h1>
+  <p class="mut">US 9,654,589 B2, a granted patent (kind code B2), as printed on its front page (p. 1). A scene-by-scene story of what it describes, what its single claim recites, and its dates, with the claimed system run live in the middle.</p>
+  <div class="meta">
+    <span>Granted May 16, 2017 (p. 1)</span><span>Filed Aug. 24, 2007 (p. 1)</span><span>Assignee: BBY Solutions, Inc. (p. 1)</span><span>1 claim, 58 drawing sheets (p. 1)</span>
+  </div>
+  <p class="sm"><b>About page numbers.</b> This patent prints column numbers, not page numbers, so every "p. N" on this page means page N of the PDF (p. 1 is the front page, p. 85 is the claim).</p>
+  <div class="legend">
+    <div><span class="tg c">Claim 1</span> wording or behaviour recited in the patent's single claim (p. 85).</div>
+    <div><span class="tg d">Description</span> said in the description or drawings, not recited in claim 1.</div>
+    <div><span class="tg i">For illustration</span> made up by this page to make the model run: timings, colours, icons, layouts. Not in the patent.</div>
+    <div><span class="tg r">This page's reading</span> a link or comparison drawn by this page, not a statement of the patent.</div>
+    <div class="mut">Every drawing here is a schematic redrawn for illustration with the patent's own reference numerals; each one names the patent figure and its page. Quotation marks hold the patent's exact words. This page explains what the document says; whether anything infringes or whether the claim is valid are legal questions for a patent attorney or agent.</div>
+  </div>
+</header>
+
+<nav class="nav" id="nav" aria-label="Scenes">
+  <a href="#s0" title="Title: the problem">0</a><a href="#s1" title="The system">1</a><a href="#s2" title="Inside the device">2</a><a href="#s3" title="Soft housing and control panel">3</a><a href="#s4" title="The service provider">4</a><a href="#s5" title="Power-up to playing">5</a><a href="#s6" title="Claim 1">6</a><a href="#live" title="Claim 1, run live">Live</a><a href="#s7" title="Described, not claimed">7</a><a href="#s8" title="Key dates">8</a><a href="#s9" title="Recap">End</a>
+</nav>
+
+<script>
+window.PX=(function(){
+'use strict';
+var RM=false;try{RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function clamp(x,a,b){return x<a?a:(x>b?b:x);}
+function seg(t,a,b){return clamp((t-a)/(b-a),0,1);}
+function ease(u){return u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;}
+function lerp(a,b,u){return a+(b-a)*u;}
+function along(p,u){
+  var L=[],tot=0,i,d;
+  for(i=1;i<p.length;i++){d=Math.sqrt(Math.pow(p[i][0]-p[i-1][0],2)+Math.pow(p[i][1]-p[i-1][1],2));L.push(d);tot+=d;}
+  var s=clamp(u,0,1)*tot;
+  for(i=0;i<L.length;i++){
+    if(s<=L[i]||i===L.length-1){var f=L[i]?clamp(s/L[i],0,1):0;return [lerp(p[i][0],p[i+1][0],f),lerp(p[i][1],p[i+1][1],f)];}
+    s-=L[i];
+  }
+  return p[0];
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function tx(x,y,s,o){o=o||{};return '<text x="'+x+'" y="'+y+'" text-anchor="'+(o.a||'middle')+'"'+(o.c?' class="'+o.c+'"':'')+(o.k?' data-k="'+o.k+'"':'')+(o.f?' fill="'+o.f+'" style="fill:'+o.f+'"':'')+'>'+esc(s)+'</text>';}
+function part(key,label,inner,k){return '<g class="part" data-part="'+key+'" tabindex="0" role="button" aria-label="'+esc(label)+'"'+(k?' data-k="'+k+'"':'')+'>'+inner+'</g>';}
+function box(o){
+  var cx=o.x+o.w/2,lines=o.l||[],n=o.n,tot=lines.length+(n?1:0),lh=13,y0=o.y+o.h/2-(tot-1)*lh/2+4;
+  var s='<rect class="bx '+(o.c||'')+'" x="'+o.x+'" y="'+o.y+'" width="'+o.w+'" height="'+o.h+'" rx="'+(o.r==null?5:o.r)+'"/>';
+  lines.forEach(function(L,i){s+=tx(cx,y0+i*lh,L);});
+  if(n)s+=tx(cx,y0+lines.length*lh,n,{c:'num'});
+  if(o.p)return part(o.p,(lines.join(' ')+' '+(n||'')).trim(),s,o.k);
+  return '<g'+(o.k?' data-k="'+o.k+'"':'')+'>'+s+'</g>';
+}
+function chumby(x,y,s,o){
+  o=o||{};
+  var inner='<g transform="translate('+x+','+y+') scale('+s+')"><path class="chb" d="M-20,-9 C-22,-17 -12,-17 0,-17 C12,-17 22,-17 20,-9 C24,2 22,14 14,16 C6,18 -6,18 -14,16 C-22,14 -24,2 -20,-9Z"/><rect class="chs" x="-12" y="-11" width="24" height="17" rx="2"'+(o.sk?' data-k="'+o.sk+'"':'')+'/></g>';
+  if(o.p)return part(o.p,o.label||('Device '+o.p),inner,o.k);
+  return '<g'+(o.k?' data-k="'+o.k+'"':'')+'>'+inner+'</g>';
+}
+function dot(k,r,fill){return '<circle data-k="'+k+'" r="'+(r||5)+'" fill="'+(fill||'#ffc35a')+'" opacity="0"/>';}
+var scenes=[],tickers=[];
+function scene(cfg){
+  var root=document.getElementById(cfg.id);if(!root)return null;
+  var svg=root.querySelector('svg.st'),cap=root.querySelector('.cap'),ctl=root.querySelector('.ctl'),beatsEl=root.querySelector('.beats'),det=root.querySelector('.det'),chips=root.querySelector('.chips');
+  var S={t:0,playing:false,seen:false,root:root,cfg:cfg},cache={},cur=-1,pp,rg,tm;
+  function $(k){var e=cache[k];if(e===undefined){e=svg.querySelector('[data-k="'+k+'"]');cache[k]=e;}return e;}
+  var H={
+    o:function(k,a){var e=$(k);if(e)e.style.opacity=a;},
+    m:function(k,x,y,s){var e=$(k);if(e)e.setAttribute('transform','translate('+x.toFixed(1)+','+y.toFixed(1)+')'+(s!=null?' scale('+s.toFixed(3)+')':''));},
+    a:function(k,n,v){var e=$(k);if(e)e.setAttribute(n,v);},
+    txt:function(k,s){var e=$(k);if(e&&e.textContent!==s)e.textContent=s;},
+    f:function(k,c){var e=$(k);if(e)e.style.fill=c;},
+    st:function(k,c){var e=$(k);if(e)e.style.stroke=c;},
+    go:function(k,pts,u,a){var e=$(k);if(!e)return;var p=along(pts,u);e.setAttribute('transform','translate('+p[0].toFixed(1)+','+p[1].toFixed(1)+')');e.style.opacity=(a==null?((u>0&&u<1)?1:0):a);}
+  };
+  function sync(){if(pp)pp.textContent=S.playing?'Pause':(S.t>=1?'Play again':'Play');}
+  function render(){
+    var c=S.cfg,t=S.t;
+    try{c.render(t,H,$);}catch(e){}
+    rg.value=Math.round(t*1000);
+    tm.textContent=(t*c.dur).toFixed(1)+' / '+c.dur+' s';
+    var i=0,j;for(j=0;j<c.beats.length;j++){if(t>=c.beats[j].at)i=j;}
+    if(i!==cur){cur=i;cap.innerHTML='<b>Beat '+(i+1)+' of '+c.beats.length+'</b>'+c.beats[i].h;
+      var bs=beatsEl.querySelectorAll('button');for(j=0;j<bs.length;j++){bs[j].className=(j===i?'on':'');}}
+  }
+  function pick(key){
+    var p=S.cfg.parts&&S.cfg.parts[key];if(!p)return;
+    det.innerHTML='<h4>'+p.t+'</h4><div>'+p.d+'</div>';
+    var i,els=svg.querySelectorAll('.part.sel');for(i=0;i<els.length;i++)els[i].classList.remove('sel');
+    els=svg.querySelectorAll('[data-part="'+key+'"]');for(i=0;i<els.length;i++)els[i].classList.add('sel');
+    if(chips){els=chips.querySelectorAll('button');for(i=0;i<els.length;i++)els[i].className=(els[i].getAttribute('data-p')===key?'on':'');}
+  }
+  function load(){
+    var c=S.cfg;cache={};cur=-1;
+    svg.setAttribute('viewBox','0 0 320 '+c.h);
+    svg.setAttribute('role','img');svg.setAttribute('aria-label',c.alt||'Animated schematic');
+    svg.innerHTML=c.draw();
+    beatsEl.innerHTML=c.beats.map(function(b,i){return '<li><button type="button" data-i="'+i+'">'+(i+1)+'. '+b.s+'</button></li>';}).join('');
+    det.innerHTML='<span class="mut">Tap any numbered part in the drawing, or a chip below, for its detail.</span>';
+    if(chips){var ks=Object.keys(c.parts||{});chips.innerHTML=ks.map(function(k){return '<button type="button" data-p="'+k+'">'+(c.parts[k].c||k)+'</button>';}).join('');}
+  }
+  ctl.innerHTML='<button type="button" class="b pri pp">Play</button><button type="button" class="b rp">Replay</button><input type="range" min="0" max="1000" value="0" aria-label="Scrub this scene"><span class="tm"></span>';
+  pp=ctl.querySelector('.pp');rg=ctl.querySelector('input');tm=ctl.querySelector('.tm');
+  pp.addEventListener('click',function(){if(S.playing){S.playing=false;}else{if(S.t>=1)S.t=0;S.playing=true;S.seen=true;}sync();render();});
+  ctl.querySelector('.rp').addEventListener('click',function(){S.t=0;S.playing=true;S.seen=true;sync();render();});
+  rg.addEventListener('input',function(){S.playing=false;S.seen=true;S.t=rg.value/1000;sync();render();});
+  beatsEl.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;S.t=Math.min(1,S.cfg.beats[+b.getAttribute('data-i')].at+0.001);S.playing=!RM;S.seen=true;sync();render();});
+  svg.addEventListener('click',function(e){var g=e.target.closest('[data-part]');if(g)pick(g.getAttribute('data-part'));});
+  svg.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var g=e.target.closest('[data-part]');if(g){e.preventDefault();pick(g.getAttribute('data-part'));}}});
+  if(chips)chips.addEventListener('click',function(e){var b=e.target.closest('button');if(b)pick(b.getAttribute('data-p'));});
+  S.sync=sync;S.render=render;S.pick=pick;
+  S.reload=function(c2){S.cfg=c2;S.t=RM?1:0;S.playing=!RM;load();sync();render();};
+  load();
+  if(RM){S.t=1;S.seen=true;}
+  sync();render();
+  try{
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){
+      if(x.isIntersecting&&x.intersectionRatio>=0.5){if(!S.seen&&!RM){S.seen=true;S.playing=true;sync();}}
+      else if(!x.isIntersecting&&S.playing){S.playing=false;sync();}
+    });},{threshold:[0,0.5]});
+    io.observe(svg);
+  }catch(e){}
+  scenes.push(S);
+  return S;
+}
+var last=0;
+function frame(now){
+  var dt=last?Math.min(0.1,(now-last)/1000):0;last=now;
+  for(var i=0;i<scenes.length;i++){var S=scenes[i];if(S.playing){S.t+=dt/S.cfg.dur;if(S.t>=1){S.t=1;S.playing=false;S.sync();}S.render();}}
+  for(i=0;i<tickers.length;i++){try{tickers[i](dt,now);}catch(e){}}
+  window.requestAnimationFrame(frame);
+}
+window.requestAnimationFrame(frame);
+try{
+  var links=document.querySelectorAll('#nav a');
+  var nio=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){for(var i=0;i<links.length;i++){links[i].className=(links[i].getAttribute('href')==='#'+x.target.id?'on':'');}}});},{rootMargin:'-45% 0px -50% 0px'});
+  window.addEventListener('load',function(){var ss=document.querySelectorAll('section.sc');for(var i=0;i<ss.length;i++)nio.observe(ss[i]);});
+}catch(e){}
+return {RM:RM,clamp:clamp,seg:seg,ease:ease,lerp:lerp,along:along,esc:esc,tx:tx,part:part,box:box,chumby:chumby,dot:dot,scene:scene,tickers:tickers};
+})();
+</script>
+
+<!-- ============ SCENE 0: TITLE ============ -->
+<section class="sc" id="s0">
+  <div class="kick">Title scene</div>
+  <h2>The Internet is stuck at the desk</h2>
+  <p>The patent opens with a home that has broadband and Wi-Fi, yet enjoys its online services only at the PC. Its purpose: put small, inexpensive screens around the home and feed them from a service on the Internet. Press Play, drag the scrubber, or tap a beat.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration from the background section (p. 61) and FIG. 2; the patent's figure is on p. 4. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,ease=P.ease,lerp=P.lerp;
+var AP=[160,198],DV=[[242,150],[84,258],[246,256],[128,124]];
+P.scene({id:'s0',h:330,dur:28,alt:'A house where services reach only the PC, then small devices appear in every room',
+draw:function(){
+  var s='';
+  s+=P.part('200','Residence 200','<path class="bx" style="fill:#101737" d="M16,96 L160,34 L304,96 L296,96 L296,304 L24,304 L24,96Z"/>'+tx(160,62,'200',{c:'num'}));
+  s+='<path class="dl" d="M160,96 V304 M24,198 H296"/>';
+  s+=P.part('204','Rooms 204',tx(40,298,'204',{c:'num'})+tx(280,298,'204',{c:'num'})+tx(280,112,'204',{c:'num'})+'<rect x="262" y="286" width="36" height="16" fill="transparent"/>');
+  s+='<g data-k="bb"><path class="ln" style="stroke:#ffc35a" d="M0,156 H60"/>'+tx(28,116,'broadband',{a:'start',c:'dim'})+'</g>';
+  s+=P.part('pc','The PC','<rect class="bx" x="60" y="138" width="38" height="28" rx="3"/><path class="ln" d="M79,166 V174 M64,174 H94 M48,180 H112"/>'+tx(79,156,'PC'));
+  s+='<circle data-k="near" cx="88" cy="160" r="52" fill="none" stroke="#ff9fbd" stroke-dasharray="3 4" opacity="0"/>';
+  s+='<g data-k="s1" opacity="0"><rect x="-6" y="-6" width="12" height="12" rx="2" fill="#62e6d2"/></g><g data-k="s2" opacity="0"><circle r="6" fill="#ff9fbd"/></g><g data-k="s3" opacity="0"><path d="M-6,-6 L7,0 L-6,6Z" fill="#c3b2ff"/></g>';
+  s+='<g data-k="hub" opacity="0">'+P.part('hub','A costly hub','<rect class="bx cl" x="186" y="126" width="88" height="46" rx="5"/>'+tx(230,146,'HUB')+tx(230,161,'costly',{c:'dim'}))+'<path data-k="hubx" d="M190,130 L270,168 M270,130 L190,168" stroke="#ff9fbd" stroke-width="3" opacity="0"/></g>';
+  s+='<g data-k="ap" opacity="0">'+P.part('210','Access point 210','<rect class="bx db" x="146" y="188" width="28" height="18" rx="3"/><path class="ln" style="stroke:#62e6d2" d="M152,188 V178 M168,188 V178"/><circle cx="152" cy="197" r="2.5" fill="#62e6d2"/><circle cx="168" cy="197" r="2.5" fill="#62e6d2"/>'+tx(160,224,'210',{c:'num'}))+'<circle data-k="w1" cx="160" cy="197" r="24" fill="none" stroke="#62e6d2" opacity="0"/><circle data-k="w2" cx="160" cy="197" r="24" fill="none" stroke="#62e6d2" opacity="0"/></g>';
+  DV.forEach(function(d,i){s+='<g data-k="dv'+i+'" opacity="0">'+P.chumby(d[0],d[1],1.25,{p:'102',label:'Device 102'})+tx(d[0],d[1]+38,'102',{c:'num'})+'</g>'+P.dot('wd'+i,4.5,['#ffc35a','#62e6d2','#ff9fbd','#c3b2ff'][i]);});
+  s+='<g data-k="who"><path data-k="tether" class="dl" style="stroke:#ff9fbd" d="M0,0"/><circle cx="0" cy="-12" r="6" fill="#e9ecf8"/><path d="M0,-6 V8 M-7,0 H7 M0,8 L-6,18 M0,8 L6,18" stroke="#e9ecf8" stroke-width="2" fill="none"/></g>';
+  return s;
+},
+render:function(t,H){
+  var i,u;
+  for(i=0;i<3;i++){u=(t*9+i/3)%1;H.go('s'+(i+1),[[-8,156],[58,156]],u,t<0.6?1:0);}
+  H.o('near',seg(t,0.18,0.24)*(1-seg(t,0.72,0.8)));
+  H.o('hub',seg(t,0.38,0.43)*(1-seg(t,0.56,0.62)));H.o('hubx',seg(t,0.48,0.52));
+  H.o('ap',seg(t,0.56,0.6));
+  H.a('w1','r',8+((t*40)%1)*60);H.o('w1',t>0.56?1-((t*40)%1):0);
+  H.a('w2','r',8+((t*40+0.5)%1)*60);H.o('w2',t>0.56?1-((t*40+0.5)%1):0);
+  for(i=0;i<4;i++){H.o('dv'+i,seg(t,0.72+i*0.03,0.76+i*0.03));u=(t*14+i/4)%1;H.go('wd'+i,[AP,DV[i]],u,t>0.8?1:0);}
+  u=ease(seg(t,0.8,0.96));var px=lerp(122,196,u),py=lerp(164,266,u);
+  H.m('who',px,py);H.a('tether','d','M0,-2 L'+(98-px).toFixed(1)+','+(152-py).toFixed(1));H.o('tether',1-seg(t,0.76,0.82));
+},
+beats:[
+ {at:0,s:'Broadband arrives, at the PC',h:'Broadband is becoming more pervasive, and in many households personal computers are the primary users of that bandwidth (p. 61).'},
+ {at:0.18,s:'Stay near the computer',h:'Audio, video and graphic content come through a desktop or notebook PC, so "users are forced to remain proximate to their respective computers in order to utilize such services" (p. 61).'},
+ {at:0.38,s:'The costly hub',h:'Other approaches build a relatively powerful, costly communications hub, such as a PC with enhanced media capabilities or a multi-purpose cable set-top box; that means expensive hardware or an extended subscription plan, and it keeps the services near the hub (p. 61).'},
+ {at:0.56,s:'Wireless everywhere',h:'Wireless networking is increasingly commonplace in homes. The patent sees an opportunity to use that bandwidth "in a flexible, consumer-friendly manner" (p. 61).'},
+ {at:0.72,s:'Screens in every room',h:'The answer: personal audiovisual devices 102 spread through the rooms 204 of a residence 200, each reaching one or more access points 210 by wireless (p. 65), each playing small programs called widgets sent by a service provider (p. 63).'}
+],
+parts:{
+ '200':{c:'200 residence',t:'Residence 200',d:'FIG. 2 shows devices distributed through a residence 200 or other building having a number of rooms 204 (p. 65; figure on p. 4).'},
+ '204':{c:'204 rooms',t:'Rooms 204',d:'The rooms of the residence. FIG. 2 draws a device 102 in four of them (p. 4; text on p. 65).'},
+ '210':{c:'210 access point',t:'Access point 210',d:'Each device 102 has a wireless transceiver, for example Wi-Fi, to reach one or more access points 210. Each access point connects to an access network 110, for example by a local area network, so the service provider 106 and the devices can communicate over the Internet (p. 65).'},
+ '102':{c:'102 device',t:'Personal audiovisual device 102',d:'The devices the patent expects to be sold under the CHUMBY trademark (p. 63). Each periodically receives a set of application programs, or widgets, and executes them one after another (p. 63).'},
+ 'pc':{c:'PC',t:'The PC',d:'The background says many online services are facilitated by a desktop or notebook PC, which ties their use to wherever the computer is (p. 61). The PC carries no reference numeral in FIG. 2; in FIG. 1 user computers are numbered 120 (p. 64).'},
+ 'hub':{c:'hub',t:'The costly hub',d:'The alternative the background criticises: a communications hub such as a PC with enhanced media capabilities or a multi-purpose cable set-top box (p. 61). The hub has no reference numeral; it is prior practice, not part of the invention.'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 1: THE SYSTEM ============ -->
+<section class="sc" id="s1">
+  <div class="kick">Scene 1</div>
+  <h2>The system 100: devices, a provider, and the networks between</h2>
+  <p>FIG. 1 is the whole invention on one sheet: personal audiovisual devices 102 reach a central service provider 106 through access networks 110 and the Internet 116, and a user configures them from a Web browser 122 on a computer 120 (p. 64). Watch a configuration go in and widgets come out.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration with the numerals of FIG. 1; the patent's figure is on p. 3. Layout turned upright to fit a phone. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,box=P.box;
+var DX=[36,80,124,196,240,284],COL=['#ffc35a','#62e6d2','#ff9fbd'];
+function down(i){var ax=i<3?80:240;return [[252,88],[204,128],[160,142],[ax,200],[ax,236],[DX[i],272]];}
+P.scene({id:'s1',h:340,dur:30,alt:'System 100 of FIG. 1 with packets flowing between browser, service provider and devices',
+draw:function(){
+  var s='';
+  s+=P.part('100','System 100',tx(14,16,'100',{a:'start',c:'num'})+'<path class="ln" d="M40,12 q6,-6 10,0 t10,0 l6,4" /><rect x="6" y="2" width="40" height="18" fill="transparent"/>');
+  s+='<path class="ln" data-k="l1" d="M68,88 L116,128 M252,88 L204,128 M130,166 L80,200 M190,166 L240,200"/>';
+  DX.forEach(function(x,i){var ax=i<3?80:240;s+='<path class="ln" d="M'+ax+',236 L'+x+',272"/>';});
+  s+='<g data-k="g120"><rect class="bx gh" x="12" y="22" width="120" height="62" rx="5"/>'+P.part('120','Client computer 120','<rect class="bx" x="8" y="26" width="120" height="62" rx="5"/>'+tx(52,42,'CLIENT')+tx(100,42,'120',{c:'num'}))+P.part('122','Web browser 122','<rect class="bx" style="stroke-dasharray:4 3;fill:#101737" x="16" y="50" width="104" height="32" rx="4"/>'+tx(68,63,'WEB BROWSER')+tx(68,77,'122',{c:'num'}))+'</g>';
+  s+='<g data-k="g106">'+box({x:192,y:26,w:120,h:62,l:['CHUMBY™ SERVICE','PROVIDER'],n:'106',p:'106',c:'db'})+'</g>';
+  s+='<g data-k="g116">'+P.part('116','Internet 116','<path class="bx" d="M104,150 c-22,0 -24,-26 -2,-28 c2,-18 30,-20 40,-8 c12,-14 40,-10 40,6 c24,-2 30,26 6,30 c-10,14 -34,12 -40,4 c-10,10 -36,8 -44,-4z"/>'+tx(148,146,'INTERNET')+tx(196,146,'116',{c:'num'}))+'</g>';
+  s+='<g data-k="g110">'+box({x:20,y:200,w:120,h:36,l:['ACCESS NETWORK'],n:'110',p:'110'})+box({x:180,y:200,w:120,h:36,l:['ACCESS NETWORK'],n:'110',p:'110'})+'</g>';
+  DX.forEach(function(x,i){s+='<g data-k="d'+i+'">'+P.chumby(x,290,0.95,{p:'102',label:'Device 102',sk:'sc'+i})+tx(x,322,'102',{c:'num'})+'</g>';});
+  s+='<g data-k="xd" opacity="0"><path class="dl" style="stroke:#ff9fbd" d="M36,334 H284"/><path d="M152,327 l16,14 m0,-14 l-16,14" stroke="#ff9fbd" stroke-width="3"/></g>';
+  s+=P.dot('ins',6,'#ffc35a');
+  for(var i=0;i<6;i++)s+=P.dot('wp'+i,5,COL[i%3]);
+  s+=P.dot('up',5,'#c3b2ff')+P.dot('dn',5,'#c3b2ff');
+  return s;
+},
+render:function(t,H){
+  var i,u;
+  H.o('g106',0.15+0.85*seg(t,0,0.03));H.o('g116',0.15+0.85*seg(t,0.03,0.06));H.o('g110',0.15+0.85*seg(t,0.06,0.09));H.o('g120',0.15+0.85*seg(t,0.11,0.15));
+  for(i=0;i<6;i++){H.o('d'+i,0.15+0.85*seg(t,0.08+i*0.01,0.11+i*0.01));}
+  H.go('ins',[[68,88],[116,128],[160,142],[204,128],[252,88]],seg(t,0.18,0.34));
+  for(i=0;i<6;i++){u=seg(t,0.38+i*0.025,0.5+i*0.025);H.go('wp'+i,down(i),u);}
+  for(i=0;i<6;i++){H.f('sc'+i,t>0.56?COL[(Math.floor(t*70)+i)%3]:(t>0.5+i*0.025?COL[i%3]:'#0a0e22'));}
+  H.o('xd',seg(t,0.78,0.81));
+  H.go('up',down(0).slice().reverse(),seg(t,0.8,0.89));
+  H.go('dn',down(5),seg(t,0.89,0.98));
+},
+beats:[
+ {at:0,s:'The cast',h:'System 100: one or more personal audiovisual devices 102 in communication with a central service provider 106 via one or more access networks 110 and the Internet 116 (p. 64).'},
+ {at:0.16,s:'Configure from a browser',h:'A user computer 120 runs a Web browser 122 showing pages generated by the service provider 106. There the user configures devices: for example the set of widgets sent to a particular device 102 and their sequence of execution (p. 64).'},
+ {at:0.36,s:'Widgets go out',h:'The service provider 106 typically holds a repository of widgets, and the devices 102 obtain widgets for execution from it (p. 64).'},
+ {at:0.56,s:'Each device plays its set',h:'Each device periodically receives a set of application programs, or widgets, and executes them in sequence after receiving them (p. 63). Different devices can show different things.'},
+ {at:0.78,s:'Always through the provider',h:'Devices 102 "do not engage in direct communication with each other"; each works as a client of the service provider 106, which passes things between them (p. 73).'}
+],
+parts:{
+ '100':{c:'100 system',t:'System 100',d:'The set of networked components of the exemplary embodiment (p. 64; FIG. 1 on p. 3).'},
+ '102':{c:'102 device',t:'Personal audiovisual device 102',d:'Obtains application programs (widgets) for execution from the central service provider 106, or locally from a mass storage device, personal computer or other computing device (p. 64).'},
+ '106':{c:'106 service provider',t:'Service provider 106',d:'Typically contains a repository of widgets and has access to other content that can be communicated to a device 102 on the request of its authorized user, or of another user with permission (p. 64). Its insides are FIG. 7 (scene 4).'},
+ '110':{c:'110 access network',t:'Access networks 110',d:'Stand for the routing and other elements between the Internet 116 and the devices 102, for example gateways and the infrastructure of Internet service providers (p. 64).'},
+ '116':{c:'116 Internet',t:'Internet 116',d:'Carries the communication between devices 102, user computers 120 and the service provider 106 (p. 64).'},
+ '120':{c:'120 user computer',t:'User computers 120',d:'A plurality of user computers 120 communicate with the service provider 106 via an access network and the Internet 116. FIG. 1 draws two, each labelled CLIENT (p. 64; figure on p. 3).'},
+ '122':{c:'122 Web browser',t:'Web browser 122',d:'Displays Web pages generated by the service provider 106 through which a user may configure one or more devices 102: the set of widgets and their sequence, audio or visual parameters, a buddy list, and the layout of the screen. It can present a configuration window onto which widget icons are dragged and dropped (p. 64).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 2: INSIDE THE DEVICE ============ -->
+<section class="sc" id="s2">
+  <div class="kick">Scene 2</div>
+  <h2>Inside the device: a widget's trip through FIG. 3</h2>
+  <p>FIG. 3 is the device as a block diagram: a CPU 302 on a bus with memory, a wireless interface, audio, sensors, a display and a touchscreen (p. 65). Follow one widget in from the network, through memory, onto the screen, and out again.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration with the numerals of FIG. 3; the patent's figure is on p. 5. Some box labels are shortened; tap a box for its full name. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,box=P.box;
+function hl(k,x,y,w,h){return '<rect data-k="'+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="none" stroke="#ffffff" stroke-width="2.6" opacity="0"/>';}
+function bump(t,a,b){return seg(t,a,a+0.02)*(1-seg(t,b-0.02,b));}
+var LCD=[[210,146],[316,146],[316,27],[310,27],[176,27],[140,30]];
+P.scene({id:'s2',h:400,dur:36,alt:'Block diagram of the device from FIG. 3 with a widget moving through it',
+draw:function(){
+  var s='';
+  s+='<path class="ln" d="M140,30 H176 M140,73 H176 M310,27 H316 V146 H210 M243,96 V126 H210 M160,156 V190 M14,190 H306 M43,190 V206 M121,190 V206 M199,190 V206 M277,190 V206 M160,190 V270"/>';
+  s+=P.part('320','Display 320','<rect class="bx" x="10" y="12" width="130" height="76" rx="6"/>'+tx(30,27,'320',{c:'num'})+tx(75,104,'TOUCHSCREEN DISPLAY',{c:'dim'}));
+  s+='<rect x="20" y="32" width="110" height="48" rx="3" fill="none" stroke="#62e6d2" stroke-dasharray="4 3"/>';
+  s+='<g data-k="art" opacity="0"><rect x="24" y="36" width="102" height="40" rx="2" fill="#16306a"/><circle cx="48" cy="56" r="11" fill="#ffc35a"/><path d="M48,56 V48 M48,56 H55" stroke="#0a0e22" stroke-width="2"/><rect x="70" y="46" width="48" height="6" rx="3" fill="#62e6d2"/><rect x="70" y="58" width="34" height="6" rx="3" fill="#aab6ff"/></g>';
+  s+='<g data-k="fg" opacity="0"><circle cx="94" cy="61" r="9" fill="#ff9fbd" opacity="0.8"/><circle cx="94" cy="61" r="14" fill="none" stroke="#ff9fbd"/></g>';
+  s+=P.part('330','Touchscreen 330','<rect class="bx db" x="106" y="14" width="32" height="16" rx="3"/>'+tx(122,26,'330',{c:'num'}));
+  s+=box({x:176,y:10,w:134,h:34,l:['LCD CONTROLLER'],n:'322',p:'322'});
+  s+=box({x:176,y:50,w:134,h:46,l:['TOUCHSCREEN','CONTROLLER'],n:'334',p:'334'});
+  s+=box({x:110,y:116,w:100,h:40,l:['CPU'],n:'302',p:'302',c:'cl'});
+  s+=box({x:8,y:206,w:70,h:40,l:['WI-FI'],n:'314',p:'314'})+box({x:86,y:206,w:70,h:40,l:['AUDIO'],n:'312',p:'312'})+box({x:164,y:206,w:70,h:40,l:['SDRAM'],n:'306',p:'306'})+box({x:242,y:206,w:70,h:40,l:['SENSOR'],n:'370',p:'370'});
+  s+=P.part('310','Non-volatile memory 310','<rect class="bx" style="fill:#0f1535" x="8" y="270" width="304" height="122" rx="6"/>'+tx(130,382,'NON-VOLATILE MEMORY')+tx(222,382,'310',{c:'num'}));
+  s+=box({x:14,y:278,w:70,h:84,l:['WIDGETS'],n:'350',p:'350',c:'db'})+box({x:88,y:278,w:70,h:84,l:['WIDGET-','PARAMS'],n:'352',p:'352'})+box({x:162,y:278,w:70,h:84,l:['FLASH','PLAYER'],n:'360',p:'360'})+box({x:236,y:278,w:70,h:84,l:['OPERATING','SYSTEM'],n:'364',p:'364'});
+  s+='<rect data-k="w350" x="34" y="340" width="30" height="14" rx="3" fill="#62e6d2" opacity="0"/><rect data-k="w350b" x="34" y="340" width="30" height="14" rx="3" fill="#ff9fbd" opacity="0"/>';
+  s+=hl('h302',110,116,100,40)+hl('h306',164,206,70,40)+hl('h360',162,278,70,84)+hl('h314',8,206,70,40)+hl('h322',176,10,134,34)+hl('h334',176,50,134,46)+hl('h312',86,206,70,40);
+  s+='<g data-k="snd" opacity="0"><path d="M112,252 q9,8 18,0 M106,258 q15,13 30,0" stroke="#ffc35a" stroke-width="2" fill="none"/></g>';
+  s+='<g data-k="wg" opacity="0"><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#62e6d2"/></g><g data-k="wg2" opacity="0"><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#62e6d2"/></g><g data-k="wg3" opacity="0"><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#ff9fbd"/></g>';
+  s+=P.dot('px',5,'#ffc35a')+P.dot('au',5,'#ffc35a')+P.dot('tp',5,'#ff9fbd')+P.dot('bus',4,'#aab6ff');
+  return s;
+},
+render:function(t,H){
+  H.go('bus',[[14,190],[306,190]],(t*8)%1,t<0.14?1:0);
+  H.o('h302',t<0.13?bump(t,0.02,0.13):bump(t,0.42,0.82)*0.9);
+  H.go('wg',[[-12,226],[43,226],[43,190],[160,190],[160,270],[49,300],[49,346]],seg(t,0.15,0.3));
+  H.o('h314',bump(t,0.15,0.22));
+  H.o('w350',seg(t,0.29,0.31)*(1-seg(t,0.84,0.9)));
+  H.go('wg2',[[49,346],[49,300],[160,270],[160,190],[199,190],[199,214],[199,190],[160,190],[160,156]],seg(t,0.33,0.47));
+  H.o('h306',bump(t,0.39,0.46));H.o('h360',bump(t,0.36,0.5));
+  H.go('px',LCD,seg(t,0.5,0.61));H.o('h322',bump(t,0.54,0.62));
+  H.go('au',[[160,156],[160,190],[121,190],[121,214]],seg(t,0.52,0.6));H.o('h312',bump(t,0.58,0.66));H.o('snd',bump(t,0.59,0.66));
+  H.o('art',seg(t,0.6,0.63));
+  H.o('fg',seg(t,0.67,0.69)*(1-seg(t,0.8,0.82)));
+  H.go('tp',[[140,73],[176,73],[243,73],[243,96],[243,126],[210,126]],seg(t,0.7,0.8));H.o('h334',bump(t,0.71,0.78));
+  H.go('wg3',[[-12,226],[43,226],[43,190],[160,190],[160,270],[49,300],[49,346]],seg(t,0.87,0.97));
+  H.o('w350b',seg(t,0.96,0.99));
+},
+beats:[
+ {at:0,s:'The parts on the bus',h:'A central processing unit (CPU) 302, volatile memory (for example SDRAM) 306, non-volatile memory 310 (for example flash), an audio interface 312, a wireless communications interface 314 and a sensor interface 370 (p. 65). In an exemplary implementation the CPU is a microprocessor, for example based on an ARM core, running a Linux kernel (p. 65).'},
+ {at:0.14,s:'A widget arrives',h:'Software comprising widgets 350 or other applications received from the service provider 106 is stored in memory 310 (p. 65). It comes in over the wireless interface 314, drawn as Wi-Fi in FIG. 3 (p. 5).'},
+ {at:0.32,s:'Load and execute',h:'The widget is loaded into SDRAM 306 or non-volatile memory 310 for execution by the CPU 302. In one embodiment widgets are downloaded as Adobe Flash files with a .swf extension, so memory 310 also holds a Flash Player 360 and a copy of the operating system 364 (p. 65).'},
+ {at:0.5,s:'Picture and sound',h:'The LCD 320 is controlled by an LCD controller 322 and shows the images generated when the CPU 302 executes a widget (p. 65). Sound goes out through the audio interface 312 (p. 65).'},
+ {at:0.66,s:'A touch comes back',h:'A touchscreen 330 overlays the LCD 320. When the user touches a button or other control, the touchscreen controller 334 tells the CPU 302 where, and the CPU turns that location into a control actuation event for the widget on screen (p. 65).'},
+ {at:0.82,s:'Then it is let go',h:'In the exemplary embodiment widgets are not permanently stored: "widgets are executed by the CPU and then either discarded or cached in temporary memory for future use" (p. 65). That lets the service provider push a stream of widgets to support each device\'s sequence (p. 65).'}
+],
+parts:{
+ '302':{c:'302 CPU',t:'Central processing unit (CPU) 302',d:'In an exemplary implementation a microprocessor, for example based on an ARM core, configured to run a Linux kernel (p. 65). It executes the widgets and converts touch locations into control actuation events (p. 65).'},
+ '306':{c:'306 SDRAM',t:'Volatile memory (SDRAM) 306',d:'Widgets are loaded into SDRAM 306 or non-volatile memory 310 for execution by the CPU 302 (p. 65).'},
+ '310':{c:'310 non-volatile memory',t:'Non-volatile memory 310',d:'For example flash memory. FIG. 3 draws widgets 350, widget-parameters 352, Flash Player 360 and operating system 364 inside it (p. 5; text on p. 65).'},
+ '312':{c:'312 audio',t:'Audio interface 312',d:'Named among the principal components of the device (p. 65). Elsewhere the patent describes a pair of internally mounted speakers 630 for stereo sound (p. 69).'},
+ '314':{c:'314 Wi-Fi',t:'Wireless communications interface 314',d:'Labelled "WI-FI COMMUNICATIONS INTERFACE" in FIG. 3 (p. 5). On first power-up it searches for access points 210 emitting a beacon signal (p. 79).'},
+ '320':{c:'320 LCD',t:'Liquid crystal display (LCD) 320',d:'Shows iconic representations of the widget programs stored in the device and the images generated when the CPU 302 executes them (p. 65). In control panel mode it generates the user interface 400 of FIG. 4 (p. 66).'},
+ '322':{c:'322 LCD controller',t:'LCD controller 322',d:'Controls the LCD 320; it may or may not be integrated into the CPU 302 (p. 65).'},
+ '330':{c:'330 touchscreen',t:'Touchscreen 330',d:'Overlays the LCD 320 and responds to a touchscreen controller 334. In other implementations the LCD and touchscreen may be one integral device with an integrated controller (p. 65).'},
+ '334':{c:'334 touch controller',t:'Touchscreen controller 334',d:'Informs the CPU 302 that the touchscreen has been touched at a specific location (p. 65).'},
+ '350':{c:'350 widgets',t:'Widgets 350',d:'The application programs received from the service provider 106 (p. 65). They are executed and then discarded or cached, and are erased after some predetermined time or when a memory use threshold is reached (p. 65).'},
+ '352':{c:'352 widget-parameters',t:'Widget-parameters 352',d:'Drawn inside memory 310 in FIG. 3 (p. 5). The parameters of a widget instance are the user\'s customized settings, for example the stocks in a stock ticker widget, not the live content (p. 76).'},
+ '360':{c:'360 Flash Player',t:'Flash Player 360',d:'Plays widgets delivered as Flash movies, usually with a .swf file extension. In other embodiments widgets may use other formats and compatible players (p. 65).'},
+ '364':{c:'364 operating system',t:'Operating system 364',d:'A copy of the operating system executed by the CPU 302 is kept in memory 310 (p. 65). It is made aware of the power status and can configure the device and the running widget to save power (pp. 64-65).'},
+ '370':{c:'370 sensor interface',t:'Sensor interface 370',d:'Named among the principal components (p. 65). The patent describes sensors such as a squeeze sensor 650 in the housing (p. 69) and says an accelerometer may be included (p. 68).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 3: SOFT HOUSING AND CONTROL PANEL ============ -->
+<section class="sc" id="s3">
+  <div class="kick">Scene 3</div>
+  <h2>A soft body you squeeze, and the control panel it opens</h2>
+  <p>The exemplary device is not a hard box. A malleable housing 502 wraps a removable core electronics unit 512, and a squeeze sensor 650 inside turns a squeeze into a command (pp. 68, 69). Squeezing brings up the control panel of FIG. 4, the interface 400 (pp. 66, 72).</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration with the numerals of FIGS. 5, 6E-6G, 29 and 4; the patent's figures are on pp. 7-15, 38 and 6. The placement of parts inside the body and the button layout are rearranged to fit a phone. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,box=P.box,ease=P.ease;
+function hl(k,x,y,w,h){return '<rect data-k="'+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0"/>';}
+function bump(t,a,b){return seg(t,a,a+0.02)*(1-seg(t,b-0.02,b));}
+function nb(x,y,w,h,n,cls){return P.part(n,'Part '+n,'<rect class="bx '+(cls||'')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4"/>'+tx(x+w/2,y+h/2+4,n,{c:'num'}));}
+P.scene({id:'s3',h:446,dur:34,alt:'Cutaway of the soft device being squeezed, and the control panel 400 it opens',
+draw:function(){
+  var s='';
+  s+=P.part('502','Malleable housing 502',tx(22,18,'502',{c:'num'})+'<path class="ln" d="M34,22 L48,40"/><rect x="6" y="4" width="34" height="20" fill="transparent"/>');
+  s+='<g data-k="body">';
+  s+=P.part('508','Fabric 508','<path class="chb" style="fill:#222b5e" d="M40,70 C40,30 110,22 160,22 C210,22 280,30 280,70 C292,110 286,160 250,170 C200,184 120,184 70,170 C34,160 28,110 40,70Z"/>'+tx(54,104,'508',{c:'num'}));
+  s+=P.part('504','Frame 504','<rect x="96" y="28" width="128" height="70" rx="12" fill="#39447f" stroke="#aab6ff" stroke-width="1.2" class="bx"/>'+tx(110,112,'504',{c:'num'}));
+  s+=P.part('512','Core electronics unit 512','<rect class="bx cl" x="104" y="34" width="112" height="58" rx="6"/><rect class="chs" x="112" y="38" width="96" height="38" rx="3"/>'+tx(160,89,'512',{c:'num'}));
+  s+='<g data-k="scr1"><rect x="118" y="43" width="26" height="26" rx="3" fill="#ffc35a"/><rect x="150" y="46" width="50" height="6" rx="3" fill="#62e6d2"/><rect x="150" y="58" width="36" height="6" rx="3" fill="#aab6ff"/></g>';
+  s+='<g data-k="scr2" opacity="0"><circle cx="126" cy="50" r="5" fill="#aab6ff"/><circle cx="142" cy="50" r="5" fill="#aab6ff"/><circle cx="158" cy="50" r="5" fill="#aab6ff"/><circle cx="126" cy="65" r="5" fill="#62e6d2"/><circle cx="142" cy="65" r="5" fill="#62e6d2"/><circle cx="158" cy="65" r="5" fill="#62e6d2"/><rect x="170" y="45" width="32" height="26" rx="3" fill="#ffc35a"/></g>';
+  s+=nb(56,54,34,18,'620')+nb(230,54,34,18,'610');
+  s+=P.part('630','Speakers 630','<circle class="bx" cx="84" cy="130" r="17"/><circle cx="84" cy="130" r="6" fill="none" stroke="#7f93e6"/>'+tx(84,156,'630',{c:'num'}))+P.part('630','Speakers 630','<circle class="bx" cx="236" cy="124" r="15"/><circle cx="236" cy="124" r="5" fill="none" stroke="#7f93e6"/>');
+  s+=P.part('2910','Chumbilical connector 2910','<path d="M160,92 q-10,14 0,26 t0,26" fill="none" stroke="#ffc35a" stroke-width="2.4"/><path d="M160,92 V144" stroke="transparent" stroke-width="16"/>'+tx(184,124,'2910',{c:'num'}));
+  s+=nb(134,144,52,17,'640')+nb(138,163,44,15,'514','db');
+  s+=P.part('650','Squeeze sensor 650','<path data-k="sens" d="M206,160 Q256,150 266,100" fill="none" stroke="#62e6d2" stroke-width="4" stroke-linecap="round"/><path d="M206,160 Q256,150 266,100" fill="none" stroke="transparent" stroke-width="18"/>'+tx(218,150,'650',{c:'num'}));
+  s+='</g>';
+  s+='<g data-k="hL"><rect x="-26" y="76" width="50" height="22" rx="11" fill="#ff9fbd"/><rect x="-30" y="104" width="50" height="22" rx="11" fill="#ff9fbd"/></g><g data-k="hR"><rect x="296" y="76" width="50" height="22" rx="11" fill="#ff9fbd"/><rect x="300" y="104" width="50" height="22" rx="11" fill="#ff9fbd"/></g>';
+  s+=tx(160,200,'squeeze past the threshold',{k:'thr',f:'#ff9fbd'});
+  s+='<g data-k="ui">';
+  s+=P.part('400','User interface 400','<rect class="bx" style="fill:#0d1230" x="6" y="208" width="308" height="232" rx="8"/>'+tx(292,224,'400',{c:'num'})+tx(16,224,'Default',{a:'start',c:'dim'}));
+  s+=P.part('426','Arrow button 426','<rect class="bx" x="12" y="230" width="42" height="40" rx="5"/><path d="M38,238 L26,246 L38,254Z" fill="#aab6ff"/>'+tx(33,267,'426',{c:'num'}));
+  s+=P.part('430','Display box 430','<rect class="bx db" x="60" y="230" width="200" height="40" rx="5"/><rect x="68" y="236" width="28" height="28" rx="3" fill="#ffc35a"/>'+tx(160,247,'widget avatar')+tx(160,262,'430',{c:'num'}));
+  s+=P.part('428','Arrow button 428','<rect class="bx" x="266" y="230" width="42" height="40" rx="5"/><path d="M281,238 L293,246 L281,254Z" fill="#aab6ff"/>'+tx(287,267,'428',{c:'num'}));
+  s+=box({x:12,y:276,w:70,h:38,l:['STAY'],n:'424',p:'424'})+box({x:88,y:276,w:70,h:38,l:['SEND'],n:'422',p:'422'})+box({x:164,y:276,w:70,h:38,l:['RATE'],n:'420',p:'420'})+box({x:240,y:276,w:68,h:38,l:['DELETE'],n:'418',p:'418'});
+  s+=box({x:12,y:322,w:94,h:38,l:['MUTE'],n:'404',p:'404'})+box({x:113,y:322,w:94,h:38,l:['CHANNEL'],n:'406',p:'406'})+box({x:214,y:322,w:94,h:38,l:['NIGHT'],n:'408',p:'408'});
+  s+=box({x:12,y:366,w:94,h:38,l:['MUSIC'],n:'410',p:'410'})+box({x:113,y:366,w:94,h:38,l:['SETTINGS'],n:'412',p:'412'})+box({x:214,y:366,w:94,h:38,l:['CLOCK'],n:'414',p:'414'});
+  s+=P.part('416','Hide control panel button 416','<rect class="bx" x="12" y="410" width="296" height="24" rx="12"/>'+tx(140,426,'HIDE CONTROL PANEL')+tx(232,426,'416',{c:'num'}));
+  s+=hl('hsys',9,319,302,118)+hl('hwid',9,227,302,90)+hl('hsend',86,274,74,42);
+  s+='</g>';
+  return s;
+},
+render:function(t,H){
+  var sq=ease(seg(t,0.34,0.4))*(1-ease(seg(t,0.44,0.5)));
+  H.a('body','transform','translate(160,100) scale('+(1-0.08*sq).toFixed(3)+','+(1+0.04*sq).toFixed(3)+') translate(-160,-100)');
+  H.m('hL',-30+44*sq,0);H.m('hR',30-44*sq,0);
+  H.o('hL',seg(t,0.32,0.35)*(1-seg(t,0.5,0.53)));H.o('hR',seg(t,0.32,0.35)*(1-seg(t,0.5,0.53)));
+  H.st('sens',sq>0.6?'#ff9fbd':'#62e6d2');H.a('sens','d','M206,160 Q'+(256-22*sq).toFixed(1)+','+(150-8*sq).toFixed(1)+' 266,100');
+  H.o('thr',bump(t,0.38,0.5));
+  var cp=seg(t,0.42,0.46);
+  H.o('scr1',1-cp);H.o('scr2',cp);
+  H.o('ui',0.14+0.86*cp);
+  H.o('hsys',bump(t,0.5,0.68));H.o('hwid',bump(t,0.68,0.84));H.o('hsend',t>0.84?0.5+0.5*Math.sin(t*120):0);
+},
+beats:[
+ {at:0,s:'Frame, fabric, core',h:'The malleable housing 502 is a rubber-type frame 504 combined with a fabric material 508. It surrounds a core electronics unit 512, a bezel 514 for the daughtercard sub-assembly, and a plush interior fill (p. 68). The fill lets the device be squeezed and regain its shape (p. 68).'},
+ {at:0.16,s:'What is inside',h:'Inside the soft body: a pair of speakers 630, a daughtercard sub-assembly 640 with the user\'s connectors, and a squeeze sensor 650 (p. 69). The core carries a USB WiFi dongle 610 and a backup battery 620 (p. 69). A cable the patent calls the Chumbilical connector 2910 links daughtercard and core (p. 68).'},
+ {at:0.32,s:'Squeeze',h:'When a user squeezes the back of the device and displaces the squeeze sensor 650 beyond the threshold tolerance, "the Control Panel function is activated and the appropriate user interface is displayed" (p. 72).'},
+ {at:0.5,s:'Device controls',h:'Interface 400 in control panel mode: mute 404, channel 406, night 408, music 410, settings 412, clock 414, and a hide control panel button 416 (p. 66). Channel 406 lets the user view all their channels and pick one to load and run (p. 66).'},
+ {at:0.68,s:'Widget controls',h:'For the current widget: delete 418, rate 420, send 422 and stay 424, with arrow buttons 426 and 428 to move through the channel and a display box 430 showing the active widget\'s icon or avatar (p. 66). A channel\'s widgets generally run "in a sequential, repetitive fashion" (p. 66).'},
+ {at:0.84,s:'Send: the sharing hook',h:'Send 422 opens a personalized list of other users to whom the user may want to send widgets (p. 66). Sharing is in the description and the abstract (p. 1), not in claim 1 (p. 85); scene 7 follows a shared widget.'}
+],
+parts:{
+ '502':{c:'502 housing',t:'Malleable housing 502',d:'A rubber-type frame 504 in combination with a fabric material 508, surrounding the core electronics unit 512, the bezel 514 and a plush interior fill; together they give a soft and malleable feel (p. 68; FIGS. 5A-5E on pp. 7-11). The patent adds that all its features may be emulated in a rigid housing with alternative sensors (p. 64).'},
+ '504':{c:'504 frame',t:'Frame 504',d:'In one embodiment a soft, flexible, rubber-like thermoplastic elastomer; other embodiments use low durometer PVC or molded EVA foam (p. 68). The fabric is stitched to it during assembly (p. 68), and p. 71 weighs TPU, TPE and PVC/PU plastics for sewing and gluing.'},
+ '508':{c:'508 fabric',t:'Fabric material 508',d:'Exterior materials like those of soft goods and plush toys, for example leather, suede, Neoprene, rubber or vinyl, around fills such as polyester beads, gel or foam (p. 68).'},
+ '512':{c:'512 core',t:'Core electronics unit 512',d:'A main circuit board in a hard sub-frame, typically with an LCD touchscreen, ambient light sensor, microphone, USB WiFi dongle 610, backup battery 620 and RF shields. It is designed to be removable from the frame by the user (p. 69).'},
+ '514':{c:'514 bezel',t:'Bezel 514',d:'Front and rear bezel components of rigid ABS-type plastic clamp the daughtercard sub-assembly 640 to the fabric (p. 69).'},
+ '610':{c:'610 WiFi dongle',t:'WiFi dongle 610',d:'Connected to the WiFi riser of the core electronics unit; it facilitates WiFi wireless networking (p. 69).'},
+ '620':{c:'620 backup battery',t:'Backup battery 620',d:'For example a standard 9V alkaline battery, giving backup or supplemental power if the primary power supply fails. In one embodiment it sits on an RF shield on the back of the core and is user replaceable (p. 69).'},
+ '630':{c:'630 speakers',t:'Speakers 630',d:'A pair of internally mounted speakers for stereo sound, both connected to the daughtercard sub-assembly 640. In one embodiment they sit in drawstring pouches sewn into the interior (p. 69).'},
+ '640':{c:'640 daughtercard',t:'Daughtercard sub-assembly 640',d:'Provides the connectors available to the user: power input, headphone output and external USB-style connectors. It connects to the core electronics 512 through the Chumbilical connector 2910 (p. 69).'},
+ '650':{c:'650 squeeze sensor',t:'Squeeze sensor 650',d:'In one embodiment a flexible resistive element whose resistance varies with its angle of flex; alternatives include a snap action switch, a force or bend sensor, a capacitive field sensor or an accelerometer (p. 69). Its signals generally trigger a defined action, which may depend on the currently active widget (p. 69).'},
+ '2910':{c:'2910 Chumbilical',t:'Chumbilical connector 2910',d:'In one implementation it carries all the signals received or processed by the daughtercard sub-assembly to the core electronics unit 512, which is press-fit into the soft frame (p. 68; FIG. 29 on p. 38).'},
+ '400':{c:'400 interface',t:'User interface 400',d:'Generated by the LCD 320 while the device is in control panel mode (p. 66; FIG. 4 on p. 6). FIG. 4 shows the channel name Default at its top left (p. 6).'},
+ '404':{c:'404 mute',t:'Mute button 404',d:'Toggles the mute state of the device (p. 66).'},
+ '406':{c:'406 channel',t:'Channel button 406',d:'Opens another control panel screen where users view the content of all their channels and can select a new channel to be loaded and run on the device (p. 66).'},
+ '408':{c:'408 night',t:'Night button 408',d:'Places the device in a night mode in which the screen is dimmed and a low intensity clock is displayed (p. 66).'},
+ '410':{c:'410 music',t:'Music button 410',d:'Opens a screen for controlling continuous music sources such as MP3 players, storage devices and music services, on the local network or the Internet (p. 66).'},
+ '412':{c:'412 settings',t:'Settings button 412',d:'Opens a screen for device settings such as wireless network setup, speaker volume and touchscreen calibration (p. 66).'},
+ '414':{c:'414 clock',t:'Clock button 414',d:'Opens a screen for configuring the time, date and alarm functions of the device (p. 66).'},
+ '416':{c:'416 hide',t:'Hide control panel mode button 416',d:'Leaves the control panel and returns to the screen through which the user views the sequence of widgets configured for the device (p. 66).'},
+ '418':{c:'418 delete',t:'Delete button 418',d:'Deletes the currently displayed widget, with user confirmation, from the current channel (p. 66). FIG. 41 gives the flow on the device (p. 82; figure on p. 60).'},
+ '420':{c:'420 rate',t:'Rate button 420',d:'Opens a screen where the user gives the currently displayed widget a rating on a fixed scale (p. 66).'},
+ '422':{c:'422 send',t:'Send button 422',d:'Opens a screen with a personalized list of other users to which the user may want to send widgets or otherwise communicate (p. 66). <span class="tg d">Description</span>'},
+ '424':{c:'424 stay',t:'Stay button 424',d:'Toggles the stay state of the selected widget; in that state the widget plays continuously on the device (p. 66). Staying on a widget stops the sequential execution until the stay is ended (p. 63).'},
+ '426':{c:'426 arrow',t:'Arrow button 426',d:'One of the two arrow buttons that move one widget back or forward in the channel\'s widget sequence. The text assigns "left" and "right" to 426 and 428 both ways round in different sentences (p. 66), so this page does not say which is which; FIG. 4 draws them either side of the widget title (p. 6).'},
+ '428':{c:'428 arrow',t:'Arrow button 428',d:'The other arrow button; see 426. As either is pressed, the display box 430 shows the widget now active (p. 66).'},
+ '430':{c:'430 display box',t:'Display box 430',d:'Shows an iconic representation or avatar corresponding to the currently active widget as the arrow buttons are pressed (p. 66).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 4: THE SERVICE PROVIDER ============ -->
+<section class="sc" id="s4">
+  <div class="kick">Scene 4</div>
+  <h2>The other end: servers and one database</h2>
+  <p>FIG. 7 opens up the service provider 106: load balancers in front of Web, widget, content and time servers, a user account server, and a system database 712 behind them all (p. 72). FIG. 8 shows how that database ties users, devices, profiles and widgets together (p. 72).</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration with the numerals of FIGS. 7 and 8; the patent's figures are on pp. 16 and 17. Only some tables and links of FIG. 8 are drawn. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,box=P.box;
+function hl(k,x,y,w,h){return '<rect data-k="'+k+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="7" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0"/>';}
+function bump(t,a,b){return seg(t,a,a+0.02)*(1-seg(t,b-0.02,b));}
+var CX=[36,98,160,222,284],SV=[['CONTENT','SERVERS','724'],['NTP','SERVER','730'],['CONTENT','SERVERS','724'],['WIDGET','SERVERS','718'],['WEB','SERVERS','710']];
+var TB=[['user',8,254,66],['chumby',84,254,72],['profile',166,254,70],['skins',246,254,66],['widget_instance',40,300,128],['parameters',182,300,130],['widget',40,346,80],['category',132,346,84],['rating',228,346,76],['buddies',8,392,72],['movie',88,392,60],['thumbnail',156,392,80],['template',244,392,68]];
+P.scene({id:'s4',h:430,dur:36,alt:'Service provider servers of FIG. 7 and the database tables of FIG. 8',
+draw:function(){
+  var s='',i;
+  s+=tx(160,13,'TO/FROM INTERNET',{c:'dim'});
+  s+=P.part('106','Service provider 106','<rect class="bx gh" x="3" y="24" width="314" height="194" rx="8"/><rect x="286" y="198" width="30" height="18" fill="transparent"/>'+tx(300,212,'106',{c:'num'}));
+  s+='<path class="ln" d="M36,150 H284 M98,150 V168 M222,150 V164"/>';
+  for(i=0;i<5;i++){
+    s+='<path class="ln" d="M'+CX[i]+',17 V30 M'+CX[i]+',76 V90 M'+CX[i]+',136 V150"/>';
+    s+=box({x:CX[i]-29,y:30,w:58,h:46,l:['LOAD','BALANCER'],n:'704'+'abcde'.charAt(i),p:'704',r:16});
+    s+=box({x:CX[i]-29,y:90,w:58,h:46,l:[SV[i][0],SV[i][1]],n:SV[i][2],p:SV[i][2]});
+  }
+  s+=P.part('712','System database 712','<path class="bx db" d="M12,170 v32 c0,10 108,10 108,0 v-32 c0,-10 -108,-10 -108,0 c0,10 108,10 108,0"/>'+tx(52,196,'SYSTEM DB')+tx(100,196,'712',{c:'num'}));
+  s+=box({x:140,y:164,w:144,h:34,l:['USER ACCOUNT SERVER'],n:'714',p:'714'});
+  s+='<path class="ln" d="M98,168 H66 M140,181 H120"/>';
+  s+=hl('h710',253,88,62,50)+hl('h714',138,162,148,38)+hl('h718',191,88,62,50)+hl('h724a',5,88,62,50)+hl('h724b',129,88,62,50)+hl('h730',67,88,62,50)+hl('h712',8,160,116,52);
+  s+='<g data-k="sch">';
+  s+=P.part('800','Database schema 800',tx(12,242,'800',{a:'start',c:'num'})+tx(40,242,'database schema, from 712',{a:'start',c:'dim'})+'<rect x="6" y="228" width="200" height="18" fill="transparent"/>');
+  s+='<path class="dl" d="M74,267 H84 M156,267 H166 M236,267 H246 M200,280 V290 H120 V300 M168,313 H182 M80,326 V346 M120,359 H132 M228,359 H216 M44,392 V290 H180 M118,392 V372 M196,392 V380 H110 V372 M278,392 V384 H100 V372"/>';
+  TB.forEach(function(b,j){s+='<g data-k="tb'+j+'">'+P.part('t_'+b[0],'Table '+b[0],'<rect class="bx'+(b[0]==='widget_instance'?' cl':(b[0]==='profile'?' db':''))+'" x="'+b[1]+'" y="'+b[2]+'" width="'+b[3]+'" height="26" rx="4"/>'+tx(b[1]+b[3]/2,b[2]+17,b[0]))+'</g>';});
+  s+=tx(160,426,'new row: profile id, widget id, index',{k:'wi',f:'#ffc35a'});
+  s+='</g>';
+  s+=P.dot('q1',5,'#aab6ff')+P.dot('q2',5,'#62e6d2')+P.dot('q3',5,'#62e6d2')+P.dot('q4',5,'#ff9fbd')+P.dot('q5',5,'#ff9fbd')+P.dot('q6',5,'#ffc35a')+P.dot('q7',5,'#ffc35a');
+  return s;
+},
+render:function(t,H){
+  var i;
+  H.go('q1',[[284,10],[284,113],[284,150],[222,150],[222,181]],seg(t,0.15,0.24));
+  H.go('q7',[[140,181],[120,181],[66,186]],seg(t,0.24,0.29));
+  H.o('h710',bump(t,0.15,0.22));H.o('h714',bump(t,0.21,0.3));
+  H.go('q2',[[222,10],[222,113],[222,150],[98,150],[98,168],[66,180]],seg(t,0.31,0.38));
+  H.go('q3',[[66,180],[98,168],[98,150],[222,150],[222,113],[222,10]],seg(t,0.38,0.46));
+  H.o('h718',bump(t,0.31,0.46));
+  H.go('q4',[[36,10],[36,113]],seg(t,0.47,0.52));H.go('q5',[[36,113],[36,10]],seg(t,0.52,0.57));
+  H.go('q6',[[98,113],[98,10]],seg(t,0.57,0.63));
+  H.o('h724a',bump(t,0.47,0.57));H.o('h724b',bump(t,0.49,0.57));H.o('h730',bump(t,0.56,0.64));
+  H.o('h712',bump(t,0.25,0.3)+bump(t,0.36,0.4)+bump(t,0.64,0.72));
+  H.o('sch',0.14+0.86*seg(t,0.64,0.67));
+  for(i=0;i<TB.length;i++){H.o('tb'+i,0.2+0.8*seg(t,0.66+i*0.01,0.69+i*0.01));}
+  var w=t>0.82;
+  H.a('tb7','transform',w&&t<0.87?'translate(0,-2)':'');H.a('tb6','transform',w&&t>0.86&&t<0.91?'translate(0,-2)':'');
+  H.a('tb4','transform',t>0.9?'translate(0,'+(Math.sin(t*150)*1.5).toFixed(1)+')':'');
+  H.o('wi',seg(t,0.9,0.93));
+},
+beats:[
+ {at:0,s:'A functional picture',h:'FIG. 7 is functional: single or multiple computers may perform each function, and each server may be one computer or a cluster. Load balancers 704 sit between the Internet and the servers (p. 72).'},
+ {at:0.14,s:'Pages and accounts',h:'Web servers 710 provide the Web interface the service provider presents to users. A user account server 714 maintains user account data in the system database 712 and provides authentication services to the other servers (p. 72).'},
+ {at:0.3,s:'Widget servers',h:'One or more widget servers 718 serve widgets to the devices 102. Each will typically be "sufficiently powerful to encrypt and sign widgets on demand" (p. 72).'},
+ {at:0.46,s:'Content and time',h:'Content servers 724 supply information such as weather and stock market data in a pull mode: the device polls for new data, and each response preferably carries the schedule for later polls. Network Time Protocol (NTP) servers 730 give the devices the time (p. 72).'},
+ {at:0.64,s:'One database, many tables',h:'The system database 712 uses the object-oriented schema 800 of FIG. 8, with tables for buddies, categories, devices, parameters, profiles, skins, users, widget instances, widgets, ratings, registrations, activations, movies, templates and thumbnails (p. 72).'},
+ {at:0.82,s:'Adding a widget makes an instance',h:'When a user adds a widget to a profile, they pick a category, then a widget; a widget instance is constructed with fields such as profile id, widget id and index, and the widget\'s parameters are then edited and saved (p. 73).'}
+],
+parts:{
+ '106':{c:'106 service provider',t:'Service provider 106',d:'The dashed boundary of FIG. 7 (p. 16). The representation is functional in nature (p. 72).'},
+ '704':{c:'704 load balancers',t:'Load balancers 704',d:'Their function may be provided by a single load balancing device or by several (p. 72). FIG. 7 draws five, 704a to 704e, one above each server group (p. 16).'},
+ '710':{c:'710 Web servers',t:'Web servers 710',d:'One or more Web servers provide the Web interface that the service provider 106 presents to users or other interested parties; the system database 712 holds the information they serve (p. 72).'},
+ '712':{c:'712 system database',t:'System database 712',d:'May include user account information, widget configuration and instance information, marketing materials, press information and contact information, plus registration and first-level support information (p. 72). Profiles are retrieved from it when a device asks (p. 74).'},
+ '714':{c:'714 account server',t:'User account server 714',d:'Maintains user account data in the system database 712 and provides authentication services to the other servers of FIG. 7 (p. 72).'},
+ '718':{c:'718 widget servers',t:'Widget servers 718',d:'Serve widgets to devices 102 and can encrypt and sign widgets on demand. The text also says each is configured to store and forward widgets being sent, in a sentence the scan cuts short (p. 72).'},
+ '724':{c:'724 content servers',t:'Content servers 724',d:'Provide information such as weather and stock market information. All function in a pull mode: the device polls on some periodic basis, and a server can change the polling frequency, for example by whether the stock market is open (p. 72). FIG. 7 draws two groups numbered 724 (p. 16).'},
+ '730':{c:'730 NTP servers',t:'NTP servers 730',d:'A small number of load-balanced Network Time Protocol servers provide time to the devices, fetching it from a primary server that follows an upstream public NTP server (p. 72). FIG. 7 labels the block PRIMARY/SECONDARY NTP SERVER (p. 16).'},
+ '800':{c:'800 schema',t:'Database schema 800',d:'Each rectangle in FIG. 8 is a table, with the primary key marked PK; dashed arrows show ownership and solid arrows other relationships (p. 72; figure on p. 17). FIGS. 36A-36H tabulate the fields more fully (pp. 45-52).'},
+ 't_user':{c:'user',t:'Table: user',d:'Keyed by user_id in FIG. 8 (p. 17). Creating a user account results in a default profile and one or more widget instances for the device being registered (p. 73).'},
+ 't_chumby':{c:'chumby',t:'Table: chumby (the device)',d:'FIG. 8 lists chumby_id, user_id and profile_id (p. 17). FIG. 36B describes profile_id as the GUID of the profile the device should display (p. 46).'},
+ 't_profile':{c:'profile',t:'Table: profile',d:'FIG. 8 lists profile_id, user_id, skin_id and name (p. 17). Each Profile has a name, a description, a skin and a list of widget instances (p. 75).'},
+ 't_skins':{c:'skins',t:'Table: skins',d:'Keyed by skin_id; a profile points to a skin (p. 17).'},
+ 't_widget_instance':{c:'widget_instance',t:'Table: widget_instance',d:'FIG. 8 lists widget_instance_id, profile_id, widget_id, index and buddy_id (p. 17). One is constructed each time a user adds a widget to a profile (p. 73). <span class="tg r">This page\'s reading</span> the instance is what a profile lists, so it is where a per-profile order can live.'},
+ 't_parameters':{c:'parameters',t:'Table: parameters',d:'FIG. 8 lists parameter_id, widget_instance_id, name and value (p. 17). They hold the user\'s settings for one instance, for example the zip code for a weather widget (p. 76).'},
+ 't_widget':{c:'widget',t:'Table: widget',d:'FIG. 8 lists widget_id, category_id and user_id (p. 17). FIG. 36D adds fields such as a play mode (default, timeout, cooperative), how long the widget should play if timeout, and whether it can be sent to another user (p. 48).'},
+ 't_category':{c:'category',t:'Table: category',d:'Keyed by category_id with a name (p. 17). Users choose a category first, then a widget within it (p. 73).'},
+ 't_rating':{c:'rating',t:'Table: rating',d:'FIG. 8 lists rating_id, user_id and widget_id (p. 17); the rate button 420 collects ratings on the device (p. 66).'},
+ 't_buddies':{c:'buddies',t:'Table: buddies',d:'FIG. 8 lists buddy_id, profile_id and buddy_username (p. 17). FIG. 36F describes the profile for which a user is a buddy and how received widget instances should be handled (p. 50).'},
+ 't_movie':{c:'movie',t:'Table: movie',d:'Keyed to a widget_id (p. 17): the Flash movie that implements the widget, fetched in FIG. 27 (p. 77).'},
+ 't_thumbnail':{c:'thumbnail',t:'Table: thumbnail',d:'Keyed to a widget_id (p. 17); the widget description points to a thumbnail image (p. 77).'},
+ 't_template':{c:'template',t:'Table: template',d:'Keyed to a widget_id (p. 17). FIG. 36G calls it the configuration movie (p. 51).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 5: POWER-UP TO PLAYING ============ -->
+<section class="sc" id="s5">
+  <div class="kick">Scene 5</div>
+  <h2>From power-up to playing: six round trips</h2>
+  <p>The device and the service provider never guess at each other. The device asks, by GUID, for its configuration, its profile, each widget instance, each widget and its content, and the service provider answers from the system database 712 (pp. 74-77). This scene strings the patent's signal flow diagrams into one sequence. <span class="tg r">This page's reading</span> the patent draws each flow separately; the order shown here follows what each response points to next.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration with the stage numerals of FIGS. 14, 9, 10, 12, 27 and 13; the patent's figures are on pp. 23, 18, 19, 21, 36 and 22. Where the text and a drawing number a stage differently, the drawing's numeral is shown and the detail panel says so. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg;
+var CH=[['1404','calibrate'],['1408','Wi-Fi'],['1420','time zone'],['1440','set time'],['1450','register']];
+var ROWS=[
+ {k:'f9',ti:'FIG. 9: configuration',rq:'GET configuration, by GUID',rs:'XML configuration',L:['902','916'],R:['904','908','912']},
+ {k:'f10',ti:'FIG. 10: profile',rq:'GET profile, by GUID',rs:'XML profile',L:['1002','1016'],R:['1004','1008','1012']},
+ {k:'f12',ti:'FIG. 12: widget instance',rq:'GET widget instance',rs:'XML parameters, mode',L:['1202','1220'],R:['1204','1208','1212']},
+ {k:'f27',ti:'FIG. 27: widget description',rq:'GET widget description',rs:'XML description',L:['2702',''],R:['2704','2708','2712']},
+ {k:'f27',ti:'FIG. 27: the movie',rq:'GET movie',rs:'.swf movie file',L:['2720','2736'],R:['2724','2728','2732']},
+ {k:'f13',ti:'FIG. 13: content',rq:'GET content',rs:'XML content',L:['1302','1316'],R:['1304','1308','1312']}
+];
+var Y0=92,RH=60,T0=0.12,TW=0.125;
+var PL=[['profile',4,58,1],['settings',66,66,2],['movie',136,52,4],['content',192,62,5]];
+var COL=['#ffc35a','#62e6d2','#aab6ff','#ff9fbd'];
+P.scene({id:'s5',h:506,dur:44,alt:'Sequence of requests and responses between the device 102 and the service provider 106 from power-up to a playing widget',
+draw:function(){
+  var s='',i,j,y,r;
+  s+=tx(160,13,'FIG. 14: initial power-up, on the device',{c:'dim'});
+  var g='';
+  for(j=0;j<5;j++){g+='<g data-k="c'+j+'"><rect class="bx" x="'+(5+j*62.5)+'" y="20" width="60" height="42" rx="5"/>'+tx(35+j*62.5,36,CH[j][0],{c:'num'})+tx(35+j*62.5,54,CH[j][1])+'</g>';}
+  s+=P.part('f14','FIG. 14, initial power-up',g);
+  s+=P.part('102','Device 102',tx(4,84,'DEVICE 102',{a:'start'})+'<rect x="2" y="70" width="90" height="18" fill="transparent"/>');
+  s+=P.part('106','Service provider 106',tx(316,84,'SERVICE PROVIDER 106',{a:'end'})+'<rect x="160" y="70" width="158" height="18" fill="transparent"/>');
+  s+='<path class="dl" d="M48,90 V452 M268,90 V452"/>';
+  for(i=0;i<ROWS.length;i++){
+    r=ROWS[i];y=Y0+i*RH;
+    g='<rect x="2" y="'+(y+1)+'" width="316" height="'+(RH-3)+'" rx="6" fill="transparent"/>';
+    g+=tx(158,y+12,r.ti,{c:'dim'});
+    g+=tx(158,y+26,r.rq)+'<path class="ln" d="M50,'+(y+31)+' H264"/><path d="M267,'+(y+31)+' l-8,-4 v8z" fill="#aab6ff"/>';
+    g+=tx(158,y+45,r.rs)+'<path class="ln" d="M52,'+(y+50)+' H266"/><path d="M49,'+(y+50)+' l8,-4 v8z" fill="#62e6d2"/>';
+    g+=tx(24,y+35,r.L[0],{c:'num'})+(r.L[1]?tx(24,y+54,r.L[1],{c:'num'}):'');
+    g+=tx(294,y+25,r.R[0],{c:'num'})+tx(294,y+40,r.R[1],{c:'num'})+tx(294,y+55,r.R[2],{c:'num'});
+    s+='<g data-k="row'+i+'">'+P.part(r.k,r.ti,g)+'</g>';
+    s+=P.dot('da'+i,5,'#aab6ff')+P.dot('db'+i,5,'#62e6d2');
+  }
+  g=tx(4,468,'Master Controller holds:',{a:'start',c:'dim'})+'<rect x="2" y="456" width="150" height="16" fill="transparent"/>';
+  for(j=0;j<PL.length;j++){g+='<g data-k="pl'+j+'"><rect class="bx cl" x="'+PL[j][1]+'" y="476" width="'+PL[j][2]+'" height="24" rx="12"/>'+tx(PL[j][1]+PL[j][2]/2,492,PL[j][0])+'</g>';}
+  s+=P.part('mc','Master Controller',g);
+  s+=P.part('102','Device 102','<rect class="chb" x="262" y="458" width="54" height="44" rx="12"/><rect class="chs" x="268" y="464" width="42" height="28" rx="3"/><rect data-k="out" x="270" y="466" width="38" height="24" rx="2" fill="#ffc35a" opacity="0"/><path data-k="wave" d="M274,484 q5,-12 10,0 t10,0 t10,0" fill="none" stroke="#0b0f24" stroke-width="2" opacity="0"/>');
+  return s;
+},
+render:function(t,H){
+  var i,j,a,y;
+  for(j=0;j<5;j++){H.o('c'+j,0.25+0.75*seg(t,j*0.022,j*0.022+0.015));}
+  for(i=0;i<ROWS.length;i++){
+    a=T0+i*TW;y=Y0+i*RH;
+    H.o('row'+i,0.2+0.8*seg(t,a,a+0.02));
+    H.go('da'+i,[[50,y+31],[266,y+31]],seg(t,a+0.012,a+0.052));
+    H.go('db'+i,[[266,y+50],[50,y+50]],seg(t,a+0.066,a+0.108));
+  }
+  for(j=0;j<PL.length;j++){a=T0+PL[j][3]*TW+0.108;H.o('pl'+j,0.18+0.82*seg(t,a,a+0.012));}
+  var on=seg(t,0.87,0.9);
+  H.o('out',on);H.o('wave',on);
+  H.f('out',COL[Math.floor(seg(t,0.87,1)*7.99)%4]);
+},
+beats:[
+ {at:0,s:'Power-up',h:'On first power-up the device calibrates its touchscreen (stage 1404), selects a wireless base station (1408), has the user set the time zone (1420), sets its time automatically if an NTP server is available (1440), and starts registration (1450) (p. 79).'},
+ {at:0.12,s:'Configuration',h:'The device sends an HTTP GET containing the GUID of its configuration (stage 902). The service provider receives it (904), retrieves the configuration from the system database 712 (908) and responds with XML or an error message (912); the Master Controller processes the response (916) (p. 74).'},
+ {at:0.245,s:'Profile',h:'Next the profile, the same way: request (1002), receive (1004), retrieve (1008), respond (1012) (p. 74). The device "operates in accordance with a profile, which specifies the set of widgets to be executed" (p. 74). The example response lists widget instances one after another (p. 74).'},
+ {at:0.37,s:'Widget instance',h:'For a widget instance the device asks for its parameters (1202); the service provider receives (1204), retrieves (1208) and responds (1212), and the device processes the message (1220). The message carries name and value pairs and a "mode" tag that "indicates how long the widget is to be played" (p. 76).'},
+ {at:0.495,s:'Widget description',h:'The device uses the GUID in the instance\'s widget tag to fetch information about the widget (p. 76). FIG. 27: the service provider receives the request (2704), tries to retrieve the description (2708) and responds with an XML widget description or an error (2712) (p. 77).'},
+ {at:0.62,s:'The movie',h:'With the URL from the description the device requests the movie (2724, 2728 on the provider side); the response is the .swf file that implements it (2732). The movie is then "loaded by the Master Controller and queued for subsequent execution" (stage 2736, p. 77).'},
+ {at:0.745,s:'Content',h:'A running widget can ask for content, for example tides for a "tide" widget (1302). The service provider retrieves it from the database or a content service (1304, 1308) and responds (1312); then "corresponding audiovisual output is generated by the device 102 for the benefit of its user" (stage 1316, p. 77).'},
+ {at:0.87,s:'Playing, and staying current',h:'The device "processes each Widget Instance in turn, fetching the settings for each widget, and the Widget itself" (p. 75). The profile is periodically refetched to reflect the owner\'s changes (p. 75), and a polling function pulls a changed configuration from the service provider (p. 79).'}
+],
+parts:{
+ 'f14':{c:'FIG. 14 power-up',t:'FIG. 14: flowchart 1400, initial power-up',d:'Stages in order: touchscreen calibration (1404, detailed in FIGS. 15-16), wireless base station selection (1408, detailed in FIG. 17), proxy server check and set-up (1412, 1416), time zone prompt (1420), NTP check (1430), automatic time (1440) or manual time (1444), then registration (1450, detailed in FIG. 18) (p. 79; figure on p. 23). Registration ends with a default configuration and a number of widget instances established for the new device (stage 1860, p. 79).'},
+ 'f9':{c:'FIG. 9 configuration',t:'FIG. 9: requesting a configuration',d:'Stages 902, 904, 908, 912, then 916 for a good response or 920 for an error, both handled by the Master Controller (p. 74; figure on p. 18). The example response names the profile to load and the user (p. 74). A device downloads configuration information each time it is powered on or re-establishes communication with the service provider (p. 79).'},
+ 'f10':{c:'FIG. 10 profile',t:'FIG. 10: signal flow 1000, providing a profile',d:'Stages 1002, 1004, 1008 and 1012 are numbered in the text (p. 74). For the device\'s handling of the response the text repeats the numerals 916 and 920 (p. 75), while the drawing on p. 19 labels those steps 1016 and 1020; this page follows the drawing. Each Profile has a name, a description, a skin and a list of widget instances (p. 75). <span class="tg r">This page\'s reading</span> this exchange is the nearest described counterpart of the claim\'s server providing a profile to a device (p. 85).'},
+ 'f12':{c:'FIG. 12 instance',t:'FIG. 12: widget instance download',d:'Stages 1202, 1204, 1208, 1212 and 1220 (p. 76). If the requested parameters do not exist, the service provider tries a default widget instance; the text numbers that fallback 1224 and 1228 and the error 1232 (p. 76), while the drawing on p. 21 labels its error step 1224. Mode values: "default" (timing from the widget description), "timeout" (a time in seconds) and "cooperative" (until the user or the widget stops it) (p. 76). FIG. 11 is the upload direction, stages 1102 to 1124 (p. 76; figure on p. 20).'},
+ 'f27':{c:'FIG. 27 widget',t:'FIG. 27: signal flow 2700, downloading a widget',d:'Two round trips: the widget description, then the movie. The text numbers the two device requests 1302 and 1320 (p. 77), while the drawing on p. 36 labels them 2702 and 2720; this page follows the drawing, which also carries stages 2716 and 2740. The example description is for a widget named "Time Zones" with a mode time of 15 (p. 77).'},
+ 'f13':{c:'FIG. 13 content',t:'FIG. 13: signal flow 1300, requesting content',d:'Stages 1302, 1304, 1308, 1312, then 1316 for output or 1320 for an error (p. 77; figure on p. 22). The content may come from the system database 712, an internal content service, an external content service or another source (p. 77). When content comes directly from an external content provider, the device deals with that provider through its own Web transactions (p. 78).'},
+ 'mc':{c:'Master Controller',t:'Master Controller',d:'The software on the device that processes the configuration response (stage 916, p. 74) and loads each received movie and queues it for execution (stage 2736, p. 77). <span class="tg i">For illustration</span> the four pills are this page\'s shorthand for what the device has received so far.'},
+ '102':{c:'102 device',t:'Device 102',d:'Starts every exchange in this scene: each request is an HTTP GET that contains the GUID of the thing requested (pp. 74, 76, 77). A minimal amount of widget and configuration information may be stored locally so the device keeps working without a network, for example a permanently stored clock widget (p. 79).'},
+ '106':{c:'106 service provider',t:'Service provider 106',d:'Answers each request from the system database 712 with an XML message, a movie file or an XML error message (pp. 74, 76, 77). After a device is disabled by its owner, the service provider no longer responds to its requests (stage 2020, p. 79).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 6: CLAIM 1 ============ -->
+<style>
+.lim{border-left:4px solid var(--claim);padding:8px 10px;margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}
+.lim b{display:block;margin-bottom:2px}
+.lim .q{display:block;margin:4px 0}
+.two{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:720px){.two{grid-template-columns:1fr 1fr}}
+.nr{border-left:4px solid var(--desc);padding:8px 10px;margin:8px 0;background:var(--card);border-radius:0 8px 8px 0}
+</style>
+<section class="sc" id="s6">
+  <div class="kick">Scene 6</div>
+  <h2>What the single claim covers, built up piece by piece</h2>
+  <p>The patent ends with one claim (pp. 1, 85). The description explains; the claim defines what is covered. This scene assembles claim 1 one limitation at a time, in the claim's own words, and the detail panel pairs each with the nearest passage of the description.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration: claim 1 has no drawing of its own and no reference numerals. The number of applications, the size of each subset and the time 07:00 are for illustration. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+
+  <h3>Claim 1 in short, with its words</h3>
+  <p class="sm mut">Every quotation below is from claim 1 on p. 85. Paraphrase between the quotations is this page's; the claim's full text governs.</p>
+  <div class="two">
+    <div>
+      <div class="lim"><b>1. The devices</b>A system with <span class="q">"a plurality of personal electronic devices"</span> (p. 85).</div>
+      <div class="lim"><b>2. The service provider apparatus</b>In communication with the devices over at least one communication network, and including <span class="q">"a database of software applications"</span> that at least some devices can download and execute (p. 85).</div>
+      <div class="lim"><b>3. The server</b><span class="q">"a server communicatively coupled to the database and the at least one communication network"</span>, which is <span class="q">"responsive to instructions received over the at least one communication network"</span> to provide profiles to the devices (p. 85).</div>
+      <div class="lim"><b>4. What a profile specifies</b>Instances of the downloaded applications and <span class="q">"conditions relating to execution of the instances"</span> (p. 85).</div>
+    </div>
+    <div>
+      <div class="lim"><b>5. A subset</b>The profiles <span class="q">"specify a certain subset of the downloaded software applications for execution on the respective personal electronic device"</span> (p. 85).</div>
+      <div class="lim"><b>6. A sequence the server orders</b>The conditions include <span class="q">"a defined sequence for playback of the specified subset of the downloaded software applications on the respective personal electronic device in an order specified by the server"</span> (p. 85).</div>
+      <div class="lim"><b>7. The device follows it</b>The profiles <span class="q">"cause the first personal electronic device to execute the downloaded software applications in the defined sequence in the order specified by the server"</span> (p. 85).</div>
+      <div class="lim"><b>8. Absolute times</b><span class="q">"one of the conditions defines one or more absolute times of execution of the instances"</span> (p. 85).</div>
+    </div>
+  </div>
+  <h3>The abstract and the claim are about different things</h3>
+  <div class="two">
+    <div class="nr"><b>Abstract (p. 1)</b> <span class="q">"A method for facilitating sharing of widget programs among a plurality of personal electronic devices is disclosed."</span> It goes on to a widget forwarding request and an instance of a widget sent to another device (p. 1).</div>
+    <div class="lim"><b>Claim 1 (p. 85)</b> A system: devices, a database of applications, and a server that provides profiles with a subset, a server-specified sequence and absolute times of execution. The words "widget", "share" and "forward" do not appear in claim 1 (p. 85).</div>
+  </div>
+  <h3>Described, but not recited in claim 1</h3>
+  <p>These are in the description and drawings; claim 1 does not mention them (p. 85). Scene 7 shows several at work.</p>
+  <div class="two">
+    <div class="nr"><b>Sharing widgets between users</b> A sending member, a receiving member, permissions and buddy lists (p. 64); the send button 422 (p. 66).</div>
+    <div class="nr"><b>Channels</b> Named collections of widgets (p. 66) and channels others can subscribe to (p. 84).</div>
+    <div class="nr"><b>The hotel device</b> A generic device that takes on a guest's profile after log-in (p. 84).</div>
+    <div class="nr"><b>The soft housing and squeeze sensor</b> Housing 502, squeeze sensor 650 (pp. 68, 69).</div>
+    <div class="nr"><b>Mirroring, skins, security module</b> Mirroring one device on another (p. 81), skins (p. 72), the hardware security module (p. 78).</div>
+    <div class="nr"><b>The wire protocol</b> HTTP GET requests by GUID and XML responses (pp. 74-77). Claim 1 says the server provides profiles; it does not say by which protocol (p. 85).</div>
+  </div>
+  <p class="sm mut">This page reports what the claim and the description say. Whether anything falls inside or outside the claim, and whether the claim is valid, are legal questions for a patent attorney or agent.</p>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg,ease=P.ease,lerp=P.lerp;
+var COL=['#ffc35a','#62e6d2','#aab6ff','#ff9fbd','#9be37a','#f08a5d','#7fd0ff','#d9a6ff'];
+var A=[1,4,6,2],B=[7,3,5];
+function tp(i){return [18+(i%4)*29,i<4?50:72];}
+function sa(j){return [19+j*33,155];}
+function sb(j){return [173+j*33,155];}
+function dev(x,k,lab){return '<rect class="chb" x="'+x+'" y="262" width="80" height="58" rx="14"/><rect class="chs" x="'+(x+10)+'" y="270" width="60" height="36" rx="3"/><rect data-k="s'+k+'" x="'+(x+12)+'" y="272" width="56" height="32" rx="2" fill="#0b0f24"/>'+tx(x+40,293,'',{k:'n'+k,f:'#0b0f24'})+tx(x+40,336,lab,{c:'dim'});}
+P.scene({id:'s6',h:362,dur:44,alt:'Claim 1 assembled limitation by limitation: devices, network, database, server, profiles, subset, sequence, execution and absolute times',
+draw:function(){
+  var s='',i,j,p,g;
+  s+='<g data-k="g_ins">'+P.part('ins','Instructions',tx(244,15,'instructions',{a:'end'})+'<path class="ln" d="M252,2 V40"/><path d="M252,45 l-4,-8 h8z" fill="#aab6ff"/><rect x="170" y="2" width="92" height="20" fill="transparent"/>')+'</g>';
+  s+='<g data-k="g_spa">'+P.part('spa','Service provider apparatus','<rect class="bx gh" x="4" y="26" width="312" height="90" rx="8"/>'+tx(10,40,'service provider apparatus',{a:'start',c:'dim'}))+'</g>';
+  g='<rect class="bx db" x="10" y="44" width="128" height="66" rx="8"/>'+tx(74,105,'database');
+  for(i=0;i<8;i++){p=tp(i);g+='<rect data-k="tl'+i+'" x="'+p[0]+'" y="'+p[1]+'" width="24" height="16" rx="3" fill="'+COL[i]+'"/>';}
+  s+='<g data-k="g_db">'+P.part('db','Database of software applications',g)+'</g>';
+  s+='<g data-k="g_srv"><path class="ln" d="M138,72 H190"/>'+P.part('srv','Server','<rect class="bx cl" x="190" y="46" width="118" height="50" rx="6"/>'+tx(249,76,'server'))+'</g>';
+  s+='<g data-k="g_prof">'+P.part('prof','Profiles','<rect class="bx" x="10" y="132" width="146" height="70" rx="6"/>'+tx(16,147,'profile',{a:'start',c:'dim'})+'<rect class="bx" x="164" y="132" width="146" height="70" rx="6"/>'+tx(170,147,'profile',{a:'start',c:'dim'}));
+  g='';
+  for(j=0;j<4;j++){p=sa(j);g+='<rect class="bx gh" x="'+(p[0]-2)+'" y="'+(p[1]-2)+'" width="28" height="20" rx="4"/>';}
+  for(j=0;j<3;j++){p=sb(j);g+='<rect class="bx gh" x="'+(p[0]-2)+'" y="'+(p[1]-2)+'" width="28" height="20" rx="4"/>';}
+  s+=P.part('sub','Subset',g)+'</g>';
+  for(j=0;j<4;j++){s+='<g data-k="ca'+j+'" opacity="0"><rect width="24" height="16" rx="3" fill="'+COL[A[j]]+'"/></g>';}
+  for(j=0;j<3;j++){s+='<g data-k="cb'+j+'" opacity="0"><rect width="24" height="16" rx="3" fill="'+COL[B[j]]+'"/></g>';}
+  g='<rect x="12" y="180" width="296" height="20" fill="transparent"/>';
+  for(j=0;j<4;j++){g+=tx(sa(j)[0]+12,195,String(j+1),{k:'na'+j});}
+  for(j=0;j<3;j++){g+=tx(sb(j)[0]+12,195,String(j+1),{k:'nb'+j});}
+  s+=P.part('seq','Defined sequence',g);
+  s+='<g data-k="g_abs">'+P.part('abs','Absolute times','<circle cx="118" cy="143" r="7" fill="none" stroke="#ffc35a" stroke-width="1.6"/><path d="M118,139 V143 H121" fill="none" stroke="#ffc35a" stroke-width="1.6"/>'+tx(150,147,'07:00',{a:'end',f:'#ffc35a'})+'<rect x="18" y="152" width="28" height="22" rx="4" fill="none" stroke="#ffc35a" stroke-width="2"/>')+'</g>';
+  s+='<g data-k="g_net">'+P.part('net','Communication network','<path class="ln" d="M10,222 H310 M54,222 V262 M160,222 V262 M266,222 V262 M83,202 V222 M237,202 V222"/>'+tx(160,240,'at least one communication network',{c:'dim'})+'<rect x="60" y="226" width="200" height="18" fill="transparent"/>')+'</g>';
+  s+='<g data-k="g_d0">'+P.part('exec','First personal electronic device',dev(14,'A','first device'))+'</g>';
+  s+='<g data-k="g_d1">'+P.part('devs','Personal electronic devices',dev(120,'B','another'))+'</g>';
+  s+='<g data-k="g_d2">'+P.part('devs','Personal electronic devices',dev(226,'C','another'))+'</g>';
+  s+=tx(160,356,'',{k:'st',f:'#ffc35a'});
+  s+=P.dot('pi',5,'#aab6ff')+P.dot('pa',6,'#ffc35a')+P.dot('pb',6,'#62e6d2');
+  return s;
+},
+render:function(t,H){
+  var j,u,p,q,e;
+  H.o('g_d0',0.12+0.88*seg(t,0.01,0.04));H.o('g_d1',0.12+0.88*seg(t,0.03,0.06));H.o('g_d2',0.12+0.88*seg(t,0.05,0.08));
+  H.o('g_spa',0.12+0.88*seg(t,0.1,0.13));H.o('g_net',0.12+0.88*seg(t,0.13,0.17));
+  H.o('g_db',0.12+0.88*seg(t,0.2,0.24));
+  H.o('g_srv',0.12+0.88*seg(t,0.3,0.33));H.o('g_ins',0.12+0.88*seg(t,0.33,0.36));
+  H.go('pi',[[252,2],[252,60]],seg(t,0.35,0.41));
+  H.o('g_prof',0.12+0.88*seg(t,0.42,0.46));
+  for(j=0;j<4;j++){u=ease(seg(t,0.52+j*0.022,0.56+j*0.022));p=tp(A[j]);q=sa(j);H.m('ca'+j,lerp(p[0],q[0],u),lerp(p[1],q[1],u));H.o('ca'+j,u>0?1:0);}
+  for(j=0;j<3;j++){u=ease(seg(t,0.54+j*0.022,0.58+j*0.022));p=tp(B[j]);q=sb(j);H.m('cb'+j,lerp(p[0],q[0],u),lerp(p[1],q[1],u));H.o('cb'+j,u>0?1:0);}
+  for(j=0;j<4;j++){H.o('na'+j,seg(t,0.64+j*0.02,0.655+j*0.02));}
+  for(j=0;j<3;j++){H.o('nb'+j,seg(t,0.66+j*0.02,0.675+j*0.02));}
+  H.go('pa',[[249,96],[249,122],[83,122],[83,222],[54,222],[54,262]],seg(t,0.74,0.79));
+  H.go('pb',[[249,96],[249,122],[237,122],[237,222],[160,222],[160,262]],seg(t,0.75,0.8));
+  var ab=seg(t,0.9,0.93);
+  H.o('g_abs',ab);
+  if(t<0.8){H.f('sA','#0b0f24');H.txt('nA','');H.f('sB','#0b0f24');H.txt('nB','');H.txt('st','');}
+  else{
+    e=seg(t,0.8,0.9);
+    var ia=t>=0.92?0:Math.floor(e*7.99)%4,ib=Math.floor(seg(t,0.8,1)*8.99)%3;
+    H.f('sA',COL[A[ia]]);H.txt('nA',t>=0.92?'07:00':String(ia+1));
+    H.f('sB',COL[B[ib]]);H.txt('nB',String(ib+1));
+    H.txt('st',t>=0.92?'at the set time, the timed instance runs':'each device follows its own profile');
+  }
+  H.f('sC','#0b0f24');H.txt('nC','');
+},
+beats:[
+ {at:0,s:'Devices',h:'<span class="tg c">Claim 1</span> The system starts with "a plurality of personal electronic devices" (p. 85).'},
+ {at:0.1,s:'Apparatus and network',h:'<span class="tg c">Claim 1</span> A service provider apparatus is in communication with the devices over at least one communication network (p. 85).'},
+ {at:0.2,s:'Database',h:'<span class="tg c">Claim 1</span> The apparatus includes "a database of software applications" that at least some of the devices can download and execute (p. 85).'},
+ {at:0.3,s:'Server and instructions',h:'<span class="tg c">Claim 1</span> It also includes "a server communicatively coupled to the database and the at least one communication network". The server is "responsive to instructions received over the at least one communication network" to provide profiles (p. 85).'},
+ {at:0.42,s:'Profiles',h:'<span class="tg c">Claim 1</span> Respective profiles go to respective devices. They specify instances of the downloaded applications and "conditions relating to execution of the instances" (p. 85).'},
+ {at:0.52,s:'A subset',h:'<span class="tg c">Claim 1</span> The profiles "specify a certain subset of the downloaded software applications for execution on the respective personal electronic device" (p. 85). <span class="tg i">For illustration</span> four of eight here, three of eight there.'},
+ {at:0.64,s:'Sequence set by the server',h:'<span class="tg c">Claim 1</span> The conditions include "a defined sequence for playback of the specified subset of the downloaded software applications on the respective personal electronic device in an order specified by the server" (p. 85).'},
+ {at:0.74,s:'The device executes it',h:'<span class="tg c">Claim 1</span> When executed by a first device, the profiles "cause the first personal electronic device to execute the downloaded software applications in the defined sequence in the order specified by the server" (p. 85).'},
+ {at:0.9,s:'Absolute times',h:'<span class="tg c">Claim 1</span> Last: "one of the conditions defines one or more absolute times of execution of the instances" (p. 85). <span class="tg i">For illustration</span> 07:00 is this page\'s example; the claim names no time.'}
+],
+parts:{
+ 'devs':{c:'devices',t:'"a plurality of personal electronic devices"',d:'<span class="tg c">Claim 1</span> (p. 85). The claim says the applications are capable of being downloaded and executed by at least some of the devices (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the personal audiovisual devices 102 of FIG. 1 (p. 64).'},
+ 'exec':{c:'first device',t:'The first personal electronic device',d:'<span class="tg c">Claim 1</span> The profiles "cause the first personal electronic device to execute the downloaded software applications in the defined sequence in the order specified by the server" (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the device "processes each Widget Instance in turn, fetching the settings for each widget, and the Widget itself" (p. 75), and widgets are sequentially executed by the device (p. 63).'},
+ 'net':{c:'network',t:'At least one communication network',d:'<span class="tg c">Claim 1</span> The apparatus communicates with the devices over it, the server is coupled to it, and the instructions arrive over it (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the access networks 110 and the Internet 116 of FIG. 1 (p. 64).'},
+ 'spa':{c:'apparatus',t:'Service provider apparatus',d:'<span class="tg c">Claim 1</span> It includes the database and the server (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the service provider 106, opened up in FIG. 7 (p. 72).'},
+ 'db':{c:'database',t:'"a database of software applications"',d:'<span class="tg c">Claim 1</span> (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the service provider typically contains a repository of widgets (p. 64); the system database 712 holds widget configuration and instance information and widget servers 718 serve widgets to the devices (p. 72). The claim says "software applications"; the description calls its application programs "widgets" (p. 63).'},
+ 'srv':{c:'server',t:'The server',d:'<span class="tg c">Claim 1</span> "a server communicatively coupled to the database and the at least one communication network" (p. 85). It provides the profiles, and the playback order is "an order specified by the server" (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: the servers of FIG. 7 (p. 72) and the profile response of FIG. 10 (p. 74).'},
+ 'ins':{c:'instructions',t:'Instructions received over the network',d:'<span class="tg c">Claim 1</span> The server is "responsive to instructions received over the at least one communication network" (p. 85). The claim does not say who sends them. <span class="tg r">This page\'s reading</span> nearest in the description: a user configures a device through a Web browser 122, specifying the set of widgets to be sent to a device and their sequence of execution (p. 64).'},
+ 'prof':{c:'profiles',t:'Respective profiles',d:'<span class="tg c">Claim 1</span> The profiles specify instances of the downloaded applications and "conditions relating to execution of the instances" (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: each device "operates in accordance with a profile, which specifies the set of widgets to be executed" (p. 74); a Profile has a name, a description, a skin and a list of widget instances (p. 75).'},
+ 'sub':{c:'subset',t:'A certain subset',d:'<span class="tg c">Claim 1</span> The profiles "specify a certain subset of the downloaded software applications for execution on the respective personal electronic device" (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: a user can specify that "a certain subset of the available set of widgets is to be instantiated and utilized during a particular time frame" (p. 74).'},
+ 'seq':{c:'sequence',t:'A defined sequence, in an order specified by the server',d:'<span class="tg c">Claim 1</span> "a defined sequence for playback of the specified subset of the downloaded software applications on the respective personal electronic device in an order specified by the server" (p. 85). <span class="tg r">This page\'s reading</span> nearest in the description: on the Web "timeline", "the timeline defines the order in which the widgets are to be played in a constantly repeating sequence" (p. 63); each widget instance record has an index field (p. 73; FIG. 8 on p. 17).'},
+ 'abs':{c:'absolute times',t:'Absolute times of execution',d:'<span class="tg c">Claim 1</span> "one of the conditions defines one or more absolute times of execution of the instances" (p. 85). The word "absolute" appears in the claim only; the description does not use it. <span class="tg r">This page\'s reading</span> nearest in the description: certain widgets, such as the alarm clock widget, "can be specified to be actuated at a given time" (p. 63); a clock radio widget acting as an alarm clock at an appointed time in the morning (p. 63); alarms or reminders scheduled for different times through the day (p. 64).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ CENTERPIECE: CLAIM 1, RUN LIVE ============ -->
+<style>
+.lv-box{border:1px solid var(--line);border-radius:12px;padding:10px;margin:12px 0;background:var(--card)}
+.lv-box h3{margin:0 0 6px;font-size:15px;line-height:1.3}
+.lv-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.gl{display:inline-flex;width:24px;height:24px;border-radius:6px;flex:none;align-items:center;justify-content:center}
+.gl svg{width:18px;height:18px;display:block}
+.wbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:8px;padding:5px 8px;font:inherit;font-size:13px;line-height:1.2;cursor:pointer;min-height:36px;text-align:left;max-width:100%}
+.wbtn.on{border-color:var(--claim);box-shadow:inset 0 0 0 2px var(--claim)}
+.wbtn.fix{cursor:default}
+.sb{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:6px;padding:4px 8px;font:inherit;font-size:12px;min-height:32px;cursor:pointer}
+.sb[disabled]{opacity:.4;cursor:default}
+.it{padding:8px 0;border-top:1px solid var(--line)}
+.it .nm{display:flex;align-items:center;gap:8px;font-size:14px}
+.it .no{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--claim);color:#0b0f24;font-weight:700;font-size:12px;align-items:center;justify-content:center;flex:none}
+.it .ops{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.lv-box select{font:inherit;font-size:12px;min-height:32px;max-width:100%;background:var(--soft);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:2px 4px}
+#lv-wire text{font-size:14px}
+.lv-steps{margin:8px 0;padding-left:22px}
+.lv-steps li{font-size:13px;margin:4px 0;padding:4px 6px;border-left:3px solid var(--line);opacity:.55}
+.lv-steps li.on{opacity:1;border-left-color:var(--claim);background:var(--soft)}
+.lv-steps li.done{opacity:1;border-left-color:var(--desc)}
+.lv-clock{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:1px}
+.lv-day{width:100%;margin:6px 0}
+.devs{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+@media(min-width:600px){.devs{grid-template-columns:1fr 1fr}}
+.dv{border:2px solid #2a3470;border-radius:16px;padding:10px;background:#0b0f24;color:#eef1ff;min-width:0}
+.dv.flash{border-color:#ffc35a}
+.dv .dh{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;margin-bottom:6px}
+.dv .dh b{font-size:15px;color:#ffffff}
+.dv .sm{color:#c5cbee;font-size:12px}
+.dv .scr{border-radius:10px;min-height:76px;display:flex;align-items:center;gap:10px;padding:10px;color:#0b0f24;background:#1a2150}
+.dv .scr .gl{width:48px;height:48px}
+.dv .scr .gl svg{width:40px;height:40px}
+.dv .wn{display:block;font-weight:700;font-size:15px;line-height:1.2}
+.dv .wy{display:block;font-size:12px;line-height:1.3;margin-top:2px}
+.dv .strip{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 4px}
+.dv .cell{min-width:36px;border-radius:6px;padding:2px 3px;text-align:center;font-size:10px;line-height:1.25;color:#0b0f24;font-weight:700;border:2px solid transparent;opacity:.5}
+.dv .cell.act{opacity:1;border-color:#ffffff}
+.dv .pend{margin-top:8px;padding:8px;border:1px dashed #62e6d2;border-radius:8px;font-size:12px;color:#eef1ff}
+.dv .pend .sb{background:#1a2150;color:#eef1ff;border-color:#4a56a0}
+.src{border-left:4px solid var(--claim);padding:8px 10px;margin:8px 0;background:var(--card);border-radius:0 8px 8px 0;font-size:14px}
+.src.d{border-left-color:var(--desc)}
+.src.i{border-left-color:var(--ill)}
+.src b{display:block}
+.xz{border:2px dashed var(--desc);border-radius:12px;padding:10px;margin:14px 0}
+.xz h3{margin:0 0 4px;font-size:16px}
+.xz h4{margin:12px 0 4px;font-size:14px}
+</style>
+<section class="sc" id="live">
+  <div class="kick">Centerpiece</div>
+  <h2>Run the system of claim 1</h2>
+  <p>You are the one sending instructions. Pick a subset of the applications in the database, put them in order, give some of them absolute times of execution, and send the profile to a device. That device plays its profile; the others keep playing theirs. Each control is tagged with where it comes from: <span class="tg c">Claim 1</span> (p. 85), <span class="tg d">Description</span> (described, not recited in claim 1), or <span class="tg i">For illustration</span> (not specified by the patent).</p>
+
+  <div class="lv-box">
+    <h3>1. The database of software applications <span class="tg c">Claim 1</span></h3>
+    <p class="sm">Tap an application to put it in the subset, or to take it out. Claim 1 says only "software applications" (p. 85). The names are the patent's own examples of widgets and information screens (pp. 63, 64, 74, 76, 77); the icons and colours are <span class="tg i">For illustration</span>.</p>
+    <div class="lv-row" id="lv-pal"></div>
+  </div>
+
+  <div class="lv-box">
+    <h3>2. The profile: a subset, an order, absolute times <span class="tg c">Claim 1</span></h3>
+    <p class="sm">The numbers are the playback order the server will specify. Earlier and Later change it. A set time is an absolute time of execution for that instance. The times on offer are <span class="tg i">For illustration</span>.</p>
+    <div id="lv-list"></div>
+    <p class="sm" id="lv-sum"></p>
+  </div>
+
+  <div class="lv-box">
+    <h3>3. Send it to one of the devices</h3>
+    <p class="sm">Device names are the patent's own examples of names a user might give a device (p. 79).</p>
+    <div class="lv-row" id="lv-tgt"></div>
+    <div class="lv-row"><button type="button" class="b" id="lv-load">Start from that device's current profile</button><button type="button" class="b pri" id="lv-send">Send this profile</button></div>
+    <div class="stage"><svg class="st" id="lv-wire" viewBox="0 0 320 62" style="display:block;width:100%;height:auto" role="img" aria-label="Instruction from the browser to the server, then the profile from the server to the device">
+      <path class="ln" d="M98,26 H122 M198,26 H222"/>
+      <rect class="bx" x="4" y="8" width="94" height="36" rx="6"/><text x="51" y="30" text-anchor="middle">browser 122</text>
+      <rect class="bx cl" x="122" y="8" width="76" height="36" rx="6"/><text x="160" y="30" text-anchor="middle">server</text>
+      <rect class="bx db" x="222" y="8" width="94" height="36" rx="6"/><text id="lv-wd" x="269" y="30" text-anchor="middle">bedroom</text>
+      <path class="dl" d="M51,54 H269"/>
+      <circle id="lv-dot" cx="51" cy="54" r="5" fill="#ffc35a" opacity="0"/>
+    </svg></div>
+    <ol class="lv-steps" id="lv-steps">
+      <li>Your instruction reaches the server over the network. <span class="tg c">Claim 1</span> the server is "responsive to instructions received over the at least one communication network" (p. 85). In the description the user works through a Web browser 122 (p. 64).</li>
+      <li>The server sets the profile: which applications, in which order, at which times. <span class="tg c">Claim 1</span> the playback order is "an order specified by the server" (p. 85).</li>
+      <li>The device asks for its profile with an HTTP GET that contains the profile's GUID (FIG. 10, stage 1002, p. 74). <span class="tg d">Description</span> claim 1 does not recite a request from the device.</li>
+      <li>The server provides the profile to the device. <span class="tg c">Claim 1</span> respective profiles go to respective devices (p. 85). <span class="tg d">Description</span> the response is XML (stage 1012, p. 74).</li>
+    </ol>
+    <p class="sm" id="lv-status" aria-live="polite">Nothing sent yet. All three devices are playing example profiles.</p>
+  </div>
+
+  <div class="lv-box">
+    <h3>4. Watch the devices play <span class="tg c">Claim 1</span></h3>
+    <div class="lv-row"><span class="lv-clock" id="lv-clock">06:59:15</span><button type="button" class="b pri" id="lv-play">Pause the clock</button></div>
+    <div class="lv-row" id="lv-sp"><span class="sm">Clock speed</span><button type="button" class="b" data-s="1">real time</button><button type="button" class="b on" data-s="5">5 times</button><button type="button" class="b" data-s="15">15 times</button></div>
+    <label class="sm" for="lv-day">Time of day (drag to move through the 24 hours)</label>
+    <input class="lv-day" id="lv-day" type="range" min="0" max="86340" step="60" value="25140">
+    <div class="lv-row"><button type="button" class="b" id="lv-jump">Jump to 10 seconds before the next set time</button></div>
+    <p class="sm" id="lv-jmsg" aria-live="polite"></p>
+    <div class="devs" id="lv-devs"></div>
+    <p class="sm">How this page keeps time, all <span class="tg i">For illustration</span>: each application holds the screen for 15 seconds, so with n applications the one on screen is number (&#8970;T &#247; 15 s&#8971; mod n) + 1, where T is the time of day in seconds. At a set time the timed instance takes the screen for 60 seconds, then the rotation carries on. The 15 seconds follows the patent's example widget description, which carries a time of 15 (p. 77), read with the statement that the time attribute is in seconds (p. 76). The patent does not say how long a timed widget stays on screen or where the rotation resumes.</p>
+  </div>
+
+  <h3>Where each behaviour comes from</h3>
+  <div class="two">
+    <div>
+      <div class="src"><b>Choosing which applications</b><span class="tg c">Claim 1</span> the profiles "specify a certain subset of the downloaded software applications for execution on the respective personal electronic device" (p. 85). Nearest in the description: a subset of the available widgets for a particular time frame (p. 74).</div>
+      <div class="src"><b>Putting them in order</b><span class="tg c">Claim 1</span> "a defined sequence for playback of the specified subset of the downloaded software applications on the respective personal electronic device in an order specified by the server" (p. 85). Nearest in the description: the Web timeline (p. 63) and the EDIT CHANNEL page for changing playback order (FIG. 39D, p. 56).</div>
+      <div class="src"><b>Setting times</b><span class="tg c">Claim 1</span> "one of the conditions defines one or more absolute times of execution of the instances" (p. 85). Nearest in the description: an alarm clock widget actuated at a given time (p. 63).</div>
+      <div class="src"><b>Sending</b><span class="tg c">Claim 1</span> the server is "responsive to instructions received over the at least one communication network" and provides the profiles (p. 85).</div>
+    </div>
+    <div>
+      <div class="src"><b>The device follows the order</b><span class="tg c">Claim 1</span> the profiles "cause the first personal electronic device to execute the downloaded software applications in the defined sequence in the order specified by the server" (p. 85).</div>
+      <div class="src"><b>Each device has its own profile</b><span class="tg c">Claim 1</span> respective profiles are provided to respective ones of the devices (p. 85).</div>
+      <div class="src d"><b>The device asks first</b><span class="tg d">Description</span> HTTP GET by GUID, XML response (FIG. 10, p. 74); the device polls to pull a changed configuration (p. 79). Not recited in claim 1.</div>
+      <div class="src i"><b>Everything about the clock</b><span class="tg i">For illustration</span> 15 seconds per application, the 60 second hold at a set time, the times on offer, the clock speeds, the three example profiles, the icons and colours.</div>
+    </div>
+  </div>
+
+  <div class="xz">
+    <h3>Described, but not claimed <span class="tg d">Description</span></h3>
+    <p class="sm">The three things below are in the description, not in claim 1 (p. 85). They act on the same devices above so you can see the difference.</p>
+
+    <h4>Sharing a widget between users (pp. 64, 66, 73, 76)</h4>
+    <p class="sm">A sending member asks the service provider to send a widget to a receiving member who has given permission (p. 64). The devices "do not engage in direct communication with each other" (p. 73), and a received instance carries an "accepted" attribute (p. 76).</p>
+    <div class="lv-row"><label class="sm" for="lv-sf">From</label><select id="lv-sf"><option value="0">bedroom</option><option value="1">study</option><option value="2">Fred</option></select><label class="sm" for="lv-st">to</label><select id="lv-st"><option value="0">bedroom</option><option value="1" selected>study</option><option value="2">Fred</option></select><button type="button" class="b" id="lv-share">Send the widget now on screen</button></div>
+    <p class="sm" id="lv-share-msg" aria-live="polite">Appending an accepted widget to the end of the recipient's sequence is <span class="tg i">For illustration</span>; the patent says an accepted greeting joins the recipient's widget rotation in accordance with the device's profile (p. 83).</p>
+
+    <h4>Subscribing to a channel (p. 84)</h4>
+    <p class="sm">A profile for a specialty interest, for example sports or cooking, can be kept up by the service provider or by other users and "could be subscribed to by interested users" (p. 84). The patent calls this a special case of mirroring to a "virtual" device (pp. 81, 84). The contents of this sports channel are <span class="tg i">For illustration</span>.</p>
+    <div class="lv-row" id="lv-ch-list"></div>
+    <div class="lv-row"><select id="lv-ch-dev" aria-label="Device to subscribe"><option value="0">bedroom</option><option value="1">study</option><option value="2" selected>Fred</option></select><button type="button" class="b" id="lv-ch-sub">Subscribe it to the sports channel</button><button type="button" class="b" id="lv-ch-add">Channel owner adds a widget</button></div>
+    <p class="sm" id="lv-ch-msg" aria-live="polite"></p>
+
+    <h4>The hotel device (p. 84)</h4>
+    <p class="sm">A generic device in a hotel room is not tied to one user. A guest logs in, the log-in goes to the service provider, and the service provider sends back that user's profile. After the power is cycled the device behaves as a generic device again (p. 84). The generic profile shown is <span class="tg i">For illustration</span>.</p>
+    <div class="lv-row"><button type="button" class="b" id="lv-h-in">Log in as the bedroom's owner</button><button type="button" class="b" id="lv-h-off">Cycle the power</button></div>
+    <p class="sm" id="lv-h-msg" aria-live="polite"></p>
+  </div>
+</section>
+<script>
+(function(){try{
+var DAY=86400,SLOT=15,HOLD=60;
+var RM=!!(window.PX&&window.PX.RM);
+function $(id){return document.getElementById(id);}
+function pad(n){return (n<10?'0':'')+n;}
+function norm(s){s=Math.floor(s)%DAY;if(s<0){s+=DAY;}return s;}
+function hm(s){s=norm(s);return pad(Math.floor(s/3600))+':'+pad(Math.floor((s%3600)/60));}
+function hms(s){s=norm(s);return hm(s)+':'+pad(s%60);}
+function dur(d){d=Math.floor(d);if(d<60){return d+' s';}if(d<3600){return Math.floor(d/60)+' min '+pad(d%60)+' s';}return Math.floor(d/3600)+' h '+pad(Math.floor((d%3600)/60))+' min';}
+function up(e,sel){var t=e.target;if(t&&t.nodeType===3){t=t.parentNode;}return (t&&t.closest)?t.closest(sel):null;}
+var W={
+ alarm:{n:'alarm clock',c:'#ffc35a',g:'<circle cx="12" cy="13" r="7"/><path d="M12 9v4l3 2M5 5L3 7M19 5l2 2"/>'},
+ radio:{n:'clock radio',c:'#f6a56b',g:'<rect x="3" y="8" width="18" height="11" rx="2"/><circle cx="8" cy="13.5" r="2.5"/><path d="M13 12h5M13 15h5M7 8l8-5"/>'},
+ photo:{n:'photo-viewer',c:'#ff9fbd',g:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M4 18l5-5 4 3 3-4 4 5"/>'},
+ weather:{n:'weather',c:'#7fd0ff',g:'<circle cx="8" cy="8" r="3"/><path d="M7 19h10a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.5A3 3 0 0 0 7 19z"/>'},
+ stocks:{n:'stock ticker',c:'#9be37a',g:'<path d="M3 17l5-5 4 3 8-9M16 6h4v4"/>'},
+ tide:{n:'tide',c:'#62e6d2',g:'<path d="M2 9c3-3 5 3 8 0s5 3 8 0c1-1 3-1 4 0M2 15c3-3 5 3 8 0s5 3 8 0c1-1 3-1 4 0"/>'},
+ zones:{n:'Time Zones',c:'#aab6ff',g:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-4 5-4 13 0 18M12 3c4 5 4 13 0 18"/>'},
+ news:{n:'news headlines',c:'#e8e2c8',g:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'},
+ sports:{n:'sports scores',c:'#f08a5d',g:'<circle cx="12" cy="12" r="9"/><path d="M5.5 6c4 3 4 9 0 12M18.5 6c-4 3-4 9 0 12M3 12h18"/>'},
+ horo:{n:'horoscope',c:'#d9a6ff',g:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/>'},
+ traffic:{n:'traffic',c:'#ffd97a',g:'<rect x="8" y="2" width="8" height="20" rx="3"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/>'},
+ flight:{n:'airline flight information',c:'#b9f0e6',g:'<path d="M3 13l18-7-6 14-3-6z"/>'}
+};
+var ORDER=['alarm','radio','photo','weather','stocks','tide','zones','news','sports','horo','traffic','flight'];
+var TIMES=[23400,25200,28800,43200,64800,79200];
+function gl(id){var w=W[id];return '<span class="gl" style="background:'+w.c+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#0b0f24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+w.g+'</svg></span>';}
+function mk(list){var o=[],i;for(i=0;i<list.length;i++){o.push({w:list[i][0],at:(typeof list[i][1]==='number'?list[i][1]:null),from:''});}return o;}
+function copy(items){var o=[],i;for(i=0;i<items.length;i++){o.push({w:items[i].w,at:items[i].at,from:items[i].from||'',soon:!!items[i].soon});}return o;}
+function has(items,w){var i;for(i=0;i<items.length;i++){if(items[i].w===w){return i;}}return -1;}
+function nowPlaying(items,T){
+  var n=items.length,i,best=-1,bt=-1,it;
+  if(!n){return {i:-1,why:'none'};}
+  for(i=0;i<n;i++){it=items[i];if(typeof it.at==='number'&&T>=it.at&&T<it.at+HOLD&&it.at>bt){best=i;bt=it.at;}}
+  if(best>=0){return {i:best,why:'time'};}
+  return {i:Math.floor(T/SLOT)%n,why:'seq'};
+}
+function nextTime(items,T){
+  var i,d,best=null;
+  for(i=0;i<items.length;i++){if(typeof items[i].at==='number'){d=(items[i].at-T+DAY)%DAY;if(d<=0){d=DAY;}if(best===null||d<best.d){best={d:d,at:items[i].at};}}}
+  return best;
+}
+var GEN=[['alarm'],['weather']];
+var D=[
+ {n:'bedroom',items:mk([['radio',25200],['news'],['weather'],['sports']]),src:'pre',when:'',pend:null,key:'',nx:''},
+ {n:'study',items:mk([['stocks'],['zones'],['weather']]),src:'pre',when:'',pend:null,key:'',nx:''},
+ {n:'Fred',items:mk([['photo'],['tide'],['alarm',27000]]),src:'pre',when:'',pend:null,key:'',nx:''},
+ {n:'hotel room',items:mk(GEN),src:'gen',when:'',pend:null,key:'',nx:''}
+];
+var CH={items:mk([['sports'],['news'],['weather']]),subs:[false,false,false],more:['horo','stocks','traffic','flight','tide','zones','photo']};
+var draft={dev:0,items:copy(D[0].items)};
+var T=25155,speed=5,playing=!RM,send=null,drag=false,vis=true,last=0,clk='';
+
+function renderPal(){
+  var h='',i,id,on;
+  for(i=0;i<ORDER.length;i++){id=ORDER[i];on=has(draft.items,id)>=0;h+='<button type="button" class="wbtn'+(on?' on':'')+'" data-w="'+id+'" aria-pressed="'+(on?'true':'false')+'">'+gl(id)+'<span>'+W[id].n+'</span></button>';}
+  $('lv-pal').innerHTML=h;
+}
+function syncPal(){
+  var c=$('lv-pal').children,i,on;
+  for(i=0;i<c.length;i++){on=has(draft.items,c[i].getAttribute('data-w'))>=0;c[i].className='wbtn'+(on?' on':'');c[i].setAttribute('aria-pressed',on?'true':'false');}
+}
+function opts(at){
+  var h='<option value="">no set time</option>',i,l=TIMES.slice(0);
+  if(typeof at==='number'&&l.indexOf(at)<0){l.push(at);l.sort(function(a,b){return a-b;});}
+  for(i=0;i<l.length;i++){h+='<option value="'+l[i]+'"'+(l[i]===at?' selected':'')+'>at '+hm(l[i])+'</option>';}
+  return h+'<option value="soon"'+(at==='soon'?' selected':'')+'>about a minute after it lands</option>';
+}
+function renderList(){
+  var h='',i,it,n=draft.items.length,nt=0,nm;
+  if(!n){h='<p class="sm">The subset is empty. Pick at least one application from the database above.</p>';}
+  for(i=0;i<n;i++){
+    it=draft.items[i];nm=W[it.w].n;if(typeof it.at==='number'){nt++;}
+    h+='<div class="it"><div class="nm"><span class="no">'+(i+1)+'</span>'+gl(it.w)+'<span>'+nm+'</span></div><div class="ops">'
+     +'<button type="button" class="sb" data-a="up" data-i="'+i+'"'+(i===0?' disabled':'')+' aria-label="Move '+nm+' earlier">Earlier</button>'
+     +'<button type="button" class="sb" data-a="dn" data-i="'+i+'"'+(i===n-1?' disabled':'')+' aria-label="Move '+nm+' later">Later</button>'
+     +'<select data-i="'+i+'" aria-label="Absolute time of execution for '+nm+'">'+opts(it.soon?'soon':it.at)+'</select>'
+     +'<button type="button" class="sb" data-a="rm" data-i="'+i+'" aria-label="Remove '+nm+'">Remove</button></div></div>';
+  }
+  $('lv-list').innerHTML=h;
+  $('lv-sum').textContent='Profile for '+D[draft.dev].n+': '+n+' of '+ORDER.length+' applications, '+nt+' with a set time.';
+}
+function syncTgt(){
+  var c=$('lv-tgt').children,i;
+  for(i=0;i<c.length;i++){c[i].className='b'+(i===draft.dev?' on':'');c[i].setAttribute('aria-pressed',i===draft.dev?'true':'false');}
+  $('lv-send').textContent='Send this profile to '+D[draft.dev].n;
+  $('lv-wd').textContent=D[draft.dev].n;
+}
+function origin(d){
+  if(d.src==='you'){return 'the profile you sent at '+d.when+' <span class="tg c">Claim 1</span>';}
+  if(d.src==='chan'){return 'subscribed to the sports channel <span class="tg d">Description</span>';}
+  if(d.src==='guest'){return 'guest logged in: the bedroom owner\'s profile <span class="tg d">Description</span>';}
+  if(d.src==='gen'){return 'generic device, nobody logged in <span class="tg d">Description</span>';}
+  return 'example profile, preloaded <span class="tg i">For illustration</span>';
+}
+function renderDev(i){
+  var d=D[i],h='',j,it;
+  $('lv-o'+i).innerHTML=origin(d);
+  for(j=0;j<d.items.length;j++){it=d.items[j];h+='<span class="cell" style="background:'+W[it.w].c+'" title="'+W[it.w].n+'">'+(j+1)+(typeof it.at==='number'?'<br>'+hm(it.at):'')+(it.from?'<br>shared':'')+'</span>';}
+  $('lv-t'+i).innerHTML=h;
+  h='';
+  if(d.pend){h='<div class="pend">Received from '+d.pend.from+', by way of the service provider: <b>'+W[d.pend.w].n+'</b> <span class="tg d">Description</span><div class="lv-row"><button type="button" class="sb" data-p="ok" data-i="'+i+'">Accept</button><button type="button" class="sb" data-p="no" data-i="'+i+'">Reject</button></div></div>';}
+  $('lv-p'+i).innerHTML=h;
+  d.key='';d.nx='';
+}
+function buildDevs(){
+  var h='',i;
+  for(i=0;i<D.length;i++){h+='<div class="dv" id="lv-d'+i+'"><div class="dh"><b>'+D[i].n+'</b><span class="sm" id="lv-o'+i+'"></span></div><div class="scr" id="lv-s'+i+'"><span id="lv-g'+i+'"></span><span><span class="wn" id="lv-n'+i+'"></span><span class="wy" id="lv-w'+i+'"></span></span></div><div class="strip" id="lv-t'+i+'"></div><div class="sm" id="lv-x'+i+'"></div><div id="lv-p'+i+'"></div></div>';}
+  $('lv-devs').innerHTML=h;
+  for(i=0;i<D.length;i++){renderDev(i);}
+}
+function tickDev(i){
+  var d=D[i],np=nowPlaying(d.items,T),key=np.i+np.why,it,c,j,nt,s;
+  if(np.i<0){return;}
+  if(key!==d.key){
+    d.key=key;it=d.items[np.i];
+    $('lv-s'+i).style.background=W[it.w].c;
+    $('lv-g'+i).innerHTML=gl(it.w);
+    $('lv-n'+i).textContent=W[it.w].n;
+    $('lv-w'+i).textContent=(np.why==='time'?'absolute time '+hm(it.at)+': this instance takes the screen':'in sequence: number '+(np.i+1)+' of '+d.items.length);
+    c=$('lv-t'+i).children;
+    for(j=0;j<c.length;j++){c[j].className='cell'+(j===np.i?' act':'');}
+  }
+  nt=nextTime(d.items,T);
+  s=nt?('Next set time '+hm(nt.at)+', in '+dur(nt.d)+'.'):'No set time in this profile.';
+  if(s!==d.nx){d.nx=s;$('lv-x'+i).textContent=s;}
+}
+function flash(i){
+  var el=$('lv-d'+i);if(!el){return;}
+  el.className='dv flash';
+  window.setTimeout(function(){el.className='dv';},1500);
+}
+function apply(dev,items,src){
+  var d=D[dev];
+  d.items=copy(items);d.src=src;d.when=hms(T);
+  if(dev<3){CH.subs[dev]=(src==='chan');}
+  renderDev(dev);flash(dev);
+}
+function setStep(k){
+  var li=$('lv-steps').children,i;
+  for(i=0;i<li.length;i++){li[i].className=(i<k?'done':(i===k?'on':''));}
+}
+function finishSend(){
+  var s=send;send=null;
+  if(!s){return;}
+  var q;
+  for(q=0;q<s.items.length;q++){if(s.items[q].soon){s.items[q].at=(Math.ceil((T+50)/60)*60)%DAY;s.items[q].soon=false;}}
+  apply(s.dev,s.items,'you');
+  setStep(4);
+  $('lv-dot').setAttribute('opacity','0');
+  $('lv-send').disabled=false;
+  $('lv-status').textContent='Done at '+hms(T)+'. '+D[s.dev].n+' now plays '+s.items.length+(s.items.length===1?' application':' applications')+' in the order you set. The other devices keep their own profiles.';
+}
+function sendTick(){
+  if(!send){return;}
+  var e=(Date.now()-send.t0)/1000,dot=$('lv-dot'),x=51,k=0;
+  if(e<1){k=0;x=51+109*e;}
+  else if(e<1.7){k=1;x=160;}
+  else if(e<2.7){k=2;x=269-109*(e-1.7);}
+  else if(e<3.7){k=3;x=160+109*(e-2.7);}
+  else{finishSend();return;}
+  setStep(k);
+  dot.setAttribute('cx',x.toFixed(1));
+  dot.setAttribute('opacity','1');
+  dot.setAttribute('fill',k===2?'#aab6ff':(k===3?'#62e6d2':'#ffc35a'));
+}
+function renderCh(){
+  var h='',i;
+  for(i=0;i<CH.items.length;i++){h+='<span class="wbtn fix">'+gl(CH.items[i].w)+'<span>'+(i+1)+'. '+W[CH.items[i].w].n+'</span></span>';}
+  $('lv-ch-list').innerHTML=h;
+}
+function frame(){
+  var now=Date.now(),dt=last?Math.min(0.1,(now-last)/1000):0,s,i;
+  last=now;
+  try{
+    if(playing&&!drag){T=(T+dt*speed)%DAY;}
+    sendTick();
+    if(vis){
+      s=hms(T);
+      if(s!==clk){clk=s;$('lv-clock').textContent=s;if(!drag){$('lv-day').value=String(Math.floor(T/60)*60);}}
+      for(i=0;i<D.length;i++){tickDev(i);}
+    }
+  }catch(err){}
+  window.requestAnimationFrame(frame);
+}
+
+$('lv-pal').addEventListener('click',function(e){
+  var b=up(e,'button[data-w]'),w,k;
+  if(!b){return;}
+  w=b.getAttribute('data-w');k=has(draft.items,w);
+  if(k>=0){draft.items.splice(k,1);}else{draft.items.push({w:w,at:null,from:''});}
+  syncPal();renderList();
+});
+$('lv-list').addEventListener('click',function(e){
+  var b=up(e,'button[data-a]'),a,i,x;
+  if(!b||b.disabled){return;}
+  a=b.getAttribute('data-a');i=parseInt(b.getAttribute('data-i'),10);
+  if(a==='up'&&i>0){x=draft.items[i];draft.items[i]=draft.items[i-1];draft.items[i-1]=x;}
+  else if(a==='dn'&&i<draft.items.length-1){x=draft.items[i];draft.items[i]=draft.items[i+1];draft.items[i+1]=x;}
+  else if(a==='rm'){draft.items.splice(i,1);syncPal();}
+  renderList();
+});
+$('lv-list').addEventListener('change',function(e){
+  var s=e.target,i,v;
+  if(!s||s.tagName!=='SELECT'){return;}
+  i=parseInt(s.getAttribute('data-i'),10);v=s.value;
+  if(!draft.items[i]){return;}
+  draft.items[i].soon=false;
+  if(v===''){draft.items[i].at=null;}
+  else if(v==='soon'){draft.items[i].at=(Math.ceil((T+50)/60)*60)%DAY;draft.items[i].soon=true;}
+  else{draft.items[i].at=parseInt(v,10);}
+  renderList();
+});
+$('lv-tgt').addEventListener('click',function(e){
+  var b=up(e,'button[data-d]');
+  if(!b||send){return;}
+  draft.dev=parseInt(b.getAttribute('data-d'),10);
+  syncTgt();renderList();
+  $('lv-status').textContent='Target device: '+D[draft.dev].n+'. Press Send to provide the profile to it.';
+});
+$('lv-load').addEventListener('click',function(){
+  var i;
+  draft.items=copy(D[draft.dev].items);
+  for(i=0;i<draft.items.length;i++){draft.items[i].from='';draft.items[i].soon=false;}
+  $('lv-status').textContent='The composer now holds the current profile of '+D[draft.dev].n+'.';
+  syncPal();renderList();
+});
+$('lv-send').addEventListener('click',function(){
+  if(send){return;}
+  if(!draft.items.length){$('lv-status').textContent='Pick at least one application first.';return;}
+  send={dev:draft.dev,items:copy(draft.items),t0:Date.now()};
+  $('lv-send').disabled=true;
+  $('lv-status').textContent='Sending to '+D[draft.dev].n+'...';
+  if(RM){finishSend();}
+});
+$('lv-play').addEventListener('click',function(){
+  playing=!playing;
+  $('lv-play').textContent=playing?'Pause the clock':'Run the clock';
+});
+$('lv-sp').addEventListener('click',function(e){
+  var b=up(e,'button[data-s]'),c,i;
+  if(!b){return;}
+  speed=parseInt(b.getAttribute('data-s'),10);
+  c=$('lv-sp').children;
+  for(i=0;i<c.length;i++){if(c[i].tagName==='BUTTON'){c[i].className='b'+(c[i]===b?' on':'');}}
+  $('lv-jmsg').textContent='Clock speed set: '+b.textContent+'.';
+});
+$('lv-day').addEventListener('input',function(){T=norm(parseInt($('lv-day').value,10)||0);});
+$('lv-day').addEventListener('pointerdown',function(){drag=true;});
+$('lv-day').addEventListener('change',function(){drag=false;});
+window.addEventListener('pointerup',function(){drag=false;});
+window.addEventListener('pointercancel',function(){drag=false;});
+$('lv-jump').addEventListener('click',function(){
+  var i,nt,best=null;
+  for(i=0;i<D.length;i++){nt=nextTime(D[i].items,T);if(nt&&nt.d>12&&(best===null||nt.d<best.d)){best={d:nt.d,at:nt.at,n:D[i].n};}}
+  if(!best){$('lv-jmsg').textContent='No profile has a set time yet. Give an application a time, then send the profile.';return;}
+  T=norm(best.at-10);
+  $('lv-jmsg').textContent='The clock is now 10 seconds before '+hm(best.at)+', a set time on '+best.n+'.';
+});
+$('lv-devs').addEventListener('click',function(e){
+  var b=up(e,'button[data-p]'),i,d;
+  if(!b){return;}
+  i=parseInt(b.getAttribute('data-i'),10);d=D[i];
+  if(!d||!d.pend){return;}
+  if(b.getAttribute('data-p')==='ok'){
+    d.items.push({w:d.pend.w,at:null,from:d.pend.from});
+    $('lv-share-msg').textContent=d.n+' accepted the '+W[d.pend.w].n+' widget. It joins the end of that device\'s sequence (for illustration).';
+  }else{
+    $('lv-share-msg').textContent=d.n+' rejected the widget. Its profile is unchanged.';
+  }
+  d.pend=null;renderDev(i);
+});
+$('lv-share').addEventListener('click',function(){
+  var f=parseInt($('lv-sf').value,10),t=parseInt($('lv-st').value,10),np,w;
+  if(f===t){$('lv-share-msg').textContent='Choose two different devices.';return;}
+  np=nowPlaying(D[f].items,T);
+  if(np.i<0){return;}
+  w=D[f].items[np.i].w;
+  D[t].pend={w:w,from:D[f].n};
+  renderDev(t);flash(t);
+  $('lv-share-msg').textContent='The request went to the service provider, which passed the '+W[w].n+' widget on to '+D[t].n+'. It waits on that device above to be accepted or rejected.';
+});
+$('lv-ch-sub').addEventListener('click',function(){
+  var i=parseInt($('lv-ch-dev').value,10);
+  apply(i,CH.items,'chan');
+  $('lv-ch-msg').textContent=D[i].n+' now plays the sports channel. Send it a profile of your own to end the subscription (for illustration).';
+});
+$('lv-ch-add').addEventListener('click',function(){
+  var w=CH.more.shift(),i,n=0;
+  if(!w){$('lv-ch-msg').textContent='The channel already holds every widget this page offers it.';return;}
+  CH.items.push({w:w,at:null,from:''});
+  renderCh();
+  for(i=0;i<3;i++){if(CH.subs[i]){apply(i,CH.items,'chan');n++;}}
+  $('lv-ch-msg').textContent='The channel owner added '+W[w].n+'. Subscribed devices updated: '+n+'.';
+});
+$('lv-h-in').addEventListener('click',function(){
+  apply(3,D[0].items,'guest');
+  $('lv-h-msg').textContent='The log-in went to the service provider, which sent that user\'s profile back to the generic device.';
+});
+$('lv-h-off').addEventListener('click',function(){
+  apply(3,mk(GEN),'gen');
+  $('lv-h-msg').textContent='Power cycled: the device behaves as a generic device again.';
+});
+
+(function(){var h='',i;for(i=0;i<3;i++){h+='<button type="button" class="b" data-d="'+i+'">'+D[i].n+'</button>';}$('lv-tgt').innerHTML=h;})();
+renderPal();renderList();syncTgt();buildDevs();renderCh();
+if(RM){$('lv-play').textContent='Run the clock';}
+if(window.IntersectionObserver){
+  new window.IntersectionObserver(function(en){if(en&&en.length){vis=en[en.length-1].isIntersecting;}},{rootMargin:'300px'}).observe($('live'));
+}
+window.requestAnimationFrame(frame);
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 7: DESCRIBED, NOT CLAIMED ============ -->
+<section class="sc" id="s7">
+  <div class="kick">Scene 7</div>
+  <h2>Described, but not claimed: sharing, channels, the hotel device</h2>
+  <p>The description spends many pages on things claim 1 never mentions (p. 85). Three of them, in three short acts. Everything in this scene is <span class="tg d">Description</span>.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration; these three behaviours have no single drawing in the patent. The numerals 106, 422 and 712 are the patent's. Screen colours and the number of subscribers are for illustration. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+  <h3>More that is described, not recited in claim 1</h3>
+  <div class="two">
+    <div>
+      <div class="nr"><b>Mirroring</b> A "slave" device takes on the widget set and configuration of a "master" device; the user picks both on the Web (FIG. 21, stages 2102 to 2112, pp. 79, 81; figure on p. 30).</div>
+      <div class="nr"><b>Greetings</b> Electronic greeting cards as Flash animations, delivered through the existing widget transfer infrastructure and accepted or rejected by the recipient (p. 83).</div>
+      <div class="nr"><b>From a phone to the device</b> Text or an image sent by e-mail from a mobile device is parsed by a text and image processing service and shown by the matching widget (FIG. 34, pp. 83-84; FIG. 35, p. 84).</div>
+      <div class="nr"><b>A squeeze as a message</b> Squeezing the housing in a particular way could send a "hug" to another user by way of the service provider (p. 64).</div>
+    </div>
+    <div>
+      <div class="nr"><b>Security module</b> An optional hardware security module, or a software emulation of it, answers a challenge from the service provider with a signature (pp. 78-79).</div>
+      <div class="nr"><b>Profiles by place or skin</b> A user can tie a subset of widgets to a time frame, to where the device is, or to the skin or housing it sits in (p. 74).</div>
+      <div class="nr"><b>Bluetooth pairing</b> A widget could pull information from, or push it to, a wireless handset (p. 84).</div>
+      <div class="nr"><b>Home network and FM radio</b> The device could act as a client or peer on a home network, and some embodiments may have an FM radio (p. 84).</div>
+    </div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg;
+function bump(t,a,b){return seg(t,a,a+0.02)*(1-seg(t,b-0.02,b));}
+function dv(x,y,w,h,k){return '<rect class="chb" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="10"/><rect class="chs" x="'+(x+6)+'" y="'+(y+5)+'" width="'+(w-12)+'" height="'+(h-14)+'" rx="2"/>'+(k?'<rect data-k="'+k+'" x="'+(x+8)+'" y="'+(y+7)+'" width="'+(w-16)+'" height="'+(h-18)+'" rx="2" fill="#0b0f24"/>':'');}
+var SC=['#f08a5d','#e8e2c8','#7fd0ff','#d9a6ff'];
+P.scene({id:'s7',h:344,dur:44,alt:'Three acts: a widget shared by way of the service provider, a channel mirrored to subscribers, and a hotel device that takes a guest profile',
+draw:function(){
+  var s='',j,m,g;
+  s+='<g data-k="gA">'+tx(160,14,'Act 1: sharing a widget');
+  s+='<path class="ln" d="M74,63 H124 M196,63 H246"/>';
+  s+=P.part('snd','Sending device',dv(10,42,64,42,'sa')+tx(42,36,'sender'));
+  s+='<g data-k="sbtn">'+P.part('422','Send button 422',tx(28,100,'send')+tx(58,100,'422',{c:'num'})+'<rect x="8" y="88" width="64" height="16" fill="transparent"/>')+'</g>';
+  s+=P.part('106','Service provider 106','<rect class="bx cl" x="124" y="42" width="72" height="42" rx="6"/>'+tx(160,60,'provider')+tx(160,76,'106',{c:'num'}));
+  s+=P.part('rcv','Receiving device',dv(246,42,64,42,'ra')+tx(278,36,'receiver'));
+  s+=P.part('direct','No direct link','<path class="dl" d="M80,90 Q160,122 240,90"/><path d="M153,99 l14,14 M167,99 l-14,14" stroke="#ff9fbd" stroke-width="2.4" fill="none"/>'+tx(160,130,'no direct link',{c:'dim'}));
+  s+=tx(160,34,'permission?',{k:'perm',f:'#ffc35a'})+tx(278,100,'accepted',{k:'acc',f:'#62e6d2'});
+  s+='</g>';
+  s+='<g data-k="gB">'+tx(160,154,'Act 2: a channel, mirrored');
+  s+='<path class="ln" d="M132,170 H288 M176,170 V180 M232,170 V180 M288,170 V180"/>';
+  s+=P.part('106','Service provider 106','<rect class="bx cl" x="6" y="162" width="126" height="62" rx="6"/>'+tx(12,177,'106',{a:'start',c:'num'}));
+  g='<rect class="bx gh" x="14" y="184" width="110" height="34" rx="8"/>'+tx(84,177,'channel');
+  for(j=0;j<4;j++){g+='<rect'+(j===3?' data-k="ct3"':'')+' x="'+(22+j*25)+'" y="193" width="19" height="16" rx="3" fill="'+SC[j]+'"/>';}
+  s+=P.part('chan','Channel, a virtual device',g);
+  g='';
+  for(j=0;j<3;j++){
+    g+=dv(152+j*56,180,48,38,null);
+    for(m=0;m<4;m++){g+='<rect data-k="sb'+j+'_'+m+'" x="'+(160+j*56+m*8.4).toFixed(1)+'" y="187" width="7" height="20" rx="1" fill="'+SC[m]+'" opacity="0"/>';}
+  }
+  s+=P.part('subs','Subscribed devices',g+tx(232,234,'subscribers',{c:'dim'}));
+  s+=tx(70,240,'owner adds a widget',{k:'own',f:'#ffc35a'});
+  s+='</g>';
+  s+='<g data-k="gC">'+tx(160,264,'Act 3: the hotel device');
+  s+=P.part('hotel','Generic device',dv(10,274,76,48,'hs')+tx(48,338,'generic',{k:'hst'}));
+  s+=P.part('login','Log-in and profile','<path class="ln" d="M86,288 H208"/><path d="M212,288 l-8,-4 v8z" fill="#aab6ff"/>'+tx(149,284,'log-in')+'<path class="ln" d="M92,308 H212"/><path d="M88,308 l8,-4 v8z" fill="#62e6d2"/>'+tx(149,304,'user profile'));
+  s+=P.part('106','Service provider 106','<rect class="bx cl" x="214" y="276" width="96" height="44" rx="6"/>'+tx(262,295,'provider')+tx(262,311,'106',{c:'num'}));
+  s+=tx(214,338,'power cycled',{k:'pw',f:'#ff9fbd'});
+  s+='</g>';
+  s+=P.dot('a1',6,'#ffc35a')+P.dot('a2',6,'#ffc35a');
+  for(j=0;j<3;j++){s+=P.dot('b'+j,5,'#62e6d2')+P.dot('c'+j,5,'#d9a6ff');}
+  s+=P.dot('h1',5,'#aab6ff')+P.dot('h2',5,'#62e6d2');
+  return s;
+},
+render:function(t,H){
+  var j,m,x;
+  H.o('sbtn',t>0.03&&t<0.08?0.5+0.5*Math.sin(t*400):1);
+  H.f('sa','#ffc35a');
+  H.go('a1',[[74,63],[124,63]],seg(t,0.08,0.15));
+  H.o('perm',bump(t,0.15,0.22));
+  H.go('a2',[[196,63],[246,63]],seg(t,0.21,0.28));
+  H.f('ra',t>=0.28?'#ffc35a':'#0b0f24');
+  H.o('acc',seg(t,0.29,0.31));
+  H.o('gB',0.2+0.8*seg(t,0.33,0.36));
+  for(j=0;j<3;j++){
+    x=176+j*56;
+    H.go('b'+j,[[132,170],[x,170],[x,180]],seg(t,0.37,0.44));
+    H.go('c'+j,[[132,170],[x,170],[x,180]],seg(t,0.53,0.6));
+    for(m=0;m<3;m++){H.o('sb'+j+'_'+m,seg(t,0.44,0.46));}
+    H.o('sb'+j+'_3',seg(t,0.6,0.62));
+  }
+  H.o('own',seg(t,0.48,0.5));
+  H.o('ct3',seg(t,0.5,0.52));
+  H.o('gC',0.2+0.8*seg(t,0.66,0.69));
+  H.go('h1',[[86,288],[212,288]],seg(t,0.7,0.77));
+  H.go('h2',[[212,308],[88,308]],seg(t,0.78,0.85));
+  var guest=t>=0.85&&t<0.93;
+  H.f('hs',guest?'#f6a56b':'#8a93c8');
+  H.txt('hst',t<0.85?'generic':(guest?'guest profile':'generic again'));
+  H.o('pw',bump(t,0.91,0.985));
+},
+beats:[
+ {at:0,s:'Sharing: press send',h:'<span class="tg d">Description</span> A sending member asks the service provider to send a widget to a receiving member (p. 64). On the device, the send button 422 opens a personalized list of other users (p. 66). The abstract describes this as a widget forwarding request (p. 1).'},
+ {at:0.08,s:'By way of the provider',h:'<span class="tg d">Description</span> The devices "do not engage in direct communication with each other" (p. 73). The service provider keeps a record of the permissions granted among users to decide who may send what to whom (p. 64).'},
+ {at:0.21,s:'Delivered, then accepted',h:'<span class="tg d">Description</span> A widget instance that was sent by a buddy carries a "received" node, and its "accepted" attribute says whether the recipient has accepted it, through the web interface or the device (p. 76).'},
+ {at:0.33,s:'A channel',h:'<span class="tg d">Description</span> Profiles for specialty interests, for example sports or cooking, may be developed and maintained by the service provider or by other users. Each such profile, or channel, "could be subscribed to by interested users" (p. 84).'},
+ {at:0.48,s:'The owner updates it',h:'<span class="tg d">Description</span> The patent treats a channel as a special case of mirroring to a "virtual" device (p. 84): changes made to the widget set of a virtual device are mirrored by all of its slave devices (p. 81). The owners of a channel keep its widget set updated (p. 84).'},
+ {at:0.66,s:'Hotel: a guest logs in',h:'<span class="tg d">Description</span> A generic device in a hotel room or lobby is not associated with a single user. The guest logs in, the log-in information goes to the service provider, and the service provider sends back a user-specific profile and related configuration (p. 84).'},
+ {at:0.9,s:'Power cycle',h:'<span class="tg d">Description</span> Once the power is cycled or the device is otherwise rebooted, it behaves as a generic device again (p. 84).'}
+],
+parts:{
+ 'snd':{c:'sender',t:'The sending member and their device',d:'<span class="tg d">Description</span> A sending member could, after receiving permission, ask the service provider to send a photo-viewer widget to a receiving member, or send a personalized wake up message while traveling, or send widgets to a whole buddy list (p. 64).'},
+ 'rcv':{c:'receiver',t:'The receiving member and their device',d:'<span class="tg d">Description</span> The receiving member must have authorized the communication (p. 64). A received widget instance is marked with a "received" node and an "accepted" attribute; a "forward" attribute says whether the instance can be sent on (p. 76).'},
+ '422':{c:'422 send',t:'Send button 422',d:'<span class="tg d">Description</span> Part of the control panel interface 400 of FIG. 4. It opens a screen with a personalized list of other users to which the user may want to send widgets (p. 66; figure on p. 6).'},
+ '106':{c:'106 service provider',t:'Service provider 106',d:'<span class="tg d">Description</span> In the middle of all three acts. It keeps the record of permissions among users (p. 64), holds virtual devices in the system database 712 (p. 81), and answers a hotel log-in with the matching user profile (p. 84).'},
+ 'direct':{c:'no direct link',t:'No device-to-device link',d:'<span class="tg d">Description</span> In the client-server arrangement of the exemplary embodiment the devices "do not engage in direct communication with each other" (p. 73); a widget goes from one user to another by way of the service provider (p. 64).'},
+ 'chan':{c:'channel',t:'A channel, as a virtual device',d:'<span class="tg d">Description</span> A master device need not be a physical device; it can be a "virtual" device defined within the system database 712 (p. 81). A channel is a profile kept up for a specialty interest and treated as that kind of virtual device (p. 84). On the device itself, a channel is a named collection of widgets (p. 66). <span class="tg i">For illustration</span> the four tiles.'},
+ 'subs':{c:'subscribers',t:'Subscribed devices',d:'<span class="tg d">Description</span> Interested users subscribe their devices to a channel (p. 84). When a channel is edited on the Web, the change also updates the local copy of the channel configuration on all devices currently playing that channel (stages 3728 and 3734, p. 81).'},
+ 'hotel':{c:'hotel device',t:'The generic, or hotel, device',d:'<span class="tg d">Description</span> Deployed in public or quasi-public spaces such as hotel lobbies, hotel rooms or airports. Log-in can be by username and password or by other means such as RFID tags, USB Flash storage devices, SIM cards or biometric techniques (p. 84).'},
+ 'login':{c:'log-in',t:'Log-in out, profile back',d:'<span class="tg d">Description</span> The log-in information is communicated from the generic device to the service provider, which sends back a user-specific profile and related configuration information. This lets one device be customized for multiple different users (p. 84).'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 8: KEY DATES ============ -->
+<section class="sc" id="s8">
+  <div class="kick">Scene 8</div>
+  <h2>Key dates, from the front page</h2>
+  <p>Every date here is printed on the patent's front page (p. 1). This page does not work out an expiry date: status, ownership, term and fees can change after grant, and the patent office's records are the place to check them.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration from the dates on p. 1. The axis is not to scale: the stretch between publication and grant is compressed. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+  <h3>Who is on the front page</h3>
+  <div class="two">
+    <div class="nr"><b>Inventors (p. 1)</b> Steven M. Adler, Joseph B. Grand, Andrew S. Huang, Duane S. Maxwell, Kenneth E. Steele and Stephen L. Tomlin, all of California.</div>
+    <div class="nr"><b>Assignee (p. 1)</b> BBY Solutions, Inc., Richfield, MN. The devices are described as distributed under the CHUMBY trademark (p. 63).</div>
+  </div>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg;
+var EV=[
+ {k:'p1',y:36,a:0.02,d:'Aug. 24, 2006',l:'three provisional applications'},
+ {k:'p2',y:82,a:0.14,d:'Sep. 5, 2006',l:'provisional 60/805,830'},
+ {k:'p3',y:128,a:0.24,d:'Dec. 8, 2006',l:'provisional 60/869,297'},
+ {k:'p4',y:174,a:0.34,d:'Jun. 22, 2007',l:'provisional 60/945,900'},
+ {k:'fil',y:220,a:0.44,d:'Aug. 24, 2007',l:'application 11/845,018 filed'},
+ {k:'pub',y:266,a:0.56,d:'Feb. 28, 2008',l:'published, US 2008/0052348 A1'},
+ {k:'gr',y:352,a:0.8,d:'May 16, 2017',l:'granted, US 9,654,589 B2'}
+];
+P.scene({id:'s8',h:432,dur:34,alt:'Timeline of the provisional applications, the filing, the publication and the grant',
+draw:function(){
+  var s='',i,e;
+  s+='<path class="ln" d="M24,22 V284"/><path class="ln" data-k="zig" d="M24,284 l-6,6 l12,8 l-12,8 l6,6 V372"/>';
+  s+=tx(44,310,'filing to grant: about 9 years 9 months',{a:'start',c:'dim',k:'gap'});
+  for(i=0;i<EV.length;i++){
+    e=EV[i];
+    s+='<g data-k="g_'+e.k+'">'+P.part(e.k,e.d,'<rect x="10" y="'+(e.y-16)+'" width="304" height="40" fill="transparent"/><circle cx="24" cy="'+(e.y-4)+'" r="6" fill="'+(e.k==='gr'?'#ffc35a':(e.k==='fil'?'#62e6d2':'#aab6ff'))+'"/>'+tx(44,e.y,e.d,{a:'start',f:'#ffffff'})+tx(44,e.y+16,e.l,{a:'start'}))+'</g>';
+  }
+  s+='<g data-k="g_pta">'+P.part('pta','Term adjustment','<rect class="bx cl" x="44" y="380" width="268" height="44" rx="6"/>'+tx(178,398,'term extended or adjusted')+tx(178,414,'by 1882 days'))+'</g>';
+  s+=P.dot('mk',5,'#ffffff');
+  return s;
+},
+render:function(t,H){
+  var i,e;
+  for(i=0;i<EV.length;i++){e=EV[i];H.o('g_'+e.k,0.15+0.85*seg(t,e.a,e.a+0.03));}
+  H.o('zig',0.2+0.8*seg(t,0.66,0.7));
+  H.o('gap',seg(t,0.68,0.72));
+  H.o('g_pta',0.15+0.85*seg(t,0.9,0.93));
+  H.go('mk',[[24,22],[24,284],[18,290],[30,298],[18,306],[24,312],[24,372]],seg(t,0,0.82));
+},
+beats:[
+ {at:0,s:'The earliest filings',h:'Aug. 24, 2006: provisional applications No. 60/823,491, No. 60/823,493 and No. 60/823,496 are filed (p. 1).'},
+ {at:0.14,s:'Three more provisionals',h:'Provisional application No. 60/805,830 is listed as filed on Sep. 5, 2006, No. 60/869,297 on Dec. 8, 2006, and No. 60/945,900 on Jun. 22, 2007 (p. 1).'},
+ {at:0.44,s:'The application',h:'Aug. 24, 2007: application No. 11/845,018 is filed (p. 1). Three related applications, No. 11/845,021, No. 11/845,026 and No. 11/845,027, are identified in the cross-reference at the start of the specification (p. 61).'},
+ {at:0.56,s:'Publication',h:'Feb. 28, 2008: the application is published as US 2008/0052348 A1 (p. 1). A1 marks a published application, not a granted patent.'},
+ {at:0.66,s:'A long examination',h:'<span class="tg r">This page\'s reading</span> From the filing date to the grant date is about 9 years and 9 months, by this page\'s arithmetic from the two dates on p. 1.'},
+ {at:0.8,s:'Grant',h:'May 16, 2017: the patent is granted as US 9,654,589 B2, with 1 claim and 58 drawing sheets (p. 1). B2 marks a granted patent.'},
+ {at:0.9,s:'Term adjustment',h:'The front page notice says the term of the patent is extended or adjusted under 35 U.S.C. 154(b) by 1882 days, subject to any disclaimer (p. 1). No expiry date is printed, and this page does not compute one.'}
+],
+parts:{
+ 'p1':{c:'Aug. 24, 2006',t:'Aug. 24, 2006: three provisional applications',d:'No. 60/823,491, No. 60/823,493 and No. 60/823,496, each listed as filed on Aug. 24, 2006 (p. 1). This is the earliest date on the front page.'},
+ 'p2':{c:'Sep. 5, 2006',t:'Sep. 5, 2006: provisional application No. 60/805,830',d:'Listed first among the related applications, with the filing date Sep. 5, 2006 (p. 1).'},
+ 'p3':{c:'Dec. 8, 2006',t:'Dec. 8, 2006: provisional application No. 60/869,297',d:'Listed among the related applications (p. 1).'},
+ 'p4':{c:'Jun. 22, 2007',t:'Jun. 22, 2007: provisional application No. 60/945,900',d:'Listed among the related applications (p. 1). The description refers to it for the "captcha grid" used when a device is activated (p. 79).'},
+ 'fil':{c:'Aug. 24, 2007',t:'Aug. 24, 2007: application No. 11/845,018 filed',d:'The application that became this patent (p. 1).'},
+ 'pub':{c:'Feb. 28, 2008',t:'Feb. 28, 2008: prior publication',d:'US 2008/0052348 A1, listed under Prior Publication Data (p. 1).'},
+ 'gr':{c:'May 16, 2017',t:'May 16, 2017: date of patent',d:'Patent No. US 9,654,589 B2 (p. 1). The front page lists "1 Claim, 58 Drawing Sheets" (p. 1).'},
+ 'pta':{c:'1882 days',t:'Term extended or adjusted by 1882 days',d:'From the notice on the front page, under 35 U.S.C. 154(b) (p. 1). What that means for the end of the term today is a question for the patent office\'s records or a patent attorney or agent; the document itself gives no expiry date.'}
+}});
+}catch(e){}})();
+</script>
+
+<!-- ============ SCENE 9: RECAP ============ -->
+<style>
+.ix{list-style:none;margin:8px 0;padding:0;display:grid;grid-template-columns:1fr;gap:4px}
+@media(min-width:640px){.ix{grid-template-columns:1fr 1fr}}
+.ix li{padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);font-size:13px}
+.ix li b{display:inline-block;min-width:44px}
+.ixf{width:100%;box-sizing:border-box;font:inherit;font-size:14px;min-height:38px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--fg)}
+</style>
+<section class="sc" id="s9">
+  <div class="kick">Recap</div>
+  <h2>The whole patent in one loop</h2>
+  <p>A screen that leaves the desk, a service that feeds it small programs, and a profile that says which ones, in what order and when.</p>
+  <div class="grid">
+    <div class="stage"><svg class="st"></svg><p class="note">Drawn for illustration; a summary of scenes 0 to 8, not a figure of the patent. Scene timing for illustration.</p></div>
+    <div class="side"><div class="cap" aria-live="polite"></div><div class="ctl"></div><ol class="beats"></ol><div class="chips"></div><div class="det"></div></div>
+  </div>
+  <h3>Quick reference: the numbered parts</h3>
+  <p class="sm">Type a numeral or a word. Page numbers are PDF pages, as everywhere on this page.</p>
+  <label class="sm" for="ixf">Filter the list</label>
+  <input class="ixf" id="ixf" type="search" autocomplete="off" placeholder="for example 712 or button">
+  <p class="sm" id="ixn" aria-live="polite"></p>
+  <ul class="ix" id="ix"></ul>
+  <h3>About this page</h3>
+  <p class="sm">The drawings on this page are schematics redrawn for a phone screen, labelled with the patent's reference numerals; the patent's own drawings are on pp. 2-60 and each scene names the page of the figure it follows. Quotations are word for word from passages that scanned cleanly; everything else is paraphrase. Timings, colours, icons and example profiles are for illustration. The page states what the document says. It does not say whether anything infringes the patent or whether the claim is valid; those are questions for a patent attorney or agent.</p>
+</section>
+<script>
+(function(){try{
+var P=window.PX,tx=P.tx,seg=P.seg;
+var N=[['n1',10,24,'instructions','arrive'],['n2',180,24,'server and','database'],['n3',180,128,'a profile for','each device'],['n4',10,128,'the device','plays it']];
+var PAL=[['#f6a56b','#e8e2c8','#7fd0ff','#f08a5d'],['#9be37a','#aab6ff','#7fd0ff'],['#ff9fbd','#62e6d2','#ffc35a']];
+P.scene({id:'s9',h:286,dur:30,alt:'Loop of instructions, server and database, profile and device, above three devices each playing its own profile',
+draw:function(){
+  var s='',i,n,g='';
+  s+='<path class="ln" d="M140,46 H180 M245,68 V128 M180,150 H140 M75,128 V68"/>';
+  for(i=0;i<N.length;i++){n=N[i];s+='<g data-k="g_'+n[0]+'">'+P.part(n[0],n[3]+' '+n[4],'<rect class="bx'+(i===1?' db':(i===2?' cl':''))+'" x="'+n[1]+'" y="'+n[2]+'" width="130" height="44" rx="6"/>'+tx(n[1]+65,n[2]+19,n[3])+tx(n[1]+65,n[2]+35,n[4]))+'</g>';}
+  for(i=0;i<3;i++){g+='<rect class="chb" x="'+(30+i*98)+'" y="204" width="64" height="46" rx="12"/><rect class="chs" x="'+(37+i*98)+'" y="210" width="50" height="30" rx="3"/><rect data-k="r'+i+'" x="'+(39+i*98)+'" y="212" width="46" height="26" rx="2" fill="#0b0f24"/>';}
+  s+=P.part('devs','Each device, its own profile',g+tx(160,272,'each device, its own profile',{c:'dim'}));
+  s+=P.dot('rd',6,'#ffc35a');
+  return s;
+},
+render:function(t,H){
+  var u=(t*2)%1,a=Math.min(3,Math.floor(u*4)),i;
+  if(t>=1){u=0.999;a=3;}
+  H.go('rd',[[75,46],[245,46],[245,150],[75,150],[75,46]],u);
+  for(i=0;i<4;i++){H.o('g_'+N[i][0],i===a?1:0.5);}
+  for(i=0;i<3;i++){H.f('r'+i,PAL[i][Math.floor(t*(9+i*2))%PAL[i].length]);}
+},
+beats:[
+ {at:0,s:'The problem',h:'Internet services reached people mostly through a computer, and "users are forced to remain proximate to their respective computers in order to utilize such services" (p. 61). The patent\'s answer is a small networked audiovisual device that can sit anywhere in the home (pp. 63, 65).'},
+ {at:0.2,s:'The system',h:'Devices 102 reach a service provider 106 through access networks 110 and the Internet 116, and users configure them from a Web browser 122 (p. 64). Inside the device, widgets are downloaded, run by the CPU 302 and shown on the LCD 320 (p. 65). Inside the service provider, servers sit in front of the system database 712 (p. 72).'},
+ {at:0.4,s:'The profile',h:'Each device "operates in accordance with a profile, which specifies the set of widgets to be executed" (p. 74). The device asks for it by GUID and processes each widget instance in turn (pp. 74, 75).'},
+ {at:0.6,s:'The claim',h:'<span class="tg c">Claim 1</span> A system of devices and a service provider apparatus whose server provides profiles that name a subset of the applications, a playback sequence "in an order specified by the server", and "one or more absolute times of execution" (p. 85).'},
+ {at:0.8,s:'Claimed and described',h:'One claim (p. 85), an abstract about sharing widgets (p. 1), and a description that also covers the soft housing, channels, mirroring, greetings and the hotel device (pp. 68, 81, 83, 84). Filed Aug. 24, 2007, granted May 16, 2017 (p. 1).'}
+],
+parts:{
+ 'n1':{c:'instructions',t:'Instructions arrive',d:'<span class="tg c">Claim 1</span> The server is "responsive to instructions received over the at least one communication network" (p. 85). In the description a user configures devices through Web pages shown by a browser 122 (p. 64). See scene 6 and the centerpiece.'},
+ 'n2':{c:'server and database',t:'Server and database',d:'<span class="tg c">Claim 1</span> "a database of software applications" and a server coupled to it (p. 85). In the description: the system database 712 and the servers of FIG. 7 (p. 72). See scene 4.'},
+ 'n3':{c:'profile',t:'A profile for each device',d:'<span class="tg c">Claim 1</span> Respective profiles specify a subset, a defined sequence and conditions that include absolute times (p. 85). In the description: FIG. 10 and the sample profile (p. 74). See scenes 5 and 6.'},
+ 'n4':{c:'device plays',t:'The device plays it',d:'<span class="tg c">Claim 1</span> The profiles "cause the first personal electronic device to execute the downloaded software applications in the defined sequence in the order specified by the server" (p. 85). In the description: widgets are sequentially executed (p. 63). See scenes 2 and 5.'},
+ 'devs':{c:'many devices',t:'Each device, its own profile',d:'<span class="tg c">Claim 1</span> "a plurality of personal electronic devices", with respective profiles for respective devices (p. 85). <span class="tg i">For illustration</span> three devices and their colours.'}
+}});
+}catch(e){}})();
+</script>
+<script>
+(function(){try{
+var IX=[
+['100','system','p. 64; FIG. 1 on p. 3'],['102','personal audiovisual device','p. 64'],['106','service provider','p. 64'],['110','access networks','p. 64'],['116','Internet','p. 64'],['120','user computer','p. 64'],['122','Web browser','p. 64'],
+['210','wireless access point','p. 79; FIG. 2 on p. 4'],
+['302','CPU','p. 65; FIG. 3 on p. 5'],['306','SDRAM','p. 65'],['310','non-volatile memory','p. 65'],['314','Wi-Fi communications interface','p. 79'],['320','LCD screen','p. 79'],['330','touchscreen','p. 79'],['350','widgets','p. 65'],
+['400','user interface, control panel mode','p. 66; FIG. 4 on p. 6'],['404','mute button','p. 66'],['406','channel button','p. 66'],['408','night button','p. 66'],['410','music button','p. 66'],['412','settings button','p. 66'],['414','clock button','p. 66'],['416','hide control panel mode button','p. 66'],['418','delete button','p. 66'],['420','rate button','p. 66'],['422','send button','p. 66'],['424','stay button','p. 66'],['426','arrow button','p. 66'],['428','arrow button','p. 66'],['430','display box','p. 66'],
+['502','malleable housing','p. 68; FIGS. 5A-5E on pp. 7-11'],['504','frame','p. 68'],['508','fabric material','p. 68'],['512','core electronics unit','pp. 68, 69'],['514','bezel','pp. 68, 69'],['610','WiFi dongle','p. 69'],['620','backup battery','p. 69'],['630','speakers','p. 69'],['640','daughtercard sub-assembly','p. 69'],['650','squeeze sensor','p. 69'],['2910','Chumbilical connector','p. 68; FIG. 29 on p. 38'],
+['704','load balancers','p. 72; FIG. 7 on p. 16'],['710','Web servers','p. 72'],['712','system database','p. 72'],['714','user account server','p. 72'],['718','widget servers','p. 72'],['724','content servers','p. 72'],['730','NTP servers','p. 72'],['800','database schema','p. 72; FIG. 8 on p. 17'],
+['1000','signal flow, providing a profile','p. 74; FIG. 10 on p. 19'],['1300','signal flow, requesting content','p. 77; FIG. 13 on p. 22'],['1400','flowchart, initial power-up','p. 79; FIG. 14 on p. 23'],['2200','flowchart, widget management','p. 81; FIG. 22 on p. 31'],['2300','flowchart, adding widgets','p. 81; FIG. 23 on p. 32'],['2500','flowchart, widget configuration','p. 83; FIG. 25 on p. 34'],['2700','signal flow, downloading a widget','p. 77; FIG. 27 on p. 36'],['3400','process flow, text and image service','p. 83; FIG. 34 on p. 43'],['3410','e-mail gateway','p. 83'],['3412','provider service gateway','p. 83'],['3420','text server','p. 84'],['3430','image server','p. 84'],['3500','process flow, alternate image service','p. 84; FIG. 35 on p. 44'],['3502','imaging service provider','p. 84'],['3700','flowchart, channels on the Web','p. 81; FIG. 37 on p. 53']
+];
+var ul=document.getElementById('ix'),inp=document.getElementById('ixf'),cnt=document.getElementById('ixn');
+function show(q){
+  var h='',i,n=0,r;
+  q=String(q||'').toLowerCase().replace(/^\s+|\s+$/g,'');
+  for(i=0;i<IX.length;i++){r=IX[i];if(!q||(r[0]+' '+r[1]+' '+r[2]).toLowerCase().indexOf(q)>=0){n++;h+='<li><b>'+r[0]+'</b> '+r[1]+' <span class="mut">('+r[2]+')</span></li>';}}
+  ul.innerHTML=h;
+  cnt.textContent=n+' of '+IX.length+' shown.';
+}
+inp.addEventListener('input',function(){show(inp.value);});
+show('');
+}catch(e){}})();
+</script>
+<script>
+(function(){
+function fit(){try{
+  var gs=document.querySelectorAll('svg.st g.part'),i,j,g,r,t,b,rx,rw,ry,rh,cx,cy,c;
+  for(i=0;i<gs.length;i++){
+    g=gs[i];r=null;c=g.children;
+    for(j=0;j<c.length;j++){if(c[j].tagName.toLowerCase()==='rect'&&(' '+(c[j].getAttribute('class')||'')+' ').indexOf(' bx ')>=0){r=c[j];break;}}
+    if(!r){continue;}
+    rx=parseFloat(r.getAttribute('x'));rw=parseFloat(r.getAttribute('width'));ry=parseFloat(r.getAttribute('y'));rh=parseFloat(r.getAttribute('height'));
+    if(!(rw>0)||!(rh>0)){continue;}
+    for(j=0;j<c.length;j++){
+      t=c[j];
+      if(t.tagName.toLowerCase()!=='text'||t.getAttribute('textLength')){continue;}
+      b=t.getBBox();cx=b.x+b.width/2;cy=b.y+b.height/2;
+      if(b.width>rw-4&&cx>rx&&cx<rx+rw&&cy>ry&&cy<ry+rh){t.setAttribute('textLength',String(Math.max(20,rw-8)));t.setAttribute('lengthAdjust','spacingAndGlyphs');}
+    }
+  }
+}catch(e){}}
+fit();
+window.addEventListener('load',fit);
+})();
+</script>
+</main>
+</body>
+</html>

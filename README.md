@@ -500,6 +500,18 @@ for review.
    Download and Install on the home page (hero and FAQ), the download page and `llms.txt`, Privacy and How it works (the
    download goes through macOS's networking, which names the app and its version to GitHub), and the install doc
    re-synced from the app at d4ef002.
+21. **Patent explainers and 0.1.3 copy** (2026-12-01, the owner's request: "two of my patents", published with the
+   owner's go): `/showcase/patent-self-update` (US 9,256,420 B2) and `/showcase/patent-widget-profiles` (US 9,654,589 B2),
+   both assigned to BBY Solutions, Inc., built in the app (a pre-release build of 0.1.3, Fable 5.2, high effort) from the
+   Create an Animated Explainer button's text plus the drivable part and the publishing rules (each page prints the whole
+   message). Names shown: the six inventors as each patent lists them (the owner among them), the assignee, and the
+   CHUMBY™ name as the patents print it, with a line that the site is not affiliated with the assignee. Links go to
+   Google Patents, never to a USPTO download link (those carry a session token). Reuse rests on the USPTO's own words
+   (text and drawings "typically not subject to copyright restrictions"); neither patent carries a copyright or mask
+   work notice. Every quotation of the patents on the pages was compared with Google Patents' text and matched. Copy:
+   a "Patents, claim by claim" section on Showcase, "Patents" in the home page's kinds, a patent item in the docs
+   glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
+   the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
 
 ## Screenshots for review
 

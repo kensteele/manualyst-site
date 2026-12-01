@@ -15,7 +15,9 @@ import { checkLinks, pages, resolveFile } from "../lib/site.mjs";
 
 const DIST = join(ROOT, "dist");
 const PAPERS = join(ROOT, "src", "content", "papers");
-const slugs = existsSync(PAPERS) ? readdirSync(PAPERS).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(PAPERS, f), "utf8")).slug) : [];
+const entries = existsSync(PAPERS) ? readdirSync(PAPERS).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(PAPERS, f), "utf8"))) : [];
+const slugs = entries.map((e) => e.slug);
+const isPatent = (s) => entries.find((e) => e.slug === s)?.kind === "patent";
 
 /** Problems with the iframes of one page's HTML: each needs exactly sandbox="allow-scripts" and a title. */
 export function iframeProblems(html, at) {
@@ -52,7 +54,8 @@ describe("paper explainers", () => {
   before(() => assert.ok(existsSync(join(DIST, "index.html")), "dist/ is missing: run npm test"));
 
   test("there are papers, and each has its page, full-screen page, explainer and posters built", () => {
-    assert.ok(slugs.length >= 3, `only ${slugs.length} papers in src/content/papers`);
+    assert.ok(slugs.filter((s) => !isPatent(s)).length >= 3, `only ${slugs.length} papers in src/content/papers`);
+    assert.ok(slugs.filter(isPatent).length >= 2, "the patent explainers");
     for (const s of slugs) {
       for (const f of [`showcase/${s}/index.html`, `showcase/${s}/full/index.html`, `showcase/${s}/explainer.htm`, `showcase/${s}/poster-light.webp`, `showcase/${s}/poster-dark.webp`, `showcase/${s}/poster-wide-light.webp`, `showcase/${s}/poster-wide-dark.webp`])
         assert.ok(existsSync(join(DIST, f)), `${f} is not built`);
@@ -73,8 +76,17 @@ describe("paper explainers", () => {
       assert.ok(resolveFile(DIST, `/showcase/${s}/explainer.htm`));
       const media = page.root.querySelectorAll(".device-phone video source").map((e) => e.getAttribute("src").split("?")[0]);
       for (const t of ["light", "dark"]) for (const x of ["mp4", "webm"]) assert.ok(media.includes(`/media/papers/${s}-${t}.${x}`), `/showcase/${s}: no ${t} ${x} clip`);
-      assert.match(page.html, /CC BY 4\.0/);
-      assert.match(page.html, new RegExp(`arxiv\\.org/abs/\\d{4}\\.\\d{4,5}v\\d`));
+      if (isPatent(s)) {
+        // A patent: its number linked to a public page without a session token, the USPTO's words on
+        // reuse, the request that made it, and never a USPTO download link (they carry a token).
+        assert.match(page.html, /href="https:\/\/patents\.google\.com\/patent\/US\d+B\d\/en"/);
+        assert.match(page.html, /typically not subject to copyright restrictions/);
+        assert.match(page.html, /What it was asked/);
+        assert.doesNotMatch(page.html, /ppubs\.uspto\.gov|requestToken/);
+      } else {
+        assert.match(page.html, /CC BY 4\.0/);
+        assert.match(page.html, new RegExp(`arxiv\\.org/abs/\\d{4}\\.\\d{4,5}v\\d`));
+      }
     }
   });
 

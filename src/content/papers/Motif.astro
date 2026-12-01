@@ -1,10 +1,11 @@
 ---
 // Motif.astro: the small animated drawing on each paper's gallery card and page head, drawn here by hand in
 // SVG and CSS (no image to load): a three-link swimmer, oscillators settling on a circle, a waggle dance on
-// a comb, and a random walk jumping sphere to sphere. They are pictures of each paper's idea, not its data,
-// and they stand still with reduced motion.
+// a comb, and a random walk jumping sphere to sphere; for the patents, a boot loop over a row of memory blocks
+// that vote (a software update) and a server sending a playlist to two devices (profiles). They are pictures of
+// each paper's or patent's idea, not its data, and they stand still with reduced motion.
 interface Props {
-  motif: "swimmer" | "oscillators" | "bee" | "walks";
+  motif: "swimmer" | "oscillators" | "bee" | "walks" | "boot" | "profiles";
   label: string;
 }
 const { motif, label } = Astro.props;
@@ -45,6 +46,31 @@ for (let row = 0; row < 5; row++) for (let col = 0; col < 7; col++) comb.push([2
       <path class="m-dance" d="M100 60 L132 44 C 150 34 150 78 132 74 L100 60 L68 46 C 50 36 50 82 68 76 Z" fill="none" />
       <g class="m-bee-wrap"><ellipse class="m-bee" cx="0" cy="0" rx="6" ry="3.6" /></g>
       <line class="m-sun" x1="100" y1="60" x2="100" y2="12" />
+    </g>
+  )}
+  {motif === "boot" && (
+    <g>
+      <rect class="m-box" x="20" y="16" width="56" height="34" rx="6" />
+      <rect class="m-box m-box-n" x="124" y="16" width="56" height="34" rx="6" />
+      <path class="m-loop" d="M76 27 C 96 14 104 14 124 27" fill="none" />
+      <path class="m-loop" d="M124 40 C 104 53 96 53 76 40" fill="none" />
+      <circle class="m-pulse" cx="0" cy="0" r="3.4" />
+      {Array.from({ length: 7 }, (_, i) => <rect class={`m-blk b${i}`} x={31 + i * 20} y="78" width="14" height="22" rx="2" />)}
+      <line class="m-half" x1="24" y1="108" x2="176" y2="108" />
+    </g>
+  )}
+  {motif === "profiles" && (
+    <g>
+      <rect class="m-box" x="14" y="30" width="52" height="60" rx="6" />
+      {[0, 1, 2].map((i) => <line class="m-row" x1="24" y1={46 + i * 14} x2="56" y2={46 + i * 14} />)}
+      <path class="m-send s-a" d="M66 50 L118 30" fill="none" />
+      <path class="m-send s-b" d="M66 70 L118 90" fill="none" />
+      {[0, 1].map((d) => (
+        <g transform={`translate(122 ${d ? 66 : 8})`}>
+          <rect class="m-dev" x="0" y="0" width="64" height="44" rx="7" />
+          {[0, 1, 2].map((i) => <rect class={`m-tile t${i} d${d}`} x={8 + i * 17} y="14" width="13" height="16" rx="2" />)}
+        </g>
+      ))}
     </g>
   )}
   {motif === "walks" && (
@@ -100,8 +126,30 @@ for (let row = 0; row < 5; row++) for (let col = 0; col < 7; col++) comb.push([2
   .m-path { stroke: var(--ink-soft); stroke-width: 1.2; stroke-dasharray: 2 3; }
   .m-walker { fill: var(--ink); offset-path: path("M82 64 L108 46 L128 34 L138 27 L141 24"); animation: m-walk 5s steps(1, end) infinite; }
   @keyframes m-walk { 0% { offset-distance: 0%; } 14% { offset-distance: 43%; } 28% { offset-distance: 77%; } 42% { offset-distance: 94%; } 56%, 100% { offset-distance: 100%; } }
+  /* boot */
+  .m-box { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--ink); stroke-width: 1.6; }
+  .m-box-n { fill: none; }
+  .m-loop { stroke: var(--rule-strong); stroke-width: 1.4; stroke-dasharray: 3 4; }
+  .m-pulse { fill: var(--accent); offset-path: path("M76 27 C 96 14 104 14 124 27 L124 40 C 104 53 96 53 76 40 Z"); animation: m-loop 4s linear infinite; }
+  @keyframes m-loop { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .m-blk { fill: none; stroke: var(--ink-soft); stroke-width: 1.2; animation: m-vote 4s ease-in-out infinite; }
+  .b0, .b2, .b3, .b5 { animation-name: m-vote-on; }
+  .b2 { animation-delay: 0.3s; } .b3 { animation-delay: 0.6s; } .b5 { animation-delay: 0.9s; }
+  @keyframes m-vote-on { 0%, 15% { fill: transparent; } 30%, 80% { fill: var(--accent); } 100% { fill: transparent; } }
+  @keyframes m-vote { 0%, 100% { fill: transparent; } }
+  .m-half { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 2 3; }
+  /* profiles */
+  .m-row { stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+  .m-send { stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 4; animation: m-flow 1.6s linear infinite; }
+  @keyframes m-flow { to { stroke-dashoffset: -16; } }
+  .m-dev { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .m-tile { fill: transparent; stroke: var(--ink-soft); stroke-width: 1; animation: m-play 4.5s steps(1, end) infinite; }
+  .t0 { animation-delay: 0s; } .t1 { animation-delay: 1.5s; } .t2 { animation-delay: 3s; }
+  .d1.t0 { animation-delay: 3s; } .d1.t1 { animation-delay: 0s; } .d1.t2 { animation-delay: 1.5s; }
+  @keyframes m-play { 0% { fill: var(--accent); } 33.3%, 100% { fill: transparent; } }
   @media (prefers-reduced-motion: reduce) {
     .motif * { animation: none !important; }
     .m-s { opacity: 0.9; }
+    .b0, .b2, .b3, .b5, .t0 { fill: var(--accent); }
   }
 </style>

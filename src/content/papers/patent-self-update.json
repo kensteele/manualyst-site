@@ -1,0 +1,159 @@
+{
+  "slug": "patent-self-update",
+  "order": 5,
+  "field": "Software updates",
+  "title": "System and Method for Automatically Updating the Software of a Networked Personal Audiovisual Device",
+  "shortTitle": "Boot, update, try, retry",
+  "authors": [
+    "Steven Michael Adler",
+    "Joseph B. Grand",
+    "Andrew Shane Huang",
+    "Duane Stewart Maxwell",
+    "Kenneth Earl Steele",
+    "Stephen L. Tomlin"
+  ],
+  "patent": {
+    "number": "US 9,256,420 B2",
+    "granted": "Feb. 9, 2016",
+    "filed": "Aug. 14, 2014",
+    "assignee": "BBY Solutions, Inc.",
+    "inventors": [
+      "Steven Michael Adler",
+      "Joseph B. Grand",
+      "Andrew Shane Huang",
+      "Duane Stewart Maxwell",
+      "Kenneth Earl Steele",
+      "Stephen L. Tomlin"
+    ],
+    "url": "https://patents.google.com/patent/US9256420B2/en"
+  },
+  "attribution": "US 9,256,420 B2, \"System and method for automatically updating the software of a networked personal audiovisual device\", inventors Steven Michael Adler, Joseph B. Grand, Andrew Shane Huang, Duane Stewart Maxwell, Kenneth Earl Steele and Stephen L. Tomlin, assignee BBY Solutions, Inc. The page names CHUMBY™ as the patent prints it; this site is not affiliated with the assignee.",
+  "summary": "A small networked device that updates its own software, and what it does when the new software will not boot. Claim 1 is a loop: boot into an update mode when a flag says an update is waiting, rewrite the operating software in another part of memory, reset the flag, try the normal boot, and go back to update mode if that fails. Flip the memory blocks that hold the flag by majority (claims 2 to 4), power the device on, break the new software and watch it retry, with every step tied to its claim and page.",
+  "teaser": "Flip the flag's memory blocks, break the new software, and watch the device boot, update and retry as claim 1 says.",
+  "kind": "patent",
+  "model": "Fable 5.2",
+  "modelId": "claude-fable-5-2",
+  "effort": "high",
+  "appBuild": "a pre-release build of 0.1.3",
+  "request": "Create an animated explainer of the whole of this patent: a cinematic, scene-by-scene story with rich visualizations and action scenes that show the invention at work, step by step, its numbered parts labelled as the drawings label them. Open with a title scene that sets up the problem or purpose. Then one scene for each main part, in order (about six to eight scenes), covering the problem, how the invention works with its drawings and numbered parts, what the independent claims cover, and the key dates, where the mechanism moves on screen: things flowing, transforming, built up stage by stage or compared side by side, with short captions that cite their pages. Every scene can be played, paused, scrubbed and replayed, and any part tapped for its detail. Close with a recap scene that ties it all together. Make it stunning: one consistent look, and every motion explaining something.\n\nThe centerpiece, one the reader drives: the boot and update loop of claim 1, run as a live simulation of the device. The reader sets the update flag, powers the device on and watches it boot into update mode from the first portion of memory, update the operating software in the second portion, reset the flag and try the normal boot; the reader can make the normal boot fail (break the new software) and watch the device reboot into update mode and re-attempt the update, as claim 1 describes, and can cut the power during the update to see what the description says happens then (or a label saying the patent does not say). Show the flag as the memory blocks of claims 2 to 4, which the reader can flip one by one, with the count of set blocks against half the total deciding whether an update is available. Say on the page which claim and which page each behaviour comes from; anything the patent does not specify (timings, block counts, what a failure looks like) is labelled \"for illustration\".\n\nWorking from this patent:\n- Its text is OCR of a scanned patent. Never copy the scan's stray marks (a line number in the middle of a sentence, \"CHUMBY™M\" for CHUMBY™, a broken word); quote only passages that read cleanly, word for word, and paraphrase the rest without quotation marks.\n- It prints column numbers, not page numbers, so its pages are PDF pages: cite them as \"p. 12\" for PDF page 12, and say so once near the top of the page.\n- In the claims section, a few short exact quotations from the patent, each with its page.\n- Readable from a 320 px phone column up to a wide desktop column (it will be shown inside a frame narrower than the phone's screen): nothing scrolls sideways, every label at least 10 px.\n\nThis page will also be published on a public static website with a strict policy, so:\n- Fully self-contained: no external scripts, stylesheets, fonts or images, and no CDN library of any kind (plain JavaScript, canvas and inline SVG); write math with HTML, Unicode and SVG, never a math renderer.\n- No em dash and no en dash anywhere, in text or code: use a comma, a colon, parentheses or a plain hyphen (ranges as \"10-20\"). A quotation that would hold a dash is cut with \"...\" before it, or paraphrased without quotation marks.\n- No email addresses.\n\nSize is not a concern: make it as big and complete as the patent deserves, and build it in parts. Check it in the browser as you go and fix what the check finds.",
+  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turn",
+  "runs": [
+    {
+      "what": "Project drafted from the patent (name, kind, questions), on the first reading",
+      "model": "the default model",
+      "seconds": 14,
+      "usd": 0.21,
+      "note": "Read before the scan fix: the first OCR interleaved the patent's two columns line by line. The text was read again, then the project drafted again (next row)."
+    },
+    {
+      "what": "Project drafted again from the clean reading",
+      "model": "the default model",
+      "seconds": 15,
+      "usd": 0.15
+    },
+    {
+      "what": "Drawings described (54 of 54)",
+      "model": "Opus 5.5",
+      "seconds": 128,
+      "usd": 1.32
+    },
+    {
+      "what": "Explainer build",
+      "model": "Fable 5.2",
+      "effort": "high",
+      "seconds": 2348,
+      "turns": 63,
+      "usd": 14.7
+    },
+    {
+      "what": "Fix turn 1",
+      "model": "Fable 5.2",
+      "effort": "high",
+      "seconds": 595,
+      "turns": 69,
+      "usd": 4.64
+    }
+  ],
+  "explainer": {
+    "bytes": 144386,
+    "sections": [
+      "A device that updates itself, and what happens when that goes wrong",
+      "A screen in every room, fed from the network",
+      "Two systems in one memory: one to run, one to repair",
+      "One bit, kept in many blocks, read by majority",
+      "An update is announced, and the boot loader decides",
+      "Update mode: the small system rewrites the big one",
+      "The paranoid boot: one device, two outcomes, side by side",
+      "Run the loop yourself",
+      "What the three independent claims cover",
+      "Ten years from first filing to this patent",
+      "The whole invention in one loop"
+    ],
+    "built": "2026-12-01"
+  },
+  "check": {
+    "values": [
+      [
+        "Page references",
+        "426"
+      ],
+      [
+        "Values with a unit, checked",
+        "1"
+      ],
+      [
+        "Found on the cited page",
+        "1"
+      ],
+      [
+        "Found in the cited page's figure description",
+        "0"
+      ],
+      [
+        "The number found, its unit not beside it",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ]
+    ],
+    "quotes": [
+      [
+        "Quotations checked",
+        "99"
+      ],
+      [
+        "Found word for word on the cited page",
+        "94"
+      ],
+      [
+        "Found, running over a page break",
+        "0"
+      ],
+      [
+        "Found on another page",
+        "0"
+      ],
+      [
+        "Wording differs",
+        "0"
+      ],
+      [
+        "Not found",
+        "0"
+      ],
+      [
+        "Too short to check",
+        "5"
+      ]
+    ],
+    "note": "Check sources, run in the app on the final page. On the first build it found one quotation not on its cited page: a switch's name, \"If the attempt fails\", in quotation marks as if it were the words of claims 5, 12 and 19; the fix turn quotes claim 5 itself instead. The same fix turn drew each scene's picture before it plays (a browser check at 1440 by 900 px found the stages empty until Play). Every quotation of the patent was also compared with Google Patents' text of it and matched word for word. This patent prints column numbers, not page numbers, so its pages are PDF pages."
+  },
+  "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the live simulation the flag is set in every memory block, the new software is set to fail once, and the device powers on into update mode, rewrites its software and checks the flag in its boot loader.",
+  "motif": "boot"
+}
