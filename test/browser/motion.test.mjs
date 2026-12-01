@@ -153,41 +153,70 @@ test("the Check sources meters start counting only once they are on screen", asy
   }
 });
 
-test("a late font: scrolling with motion shifts the layout no more than with reduced motion", async () => {
-  // The fonts held back 2.5 s and the home page scrolled in steps meanwhile, so the swap lands mid-scroll. A late
-  // font reflows text whatever moves (about 0.035 at 390 px, before the motion too); a block rising at that
-  // moment added its transform to the shift (0.125) until the reveal waited for the load event and the fonts.
-  const run = async (reducedMotion) => {
-    const ctx = await context(390, { reducedMotion });
-    await ctx.addInitScript(CLS_INIT);
-    await ctx.route("**/*.woff2", async (route) => {
-      await new Promise((r) => setTimeout(r, 2500));
-      await route.continue();
+// The late-font scenario (issue #1). A font that swaps in reflows the text whatever moves; a block rising at that
+// moment added its transform to the shift (0.125 against 0.035 at 390 px on a Mac) until the reveal waited for the
+// load event and the fonts. The test used to compare the shift of a run with motion against one without, the fonts
+// released on a timer, but the swap's own score depends on the frame it lands in: about 0.03 on a Mac, whose
+// fallbacks are close, and 0.4 to 0.7 on Linux, whose DejaVu fallbacks are wide, where two runs differed by 0.12 with
+// no motion involved, and two runs on a Mac with wide fallbacks by 0.09. So it now checks the cause directly, the same
+// on any system: with the fonts held, the whole page is scrolled in steps and no block may wait, rise or fade, then
+// the fonts are let in and the reveal must work. `early` simulates the defect: the reveal starting before the fonts
+// (a synthetic load event and a document.fonts.ready that has already resolved).
+async function lateFont({ early = false } = {}) {
+  const ctx = await context(390);
+  if (early)
+    await ctx.addInitScript(() => {
+      Object.defineProperty(document.fonts, "ready", { get: () => Promise.resolve(document.fonts) });
+      document.addEventListener("DOMContentLoaded", () => window.dispatchEvent(new Event("load")));
     });
-    try {
-      const page = await ctx.newPage();
-      await page.goto(server.url + "/", { waitUntil: "domcontentloaded" });
-      await page.waitForTimeout(300);
-      await page.evaluate(async () => {
-        const step = Math.floor(innerHeight * 0.5);
-        for (let y = 0; y < document.documentElement.scrollHeight; y += step) {
-          scrollTo(0, y);
-          await new Promise((r) => setTimeout(r, 80));
-        }
-        scrollTo(0, document.documentElement.scrollHeight);
-      });
-      await page.waitForTimeout(3000);
-      return await layoutShift(page);
-    } finally {
-      await ctx.close();
+  let release;
+  const held = new Promise((r) => (release = r));
+  await ctx.route("**/*.woff2", async (route) => {
+    await held;
+    await route.continue();
+  });
+  try {
+    const page = await ctx.newPage();
+    await page.goto(server.url + "/", { waitUntil: "domcontentloaded" });
+    const moving = [];
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y <= height; y += 422) {
+      await page.evaluate((y) => scrollTo(0, y), y);
+      await page.waitForTimeout(80);
+      for (const h of await hiddenBlocks(page)) if (!moving.includes(h)) moving.push(h);
+      const waiting = await page.evaluate(() => document.querySelectorAll(".rv-wait, .rv-in").length);
+      if (waiting && !moving.includes(`${waiting} blocks waiting or revealed`)) moving.push(`${waiting} blocks waiting or revealed`);
     }
-  };
-  const still = await run("reduce");
-  const moving = await run("no-preference");
-  assert.ok(moving.total <= still.total + 0.001, `with motion ${moving.total.toFixed(4)}, with reduced motion ${still.total.toFixed(4)}:${list(moving.entries)}`);
+    const fontsHeld = await page.evaluate(() => document.fonts.status === "loading");
+    // Back to the top before the fonts come in: the reveal starts on the load event and the fonts, and a block it
+    // first sees above the screen is simply shown, so starting at the bottom would reveal nothing.
+    await page.evaluate(() => scrollTo(0, 0));
+    release();
+    await page.waitForFunction(() => document.readyState === "complete" && document.fonts.status === "loaded", null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector(".rv-wait"), null, { timeout: 5000 }).catch(() => {});
+    await scrollAndSettle(page);
+    const revealed = await page.evaluate(() => document.querySelectorAll(".rv-in").length);
+    const after = await hiddenBlocks(page);
+    return { moving, fontsHeld, revealed, after };
+  } finally {
+    await ctx.close();
+  }
+}
+
+test("a late font: nothing reveals or moves while the fonts are still coming, and the reveal works once they are in", async () => {
+  const r = await lateFont();
+  assert.ok(r.fontsHeld, "the fonts were not held back: the test checks nothing");
+  assert.deepEqual(r.moving, [], `blocks waited, rose or faded while the fonts could still swap in:${list(r.moving)}`);
+  assert.ok(r.revealed >= PAGES["/"], `only ${r.revealed} blocks revealed after the fonts came in`);
+  assert.deepEqual(r.after, [], `blocks still hidden after the scroll:${list(r.after)}`);
 });
 
 describe("negatives: each check fails on the defect it is for", () => {
+  test("a reveal that starts before the fonts are in is caught", async () => {
+    const r = await lateFont({ early: true });
+    assert.ok(r.fontsHeld, "the fonts were not held back");
+    assert.ok(r.moving.length > 0, "an early reveal was not caught");
+  });
   test("a block left hidden with reduced motion is caught", async () => {
     const ctx = await context(390, { reducedMotion: "reduce" });
     try {

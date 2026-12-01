@@ -324,9 +324,12 @@ each defect into a real page.
   the load's business, Lighthouse's CLS budget), nothing in the first screen is hidden at load, blocks below it really wait, and after the
   scroll every `data-reveal` block is at full opacity with no transform and every count-up shows its number;
 - with reduced motion, and with JavaScript off, every block and count is final at load, without scrolling;
-- a late font (held back 2.5 s while the home page is scrolled at 390 px) shifts the layout no more with motion than
-  with reduced motion: a block rising when the font swapped in added its transform to the shift (0.125 against
-  0.035) until the reveal waited for the load event and the fonts;
+- a late font: with the fonts held back, the whole home page is scrolled at 390 px and no block may wait, rise or fade,
+  then the fonts are let in and the reveal must work. A block rising when the font swapped in added its transform to
+  the shift (0.125 against 0.035) until the reveal waited for the load event and the fonts. This used to compare the
+  shift with and without motion, the fonts released on a timer, but the swap's own score depends on the frame it lands
+  in (about 0.03 on a Mac, 0.4 to 0.7 on Linux with its wide DejaVu fallbacks) and two runs differed by 0.12 on CI with
+  no motion involved (issue #1); a negative starts the reveal before the fonts and must be caught;
 - the Check sources meters start counting only once they are on screen (at 390 and 1440 px);
 - the Docling pipeline has its stages, stacked in order at 320 and 390 px and in one row at 1440 px;
 - negatives on the real pages: a block hidden under reduced motion, a hidden block in the first screen, an
