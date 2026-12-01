@@ -9,7 +9,7 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:f
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT } from "../lib/build.mjs";
-import { appVersion, checkVersions } from "../lib/version.mjs";
+import { appReleased, appVersion, checkVersions, versionProblems } from "../lib/version.mjs";
 
 const DIST = join(ROOT, "dist");
 const want = appVersion();
@@ -58,4 +58,24 @@ test("negatives: a stale version, old wording, a stale JSON-LD version and a raw
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("What's new opens with the release: its first entry is dated APP_RELEASED and names it", () => {
+  const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
+  const first = html.match(/<time datetime="([^"]+)"[\s\S]*?<h3[^>]*>([^<]*)<\/h3>/);
+  assert.ok(first, "no dated entry on What's new");
+  assert.equal(first[1], appReleased(), "the first entry is not dated APP_RELEASED");
+  assert.equal(first[2], `Manualyst ${want} for Mac`, "the first entry is not the release");
+});
+
+test("negatives: from 0.1.2, 0.1.1's update wording outside history is caught, and text about 0.1.1 is not", () => {
+  const page = (body) => `<html><head><title>T</title></head><body><main>${body}</main></body></html>`;
+  const old = versionProblems("/", page("<p>It checks for a newer version once a day and tells you; it never installs one by itself.</p><p>A new version is still a new download.</p>"), "0.1.2");
+  assert.ok(old.some((p) => /"checks for a newer version once a day and tells you" \(before in-app updates\)/.test(p)), old.join("\n"));
+  assert.ok(old.some((p) => /"never installs"/.test(p)), old.join("\n"));
+  assert.ok(old.some((p) => /"still a new download"/.test(p)), old.join("\n"));
+  assert.deepEqual(versionProblems("/", page("<p>0.1.1 can only tell you about a new version; it never installs one.</p>"), "0.1.2"), []);
+  assert.deepEqual(versionProblems("/whats-new", page("<p>Check for Updates never downloads or installs anything by itself.</p>"), "0.1.2"), []);
+  // Before 0.1.2 the same sentence is the truth and passes.
+  assert.deepEqual(versionProblems("/", page("<p>It checks for a newer version once a day and tells you; it never installs one by itself.</p>"), "0.1.1"), []);
 });

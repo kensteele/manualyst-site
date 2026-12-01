@@ -97,7 +97,10 @@ lines, add an entry at the top of `src/pages/whats-new.astro` from the app's `de
 the install doc if it changed. `test/static/version.test.mjs` fails a build that shows any other version, except
 history (What's new, "from 0.1.1", "Still on 0.1.0?"), or that says "Open Anyway", "unsigned", "not (yet) signed"
 or "no automatic updates" outside a paragraph about 0.1.0 (the synced install doc is the app's own text and keeps
-its section for 0.1.0). It is not read from GitHub at build time: the tests never reach the network, and the
+its section for 0.1.0). From 0.1.2, when the app installs updates itself after asking, it also fails on 0.1.1's update
+wording ("tells you when a new version is out", "never installs", "a new version is a new download") outside What's
+new and text about 0.1.1, and What's new's first entry must be dated `APP_RELEASED` and name `APP_VERSION` (its date
+reads the constant). It is not read from GitHub at build time: the tests never reach the network, and the
 download page already shows the live version.
 
 ### Switching on GitHub links
@@ -449,8 +452,9 @@ for review.
 6. **Comparison page** `/compare/notebooklm`: every Gemini Notebook fact is quoted or paraphrased from one of
    Google's own pages, listed with its date and read on 2026-11-30, plus one quote from Anthropic's Claude Code
    legal page. Prices are the US view of gemini.google/subscriptions.
-7. **Promises:** "A Windows version is planned", "a public source release is planned", signing and automatic
-   updates "planned" (home FAQ), and the comparison's and the home page's "where each is the better choice".
+7. **Promises:** "A Windows version is planned", "a public source release is planned", and the comparison's and the
+   home page's "where each is the better choice". Signing shipped in 0.1.1 and updates inside the app in 0.1.2, so
+   neither is a promise any more (the home FAQ says what each version does).
 8. **Guest links:** no longer recommended anywhere (the Phone access doc says why, quoting Anthropic's terms,
    and gives the revoke command); the docs page is renamed "Phone access".
 9. **Demo video** (kept on Showcase as "A short tour") (`public/media/demo.mp4`, `.webm`, poster `poster.webp`): cut from
@@ -490,6 +494,12 @@ for review.
    about you, the menu item that turns it off) and marks the tunnel and guest links, the terminal client and
    `--no-web` as from the source; How it works says the same where it lists what leaves the computer, and its
    update-check line names the app's Check for Updates instead of "Setup's".
+20. **0.1.2 copy** (prepared before the release, merged once it is public): APP_VERSION 0.1.2 and `APP_RELEASED`
+   2026-11-30 (What's new puts the entry in that day's group, or opens a new one for a later date), What's new's 0.1.2
+   entry from the app's `desktop/release-notes/v0.1.2.md` (app d4ef002), updates that install from the app with
+   Download and Install on the home page (hero and FAQ), the download page and `llms.txt`, Privacy and How it works (the
+   download goes through macOS's networking, which names the app and its version to GitHub), and the install doc
+   re-synced from the app at d4ef002.
 
 ## Screenshots for review
 

@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
-description: "How to install and open Manualyst on a Mac, and how it tells you about updates."
+description: "How to install and open Manualyst on a Mac, and how it updates itself."
 source: "From the app's docs/install-macos.md, checked against Apple's pages on 2026-11-29."
 ---
 
@@ -34,10 +34,28 @@ inside the app, so replacing or removing the app keeps it.
 
 Once a day at launch, and whenever you choose Manualyst > **Check for Updates...**, Manualyst asks
 GitHub whether a newer release is out. The request carries nothing about you or your library.
-When there is one, it shows the version and what is new, and **Open Release Page** opens the
-download page in your browser (after showing you the address). It never downloads or installs
-anything by itself: you download the new `.dmg` and replace the app as above. Manualyst > **Check
-for Updates Automatically** turns the daily check off.
+When there is one, it shows the version and what is new. Manualyst > **Check for Updates
+Automatically** turns the daily check off.
+
+If your copy of Manualyst is the signed one from the releases page, sits in your Applications
+folder, and your macOS account may replace it there (an administrator account can; a standard
+account cannot), it offers **Download and Install**. Nothing is downloaded until you click it. Then it
+reads the release's update file, checks that it names exactly the version it showed you and that
+version's download for your Mac, and downloads it; the update framework built into the app
+(Squirrel.Mac, part of Electron) checks the download against the size and checksum that file lists, and installs it only
+if it is signed by the same developer as the Manualyst you have. It asks again before it restarts:
+**Restart and Install**, or **Later**, and it installs the next time you quit Manualyst. It does
+not restart while an answer is being written, a document uploaded or imported, or a setup check
+running; finish those first, then choose Manualyst > **Restart to Install Update...**. If the
+install fails, Manualyst says so and opens again as it was. Your library and chats stay as they
+are. The download goes through macOS's own networking, which names the app, its version and the
+macOS networking versions to GitHub, as any Mac app's download does.
+
+A Manualyst opened from anywhere else (a disk image, Downloads), or one your account cannot
+replace, offers **Open Release Page** instead, which opens the download page in your browser
+after showing you the address; download the new `.dmg` and replace the app as above. Manualyst
+0.1.1 always does this: installing from the app starts with the release after the first one that
+has it.
 
 ## If you still have Manualyst 0.1.0
 

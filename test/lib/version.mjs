@@ -9,6 +9,12 @@ import { parse } from "node-html-parser";
 import { ROOT } from "./build.mjs";
 import { pages } from "./site.mjs";
 
+export const appReleased = (root = ROOT) => {
+  const m = readFileSync(join(root, "src", "config.ts"), "utf8").match(/export const APP_RELEASED = "(\d{4}-\d{2}-\d{2})";/);
+  if (!m) throw new Error("no APP_RELEASED in src/config.ts");
+  return m[1];
+};
+
 export const appVersion = (root = ROOT) => {
   const m = readFileSync(join(root, "src", "config.ts"), "utf8").match(/export const APP_VERSION = "(\d+\.\d+\.\d+)";/);
   if (!m) throw new Error("no APP_VERSION in src/config.ts");
@@ -47,6 +53,9 @@ const sentenceAt = (text, i) => {
 const VERSION = /\b(?:Manualyst|[Vv]ersion|softwareVersion"?:?)\s*"?(\d+\.\d+\.\d+)\b/g;
 const HISTORY = /\b(?:[Ff]rom|[Oo]ver|[Ss]till on|[Uu]pdating from|[Ii]f you still have Manualyst|the)\s+(?:version\s+)?(\d+\.\d+\.\d+)\b/g;
 const OLD_WORDING = /open anyway|unsigned|not (?:yet )?signed|no automatic updates/gi;
+// From 0.1.2 the app installs updates itself (after asking); 0.1.1's "tells you, never installs" is history then.
+const UPDATES_FROM = "0.1.2";
+const OLD_UPDATES = /never (?:downloads or )?installs|does not install|(?:is|still) a new download|tells you when a new version is out|checks for a newer version once a day and tells you/gi;
 const SYNCED = new Set(["/docs/install-mac"]);
 
 /** Problems in one page's text: a version other than `want`, or old signing wording outside 0.1.0 text. */
@@ -68,6 +77,13 @@ export function versionProblems(path, html, want) {
   }
   for (const j of ld) {
     for (const m of j.matchAll(/"softwareVersion":"([^"]*)"/g)) if (m[1] !== want) problems.push(`${path}: JSON-LD softwareVersion ${m[1]}, the release is ${want}`);
+  }
+  if (cmp(want, UPDATES_FROM) >= 0 && path !== "/whats-new") {
+    for (const m of text.matchAll(OLD_UPDATES)) {
+      // A block about 0.1.1 or 0.1.0 may say what those did: "0.1.1 can only point you to the release page".
+      const block = lineAt(text, m.index);
+      if (!/\b0\.1\.[01]\b/.test(block)) problems.push(`${path}: "${m[0]}" (before in-app updates) outside text about 0.1.1: "${sentenceAt(text, m.index).slice(0, 160)}"`);
+    }
   }
   if (!SYNCED.has(path)) {
     for (const m of text.matchAll(OLD_WORDING)) {

@@ -12,7 +12,7 @@ export const GET: APIRoute = async () => {
 > Manualyst is a Mac app that answers questions from the manuals and documents you import. Every answer cites the page number printed in the document, and tapping a reference opens that page. It runs on your Mac with Claude Code signed in with your own paid Claude subscription.
 
 Facts:
-- Released: Manualyst ${APP_VERSION} for Mac (macOS 12 or later, Apple silicon and Intel), ${APP_RELEASED}, signed with an Apple Developer ID and notarized. It checks for a newer version once a day and tells you; it does not install updates itself.
+- Released: Manualyst ${APP_VERSION} for Mac (macOS 12 or later, Apple silicon and Intel), ${APP_RELEASED}, signed with an Apple Developer ID and notarized. It checks for a newer version once a day; when the user chooses Download and Install it downloads the update, checks its size, checksum and signature, and installs it on restart or at the next quit (the signed copy in Applications, on an account that may replace it; any other copy gets the release page). Updating from 0.1.1 is one manual download.
 - Requires Claude Code signed in with the user's own paid Claude subscription. No Manualyst account or server.
 - Imports PDF, Word, HTML, Markdown and text files, or links to them. Docling is optional (better tables, figures; needed for Word and HTML).
 - Citations use the page labels printed in the document (for example "p. 251", "p. iv", "p. e878"), or "pdf-N" and "sec-N" for unnumbered pages and sections.

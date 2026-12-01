@@ -16,7 +16,7 @@ if (md.includes("\u2014")) throw new Error("install-macos.md has an em dash; fix
 const out = `---
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
-description: "How to install and open Manualyst on a Mac, and how it tells you about updates."
+description: "How to install and open Manualyst on a Mac, and how it updates itself."
 source: "From the app's docs/install-macos.md, checked against Apple's pages on 2026-11-29."
 ---
 
