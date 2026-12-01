@@ -47,7 +47,7 @@ const authors = list(pat ? pat.inventors : p.authors);
         <span class="eyebrow">{pat ? "Patent" : "Paper"} explainer · {p.field}</span>
         <h1>{p.title}</h1>
         {pat
-          ? <p class="by"><a href={abs}>{pat.number}</a>, granted {pat.granted} (filed {pat.filed}). Inventors: {authors}. Assignee: {pat.assignee}.</p>
+          ? <p class="by"><a href={abs}>{pat.number}</a>, granted {pat.granted} (filed {pat.filed}). Inventors: {authors}. Assignee: {pat.assignee.replace(/\.$/, "")}.</p>
           : <p class="by">{authors}. <a href={abs}>arXiv:{p.arxiv}{p.version}</a>, {p.submitted}.</p>}
         <p class="lede">{p.summary}</p>
       </div>

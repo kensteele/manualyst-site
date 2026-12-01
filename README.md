@@ -508,7 +508,7 @@ for review.
    CHUMBY™ name as the patents print it, with a line that the site is not affiliated with the assignee. Links go to
    Google Patents, never to a USPTO download link (those carry a session token). Reuse rests on the USPTO's own words
    (text and drawings "typically not subject to copyright restrictions"); neither patent carries a copyright or mask
-   work notice. Every quotation of the patents on the pages was compared with Google Patents' text and matched. Copy:
+   work notice. The quotations Check sources lists (four words or more) were compared with Google Patents' text: 94 of 94 and 66 of 67 match word for word (the other is the front page's "1 Claim, 58 Drawing Sheets", which Google Patents does not print as text). Copy:
    a "Patents, claim by claim" section on Showcase, "Patents" in the home page's kinds, a patent item in the docs
    glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
    the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
