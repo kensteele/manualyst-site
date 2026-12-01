@@ -246,7 +246,7 @@ except `npm run check:release`.
 
 ```bash
 npm test                  # build, then the static checks (about 15 s)
-npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 70 s)
+npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 5 minutes on a Mac: the pages, motion and paper checks about 70 s, the accessibility pass the rest)
 npm run test:lighthouse   # build, then Lighthouse CI on desktop and mobile (about 3 min)
 npm run test:all          # all three on one build
 npm run check:release     # the live release check (network)
