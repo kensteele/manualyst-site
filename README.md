@@ -387,7 +387,10 @@ screenshots and Lighthouse reports are uploaded as artifacts (14 days), unless t
 `src/` and `public/`; anything else (`src/`, `public/`, `astro.config.mjs`, the package files, `scripts/`,
 `test/`, the workflows, `vercel.json`) runs everything, and so do every pull request (this repository's
 branches too, since a content-only push may have skipped them), a manual run, and a push whose changed files
-cannot be worked out. `test/static/ci.test.mjs` pins it. `.github/workflows/release-check.yml` runs the release check every Monday, by
+cannot be worked out. On main the changed files are counted since the head of the last successful run on main
+(GitHub's API with the run's token and `actions: read`), never the push's previous head, and runs on main are
+never cancelled, so a cancelled or failed run's changes are not skipped by a content-only push after it; with
+no successful run, or a failed lookup, everything runs. `test/static/ci.test.mjs` pins it. `.github/workflows/release-check.yml` runs the release check every Monday, by
 hand (Run workflow) and on a push that changes it. Vercel still deploys from its CLI; CI never deploys.
 
 **Changing a budget or a check on purpose.** The budgets are `BUDGETS` in `scripts/lighthouse.mjs`; lower one
