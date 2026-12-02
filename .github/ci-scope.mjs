@@ -38,7 +38,7 @@ function git(args, cwd) {
 function diffNames(from, to, cwd) {
   try {
     git(["cat-file", "-e", `${from}^{commit}`], cwd);
-    return git(["diff", "--name-only", from, to], cwd).split("\n").filter(Boolean);
+    return git(["diff", "--name-only", "--no-renames", from, to], cwd).split("\n").filter(Boolean);
   } catch {
     return null;
   }

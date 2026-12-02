@@ -169,3 +169,20 @@ test("the scope step works out a push's changed files and writes its output", (t
   assert.equal(fs.readFileSync(out, "utf8"), "full=false\nfull=true\nfull=true\n");
   assert.match(fs.readFileSync(summary, "utf8"), /build and static checks only .*1 changed file, all content-only/);
 });
+
+test("a file moved out of src/ into content/ is not a content-only push (no rename detection)", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "site-ciscope-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  const g = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "init.defaultBranch=main", ...a], { cwd: dir, encoding: "utf8", env }).trim();
+  fs.mkdirSync(path.join(dir, "src/content/blog"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "src/content/blog/x.md"), "A post long enough for git to see the move as a rename.\n".repeat(20));
+  g("init", "-q"); g("add", "-A"); g("commit", "-q", "-m", "post");
+  const before = g("rev-parse", "HEAD");
+  fs.mkdirSync(path.join(dir, "content/sources"), { recursive: true });
+  g("mv", "src/content/blog/x.md", "content/sources/x.md");
+  g("commit", "-q", "-m", "move");
+  const changed = changedFiles({ before, sha: g("rev-parse", "HEAD"), cwd: dir });
+  assert.deepEqual(changed.sort(), ["content/sources/x.md", "src/content/blog/x.md"]);
+  assert.equal(scope({ event: "push", changed }).full, true);
+});
