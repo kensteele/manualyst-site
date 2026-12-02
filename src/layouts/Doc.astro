@@ -6,20 +6,39 @@ const { frontmatter } = Astro.props;
 // The Markdown names the released version as %APP_VERSION%, so a release changes one line (src/config.ts).
 const body = (await Astro.slots.render("default")).replaceAll("%APP_VERSION%", APP_VERSION);
 const path = Astro.url.pathname.replace(/\/$/, "");
-const pages = [
-  { href: "/docs", label: "Overview" },
-  { href: "/docs/install-mac", label: "Install on a Mac" },
-  { href: "/docs/quick-start", label: "Quick start (terminal)" },
-  { href: "/docs/phone", label: "Phone access" },
-  { href: "/docs/cli", label: "Command line" },
+// Two groups: the Mac app, and running from the source (which the command line and phone access need today).
+const groups = [
+  {
+    label: "The app",
+    pages: [
+      { href: "/docs", label: "Overview" },
+      { href: "/docs/install-mac", label: "Install on a Mac" },
+      { href: "/docs/recordings", label: "Recordings" },
+      { href: "/docs/check-sources", label: "Check sources" },
+      { href: "/docs/docling", label: "Docling" },
+    ],
+  },
+  {
+    label: "From the source",
+    pages: [
+      { href: "/docs/quick-start", label: "Quick start (terminal)" },
+      { href: "/docs/phone", label: "Phone access" },
+      { href: "/docs/cli", label: "Command line" },
+    ],
+  },
 ];
 ---
 <Base title={frontmatter.title} description={frontmatter.description}>
   <div class="wrap docs">
     <nav class="docs-nav" aria-label="Docs">
-      <ul>
-        {pages.map((p) => <li><a href={p.href} aria-current={path === p.href ? "page" : undefined}>{p.label}</a></li>)}
-      </ul>
+      {groups.map((g, i) => (
+        <div class="docs-group">
+          <p class="docs-group-label" id={`docs-group-${i}`}>{g.label}</p>
+          <ul aria-labelledby={`docs-group-${i}`}>
+            {g.pages.map((p) => <li><a href={p.href} aria-current={path === p.href ? "page" : undefined}>{p.label}</a></li>)}
+          </ul>
+        </div>
+      ))}
     </nav>
     <article class="prose">
       <h1>{frontmatter.title}</h1>
@@ -30,6 +49,8 @@ const pages = [
 </Base>
 <style>
   .docs { display: grid; gap: var(--space-5); padding-block: var(--space-6) var(--space-7); }
+  .docs-nav { display: grid; gap: var(--space-3); }
+  .docs-group-label { margin: 0 0 var(--space-1); font-size: var(--step--1); font-weight: 700; color: var(--ink-soft); }
   .docs-nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
   .docs-nav a { display: inline-flex; min-height: 44px; align-items: center; padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-soft); text-decoration: none; font-size: var(--step--1); }
   .docs-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }

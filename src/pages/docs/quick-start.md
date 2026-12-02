@@ -14,7 +14,10 @@ the downloadable app yet. The source is not public yet; a public source release 
 - Node.js 24.15 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
 - Claude Code (`claude`), signed in with your Claude subscription.
-- Optional and recommended: Docling, for better tables, reading order and the figures in PDFs.
+- Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
+  it unless you decline.
+- For recordings (optional): a Mac with Apple silicon and macOS 14 or later; the setup utility
+  installs ffmpeg, yt-dlp and Whisper.
 
 There are no npm dependencies, so `npm install` is not needed.
 
@@ -45,7 +48,8 @@ every download against a pinned checksum.
 
 ```bash
 npm run setup -- status      # what is installed and what is missing
-npm run setup -- install     # folders, the manualyst command, poppler and Claude Code if missing, sign-in
+npm run setup -- install     # folders, the manualyst command, poppler and Claude Code if missing, sign-in, Docling
+npm run setup -- install --with-recordings   # audio and video too; --with-speakers adds speaker labels
 npm run setup -- login       # sign in to Claude (opens the browser)
 npm run setup -- uninstall --keep-data
 ```

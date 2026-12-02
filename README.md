@@ -93,8 +93,13 @@ it is a plain page to edit then.
 The rest of the site names the released version from one constant: `APP_VERSION` (and `APP_RELEASED`) in
 `src/config.ts`. The home page, the blog's closing card, the docs (written as `%APP_VERSION%` in their Markdown,
 replaced by `Doc.astro`), What's new's lede, `llms.txt` and the JSON-LD read it. For a release: change those two
-lines, add an entry at the top of `src/pages/whats-new.astro` from the app's `desktop/release-notes/`, and re-sync
-the install doc if it changed. `test/static/version.test.mjs` fails a build that shows any other version, except
+lines, add an entry at the top of `releases` in `src/pages/whats-new.astro` from the app's `desktop/release-notes/`,
+give the release before it the date it came out (`date`), and re-sync the install doc if it changed. A `releases`
+entry may be written before its release: What's new shows a release only once `APP_VERSION` has reached it, and the
+current one is dated `APP_RELEASED`, so the two-line bump turns it on. `test/static/version.test.mjs` checks both
+sides: the prepared release is not in the build, and a copy built with only the bump passes the version, link,
+metadata, JSON-LD and sitemap checks and opens What's new with it (the release before keeping its own date). The
+build fails when a release that is no longer the current one has no date. `test/static/version.test.mjs` fails a build that shows any other version, except
 history (What's new, "from 0.1.1", "Still on 0.1.0?"), or that says "Open Anyway", "unsigned", "not (yet) signed"
 or "no automatic updates" outside a paragraph about 0.1.0 (the synced install doc is the app's own text and keeps
 its section for 0.1.0). From 0.1.2, when the app installs updates itself after asking, it also fails on 0.1.1's update
@@ -114,7 +119,7 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 
 `/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced),
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
-table), `/docs` with four pages, `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
+table), `/docs` with seven pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
@@ -152,6 +157,9 @@ build has no browser, so the PNGs are committed).
 - `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`. When that file
   changes, run `MANUALYST_REPO=/path/to/app npm run sync:docs` (default `../bronco`) and commit.
   The script refuses a file with an em dash.
+- `recordings.md`, `check-sources.md` and `docling.md` (prepared for 0.1.4) are written from the app's README
+  (Recordings, Check sources under an answer, the setup utility), its Status rows for #74, #49, #73 and #76, and
+  the wording of `setup/checks.mjs` and `lib/doclingchoice.mjs`.
 - `quick-start.md`, `phone.md` and `cli.md` are the user parts of the app's README, rewritten for the
   site, with the first project's examples replaced by a kitchen appliance. Check them against the
   README when it changes. **Not written:** a Tailscale page. The README has no Tailscale section, so
@@ -512,6 +520,15 @@ for review.
    a "Patents, claim by claim" section on Showcase, "Patents" in the home page's kinds, a patent item in the docs
    glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
    the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
+22. **0.1.4 copy** (2026-12-02, prepared before the release; APP_VERSION and the download links are bumped at release):
+   What's new's 0.1.4 entry (drafted from the app's Status rows, to be aligned with `desktop/release-notes/v0.1.4.md`,
+   which does not exist yet), three docs pages (`/docs/recordings`, `/docs/check-sources`, `/docs/docling`) and the
+   docs navigation in two groups, "Recordings" in the home page's kinds, the home FAQ (Docling installed after asking,
+   recordings' requirements and formats), the Check sources text on the home page, How it works and the comparison
+   (answers too), what leaves the computer (a YouTube link's audio; setup's downloads) on How it works and Privacy,
+   `llms.txt`, and the source docs (`cli.md`, `quick-start.md`). The player, "Open on YouTube at", Name speakers and the
+   import dialog's recording box come from the app's `lane-mediaui`, merged on app main as e599666. The footer's Docs
+   column gained Recordings and Check sources.
 
 ## Screenshots for review
 

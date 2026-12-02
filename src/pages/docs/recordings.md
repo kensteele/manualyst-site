@@ -1,0 +1,74 @@
+---
+layout: ../../layouts/Doc.astro
+title: "Recordings"
+description: "Import audio, video and YouTube links as transcripts made on your Mac, cited by the moment and played from there."
+---
+
+Manualyst reads a recording the way it reads a manual. An audio or video file, or a YouTube link,
+is transcribed on your Mac and becomes a document in your library. Answers cite the moment, such
+as 12:47, and the viewer plays the recording from there.
+
+## What you need
+
+- A Mac with Apple silicon and macOS 14 or later. The app itself also runs on Intel Macs and on
+  macOS 12 and 13, but recordings do not; on those Macs the app says so before anything is
+  downloaded.
+- The recording tools. In the app, open **Setup and Checks...** from the menu: ffmpeg, yt-dlp and
+  Whisper are listed under Optional, each with a Fix button. ffmpeg reads the files (about
+  100 MB), yt-dlp fetches YouTube audio (about 55 MB), and Whisper transcribes (with its model,
+  about 1.9 GB). Every download is checked against a pinned checksum, and the model then loads
+  without a connection.
+- Speaker labels are a further, optional download (about 290 MB). They need a free Hugging Face
+  account that has accepted the conditions on the model's page. Manualyst never reads or stores
+  your Hugging Face sign-in.
+
+[Installing Manualyst on a Mac](/docs/install-mac#audio-and-video-optional) has the setup steps,
+including the commands for Terminal.
+
+## Importing a recording
+
+Add a recording in the Library's import area, as you would a document.
+
+- **Files:** mp3, m4a, wav, aac, flac, ogg, opus, mp4, mov, m4v, webm and mkv, up to 2,048 MB.
+- **YouTube:** a video's link (a watch, youtu.be, shorts or live link). Manualyst downloads the
+  audio only and keeps the title, channel, length and licence with the document. Playlists and
+  live streams are refused.
+- **Label speakers:** tick it to tell the voices apart as Speaker 1, Speaker 2. The box is there
+  once speaker labels are set up; otherwise the dialog says why not.
+
+Each step shows how far it got, such as "Transcribing 3:20 of 12:47". A recording longer than
+20 minutes, or larger than 500 MB, waits for you to press Start, since it takes a while. In the app's
+own tests on an Apple silicon Mac, an 11-minute recording with speaker labels took 42 to 68
+seconds. Transcription uses no Claude run.
+
+## In answers
+
+A transcript is split into segments of about 2 to 4 minutes, with a time mark at each change of
+speaker and at least every 30 seconds. Search finds the words that were spoken.
+
+- A citation names the recording and the moment, for example "Workshop talk 12:47". Tap it and the
+  viewer opens at that moment, with a player that plays from the cited moment when you press Play.
+  In the Mac app, a video file plays as video.
+- A recording imported from YouTube also has **Open on YouTube at 12:47**, a plain link to the
+  video at that moment. The Mac app asks before it opens your browser. YouTube is never embedded:
+  the player plays the audio kept on your Mac.
+- **Name speakers**, in the viewer or on the recording's row in the Library, replaces "Speaker 1"
+  and "Speaker 2" with names wherever the transcript is read. The names are yours; no model
+  guesses them, and the stored transcript keeps its labels.
+- [Check sources](/docs/check-sources) reads a cited moment as it reads a cited page.
+
+## What stays on your Mac
+
+- Transcription and speaker labels run on your Mac. Manualyst never uploads a recording; the file
+  and its transcript are kept in your library.
+- A YouTube link downloads that video's audio from YouTube.
+- Setup downloads the tools and models once.
+- When you ask a question, the parts of the transcript the assistant reads go to Claude to write
+  the answer, as a manual's pages do.
+
+## Limits for now
+
+- Up to 1 hour per recording. Whisper holds the whole recording in memory (about 7.7 GB for an
+  hour), so longer recordings wait until they can be transcribed in parts.
+- Apple silicon and macOS 14 or later only.
+- One video at a time: no playlists, no live streams.

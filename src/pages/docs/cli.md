@@ -18,6 +18,7 @@ manualyst ask --chat new --assistant kitchen "..."   # a saved chat the web UI s
 manualyst search --assistant kitchen "error E4"      # the index, without Claude
 manualyst search --read 30-32
 manualyst chats list | search <words> | export <chat> out.html
+manualyst chats check <chat> --message 3         # Check sources for an answer
 manualyst costs                                  # what replies cost, per project, chat or reply
 ```
 
@@ -27,6 +28,9 @@ manualyst costs                                  # what replies cost, per projec
 manualyst import fridge.pdf --new-assistant "Kitchen" --kind appliance
 manualyst manual list | show <id> | rebuild <id> | remove <id>
 manualyst manual check <id>                      # a newer version at the link it came from?
+manualyst import talk.m4a --speakers --assistant kitchen   # a recording, transcribed, with speaker labels
+manualyst import --url "https://www.youtube.com/watch?v=<video id>"   # a YouTube video's audio
+manualyst manual speakers <id> "Speaker 1=Ada" "2=Ben"     # name a recording's speakers
 manualyst assistant list | show <id> | set <id> web=off color=#2f7d6b
 manualyst profile show | edit | import <file> | export [file]
 manualyst service log <project>                  # the maintenance log (item projects, in preview)

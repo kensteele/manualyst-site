@@ -36,7 +36,8 @@ const stages = [
           A PDF's text is read page by page, and its page labels are kept: a reference to page 31 means the page printed
           31, not the 31st sheet of the file. With Docling installed, the layout of each page is rebuilt, so columns read in
           order and tables come out as rows, and the figures are cut out and stored with their page. Word, HTML, Markdown
-          and text files are split into sections at their headings.
+          and text files are split into sections at their headings. An audio or video file, or a YouTube link, is
+          transcribed on your Mac and split into segments of a few minutes, cited by the moment.
         </p>
         <p class="small">Docling is the open-source converter from the Docling project; Manualyst builds on what it returns. {doclingPost && <a href={doclingPost.href}>{doclingPost.text}</a>}</p>
         <p>
@@ -93,8 +94,9 @@ const stages = [
       <li id="check" data-reveal>
         <h2>Check</h2>
         <p>
-          Every citation opens its page. When the assistant writes an interactive page for you, Check sources goes through
-          it value by value and quote by quote and says whether each one is on the page it cites, somewhere else in the
+          Every citation opens its page, or plays a recording from the cited moment. Check sources goes through an answer,
+          or an interactive page the assistant wrote for you, value by value and quote by quote, and says whether each one
+          is on the page it cites, somewhere else in the
           documents, or not found. It is a heuristic, and its wording says so.
         </p>
         <div class="shots">
@@ -137,7 +139,7 @@ const stages = [
           </tbody>
         </table>
       </div>
-      <p class="small measure">Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned manuals goes through Docling and has not been measured on a real scan yet.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
+      <p class="small measure">Setup installs Docling after asking once, and you can say no. Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned manuals goes through Docling and has not been measured on a real scan yet.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
     </section>
 
     <section class="leaves" aria-labelledby="leaves-h" data-reveal>
@@ -156,7 +158,8 @@ const stages = [
           <ul>
             <li>Your question, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
             <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
-            <li>A link you import, and Check for update on a document imported from a link, fetch that link.</li>
+            <li>A link you import, and Check for update on a document imported from a link, fetch that link. A YouTube link downloads that video's audio from YouTube; the recording is transcribed on your Mac.</li>
+            <li>Setup downloads the tools it installs (such as Docling and the recording tools) and their models, once.</li>
             <li>Web lookup: in the app when you tick it for a message, and for a drafted profile of an item you have named. From the source, also in the terminal client unless you pass <code>--no-web</code>; <code>--no-web</code> on the server turns it off.</li>
             <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks GitHub whether a newer release is out; nothing about you is sent. When you choose Download and Install, the update comes from GitHub through macOS's networking, which names the app and its version.</li>
           </ul>
