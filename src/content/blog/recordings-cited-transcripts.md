@@ -42,6 +42,12 @@ about 400 words. Inside a segment, a time mark falls at every change of speaker,
 or more, and at least every 30 seconds. So an answer can cite the moment a sentence was said, not only the
 segment it is in.
 
+<figure>
+<img class="th-light" src="/media/stills/recording-answer-light.webp" alt="An answer about the January 2019 total lunar eclipse, each statement followed by the moment it was said: 0:40, 1:48, 1:26 and 3:33." width="1600" height="1000" loading="lazy" style="width:100%;height:auto">
+<img class="th-dark" src="/media/stills/recording-answer-dark.webp" alt="An answer about the January 2019 total lunar eclipse, each statement followed by the moment it was said: 0:40, 1:48, 1:26 and 3:33." width="1600" height="1000" loading="lazy" style="width:100%;height:auto">
+<figcaption>An answer from a 3:43 recording cites four moments, from 0:40 to 3:33. The recording is NASA ScienceCasts: A Super Start to 2019 (NASA Science, CC BY), imported into a test library.</figcaption>
+</figure>
+
 Click a citation and the page viewer opens with a player above the transcript. **Play from 12:47** seeks to
 the cited moment and plays; your browser plays nothing until you click. In one check, a citation of 6:33 in
 a segment that starts at 6:27 opened the viewer titled "At 6:33", and Play started at 394.9 seconds. Prev and
@@ -50,6 +56,12 @@ Next move through the transcript while the recording keeps playing, and closing 
 A video file plays as video. A YouTube recording plays the audio kept on your Mac and adds a link, **Open
 on YouTube at 12:47**, to the video at that moment. The Mac app asks before it opens your browser, and
 YouTube is never embedded in Manualyst.
+
+<figure>
+<img class="th-light" src="/media/stills/recording-viewer-light.webp" alt="The page viewer on a phone, titled At 1:48: a player at 1:48 of 3:43, the buttons Play from 1:48 and Open on YouTube at 1:48, and the transcript below with its time marks." width="402" height="874" loading="lazy" style="width:min(100%,320px);height:auto">
+<img class="th-dark" src="/media/stills/recording-viewer-dark.webp" alt="The page viewer on a phone, titled At 1:48: a player at 1:48 of 3:43, the buttons Play from 1:48 and Open on YouTube at 1:48, and the transcript below with its time marks." width="402" height="874" loading="lazy" style="width:min(100%,320px);height:auto">
+<figcaption>A tap on the citation 1:48 opens the viewer at that moment, not at the segment's start (0:00). Same NASA recording, CC BY.</figcaption>
+</figure>
 
 ## A playback copy, because phones do not play every container
 

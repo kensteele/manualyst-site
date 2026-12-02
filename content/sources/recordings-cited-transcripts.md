@@ -46,4 +46,17 @@ lines 206 to 222 (setup for recordings). CLAUDE-SEG is CLAUDE.md's "Segments (li
 | The app's setup screen lets these fixes run up to 4 hours while they report progress | README-SETUP | verified in repo |
 
 Measured on the developer's Apple silicon Mac (README "this Mac, arm64"); the post says "on an Apple silicon
-Mac". No screenshots: the post has no media of its own.
+Mac".
+
+## Screenshots (2026-12-02)
+
+Made in a scratch library: a fresh clone of kensteele/manualyst at 2645b16 in a temporary folder, with its
+own data and app folders (`MANUALYST_DATA`, `MANUALYST_APP_DIR`), yt-dlp and Whisper installed there by
+`manualyst setup fix`, auto describe and derive off, served on 127.0.0.1 only. Nothing from the owner's
+library, app folder or server. The only document is NASA ScienceCasts: A Super Start to 2019 (NASA Science,
+YouTube r0Ju5vcEXOA, CC BY, the licence as yt-dlp reported it at import), imported by its link in 28 s. One
+question on claude-sonnet-5-5, web off ("What does the recording say about the total lunar eclipse in January
+2019 ...?"), API-equivalent $0.057. The answer cited 0:40, 1:48, 1:26 and 3:33 (the recording is one segment,
+0:00 to 3:43). Clicking 1:48 opened the viewer titled "At 1:48", the player at 1:48 / 3:43, with Play from
+1:48 and Open on YouTube at 1:48. Captured with Playwright and Chrome at 402 x 874 and 800 x 500, scale 2,
+light and dark. Only screenshots are on the site; the audio is not.
