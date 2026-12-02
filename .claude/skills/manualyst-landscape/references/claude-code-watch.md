@@ -11,8 +11,9 @@ list below is the part a changelog entry can touch.
 1. The installed version: `claude --version` (prints "X.Y.Z (Claude Code)"). Never any other `claude`
    command, never a model run, never `npm run probe`.
 2. The official changelog: https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md
-   (about 1.5 MB; save it to a scratch file and read only the sections `## X.Y.Z` newer than the version
-   in the tracked row). Its release date is the date of the commit that added the heading:
+   (about 1.5 MB, too big for `gh api .../contents`, which returns it empty: fetch the raw URL with
+   `curl -sSfL` into a scratch file and read only the sections `## X.Y.Z` newer than the version in the
+   tracked row). Its release date is the date of the commit that added the heading:
    `gh api 'repos/anthropics/claude-code/commits?path=CHANGELOG.md&per_page=5'`.
 3. When an entry is unclear, the CLI reference: https://code.claude.com/docs/en/cli-reference.
 4. The models: the "Latest models" table of https://platform.claude.com/docs/en/models/overview against
