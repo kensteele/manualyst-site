@@ -19,11 +19,11 @@ as 12:47, and the viewer plays the recording from there.
   about 1.9 GB). Every download is checked against a pinned checksum, and the model then loads
   without a connection.
 - Speaker labels are a further, optional download (about 290 MB). They need a free Hugging Face
-  account that has accepted the conditions on the model's page. Manualyst never reads or stores
+  account that has accepted the conditions on the model's page, and Setup and Checks has no Fix
+  button for them: they are set up with a setup command instead. Manualyst never reads or stores
   your Hugging Face sign-in.
 
-[Installing Manualyst on a Mac](/docs/install-mac#audio-and-video-optional) has the setup steps,
-including the commands for Terminal.
+[Installing Manualyst on a Mac](/docs/install-mac#audio-and-video-optional) has the setup steps.
 
 ## Importing a recording
 
