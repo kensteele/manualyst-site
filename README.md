@@ -520,7 +520,8 @@ for review.
    a "Patents, claim by claim" section on Showcase, "Patents" in the home page's kinds, a patent item in the docs
    glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
    the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
-22. **0.1.4 copy** (2026-12-02, prepared before the release; APP_VERSION and the download links are bumped at release):
+22. **0.1.4 copy** (2026-12-02, prepared before the release; APP_VERSION 0.1.4 and `APP_RELEASED` 2026-12-02 in a commit of
+   their own; the download page needs no edit, it picks `Manualyst-0.1.4-arm64.dmg` and `-x64.dmg` from the latest release):
    What's new's 0.1.4 entry (from `desktop/release-notes/v0.1.4.md` at app 4674e23, code graphs included), three docs pages (`/docs/recordings`, `/docs/check-sources`, `/docs/docling`) and the
    docs navigation in two groups, "Recordings" in the home page's kinds, the home FAQ (Docling installed after asking,
    recordings' requirements and formats), the Check sources text on the home page, How it works and the comparison
