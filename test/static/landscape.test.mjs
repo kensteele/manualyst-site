@@ -189,42 +189,57 @@ test("the run log's headings are dates in order", () => {
   assert.deepEqual(runsProblems(read(RUNS)), []);
 });
 
+// A small table in the tracked list's shape. The negatives mutate this, not the real file, whose dates and rows each
+// daily run rewrites: a mutation that finds nothing to change would prove nothing (`edit` refuses one).
+const FIXTURE = `# Tracked tools
+
+## Tools
+
+| tool | category | what it is | sources | last checked | last notable change |
+| --- | --- | --- | --- | --- | --- |
+| Claude Code | claude-code | The CLI | https://example.com/changelog ; https://example.com/cli | 2026-12-01 | 2026-11-30: 9.9.9 read |
+| Tool A | local | A local app | https://example.com/a | 2026-12-01 | 2026-11-17: v1.2.0 |
+| Tool B | citation | A checker | https://example.com/b | 2026-12-01 | none seen |
+`;
+const edit = (text, from, to) => {
+  const out = text.replace(from, to);
+  assert.notEqual(out, text, `the mutation found nothing to change: ${from}`);
+  return out;
+};
+
 test("negatives: each defect in a mutated copy is caught", () => {
   const skill = read(SKILL);
-  const tracked = read(TRACKED);
   const has = (problems, re) => assert.ok(problems.some((p) => re.test(p)), `not caught (${re}): ${JSON.stringify(problems)}`);
 
   // Frontmatter.
-  has(skillProblems(skill.replace(/^---\n/, "")), /does not parse: no frontmatter/);
-  has(skillProblems(skill.replace("name: manualyst-landscape", "name: landscape")), /is not the folder's name/);
-  has(skillProblems(skill.replace("description: This skill", "description: Note: this skill")), /holds ": "/);
-  has(skillProblems(skill.replace("description: This skill", "description: [This skill")), /cannot start with/);
-  has(skillProblems(skill.replace("version: 0.1.0", "version: 0.1.0\nversion: 0.2.0")), /given twice/);
-  has(skillProblems(skill.replace('"gap check", ', "")), /lacks the trigger "gap check"/);
-  has(skillProblems(skill.replace("This skill should be used when", "Use this skill when")), /does not start/);
+  has(skillProblems(edit(skill, /^---\n/, "")), /does not parse: no frontmatter/);
+  has(skillProblems(edit(skill, "name: manualyst-landscape", "name: landscape")), /is not the folder's name/);
+  has(skillProblems(edit(skill, "description: This skill", "description: Note: this skill")), /holds ": "/);
+  has(skillProblems(edit(skill, "description: This skill", "description: [This skill")), /cannot start with/);
+  has(skillProblems(edit(skill, /^version: (.*)$/m, "version: $1\nversion: 9.9.9")), /given twice/);
+  has(skillProblems(edit(skill, '"gap check", ', "")), /lacks the trigger "gap check"/);
+  has(skillProblems(edit(skill, "This skill should be used when", "Use this skill when")), /does not start/);
   // Length and references.
   has(skillProblems(skill + "x\n".repeat(MAX_LINES)), /over 150/);
-  has(skillProblems(skill.replace(/references\/rubric\.md/g, "references/rubrik.md")), /rubrik\.md is named but does not exist/);
-  has(skillProblems(skill.replace(/references\/runs\.md/g, "the log")), /does not name references\/runs\.md/);
+  has(skillProblems(edit(skill, /references\/rubric\.md/g, "references/rubrik.md")), /rubrik\.md is named but does not exist/);
+  has(skillProblems(edit(skill, /references\/runs\.md/g, "the log")), /does not name references\/runs\.md/);
   // Em dashes.
-  has(emDashProblems([["SKILL.md", skill.replace("## Ground rules", `## Ground rules ${EM_DASH} always`)]]), /SKILL\.md:\d+ has an em dash/);
-  // The tracked-tools table.
-  const rows = tracked.split("\n");
-  const ccRow = rows.findIndex((l) => l.startsWith("| Claude Code |"));
-  const second = ccRow + 1;
-  const swapped = [...rows];
-  [swapped[ccRow], swapped[second]] = [swapped[second], swapped[ccRow]];
-  has(trackedProblems(swapped.join("\n")), /Claude Code is not the first row/);
-  has(trackedProblems(tracked.replace("| 2026-12-02 | none seen", "| 2026-13-02 | none seen")), /is not a date/);
-  has(trackedProblems(tracked.replace("| 2026-12-02 | none seen", "| soon | none seen")), /is not a date/);
-  has(trackedProblems(tracked.replace("| 2026-12-02 | none seen", "| 2099-01-01 | none seen")), /in the future/);
-  has(trackedProblems(tracked.replace("| 2026-12-02 | 2026-11-17:", "| 2026-12-02 | recently:")), /does not start with "YYYY-MM-DD:"/);
-  has(trackedProblems(tracked.replace("| 2026-12-02 | 2026-11-17:", "| 2026-12-02 | 2026-02-30:")), /not a real date/);
-  has(trackedProblems(tracked.replace("| local | Private", "| desktop | Private")), /category "desktop"/);
-  has(trackedProblems(tracked.replace("https://pypi.org/project/citefact/", "pypi.org/project/citefact")), /is not an https URL/);
-  has(trackedProblems(tracked.replace("| last checked |", "| checked |")), /does not parse: the columns/);
-  has(trackedProblems(tracked.replace(/\| PrivateGPT \| local \|/, "| PrivateGPT | local | | |")), /does not parse: row \d+ has/);
-  has(trackedProblems(tracked + "| AnythingLLM | local | again | https://example.com | 2026-12-02 | none seen |\n"), /listed twice/);
+  has(emDashProblems([["SKILL.md", edit(skill, "## Ground rules", `## Ground rules ${EM_DASH} always`)]]), /SKILL\.md:\d+ has an em dash/);
+  // The tracked-tools table, on the fixture.
+  const now = new Date("2026-12-02T12:00:00Z");
+  assert.deepEqual(trackedProblems(FIXTURE, now), []);
+  const t = (from, to) => trackedProblems(edit(FIXTURE, from, to), now);
+  has(t(/^(\| Claude Code .*)\n(\| Tool A .*)$/m, "$2\n$1"), /Claude Code is not the first row/);
+  has(t("| 2026-12-01 | none seen", "| 2026-13-02 | none seen"), /is not a date/);
+  has(t("| 2026-12-01 | none seen", "| soon | none seen"), /is not a date/);
+  has(t("| 2026-12-01 | none seen", "| 2026-12-09 | none seen"), /in the future/);
+  has(t("| 2026-11-17: v1.2.0", "| recently: v1.2.0"), /does not start with "YYYY-MM-DD:"/);
+  has(t("| 2026-11-17: v1.2.0", "| 2026-02-30: v1.2.0"), /not a real date/);
+  has(t("| local | A local app", "| desktop | A local app"), /category "desktop"/);
+  has(t("https://example.com/b", "example.com/b"), /is not an https URL/);
+  has(t("| last checked |", "| checked |"), /does not parse: the columns/);
+  has(t("| Tool A | local |", "| Tool A | local | | |"), /does not parse: row \d+ has/);
+  has(t("| Tool B |", "| Tool A |"), /listed twice/);
   // The run log.
   has(runsProblems("## 2026-12-02\n\n## 2026-12-01\n"), /out of order/);
   has(runsProblems("## December 2\n"), /not a date/);

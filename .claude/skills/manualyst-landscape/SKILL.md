@@ -47,10 +47,11 @@ owner's review. It runs daily, usually from the coordinator's loop. A day with n
 Follow `references/claude-code-watch.md`. In short: `claude --version`; read the official changelog
 (https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md) for every version after the
 one the tracked row names; check each entry against the dependency list there; compare new model ids with
-`DEFAULT_MODELS` in the app's `lib/claude.mjs`. Anything that may break Manualyst, and any new Anthropic
-model, is an issue labelled `landscape` and `bug` titled "Claude Code X.Y.Z: ...", whose first step is
-"run `npm run probe` (free) and, if needed, `npm run probe -- --live`". New capabilities worth adopting
-(a flag, a tool, an effort level) are judged like any other finding.
+`DEFAULT_MODELS` in the app's `lib/claude.mjs`. Anything that may break Manualyst is an issue labelled
+`landscape` and `bug` titled "Claude Code X.Y.Z: ...", whose first step is "run `npm run probe` (free)
+and, if needed, `npm run probe -- --live`". A new Anthropic model is an issue too, labelled `landscape` and
+`enhancement`, with the same first step. New capabilities worth adopting (a flag, a tool, an effort level)
+are judged like any other finding.
 
 ### 2. Discover
 
