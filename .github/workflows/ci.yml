@@ -1,15 +1,19 @@
 # ci.yml: the site's tests on every push and pull request: a production build with the content check and the
 # static checks (npm test), the browser checks in Google Chrome (npm run test:browser) and Lighthouse CI
 # budgets (npm run test:lighthouse). Screenshots and Lighthouse reports are uploaded as artifacts. Vercel
-# deploys from its CLI, not from this repository, so nothing here deploys.
+# deploys from its CLI, not from this repository, so nothing here deploys. A push that changes content only
+# (.github/ci-scope.mjs: the calendar, post sources, .claude/, Markdown outside src/ and public/) runs the build
+# and the static checks and skips the browser checks and Lighthouse, about 24 of a full run's 25 minutes; any
+# other push, every pull request and a manual run (Run workflow) run everything.
 name: CI
 
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -17,25 +21,35 @@ permissions:
 
 jobs:
   site:
-    # A pull request from a branch of this repository was already tested by its push; run once (Actions minutes).
-    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
+        with:
+          # The whole history: the scope step diffs the push against its previous head or main.
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Scope (content-only pushes skip the browser checks and Lighthouse)
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: node .github/ci-scope.mjs
       - name: Build and static checks (npm test)
         run: npm test
       - name: Browser checks (320, 390 and 1440 px, light and dark)
+        if: ${{ steps.scope.outputs.full == 'true' }}
         run: npm run test:browser -- --no-build
       - name: Lighthouse CI budgets
+        if: ${{ steps.scope.outputs.full == 'true' }}
         run: npm run test:lighthouse -- --no-build
       - name: Upload screenshots
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.full == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: screenshots
@@ -43,7 +57,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
       - name: Upload Lighthouse reports
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.scope.outputs.full == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: lighthouse
