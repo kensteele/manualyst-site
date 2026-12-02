@@ -26,7 +26,7 @@ and `CLAUDE.md` at 4674e23.
 | Docling "began at IBM Research" | site src/content/blog/building-on-docling.md, first paragraph (published, owner-approved wording) | verified in repo |
 | One real install took 175 s on a fast connection | README Status row #76: "a fast connection ... 175 s in all" | measured live |
 | The Library offers to read documents again one at a time on a click; page numbers and saved citations may change; translations made again, a paid run that asks first | NOTES, What's new and "Asked about Docling at your next launch" | verified in repo |
-| The Check sources post said chat answers were not checked yet | site src/content/blog/check-sources.md, "What it does not do" | verified in repo |
+| Until this release Check sources checked only the pages the assistant writes | NOTES, Check sources for answers (new in 0.1.4); site src/content/blog/check-sources.md before its 2026-12-02 update | verified in repo |
 | Check sources for answers: each value and quote beside a citation; on the cited page, in a figure's description, elsewhere, or not found; heuristic, "not found on the cited page", never "wrong" | NOTES, Check sources for answers | verified in repo |
 | Ten saved real answers, first with the rules written for pages (the spike) | #49 body, Acceptance ("A spike first ..."); README Status row #49: "first with the checks unchanged (the spike), then through the new answer check" | verified in repo |
 | Research-paper answers: 35 of 57 values and 2 of 7 statistics found before; 57 of 71 and 21 of 22 after | #49 comment 7351181265 (2026-12-02); README Status row #49 | measured live (read-only on a copy of the library, no model) |
@@ -34,7 +34,7 @@ and `CLAUDE.md` at 4674e23.
 | Faster on very large pages; stops with a note instead of taking minutes | NOTES, Check sources is faster | verified in repo |
 | Every known slow shape runs end to end at 3 MB in about 1.5 s or less; 60,000 generated pages give the same reports, apart from digit chains over six groups | #73 comment 7349087526 (2026-12-02) | verified in repo |
 | Code graphs: optional, for local tools, Graphify, "what calls this" and "what does a change affect" with file and line references, no model, off unless installed with the setup screen's Fix on an Apple silicon Mac | NOTES, Code graphs | verified in repo |
-| Graphify's address, github.com/safishamsi/graphify | #61 body | verified in repo |
+| Graphify's address, github.com/Graphify-Labs/graphify | the owner's correction relayed 2026-12-02 (the #61 address redirects there) | verified in repo |
 | The three buttons came in 0.1.3 | site src/pages/whats-new.astro, 0.1.3 entry (from the 0.1.3 release notes) | verified in repo |
 | Quick Card 5.4 to 8.9 min in three projects: a 31-page research paper and projects of two and three documents | #19 comment 7355200100 (2026-12-02), main at 4674e23 | measured live |
 | $2.52 to $3.68 per card, API-equivalent, reported by Claude Code | same comment, Cost column | measured live |

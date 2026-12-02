@@ -2,6 +2,7 @@
 title: "Check sources: verifying every number on a page without another model call"
 description: "When the assistant writes you a guide, Check sources looks up each value and quote on the page it cites, with plain code and no second model. What it checks, how it reads tables, and how often it is right."
 pubDate: 2026-11-30
+updated: 2026-12-02
 tags: ["Check sources", "Citations"]
 draft: false
 ogAlt: "Check sources: every number looked up on the page it cites"
@@ -88,7 +89,11 @@ Reports are kept for the same file, version and documents, so opening one again 
 
 ## What it does not do
 
-Check sources checks the pages the assistant writes, not chat answers yet. It checks values with a unit,
-statistics and quotes next to a page reference; a bare number with no unit is not checked. Finding a value on
-the cited page says the page supports that number, not that the sentence around it is right. Treat the report
-as a list of places to look, which is what it is for.
+*Updated December 2, 2026:* from the 0.1.4 release, Check sources also checks chat answers. A **Check
+sources** button under any answer that cites a page lists each value and quote beside a citation and where it
+was found, the same way as for a page the assistant writes. The [Check sources docs](/docs/check-sources)
+show both.
+
+It checks values with a unit, statistics and quotes next to a page reference; a bare number with no unit is
+not checked. Finding a value on the cited page says the page supports that number, not that the sentence
+around it is right. Treat the report as a list of places to look, which is what it is for.

@@ -1,9 +1,9 @@
 ---
 title: "0.1.4: recordings cited to the moment, Docling by default, Check sources for answers"
 description: "The 0.1.4 release turns recordings and YouTube links into transcripts that answers cite by the moment, installs Docling after asking once, and checks the numbers in chat answers against their pages."
-pubDate: 2026-12-03
+pubDate: 2026-12-02
 tags: ["Releases", "Citations", "Check sources", "Docling"]
-draft: true
+draft: false
 ogAlt: "0.1.4: recordings cited to the moment, Docling by default, Check sources for answers"
 ---
 
@@ -33,8 +33,8 @@ change of speaker or a pause, and a citation names the moment.
 Measured on an Apple silicon Mac: an 11:39 recording with speaker labels took 42 seconds to import, and a
 3:43 NASA video, released under CC BY, took 29 seconds from its YouTube link. With speaker labels, which for now
 are set up from Manualyst's command line in a source checkout, the transcript says "Speaker 1", "Speaker 2",
-and you can give them names. The [recordings docs](/docs/recordings)
-have the details.
+and you can give them names. [Recordings you can cite](/blog/recordings-cited-transcripts)
+walks through it step by step.
 
 ## Docling is installed by default, after one question
 
@@ -50,8 +50,8 @@ at the old numbers, and a translated document's translations are made again (a p
 
 ## Check sources now checks chat answers
 
-The [Check sources post](/blog/check-sources) said chat answers were not checked yet. From this release they
-are. A **Check sources** button under any answer that cites a page lists each value and quote beside a
+Until this release, [Check sources](/blog/check-sources) checked only the pages the assistant writes. From
+0.1.4 it checks chat answers too. A **Check sources** button under any answer that cites a page lists each value and quote beside a
 citation, and whether it is on the cited page, in a figure's description there, elsewhere, or not found. It
 reads only your library. It is a heuristic, so it says "not found on the cited page", never "wrong".
 
@@ -69,7 +69,7 @@ digit groups.
 ## Code graphs for cloned repositories, if you want them
 
 For projects with local tools, a project's cloned repositories can get a code graph, built by the
-open-source [Graphify](https://github.com/safishamsi/graphify). It answers "what calls this" and "what does a
+open-source [Graphify](https://github.com/Graphify-Labs/graphify). It answers "what calls this" and "what does a
 change affect" with file and line references. It runs no model and stays off unless you install it: the
 setup screen's **Fix** for graphify, on an Apple silicon Mac.
 
