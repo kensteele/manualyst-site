@@ -3,13 +3,14 @@
 // in dist/, with negatives on a mutated copy: a stale version in the hero, old wording on another page, a stale
 // JSON-LD version and an unreplaced token must each be caught. The pages that show the version read the constant
 // (a source check), so a release changes one line.
-import { test } from "node:test";
+import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ROOT } from "../lib/build.mjs";
-import { appReleased, appVersion, checkVersions, versionProblems } from "../lib/version.mjs";
+import { ROOT, buildSite, copyProject } from "../lib/build.mjs";
+import { checkJsonLd, checkLinks, checkMeta, checkSitemap } from "../lib/site.mjs";
+import { appReleased, appVersion, checkVersions, cmp, versionProblems } from "../lib/version.mjs";
 
 const DIST = join(ROOT, "dist");
 const want = appVersion();
@@ -78,4 +79,45 @@ test("negatives: from 0.1.2, 0.1.1's update wording outside history is caught, a
   assert.deepEqual(versionProblems("/whats-new", page("<p>Check for Updates never downloads or installs anything by itself.</p>"), "0.1.2"), []);
   // Before 0.1.2 the same sentence is the truth and passes.
   assert.deepEqual(versionProblems("/", page("<p>It checks for a newer version once a day and tells you; it never installs one by itself.</p>"), "0.1.1"), []);
+});
+
+// A release whose What's new entry is written ahead (a `releases` entry newer than APP_VERSION) must stay out of
+// the build until the version bump, and the bump alone must turn it on: a copy of the site with only the two
+// lines of src/config.ts changed builds, passes the version, link, metadata, JSON-LD and sitemap checks, and opens
+// What's new with that release while the one before it keeps its own date.
+describe("a release prepared ahead of its version bump", () => {
+  const src = readFileSync(join(ROOT, "src", "pages", "whats-new.astro"), "utf8");
+  const next = [...src.matchAll(/\{ version: "(\d+\.\d+\.\d+)"/g)].map((m) => m[1]).filter((v) => cmp(v, want) > 0).sort(cmp).at(-1);
+  const day = new Date(Date.parse(appReleased() + "T12:00:00Z") + 86400e3).toISOString().slice(0, 10);
+  let copy;
+  let dist;
+  before(() => {
+    if (!next) return;
+    copy = copyProject();
+    const cfg = join(copy.dir, "src", "config.ts");
+    writeFileSync(cfg, readFileSync(cfg, "utf8")
+      .replace(/export const APP_VERSION = "[^"]+";/, `export const APP_VERSION = "${next}";`)
+      .replace(/export const APP_RELEASED = "[^"]+";/, `export const APP_RELEASED = "${day}";`));
+    const r = buildSite(copy.dir);
+    assert.ok(r.ok, `${r.step} failed:\n${r.out.slice(-4000)}`);
+    dist = join(copy.dir, "dist");
+  });
+  after(() => copy?.remove());
+
+  test("it is not in the current build", { skip: !next && "no release is prepared ahead" }, () => {
+    const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
+    assert.ok(!html.includes(`Manualyst ${next} for Mac`), `What's new shows ${next} before APP_VERSION reaches it`);
+  });
+
+  test("the bump alone turns it on, and the build passes the checks", { skip: !next && "no release is prepared ahead" }, () => {
+    const problems = [...checkVersions(dist, next), ...checkLinks(dist).problems, ...checkMeta(dist), ...checkJsonLd(dist).problems, ...checkSitemap(dist)];
+    assert.deepEqual(problems, [], list(problems));
+    const html = readFileSync(join(dist, "whats-new", "index.html"), "utf8");
+    const dated = [...html.matchAll(/<time datetime="([^"]+)"/g)].map((m) => m[1]);
+    const titles = [...html.matchAll(/<h3[^>]*>([^<]*)<\/h3>/g)].map((m) => m[1]);
+    assert.equal(dated[0], day, "the first entry is not dated APP_RELEASED");
+    assert.equal(titles[0], `Manualyst ${next} for Mac`);
+    assert.ok(titles.includes(`Manualyst ${want} for Mac`), `${want} left What's new`);
+    assert.ok(dated.includes(appReleased()), `${want} lost its own date`);
+  });
 });

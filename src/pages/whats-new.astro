@@ -5,9 +5,20 @@
 import Base from "../layouts/Base.astro";
 import { APP_RELEASED, APP_VERSION } from "../config";
 
-// The newest release, from desktop/release-notes/v0.1.3.md. It joins the group of its day or opens a new one,
-// so a later APP_RELEASED needs no other edit. Earlier releases are entries of their own day.
-const release = { title: "Manualyst 0.1.3 for Mac", text: "Patents. A new Patent kind for patents and published patent applications, which Manualyst can choose by itself from a new project's documents. Answers keep what the claims cover apart from what the description only shows, cite the page with the patent's own paragraph, claim or figure number, tie each drawing to its numbered parts, and give no opinion on infringement or validity; a US patent's number becomes its short name in citations. A scanned patent is read column by column (its two columns, with line numbers between them, used to come out interleaved), and a US patent's pages are numbered by PDF page, since a granted patent prints column numbers. Also new: every project's empty chat has three buttons, Create a Quick Card, Create an Interactive Guide and Create an Animated Explainer, each asking for an artifact of the whole project; the guide and the explainer show the time and cost note first, and a run that writes an artifact may now take up to 45 minutes. On 0.1.2, Manualyst offers this version in the app. Patents imported before 0.1.3 keep the old reading until you remove them and import them again." };
+const cmp = (a: string, b: string) => {
+  const x = a.split(".").map(Number), y = b.split(".").map(Number);
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
+  return 0;
+};
+
+// The releases from 0.1.3 on, newest first, from desktop/release-notes/v<version>.md. A release shows only once
+// APP_VERSION has reached it, so an entry written ahead of its release stays out of the build until the version
+// bump in src/config.ts turns it on. The current release is dated APP_RELEASED and joins the group of its day or
+// opens a new one; an older one keeps the date it was released (`date`), which it must have once a newer one is out.
+const releases: { version: string; date?: string; title: string; text: string }[] = [
+  { version: "0.1.4", title: "Manualyst 0.1.4 for Mac", text: "Recordings. Import an audio or video file, or a YouTube link (Manualyst downloads its audio only), and it is transcribed on your Mac with Whisper, with speaker labels if you set them up; you can then name the speakers. Answers cite the moment, such as 12:47, and the viewer plays the recording from there; a YouTube recording also links to the video at that moment. Recordings need a Mac with Apple silicon and macOS 14 or later, are set up from Setup and Checks, and may be up to 1 hour long for now. Docling, which reads a PDF's tables, figures and page structure, is now installed by default: setup asks once and says what it takes (about 870 MB to download, about 2 GB on disk). If you say no, a note says what PDFs lose and can be turned off; you can install Docling later and then rebuild the PDFs read without it. Check sources now works on chat answers too: a button under an answer that cites a page looks up each value and quote on the page it cites, without a model. It is also faster on very large pages, and stops at a fixed amount of work instead of holding up the app. On 0.1.2 and later, Manualyst offers this version in the app." },
+  { version: "0.1.3", date: "2026-12-01", title: "Manualyst 0.1.3 for Mac", text: "Patents. A new Patent kind for patents and published patent applications, which Manualyst can choose by itself from a new project's documents. Answers keep what the claims cover apart from what the description only shows, cite the page with the patent's own paragraph, claim or figure number, tie each drawing to its numbered parts, and give no opinion on infringement or validity; a US patent's number becomes its short name in citations. A scanned patent is read column by column (its two columns, with line numbers between them, used to come out interleaved), and a US patent's pages are numbered by PDF page, since a granted patent prints column numbers. Also new: every project's empty chat has three buttons, Create a Quick Card, Create an Interactive Guide and Create an Animated Explainer, each asking for an artifact of the whole project; the guide and the explainer show the time and cost note first, and a run that writes an artifact may now take up to 45 minutes. On 0.1.2, Manualyst offers this version in the app. Patents imported before 0.1.3 keep the old reading until you remove them and import them again." },
+];
 
 const entries = [
   {
@@ -46,8 +57,14 @@ const entries = [
     ],
   },
 ];
-if (entries[0].date === APP_RELEASED) entries[0].items.unshift(release);
-else entries.unshift({ date: APP_RELEASED, items: [release] });
+for (const r of releases.filter((r) => cmp(r.version, APP_VERSION) <= 0).reverse()) {
+  const current = r.version === APP_VERSION;
+  const date = current ? APP_RELEASED : r.date;
+  if (!date) throw new Error(`What's new: release ${r.version} is no longer the current one and needs its date`);
+  const item = { title: r.title, text: r.text };
+  if (entries[0].date === date) entries[0].items.unshift(item);
+  else entries.unshift({ date, items: [item] });
+}
 ---
 <Base title="What's new" description="Recent changes to Manualyst, from its development log.">
   <div class="wrap page">

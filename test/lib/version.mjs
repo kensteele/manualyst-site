@@ -21,7 +21,7 @@ export const appVersion = (root = ROOT) => {
   return m[1];
 };
 
-const cmp = (a, b) => {
+export const cmp = (a, b) => {
   const x = a.split(".").map(Number);
   const y = b.split(".").map(Number);
   for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i];
