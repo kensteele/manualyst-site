@@ -5,23 +5,24 @@ style guide for the article series; the examples there are not repeated here.
 
 ## Who reads it
 
-In order: engineering and AI leaders whose teams use coding agents and need the output to hold up; senior
-engineers and architects who use Claude Code every day; founders who want to see working software. Each
-post should leave them believing one thing: this software is made to prove its claims, with tests,
-measurements, a security boundary and written limits. Speed may be the hook; evidence is the point.
+Technical leaders who are responsible for what their teams build with AI agents come first, then the
+engineers who use Claude Code in their daily work, then founders judging whether software is real. A post
+succeeds when such a reader comes away convinced that every claim in Manualyst is backed by something they
+could check: a test, a measurement, an enforced boundary or a stated limit. How fast something was built
+can open a post; it never carries one.
 
 ## Voice
 
 | Rule | What it means |
 | --- | --- |
-| Lead with the result | The first sentence says what was built, changed or found. No scene-setting, no question, no quote, no story about a morning, no remark about the state of AI. |
-| First person for decisions | "I" for a decision or a judgment the owner made. Agents are named as agents ("I directed Claude Code agents"). Never "we" for one person's work. Most sentences describe the app and need no person at all. |
+| Lead with the result | The first sentence says what was built, changed or found. No warm-up of any kind: not a question, a quotation, an anecdote or commentary on the AI industry. |
+| First person for decisions | "I" for a decision or a judgment the owner made. Work done by AI agents is credited to the agents, with the owner as the one who directed and checked it. Never "we" for one person's work. Most sentences describe the app and need no person at all. |
 | Sentence length | Mostly 10 to 25 words. At most one short sentence per section to land a point. |
 | Paragraphs | Two to four sentences, one idea each. |
 | Numbers carry the argument | A count with its unit and condition, never an adjective standing in for one. "Faster" needs both numbers. |
 | Punctuation | Commas, colons, parentheses and separate sentences. No em dashes. A range is written "5 to 9", not with a dash. |
 | Honesty | Every post has a part that says what does not work yet, as plainly as the results. A heuristic is called a heuristic. |
-| Register | A senior engineer explaining to a peer. No hype words ("game-changing", "revolutionary", "10x", "AGI"), and none of "genuinely", "honestly", "straightforward". |
+| Register | Plain and technical, as between colleagues who both know the field. No hype or superlatives, no claims of breakthroughs, and no filler intensifiers. |
 | Spelling | en-US. |
 
 ## Structure

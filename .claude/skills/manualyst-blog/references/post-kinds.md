@@ -62,8 +62,8 @@ The article series is planned on #6, with one issue per article and issues for i
 article reproduces (re-run it and say "verified by re-run"), and the upstream checks the issue requires
 before anything is called new.
 
-**Shape:** the longest kind. The full structure in `voice.md`: opening, context with a cleared example, two
-technical stories, the guardrail, what it is not, what it shows. End with a pointer to the next article only
+**Shape:** the longest kind: the deep-dive shape above, with more room for the evidence (a reproduced
+benchmark or test as the exhibit). End with a pointer to the next article only
 if that one is published.
 
 A series article on the site is the canonical version. A LinkedIn version, with its own packaging, is the

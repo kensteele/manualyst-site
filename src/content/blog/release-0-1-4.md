@@ -31,8 +31,9 @@ sent anywhere and no Claude run is spent on it. A transcript is cut into segment
 change of speaker or a pause, and a citation names the moment.
 
 Measured on an Apple silicon Mac: an 11:39 recording with speaker labels took 42 seconds to import, and a
-3:43 NASA video, released under CC BY, took 29 seconds from its YouTube link. With speaker labels set up, the
-transcript says "Speaker 1", "Speaker 2", and you can give them names. The [recordings docs](/docs/recordings)
+3:43 NASA video, released under CC BY, took 29 seconds from its YouTube link. With speaker labels, which for now
+are set up from Manualyst's command line in a source checkout, the transcript says "Speaker 1", "Speaker 2",
+and you can give them names. The [recordings docs](/docs/recordings)
 have the details.
 
 ## Docling is installed by default, after one question

@@ -39,7 +39,8 @@ Status words, one per line:
 - **verified in repo**: stated in a commit's file, release notes, README, code or a comment, not re-run.
 - **verified by re-run**: the command was run again and reproduced the number (name the command).
 - **measured live**: from a live check posted on an issue, with its conditions.
-- **author's statement**: the owner's own account, not checkable in the repository.
+- **author's statement**: only for the owner's own decisions and reasons, written in his words on an issue
+  or in the repository (cite where). Never for a number or for how the app behaves.
 - **unverified**: may not appear in a post. Find a source or cut the fact.
 
 ## Rules for numbers

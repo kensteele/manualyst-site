@@ -82,6 +82,8 @@ try {
         const o = await overflow(tab);
         const shot = join(OUT, `${slug}-${width}-${theme}.png`);
         await tab.screenshot({ path: shot, fullPage: true });
+        // The first screen as a reader lands on it: a full page of a long post is too small to read.
+        await tab.screenshot({ path: join(OUT, `${slug}-${width}-${theme}-top.png`) });
         if (o.extra > 0) problems.push(`${width} px ${theme}: scrolls sideways by ${o.extra} px: ${o.out.join(", ")}`);
         for (const e of errors) problems.push(`${width} px ${theme}: ${e}`);
         for (const u of external) problems.push(`${width} px ${theme}: tried to load ${u}`);

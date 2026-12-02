@@ -21,7 +21,7 @@ and `CLAUDE.md` at 4674e23.
 | Segments of 2 to 4 minutes, cut at a change of speaker or a pause | CLAUDE, Recordings, "Segments (lib/transcript.mjs ...)": cuts at a turn or the longest pause, 2 to 4 minutes (the last may run to about 6) | verified in repo |
 | An 11:39 recording with speaker labels took 42 s to import, on an Apple silicon Mac | README Status row "Recordings: import, transcribe, speaker labels (#74, the pipeline)": rerun on the final code, the 11:39 m4a with `--speakers` 42 s, this Mac, arm64 | measured live |
 | A 3:43 NASA video under CC BY took 29 s from its YouTube link | same row: the CC-BY NASA video by URL, 3:43, rerun 29 s | measured live |
-| Speaker 1, Speaker 2 when speaker labels are set up; names can be given | NOTES, Recordings | verified in repo |
+| Speaker 1, Speaker 2 when speaker labels are set up; names can be given; set up from the command line in a source checkout for now | NOTES, Recordings and Known limits | verified in repo |
 | Docling reads tables, figures and page structure that plain text extraction misses; asked once with its cost; a note after a no; install later | NOTES, Docling by default | verified in repo |
 | Docling "began at IBM Research" | site src/content/blog/building-on-docling.md, first paragraph (published, owner-approved wording) | verified in repo |
 | One real install took 175 s on a fast connection | README Status row #76: "a fast connection ... 175 s in all" | measured live |
@@ -49,5 +49,6 @@ and `CLAUDE.md` at 4674e23.
 | A value with no citation on its line is not checked: 17 of 123 values in the ten answers | CLAUDE, Check sources of a chat answer: "(on the spike's answers 17 of 123)"; README Status row #49 (106 of 123 classified after) | verified in repo |
 | Voice input does not work in the app; Windows and Linux later | NOTES, Known limits | verified in repo |
 
-Not used, on purpose: the #19 run's project kinds and page counts (they describe the owner's library), and
-the Animated Explainer, which #19 did not run on 0.1.4.
+Not used, on purpose: the #19 runs' project kinds and the larger projects' page counts (they describe the
+owner's library; only the research paper's 31 pages are named, by shape), and the Animated Explainer, which
+#19 did not run on 0.1.4.
