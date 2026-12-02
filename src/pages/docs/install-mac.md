@@ -38,8 +38,8 @@ under Optional, each with a **Fix** button that downloads it. Whisper and its mo
 or later only; on another Mac the screen says it is not available.
 
 Speaker labels (who speaks when) are a separate, optional download that needs a free Hugging
-Face account. The app's setup screen does not offer them yet (#92): they need Manualyst's command
-line from a source checkout (see the README). There, accept the conditions on the model's page
+Face account. The app's setup screen does not offer them yet: they need Manualyst's command line,
+which comes with a copy of its source. There, accept the conditions on the model's page
 (huggingface.co/pyannote/speaker-diarization-community-1), sign in once with `hf auth login`, and
 run `manualyst setup fix speakers`. Manualyst never reads or stores your Hugging Face token.
 
