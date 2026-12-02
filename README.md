@@ -126,6 +126,12 @@ button below 64em (Escape closes it).
 
 ## Blog and the draft switch
 
+**Writing a post (app issue #93).** The procedure is the `manualyst-blog` skill in
+`.claude/skills/manualyst-blog/` (voice, sources and facts, post kinds, the template, and
+`scripts/rehearse.mjs`, a publish rehearsal of one draft). The schedule and record of every post is
+`content/calendar.md`, which the coordinator's loop reads; each post's facts ledger is
+`content/sources/<slug>.md`. Neither folder is built into the site.
+
 Posts are Markdown files in `src/content/blog/` (schema in `src/content.config.ts`: title, description,
 pubDate, updated, tags, draft, author, ogImage). Reading time is computed from the text.
 
@@ -287,6 +293,13 @@ foreground process stopped by its PID) and stops it at the end.
 - drafts (`test/static/drafts.test.mjs`): a planted draft post is left out of a production build even with
   `SITE_DRAFTS=1`; a preview build that shows it fails the content check when checked as production; a
   production build whose approved post links a draft fails; none of the site's own drafts is in the build;
+- the content calendar (`test/static/calendar.test.mjs`): `content/calendar.md` parses, every status and kind is
+  from the fixed lists, a published entry has its post with `draft: false` and its date, an entry being drafted
+  or reviewed has its post with `draft: true` and is not in the production build, every post has an entry, and
+  no gap after the newest published post is over 14 days; negatives on mutated copies;
+- the blog skill (`test/static/blog-skill.test.mjs`): `.claude/skills/manualyst-blog/` loads (name, description,
+  size), names every reference and script it ships, and, with the calendar and the facts ledgers, passes
+  `scripts/check-content.mjs`'s rules; a planted em dash and a planted forbidden word fail;
 - negatives (`test/static/negatives.test.mjs`): each check above fails on a mutated copy of `dist/` (a typo
   link, a missing anchor, image or srcset entry, a second canonical, broken or non-canonical JSON-LD, a
   sitemap missing a page or listing a noindex one, broken RSS);
