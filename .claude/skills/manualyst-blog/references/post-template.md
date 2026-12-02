@@ -72,10 +72,9 @@ already uses), the same pixel size, and the page shows the one matching the them
 
 ## The Open Graph image
 
-`node scripts/make-og.mjs` renders `public/og/<slug>.png` (1200 x 630) for every page from
-`scripts/og/page.html`, using the title and the first tag. It re-renders the others too: keep only the new
-file (`git status public/og`, then `git restore` every other path). Render again after a title change. The
-image is committed, since Vercel's build has no browser.
+`node .claude/skills/manualyst-blog/scripts/og.mjs <slug>` renders `public/og/<slug>.png` (1200 x 630) from
+`scripts/og/page.html`, using the title (or `ogTitle`) and the first tag, and touches no other image. Render
+again after a title change. The image is committed, since Vercel's build has no browser.
 
 ## Checks
 

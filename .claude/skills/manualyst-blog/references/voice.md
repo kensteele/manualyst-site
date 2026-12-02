@@ -65,5 +65,7 @@ can open a post; it never carries one.
 | deep-dive | 1,000 to 1,500 |
 | showcase | 600 to 1,200 |
 | series | 1,200 to 1,600 |
+| novel-use | 700 to 1,200 |
+| comparison | 600 to 1,200 |
 
 The published posts run from about 600 (the comparison) to about 1,300 words.

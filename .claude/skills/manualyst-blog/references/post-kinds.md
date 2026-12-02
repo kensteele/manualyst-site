@@ -1,12 +1,17 @@
 # Post kinds
 
-Four kinds, the same as the calendar's `kind` column. Each has a trigger, its main sources and a shape.
+Six kinds, the same as the calendar's `kind` column. Each has a trigger, its main sources and a shape.
 The voice and the length ranges are in `voice.md`.
+
+The owner's cadence policy decides which kinds fill the calendar: releases only when they carry something
+materially new or useful (bug-only releases get no post); deep-dives when a major feature or showcase
+ships; and the regular two-week cadence from `novel-use` and `comparison` posts.
 
 ## release
 
-**Trigger:** every app release on kensteele/manualyst-releases. One post per release, drafted the day the
-release record exists.
+**Trigger:** an app release on kensteele/manualyst-releases that carries something materially new or
+useful (a feature, a new kind of source, a change in what the user does). A release of bug fixes only gets
+no post. One post per qualifying release, drafted the day the release record exists.
 
 **Sources:** `desktop/release-notes/vX.Y.Z.md` at the release commit (the commit the release was built
 from; the releases record and the site's What's new comment name it), the release record, the README's
@@ -52,6 +57,35 @@ The document must be cleared for publication (public domain, openly licensed, a 
 **Shape:** what the app was asked, and what it made; how long it took and what it cost
 (API-equivalent); what Check sources found; what a reader can do with the explainer; what it got wrong or
 left out. Link the showcase page; embed its clip's light and dark posters only if they already exist.
+
+## novel-use
+
+**Trigger:** the regular cadence. A way of using Manualyst that a reader would not guess from the home
+page: a patent read claim by claim, a repair video and its manual in one project, a paper's statistics
+checked against its tables.
+
+**Sources:** a project cleared for publication (public domain, openly licensed, a patent, invented
+documents), run in a scratch library on a fresh clone of the app, never the owner's; the showcase pages and
+their data files; the issues that measured the runs.
+
+**Shape:** what the reader wants to get done; the project and the questions, step by step, as a user does
+them; what came back, with the citations and what Check sources found; the time and cost (API-equivalent);
+where it fell short. Screens from the scratch library, in light and dark.
+
+## comparison
+
+**Trigger:** the regular cadence, or a change in another tool (a release, a new feature) that touches what
+Manualyst does. The sister skill `manualyst-landscape` proposes these as calendar rows.
+
+**Sources:** for the other tool, its own docs, changelog or release notes, each with the URL and the date it
+was checked, in the ledger; never a review, a forum post or memory. For Manualyst, the usual sources at a
+named commit. A fact about the other tool that has no dated source does not go in.
+
+**Shape:** the job both tools are used for; what each does, side by side, every line about the other tool
+sourced and dated; where Manualyst has the advantage, and why; where the other tool is better, stated
+fairly and without hedging; when to use which, or both. The site's `/compare/notebooklm` page and
+`manualyst-vs-gemini-notebook` post are the model. Recheck every fact about the other tool on the day of
+publishing; tools change fast.
 
 ## series
 

@@ -13,7 +13,7 @@ import { files } from "../lib/site.mjs";
 
 export const COLUMNS = ["slug", "kind", "trigger", "sources", "target", "status", "branch", "preview", "post", "notes"];
 export const STATUSES = ["idea", "drafted", "in review", "approved", "published"];
-export const KINDS = ["release", "deep-dive", "showcase", "series"];
+export const KINDS = ["release", "deep-dive", "showcase", "series", "novel-use", "comparison"];
 const FLOOR_DAYS = 14;
 const CALENDAR = join(ROOT, "content", "calendar.md");
 const BLOG = join(ROOT, "src", "content", "blog");

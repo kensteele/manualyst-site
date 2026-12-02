@@ -23,8 +23,22 @@ Load the references as the steps below call for them:
   covers, its trigger and its shape.
 - **`references/post-template.md`**: the frontmatter, a skeleton for the body, and the markup for images
   and the Open Graph image.
+- **`scripts/og.mjs`**: renders one post's Open Graph image.
 - **`scripts/rehearse.mjs`**: the publish rehearsal. It builds a throwaway copy with the post approved and
   runs the checks the normal suite cannot run on a draft.
+
+## What gets a post (the owner's cadence policy, 2026-12-02)
+
+- **A release** gets a post only when it carries something materially new or useful. A release of bug fixes
+  only gets none.
+- **The regular cadence** (at least one post every two weeks) is about novel ways to use Manualyst, and
+  comparisons with other recent and evolving tools where Manualyst has the advantage.
+- **A comparison** needs sourced, dated facts about the other tool (its docs, changelog or release notes,
+  with the date each was checked) and a fair statement of where the other tool is better. Never a claim
+  about another tool without a source.
+- **A deep-dive** follows a new showcase or a major feature when it ships.
+
+The calendar's header repeats this policy; `references/post-kinds.md` has each kind's shape.
 
 ## Hard rules
 
@@ -50,8 +64,9 @@ Load the references as the steps below call for them:
 ### 1. Pick the entry
 
 Read `content/calendar.md`. Take the entry the coordinator named, or else the earliest entry with status
-`idea` whose target date has come and whose notes name no open blocker. A new app release, a new showcase
-or a major feature without an entry gets one first (the cadence rules are in the calendar's header). Note
+`idea` whose target date has come and whose notes name no open blocker. A new app release with something
+materially new, a new showcase or a major feature without an entry gets one first. Comparison ideas may
+also arrive from the sister skill `manualyst-landscape`, as `comparison` rows. Note
 the entry's kind and load its section of `references/post-kinds.md`.
 
 ### 2. Gather the sources and write the ledger
@@ -86,9 +101,10 @@ Screens come only from projects cleared for publication (public-domain or openly
 invented documents); never from the owner's library. A post with no image of its own is fine; say so in the
 handover.
 
-Every post has an Open Graph image, `public/og/<slug>.png`, rendered by `node scripts/make-og.mjs` (the
-first tag becomes its eyebrow). That script renders every page's image again: run `git status public/og`
-and `git restore` each changed path that is not `public/og/<slug>.png`, so only this post's image changes.
+Every post has an Open Graph image, `public/og/<slug>.png`, from the site's template (the first tag becomes
+its eyebrow). Render only this post's with `node .claude/skills/manualyst-blog/scripts/og.mjs <slug>`, and
+look at it. The site's `node scripts/make-og.mjs` renders every page again through agent-browser; after it,
+`git restore` each changed path that is not this post's.
 
 ### 5. Check
 
