@@ -521,12 +521,13 @@ for review.
    glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
    the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
 22. **0.1.4 copy** (2026-12-02, prepared before the release; APP_VERSION and the download links are bumped at release):
-   What's new's 0.1.4 entry (drafted from the app's Status rows, to be aligned with `desktop/release-notes/v0.1.4.md`,
-   which does not exist yet), three docs pages (`/docs/recordings`, `/docs/check-sources`, `/docs/docling`) and the
+   What's new's 0.1.4 entry (from `desktop/release-notes/v0.1.4.md` at app 4674e23, code graphs included), three docs pages (`/docs/recordings`, `/docs/check-sources`, `/docs/docling`) and the
    docs navigation in two groups, "Recordings" in the home page's kinds, the home FAQ (Docling installed after asking,
    recordings' requirements and formats), the Check sources text on the home page, How it works and the comparison
    (answers too), what leaves the computer (a YouTube link's audio; setup's downloads) on How it works and Privacy,
-   `llms.txt`, and the source docs (`cli.md`, `quick-start.md`). The player, "Open on YouTube at", Name speakers and the
+   `llms.txt`, and the source docs (`cli.md`, `quick-start.md`). Speaker labels are said to need the command line from a
+   source checkout and a free Hugging Face account (the app's setup screen does not offer them yet, app #92). The install
+   doc is re-synced from app 4674e23. The player, "Open on YouTube at", Name speakers and the
    import dialog's recording box come from the app's `lane-mediaui`, merged on app main as e599666. The footer's Docs
    column gained Recordings and Check sources.
 

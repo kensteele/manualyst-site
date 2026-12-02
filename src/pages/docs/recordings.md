@@ -18,10 +18,10 @@ as 12:47, and the viewer plays the recording from there.
   100 MB), yt-dlp fetches YouTube audio (about 55 MB), and Whisper transcribes (with its model,
   about 1.9 GB). Every download is checked against a pinned checksum, and the model then loads
   without a connection.
-- Speaker labels are a further, optional download (about 290 MB). They need a free Hugging Face
-  account that has accepted the conditions on the model's page, and Setup and Checks has no Fix
-  button for them: they are set up with a setup command instead. Manualyst never reads or stores
-  your Hugging Face sign-in.
+- Speaker labels are optional, and the app's setup screen does not offer them yet. They need
+  Manualyst's command line from a source checkout and a free Hugging Face account that has
+  accepted the conditions on the model's page (about 290 MB more to download). Manualyst never
+  reads or stores your Hugging Face sign-in.
 
 [Installing Manualyst on a Mac](/docs/install-mac#audio-and-video-optional) has the setup steps.
 
@@ -48,7 +48,8 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
 
 - A citation names the recording and the moment, for example "Workshop talk 12:47". Tap it and the
   viewer opens at that moment, with a player that plays from the cited moment when you press Play.
-  In the Mac app, a video file plays as video.
+  In the Mac app, a video file plays as video. A format a phone may not play gets a playback
+  copy at import.
 - A recording imported from YouTube also has **Open on YouTube at 12:47**, a plain link to the
   video at that moment. The Mac app asks before it opens your browser. YouTube is never embedded:
   the player plays the audio kept on your Mac.
@@ -71,4 +72,5 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
 - Up to 1 hour per recording. Whisper holds the whole recording in memory (about 7.7 GB for an
   hour), so longer recordings wait until they can be transcribed in parts.
 - Apple silicon and macOS 14 or later only.
+- Speaker labels: from the command line in a source checkout, not from the app's setup screen yet.
 - One video at a time: no playlists, no live streams.

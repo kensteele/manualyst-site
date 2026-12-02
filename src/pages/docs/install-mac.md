@@ -33,18 +33,15 @@ inside the app, so replacing or removing the app keeps it.
 ### Audio and video (optional)
 
 To import recordings and YouTube links, the setup screen lists ffmpeg, yt-dlp and Whisper
-under Optional, each with a **Fix** button that downloads it (Whisper and its model are about
-1.9 GB; the model's part shows no progress while it downloads). These buttons have not been
-tried in the app yet: in Terminal, `manualyst setup fix ffmpeg`, `manualyst setup fix yt-dlp` and
-`manualyst setup fix whisper` do the same (`setup install --with-recordings` also installs Docling,
-unless you said no to it).
-Whisper runs on Apple silicon Macs with macOS 14 or later only; on an Intel Mac the screen says
-it is not available. Speaker labels (who speaks when) are a separate, optional download that needs a free
-Hugging Face account: accept the conditions on the model's page
-(huggingface.co/pyannote/speaker-diarization-community-1), then run `manualyst setup fix speakers`
-in Terminal. If you have not signed in to Hugging Face on this Mac yet, it stops and names the
-`hf auth login` command to run once; run the fix again after it (what it already downloaded is
-kept). Manualyst never reads or stores your Hugging Face token.
+under Optional, each with a **Fix** button that downloads it. Whisper and its model are about
+1.9 GB; the bar shows the download's progress. Whisper runs on Apple silicon Macs with macOS 14
+or later only; on another Mac the screen says it is not available.
+
+Speaker labels (who speaks when) are a separate, optional download that needs a free Hugging
+Face account. The app's setup screen does not offer them yet (#92): they need Manualyst's command
+line from a source checkout (see the README). There, accept the conditions on the model's page
+(huggingface.co/pyannote/speaker-diarization-community-1), sign in once with `hf auth login`, and
+run `manualyst setup fix speakers`. Manualyst never reads or stores your Hugging Face token.
 
 ## Updates
 
