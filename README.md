@@ -378,10 +378,19 @@ GitHub's digest, of a download, skipped in CI above 300 MB in all); the site's o
 https://manualyst.com/download/mac answers 200 and is built for that repository. Run it after every
 `gh release create`.
 
-**CI** (GitHub Actions, private repository, so mind the minutes): `.github/workflows/ci.yml` runs `npm test`,
-the browser checks and Lighthouse on every push and on pull requests from forks (a branch of this repository
-was already tested by its push), on ubuntu-latest with Node 22, and uploads the screenshots and Lighthouse
-reports as artifacts (14 days). `.github/workflows/release-check.yml` runs the release check every Monday, by
+**CI** (GitHub Actions, private repository, so mind the minutes): `.github/workflows/ci.yml` runs `npm test`
+(the build and the static checks) on every push, pull request and manual run (Run workflow), on ubuntu-latest
+with Node 22. The browser checks and Lighthouse (about 24 of a full run's 25 minutes) run too, and the
+screenshots and Lighthouse reports are uploaded as artifacts (14 days), unless the push changed content only:
+`.github/ci-scope.mjs` decides, from the files the push changed. Content-only is `content/calendar.md`,
+`content/sources/`, `.claude/` (the skills, the landscape skill's run log among them) and Markdown outside
+`src/` and `public/`; anything else (`src/`, `public/`, `astro.config.mjs`, the package files, `scripts/`,
+`test/`, the workflows, `vercel.json`) runs everything, and so do every pull request (this repository's
+branches too, since a content-only push may have skipped them), a manual run, and a push whose changed files
+cannot be worked out. On main the changed files are counted since the head of the last successful run on main
+(GitHub's API with the run's token and `actions: read`), never the push's previous head, and runs on main are
+never cancelled, so a cancelled or failed run's changes are not skipped by a content-only push after it; with
+no successful run, or a failed lookup, everything runs. `test/static/ci.test.mjs` pins it. `.github/workflows/release-check.yml` runs the release check every Monday, by
 hand (Run workflow) and on a push that changes it. Vercel still deploys from its CLI; CI never deploys.
 
 **Changing a budget or a check on purpose.** The budgets are `BUDGETS` in `scripts/lighthouse.mjs`; lower one
@@ -392,7 +401,7 @@ not in the test; when the rule itself changes (a new JSON-LD type, a new page ki
 
 ## Lighthouse
 
-CI runs Lighthouse on every push (the run's summary has the table; after the motion polish of 2026-11-30 every page
+CI runs Lighthouse on every push that is not content-only (the run's summary has the table; after the motion polish of 2026-11-30 every page
 it measures, the newest post included, was 100 in all four categories on desktop and mobile, CLS 0). The table
 below is the earlier hand run: local production build with drafts shown (`SITE_DRAFTS=1 npm run build`, served by
 `astro preview`), Lighthouse 12.8, headless Chrome, 2026-11-30, after the redesign. Performance / Accessibility / Best practices / SEO:
