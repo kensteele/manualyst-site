@@ -3,7 +3,7 @@ title: "0.1.6: the graph skill, measured, and its citing rules in every chat"
 description: "The 0.1.6 release gives Manualyst's graph skill its full text, measured on public documents and code, puts its citing rules in every chat, and fixes what the setup screen says about Docling and Whisper."
 pubDate: 2026-12-03
 tags: ["Releases", "Citations", "Claude Code"]
-draft: true
+draft: false
 ogAlt: "0.1.6: the graph skill, measured, and its citing rules in every chat"
 ---
 
