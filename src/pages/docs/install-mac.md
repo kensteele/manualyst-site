@@ -37,11 +37,20 @@ under Optional, each with a **Fix** button that downloads it. Whisper and its mo
 1.9 GB; the bar shows the download's progress. Whisper runs on Apple silicon Macs with macOS 14
 or later only; on another Mac the screen says it is not available.
 
-Speaker labels (who speaks when) are a separate, optional download that needs a free Hugging
-Face account. The app's setup screen does not offer them yet: they need Manualyst's command line,
-which comes with a copy of its source. There, accept the conditions on the model's page
-(huggingface.co/pyannote/speaker-diarization-community-1), sign in once with `hf auth login`, and
-run `manualyst setup fix speakers`. Manualyst never reads or stores your Hugging Face token.
+Speaker labels (who speaks when) are a separate, optional download of about 290 MB that needs
+a free Hugging Face account. On the setup screen, press **Set up speaker labels** under Optional.
+It explains what is needed before anything runs: make a free account at huggingface.co, accept
+the conditions on the model's page (huggingface.co/pyannote/speaker-diarization-community-1), and
+sign in once on this Mac in Terminal. Then press **Set up speaker labels** in that box to start.
+If you are not signed in yet, the screen shows the exact line to paste into Terminal (the `hf`
+program setup has just installed, followed by `auth login`); it asks for an access token from
+your Hugging Face settings. If your account has not accepted the model's conditions, the screen
+says so. Either way, press the button again afterwards: the second run keeps what it already
+installed and only downloads the model. Manualyst never reads or stores your Hugging Face token;
+only the model download uses your sign-in.
+
+From a copy of Manualyst's source, the same is `manualyst setup fix speakers` after accepting the
+conditions and signing in with `hf auth login`.
 
 ## Updates
 
