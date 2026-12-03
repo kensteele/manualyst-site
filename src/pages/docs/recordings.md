@@ -18,6 +18,10 @@ as 12:47, and the viewer plays the recording from there.
   100 MB), yt-dlp fetches YouTube audio (about 55 MB), and Whisper transcribes (with its model,
   about 1.9 GB). Every download is checked against a pinned checksum, and the model then loads
   without a connection.
+  If the Whisper model is already on this Mac, in the Hugging Face cache, the setup screen says
+  so and reuses it after checking it against its pin, and **Install Whisper** gives the true
+  download: about 299 MB (273 MB of Python packages and, when setup has no Python of its own yet,
+  25 MB for one), or nothing when setup's own packages are already there.
 - Speaker labels are optional. The setup screen's **Set up speaker labels**, under Optional, says
   what is needed before it installs anything: a free Hugging Face account that has accepted the
   conditions on the model's page, one sign-in in Terminal, and about 290 MB more to download.

@@ -34,6 +34,10 @@ and Setup and Checks lists Docling as not installed, by your choice.
 **Install Docling** in the Library's note, or the Fix button beside Docling in **Setup and
 Checks...**, installs it whenever you like. Imports use it straight away.
 
+If Docling is already on this Mac (installed with pipx, for example), Setup and Checks marks the
+update line beside it as optional, not as if Docling were missing: to get a newer Docling later,
+run `pipx upgrade docling` in Terminal. Manualyst does not look for new Docling versions.
+
 ## Rebuilding PDFs read without it
 
 Once Docling is in, the Library names the PDFs that were read without it and offers to rebuild

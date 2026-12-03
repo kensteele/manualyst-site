@@ -36,7 +36,7 @@ we do not recommend handing one out. Turn it off with `manualyst access guest re
 ## Install it on a phone, read offline
 
 The project menu has **Install as an app** (Chrome and Edge; on an iPhone use Share, then Add to
-Home Screen). Chats, pages and figures opened on that device stay readable without a connection;
+Home Screen; not in the desktop app, which is an app already). Chats, pages and figures opened on that device stay readable without a connection;
 asking needs one. This was checked in desktop Chrome; a real phone in airplane mode is still to check. Because a quick tunnel's address changes every run, install from a stable address.
 
 > **The tunnel is for you.** Anyone with the full link can use your Claude subscription and read and
