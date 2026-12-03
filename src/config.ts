@@ -47,5 +47,5 @@ export const YEAR = new Date().getFullYear();
  * the download page shows the live version from GitHub instead. test/static/version.test.mjs fails a build that
  * names another version anywhere but the small print about 0.1.0.
  */
-export const APP_VERSION = "0.1.5";
+export const APP_VERSION = "0.1.6";
 export const APP_RELEASED = "2026-12-03";
