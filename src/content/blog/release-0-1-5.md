@@ -2,7 +2,7 @@
 title: "0.1.5: document graphs, transcripts from caption files, a project in other MCP clients"
 description: "The 0.1.5 release draws a cited graph of a project's documents, imports caption files as transcripts with no audio, and lets Claude Code or Claude Desktop read a project through Manualyst's own read-only tools."
 pubDate: 2026-12-03
-tags: ["Releases", "Code graphs", "Recordings", "Claude Code"]
+tags: ["Releases", "Recordings", "Claude Code"]
 draft: true
 ogAlt: "0.1.5: document graphs, transcripts from caption files, a project in other MCP clients"
 ---
@@ -13,12 +13,11 @@ files and timed transcripts as recordings without any audio, and gives Claude Co
 MCP client a ready configuration to read a project through Manualyst's own read-only tools.
 
 The numbers that decide what runs by itself: with graphify set up and the project's graph switch on, a document
-builds its graph on import without asking only at 40 pages and 120,000 characters of text or less; anything
-larger is offered. Recordings may now run up to 9 hours 45 minutes, transcribed in 15-minute parts, and a
+builds its graph on import, a paid run that does not ask first, only at 40 pages and 120,000 characters of
+text or less; anything larger is offered. Recordings may now run up to 9 hours 45 minutes, transcribed in 15-minute parts, and a
 YouTube video up to 4 hours. Manualyst's own skills add about 800 tokens to each request's prompt.
 
-On 0.1.2, 0.1.3 or 0.1.4, the app offers this release itself. Below: what each change does, how it was
-checked, and what is not checked live yet.
+On 0.1.2, 0.1.3 or 0.1.4, the app offers this release itself.
 
 ## A project's documents become a graph the assistant can walk
 
@@ -37,7 +36,7 @@ model, Claude Opus 5.5, two pages at a time. Claude Code reported $0.889, or $0.
 kept 149 of 149 nodes and 76 of 78 relations; the 2 dropped ones quoted text that named neither end, and the
 graph check found all 76 quotes on their pages.
 
-## Every paid run holds to the count you were shown
+## Paid runs you start hold to the count you were shown
 
 Before Build graph runs, it asks once, with the pages to read, the cost on your default model and on Sonnet,
 about how long, and the pages it leaves out. For a whole project that is one question and one go, with the sum
@@ -46,7 +45,7 @@ over its documents.
 The go carries the page count you saw. If a document needs more pages by then, nothing starts and you are asked
 again with the new count; a document with fewer pages runs what is left. Describe and translate now hold to
 their counts the same way. New projects have the graph switch on and existing ones keep it off, and
-`MANUALYST_AUTO_ENRICH=0` turns every automatic run off. This part is checked by the test suite with stand-ins
+`MANUALYST_AUTO_ENRICH=0` turns automatic runs off. This part is checked by the test suite with stand-ins
 for graphify and Claude, not yet by a click in the app.
 
 ## Transcripts come from caption files, with no audio needed
@@ -60,9 +59,10 @@ transcribing the audio. Neither path needs Whisper, so both work on an Intel Mac
 
 ## Long recordings no longer grow in memory
 
-Recordings over an hour are transcribed and labelled in 15-minute parts. On a test recording of 10 hours,
-synthetic speech in three voices on an Apple silicon Mac with 128 GB, Whisper's peak memory fell from 38.4 GB
-to 7.6 GB, and the speaker model's from 36.3 GB to 5.0 GB. Speaker labels now install from the setup screen:
+Recordings over an hour are transcribed and labelled in 15-minute parts. Running the transcription and speaker
+models directly on 10 hours of synthetic speech in three voices, on an Apple silicon Mac with 128 GB, Whisper's
+peak memory fell from 38.4 GB to 7.6 GB, and the speaker model's from 36.3 GB to 5.0 GB. A recording just
+under an hour is still heard in one run, so the highest peak is there: 11.1 GB on that audio. Speaker labels now install from the setup screen:
 **Set up speaker labels** says what is needed (a free Hugging Face account, the model's conditions, one
 sign-in in Terminal, about 290 MB) before it installs anything.
 
