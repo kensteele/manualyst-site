@@ -18,10 +18,10 @@ as 12:47, and the viewer plays the recording from there.
   100 MB), yt-dlp fetches YouTube audio (about 55 MB), and Whisper transcribes (with its model,
   about 1.9 GB). Every download is checked against a pinned checksum, and the model then loads
   without a connection.
-- Speaker labels are optional, and the app's setup screen does not offer them yet. They need
-  Manualyst's command line from a source checkout and a free Hugging Face account that has
-  accepted the conditions on the model's page (about 290 MB more to download). Manualyst never
-  reads or stores your Hugging Face sign-in.
+- Speaker labels are optional. The setup screen's **Set up speaker labels**, under Optional, says
+  what is needed before it installs anything: a free Hugging Face account that has accepted the
+  conditions on the model's page, one sign-in in Terminal, and about 290 MB more to download.
+  Manualyst never reads or stores your Hugging Face sign-in.
 
 [Installing Manualyst on a Mac](/docs/install-mac#audio-and-video-optional) has the setup steps.
 
@@ -69,8 +69,8 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
 
 ## Limits for now
 
-- Up to 1 hour per recording. Whisper holds the whole recording in memory (about 7.7 GB for an
-  hour), so longer recordings wait until they can be transcribed in parts.
+- Up to 9 hours 45 minutes per recording, and a YouTube video up to 4 hours. Recordings over an
+  hour are transcribed and labelled in 15-minute parts, so memory does not grow with the length.
 - Apple silicon and macOS 14 or later only.
-- Speaker labels: from the command line in a source checkout, not from the app's setup screen yet.
+- Speaker labels need a free Hugging Face account and one sign-in in Terminal.
 - One video at a time: no playlists, no live streams.
