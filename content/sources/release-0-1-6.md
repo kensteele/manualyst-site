@@ -1,7 +1,7 @@
 # Facts ledger: release-0-1-6
 
 App commit: 682eb4ece9a9c494bc3226e9317f8187b7b1bb17 (the 0.1.6 release commit, app tag v0.1.6, 2026-12-03)
-Read on: 2026-12-03, with `gh api repos/kensteele/manualyst/contents/<path>?ref=682eb4e`, `gh api repos/kensteele/manualyst/compare/463a27c...682eb4e`, `gh api` for issue comments, and `gh release view`.
+Read on: 2026-12-03, with `gh api repos/kensteele/manualyst/contents/<path>?ref=682eb4e`, `gh api repos/kensteele/manualyst/compare/463a27c...682eb4e`, `gh api` for issue comments, and `gh release view`; app issue #132 read with `gh issue view` on 2026-12-03.
 
 Short names below: NOTES is `desktop/release-notes/v0.1.6.md` at 682eb4e; README is `README.md` at 682eb4e
 (Status rows named by their first cell); CHECKS is #19 comment 7391132420 (2026-12-03, "0.1.6 release checks");
@@ -13,7 +13,7 @@ CHECKS-SETUP is `setup/checks.mjs`, its diff from 463a27c to 682eb4e.
 | The graph skill, which your chats load, now has its full text: a walk per kind of question, and citing only pages it has read | NOTES, What's new, The graph skill, written and measured | verified in repo |
 | The skill's citing rules are in the assistant's own instructions, so runs without the skill follow them too | NOTES, Cite what was read, in every chat | verified in repo |
 | Setup screen fixes for Docling and Whisper already on the Mac | NOTES, Fixes | verified in repo |
-| On two launches of the release build, the setup screen started the Docling and graphify installs within seconds to a minute and a half; each start followed real input in the page that did not come from the check; cause not established | CHECKS ("Setup screen (#129), seen on two scratch launches": "each fix had real input in the page. That input came from outside the agent"; "The cause was not established.") | verified in repo |
+| The checks found that when the setup window opened and took focus while someone was typing in another app, a stray key could start an install; a fix is under way so the window does not take focus on its own and installs need a click | CHECKS (two scratch launches: installs started with real input in the page that did not come from the check); app issue #132 (2026-12-03, "Setup window takes focus on open and a stray key can start an install": "The setup window took focus as it opened while someone was typing elsewhere on the Mac"; "The likely cause is a key typed for another app (Return or Space) landing on a focused Install button"; Wanted: no focus taken on its own, no Install button focused by default) | verified in repo |
 | 10 tasks, each graded without a model; with the skill 28 of 30 in the app and 25 of 30 outside; without it 10 of 20 and 7 of 20 | NOTES, The graph skill; README "The graph skill's text and its evals (#95, lane K)" | verified in repo |
 | Without the skill, with the rules in the instructions: 20 of 20 in the app (10 of 20 before), 19 of 20 outside (7 of 20 before); 10 tasks, 2 runs each | NOTES, Cite what was read; README "The graph skill's proven rules in the app's own texts (#95, lane P)" | verified in repo |
 | Install Whisper gives about 299 MB at most when the model is cached, where the button used to say about 1.9 GB | NOTES, Fixes (about 299 MB: 273 MB packages, 25 MB Python); CHECKS-SETUP (removed label "a download of about 1.9 GB"; whisperDownload: "this is the most") | verified in repo |

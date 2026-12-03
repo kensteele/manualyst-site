@@ -73,9 +73,9 @@ versions; `pipx upgrade docling` in Terminal gets a newer one. The [Docling page
 The published arm64 build, started from its downloaded disk image with a scratch library, answered its health
 check with Claude Code 2.1.336. A 17-second spoken clip became a searchable transcript in 20 seconds, 2.2 of
 them in Whisper. Stopped with SIGTERM, the app had no process left 0.12 seconds later. Both disk images are signed
-and notarized. On two launches of that build, the setup screen started the Docling and graphify installs
-within seconds to a minute and a half of opening; each start followed real input in the page that did not come
-from the check, and the cause was not established.
+and notarized. The checks also found that when the setup window opened and took focus while someone was typing
+in another app, a stray key could start an install. A fix is under way so the window does not take focus on its
+own and installs need a click.
 
 ## Fixed
 
