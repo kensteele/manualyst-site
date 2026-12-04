@@ -66,11 +66,12 @@ exactly as before.
 
 ## Measured on the release build
 
-The arm64 disk image was downloaded again from the release, and the app inside it was started from a scratch
-folder with a scratch library. It answered its health check 17 seconds after launch, with Claude Code 2.1.336.
+The arm64 disk image was downloaded again from the draft release, and the app inside it was started from a
+scratch folder with a scratch library and a scratch copy of the tools setup installs. It answered its health check 17 seconds after launch, with Claude Code 2.1.336.
 A 17-second spoken clip became a searchable transcript in 19 seconds, 2.2 of them in Whisper.
 
-On that launch the setup screen started no fix. Stopped with SIGTERM, the app had no process left 0.96 seconds
+No setup fix started on that launch, with Docling, graphify and the recording tools already in place.
+Stopped with SIGTERM, the app had no process left 0.96 seconds
 later, and the library passed an integrity check. Both disk images are signed and notarized, and Gatekeeper
 accepts them.
 
