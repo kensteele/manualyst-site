@@ -75,10 +75,10 @@ kind has been tried.
 
 ## The manualyst command installs from the app, on your click
 
-The 0.1.7 notes named commands to run in Terminal, and an install of the app alone had no `manualyst` command
-to run them with. **Setup and Checks** now has an optional row, "The manualyst command in Terminal", with
-**Install the manualyst command**. One click links the app's own copy from `~/.local/bin`. A `manualyst` there
-that is not Manualyst's is never replaced.
+The [0.1.7](/blog/release-0-1-7) notes named commands to run in Terminal, and an install of the app alone had
+no `manualyst` command to run them with. **Setup and Checks** now has an optional row, "The manualyst command
+in Terminal", with **Install the manualyst command**. One click links the app's own copy from `~/.local/bin`.
+A `manualyst` there that is not Manualyst's is never replaced.
 
 The [0.1.6 post](/blog/release-0-1-6) reported that a key typed for another app could start an install as
 the setup window came forward. That window no longer takes the focus at launch, and a key starts a fix only
@@ -108,6 +108,7 @@ builds and their checksums, and [What's new](/whats-new) lists every change.
   with a line of 300 characters or more stays plain.
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac.
 - An `env` block in your own Claude Code settings outranks the app's telemetry switches.
+- Windows and Linux come later.
 
 Not yet checked live in the app, as of December 4, 2026: dictation with macOS's microphone prompt, the live
 reply and code blocks on a real reply, a web page imported from the import dialog, the command's install, the
