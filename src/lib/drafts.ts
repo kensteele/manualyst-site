@@ -6,16 +6,17 @@
 // `draft: false` in its front matter after approving it. scripts/check-content.mjs fails a production
 // build that still contains a draft.
 import { getCollection, type CollectionEntry } from "astro:content";
+import { comparePosts } from "./post-order.js";
 
 const vercelEnv = process.env.VERCEL_ENV ?? "";
 export const SHOW_DRAFTS = vercelEnv === "preview" || (vercelEnv === "" && process.env.SITE_DRAFTS === "1");
 
 export type Post = CollectionEntry<"blog">;
 
-/** Posts that this build may show, newest first. */
+/** Posts that this build may show, newest first; posts of one day in post-order.js's order (the later release first). */
 export async function posts(): Promise<Post[]> {
   const all = await getCollection("blog", (p) => SHOW_DRAFTS || !p.data.draft);
-  return all.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  return all.sort(comparePosts);
 }
 
 /** Posts that are approved for production, whatever this build shows (for the sitemap, RSS, llms.txt). */

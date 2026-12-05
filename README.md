@@ -135,6 +135,12 @@ button below 64em (Escape closes it).
 Posts are Markdown files in `src/content/blog/` (schema in `src/content.config.ts`: title, description,
 pubDate, updated, tags, draft, author, ogImage). Reading time is computed from the text.
 
+Every list of posts (the blog index, the tag pages, "More from the blog", RSS, `llms.txt`) shows the newest
+first, from one sort (`src/lib/post-order.js`, through `src/lib/drafts.ts`): the later `pubDate` first; among
+posts of one day, a release post (`release-X-Y-Z`) with the higher version first, compared as numbers, and
+every other pair by slug. So two releases published on one day list the later one first, with no change to a
+post's front matter.
+
 **Drafts.** A post with `draft: true` is built only where `src/lib/drafts.ts` shows drafts:
 
 | Build | Drafts |
@@ -293,6 +299,9 @@ foreground process stopped by its PID) and stops it at the end.
 - drafts (`test/static/drafts.test.mjs`): a planted draft post is left out of a production build even with
   `SITE_DRAFTS=1`; a preview build that shows it fails the content check when checked as production; a
   production build whose approved post links a draft fails; none of the site's own drafts is in the build;
+- the order of posts (`test/static/post-order.test.mjs`): the rule on made-up posts, from every order they can
+  arrive in (the later date first, releases of one day by version as numbers, other posts by slug), and in the
+  build the blog index, the Releases tag page, RSS and `llms.txt` list the approved posts in that order;
 - the content calendar (`test/static/calendar.test.mjs`): `content/calendar.md` parses, every status and kind is
   from the fixed lists, a published entry has its post with `draft: false` and its date, an entry being drafted
   or reviewed has its post with `draft: true` and is not in the production build, every post has an entry, and
