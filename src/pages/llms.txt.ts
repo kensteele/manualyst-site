@@ -20,7 +20,10 @@ Facts:
 - Check sources looks up each value and quote in a chat answer, or in a page the assistant wrote, on the page it cites, without a model call. It is a heuristic and reports "not found on the cited page", never "wrong".
 - Figures in PDFs are described by Claude and searchable; pages in other languages are translated into English for search, and quotes stay in the original.
 - The assistant's Claude Code built-in tools are off: it reads documents through read-only tools for one project and writes only requested pages into their own folder.
-- From the source only (not in the app yet; a public source release is planned): phone access through a private link; and, as a preview, the manualyst command line with --json and an agent skill.
+- Voice input: the microphone button in the question box records a question and the same Whisper turns it into text on the Mac (one clip, up to 5 minutes; Apple silicon and macOS 14 or later). The sound never leaves the computer and nothing is sent until the user sends the message.
+- Web pages imported from a link or a saved HTML file are read as their main content, without the site's navigation, sidebars and footer.
+- Claude Code's telemetry: every run the app starts sets Claude Code's switches for no telemetry and no error reports, except the user's own chat with an advisor, which keeps telemetry on (the advisor needs it) and error reports off.
+- From the source only (not in the app yet; a public source release is planned): phone access through a private link; and, as a preview, an agent skill for the manualyst command line. The manualyst command line itself (--json on every command) comes with the source, and the app's Setup and Checks can install it on a click.
 - Not available: Windows (planned), phone apps, audio or video overviews, a free tier.
 
 ## Pages

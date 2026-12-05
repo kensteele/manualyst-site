@@ -4,8 +4,25 @@ title: "Command line"
 description: "The manualyst command, its JSON output and exit codes."
 ---
 
-The `manualyst` command comes with the source today, not with the downloadable Mac app. The source
-is not public yet; a public source release is planned.
+The `manualyst` command comes with the source, and the Mac app can install it too. The source is
+not public yet; a public source release is planned.
+
+## Installing it from the Mac app
+
+In the app, **Setup and Checks** has an optional row, "The manualyst command in Terminal", with
+**Install the manualyst command**. One click makes `manualyst` work in Terminal, running the app's
+own copy, linked from `~/.local/bin`; the result says what to run when that folder is not on your
+PATH.
+
+- Nothing installs it without that click, and a `manualyst` there that is not Manualyst's is never
+  replaced.
+- An update keeps it working. After you move the app, the next launch points the command at the
+  new place.
+- The row is not offered while the app still runs from its disk image or its download.
+
+This install is checked by the app's tests; it has not been tried by hand in the signed app yet.
+
+## The commands
 
 Everything the web UI can change, the command line can too. Each `npm run <x> --` command is also
 `manualyst <x>` from any folder once the command is linked. A project is called an assistant here.

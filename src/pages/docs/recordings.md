@@ -62,10 +62,27 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
   guesses them, and the stored transcript keeps its labels.
 - [Check sources](/docs/check-sources) reads a cited moment as it reads a cited page.
 
+## Speaking a question
+
+The same Whisper also takes dictation. The microphone button in the question box records what you
+say and turns it into text on your Mac; the words go into the box where the cursor is, and nothing
+is sent until you send the message. Press the button again to stop; it stops by itself at 5
+minutes.
+
+- macOS asks once for the microphone, which the app allows to its own page only, for sound alone.
+  No browser speech service is used.
+- It needs the Whisper that recordings use: an Apple silicon Mac with macOS 14 or later. Without
+  Whisper the button says what is missing and offers **Setup and Checks**.
+- Measured on an Apple silicon Mac, from stop to text: 2.5 seconds for a 5-second clip and 2.8
+  seconds for a 30-second clip, and 25 seconds for the first clip on a freshly copied Whisper.
+- It takes one clip at a time. The button itself, with macOS's microphone prompt, has not been
+  tried by hand in the signed app yet.
+
 ## What stays on your Mac
 
 - Transcription and speaker labels run on your Mac. Manualyst never uploads a recording; the file
-  and its transcript are kept in your library.
+  and its transcript are kept in your library. The sound of a dictated question never leaves the
+  Mac either.
 - A YouTube link downloads that video's audio from YouTube.
 - Setup downloads the tools and models once.
 - When you ask a question, the parts of the transcript the assistant reads go to Claude to write

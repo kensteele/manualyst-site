@@ -8,9 +8,9 @@ Manualyst is an assistant for the manuals and documents you import. It runs on y
 answers through Claude Code with your own Claude subscription. These pages are the user parts of the
 app's README.
 
-Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac). The phone link and the
-command line work from the source today and are not in the downloadable app yet; a public source
-release is planned.
+Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac). The phone link works from
+the source today and is not in the downloadable app yet; a public source release is planned. The
+`manualyst` command comes with the source, and the app's **Setup and Checks** can install it too.
 
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
@@ -18,7 +18,7 @@ release is planned.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
 - [Phone access](/docs/phone): reaching the web UI from your own phone through a private link (from the source).
-- [Command line](/docs/cli): every command, with `--json` for scripts and agents (from the source).
+- [Command line](/docs/cli): every command, with `--json` for scripts and agents (from the source, or installed from the app's Setup and Checks).
 
 ## Words used here
 
