@@ -1,9 +1,9 @@
 ---
 title: "0.1.7: document graphs you can find, and a graph build you can watch and stop"
 description: "The 0.1.7 release shows document graphs before graphify is installed, recommends graphify on the setup screen, and puts a graph build's progress and a graph-only Stop in the chat bar."
-pubDate: 2026-12-03
+pubDate: 2026-12-04
 tags: ["Releases", "Apple silicon"]
-draft: true
+draft: false
 ogAlt: "0.1.7: document graphs you can find, and a graph build you can watch and stop"
 ---
 
