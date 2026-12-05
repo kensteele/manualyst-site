@@ -6,8 +6,9 @@ description: "Run Manualyst from source on a Mac: requirements, importing a docu
 
 Most people should [download the Mac app](/download/mac) (version %APP_VERSION%) and
 [install it](/docs/install-mac). This page is for running Manualyst from its source
-folder instead, which the command line, the phone link and guest links need today: they are not in
-the downloadable app yet. The source is not public yet; a public source release is planned.
+folder instead, which the phone link and guest links need today: they are not in the downloadable
+app yet. The source is not public yet; a public source release is planned. The `manualyst` command
+alone can also be installed from the app ([Command line](/docs/cli)).
 
 ## What you need
 

@@ -29,6 +29,18 @@ structure for papers. Word and HTML files need Docling. Scanned PDFs are read th
 If you said no, the Library says what PDFs lose, with **Don't show again** to turn the note off,
 and Setup and Checks lists Docling as not installed, by your choice.
 
+## Web pages
+
+A web page imported from a link, or a saved HTML file, is read with Docling as its main content,
+without the site's navigation, sidebars and footer. Measured on eight saved public pages, the
+share of words from outside the page's own content was 1.4% to 62.4% before this was added; now
+it is under 3% on seven of them and 20.8% on a news article, where what is left is the byline and
+image captions.
+
+Notes and warnings, tables, code and tab panels are kept, a very short page is read whole, and
+the page as fetched is kept beside it. A link with a user name or password in it is refused before
+anything is downloaded, and a web page may be up to 25 MB.
+
 ## Installing it later
 
 **Install Docling** in the Library's note, or the Fix button beside Docling in **Setup and
