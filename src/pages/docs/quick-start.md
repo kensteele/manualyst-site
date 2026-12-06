@@ -12,13 +12,16 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 
 ## What you need
 
-- Node.js 24.15 or later (the Mac app bundles its own runtime, so it needs none).
+- Node.js 24.16 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
 - Claude Code (`claude`), signed in with your Claude subscription.
 - Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
   it unless you decline.
 - For recordings (optional): a Mac with Apple silicon and macOS 14 or later; the setup utility
   installs ffmpeg, yt-dlp and Whisper.
+- For photos (optional): a HEIC photo, a picture on its side and one over 4 MB or 8,000 pixels on
+  a side are converted with ffmpeg (for HEIC, a release of ffmpeg 9 or later) or with macOS's own sips. PNG,
+  JPEG and WebP files within those limits need neither.
 
 There are no npm dependencies, so `npm install` is not needed.
 
@@ -37,6 +40,7 @@ Add a second manual to the same project, or start a project for a set of documen
 npm run import -- range.pdf --assistant kitchen
 npm run import -- policy.docx notes.md --new-assistant "Work" --kind documents
 npm run import -- --url https://example.com/dryer.pdf --assistant kitchen
+npm run import -- rating-plate.jpg --assistant kitchen    # a photo or screenshot, as one page
 ```
 
 A link is downloaded over https (plain http only with `--allow-http`), and an address on your own network is refused, so a link

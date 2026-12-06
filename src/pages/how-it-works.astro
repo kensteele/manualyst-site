@@ -37,7 +37,9 @@ const stages = [
           31, not the 31st sheet of the file. With Docling installed, the layout of each page is rebuilt, so columns read in
           order and tables come out as rows, and the figures are cut out and stored with their page. Word, HTML, Markdown
           and text files are split into sections at their headings. An audio or video file, or a YouTube link, is
-          transcribed on your Mac and split into segments of a few minutes, cited by the moment.
+          transcribed on your Mac and split into segments of a few minutes, cited by the moment. A photo or screenshot
+          (PNG, JPEG, WebP or HEIC) becomes one page: Docling reads its text (OCR), and the picture is stored as the
+          page's figure, upright and without the file's metadata except its color profile.
         </p>
         <p class="small">Docling is the open-source converter from the Docling project; Manualyst builds on what it returns. {doclingPost && <a href={doclingPost.href}>{doclingPost.text}</a>}</p>
         <p>

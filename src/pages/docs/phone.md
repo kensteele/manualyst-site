@@ -28,6 +28,8 @@ the tunnel drops, it comes back with the same keys and a new address.
 ## Guest links
 
 The tunnel can also print a guest link, with its own key, that can read and ask but not change anything.
+A guest reads an imported image as its stored copy, which carries no metadata but the color profile,
+and cannot download the file the image was imported from.
 A guest's questions run on your Claude subscription, and Anthropic's terms say that plan limits "assume
 ordinary, individual usage" ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)),
 so whether a guest link fits them is an open question. Until that is settled,

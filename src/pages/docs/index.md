@@ -22,9 +22,11 @@ the source today and is not in the downloadable app yet; a public source release
 
 ## Words used here
 
-- A **document** is one imported file: PDF, Word (.docx), HTML, Markdown or plain text, or a
-  recording. Page references follow the printed page numbers when the document has them. Word,
-  HTML, Markdown and text files are split into sections at their headings instead.
+- A **document** is one imported file: PDF, Word (.docx), HTML, Markdown or plain text, an image
+  (PNG, JPEG, WebP or HEIC), or a recording. Page references follow the printed page numbers when
+  the document has them. Word, HTML, Markdown and text files are split into sections at their
+  headings instead, and an image is one page, read by Docling's OCR
+  ([Photos and screenshots](/docs/docling#photos-and-screenshots)).
 - A **recording** is an audio or video file, or a YouTube video's audio, transcribed on your Mac
   and split into segments of a few minutes. Its citations show the moment, such as "Talk 12:47", and
   the viewer plays it from there. See [Recordings](/docs/recordings).
