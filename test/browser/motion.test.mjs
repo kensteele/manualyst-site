@@ -13,7 +13,7 @@ import { launch, SCREENSHOT_DIR, startPreview, watch } from "../lib/browser.mjs"
 import { CLS_INIT, firstScreenHidden, hiddenBlocks, layoutShift, resetShift, scrollAndSettle, unfinishedCounts } from "../lib/motion.mjs";
 
 // The pages with motion, and how many blocks each reveals on scroll at least (so a lost attribute fails).
-const PAGES = { "/": 12, "/how-it-works": 6, "/compare/notebooklm": 3, "/blog": 1, "/blog/release-0-1-9": 0 };
+const PAGES = { "/": 12, "/how-it-works": 6, "/compare/notebooklm": 3, "/blog": 1, "/blog/release-0-1-10": 0 };
 const WIDTHS = [390, 1440];
 const list = (xs) => "\n" + xs.join("\n");
 
@@ -66,11 +66,11 @@ describe("with motion", { concurrency: 2 }, () => {
             await page.waitForTimeout(150);
             await page.screenshot({ path: join(SCREENSHOT_DIR, `hero-${width}-light.png`) });
           }
-          if (path === "/blog/release-0-1-9") {
+          if (path === "/blog/release-0-1-10") {
             // From the top, so the sticky header is drawn at the top of the full-page capture.
             await page.evaluate(() => scrollTo(0, 0));
             await page.waitForTimeout(150);
-            await page.screenshot({ path: join(SCREENSHOT_DIR, `post-release-0-1-9-${width}-light.png`), fullPage: true });
+            await page.screenshot({ path: join(SCREENSHOT_DIR, `post-release-0-1-10-${width}-light.png`), fullPage: true });
           }
           problems.push(...errors.map((e) => `${path}: ${e}`));
           await page.close();

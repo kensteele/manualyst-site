@@ -370,7 +370,7 @@ each defect into a real page.
 - screenshots of the home hero at 390 and 1440 px and the newest post, in `test-results/screenshots/`.
 
 **`npm run test:lighthouse`** (`scripts/lighthouse.mjs`, `@lhci/cli`): `/`, `/compare/notebooklm`,
-`/how-it-works` and the newest post (`/blog/release-0-1-9`), three runs each, desktop and mobile; a page fails when its median run misses a budget.
+`/how-it-works` and the newest post (`/blog/release-0-1-10`), three runs each, desktop and mobile; a page fails when its median run misses a budget.
 Reports (HTML and JSON) and `summary.md` go to `test-results/lighthouse/`, never to a public server.
 
 | Budget | Desktop | Mobile |
