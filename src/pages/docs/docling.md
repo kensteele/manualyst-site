@@ -51,8 +51,9 @@ it in the file picker. It becomes a document of one page. The page's text is Doc
 is also the page's figure, and Claude can describe it like a figure from a PDF. As for any
 document, a description is the step that uses your Claude subscription, and nothing new starts it
 by itself. Measured on an Apple silicon Mac with generated pictures of printed text, an import
-took 6 to 10 seconds, nearly all of it Docling, and OCR read every word; no real phone photo has
-been imported in the signed app yet.
+took 6 to 15 seconds, nearly all of it Docling, and OCR read every word. The first import after
+the app starts takes longer while Docling loads: about 45 seconds in the signed app, and about 7
+seconds for each of the next two. No real phone photo has been imported in the signed app yet.
 
 What Docling reads, what Claude is sent and what a published page carries is a copy made for
 reading, never the file itself:
@@ -68,8 +69,10 @@ Identifiers in an image's text, such as a serial number on a plate, are not mask
 A HEIC photo, a picture stored on its side and one past those limits are converted, with ffmpeg
 (the one **Setup and Checks** installs for [recordings](/docs/recordings); for HEIC, ffmpeg 9 or
 later) or with macOS's own sips. As measured on generated photos, ffmpeg 7.1 and 8.0 wrote one
-tile of a HEIC stored as a grid of tiles and reported success, so a converted copy is checked
-against the photo's own size before it is kept. With neither converter, a HEIC photo and a picture past the limits are
+tile of a HEIC stored as a grid of tiles and reported success, so a HEIC goes to ffmpeg only
+when its version names release 9 or later; a snapshot build, which names no release, counts as
+too old. A converted copy is also checked against the photo's own size before it is kept, and is
+never scaled up. With neither converter, a HEIC photo and a picture past the limits are
 refused, and a picture stored on its side is kept as stored. A file over 40 MB or 100 megapixels
 is always refused. GIF files and a link to an image are not imported.
 

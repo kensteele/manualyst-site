@@ -12,7 +12,7 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 
 ## What you need
 
-- Node.js 24.15 or later (the Mac app bundles its own runtime, so it needs none).
+- Node.js 24.16 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
 - Claude Code (`claude`), signed in with your Claude subscription.
 - Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
@@ -20,7 +20,7 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 - For recordings (optional): a Mac with Apple silicon and macOS 14 or later; the setup utility
   installs ffmpeg, yt-dlp and Whisper.
 - For photos (optional): a HEIC photo, a picture on its side and one over 4 MB or 8,000 pixels on
-  a side are converted with ffmpeg (for HEIC, ffmpeg 9 or later) or with macOS's own sips. PNG,
+  a side are converted with ffmpeg (for HEIC, a release of ffmpeg 9 or later) or with macOS's own sips. PNG,
   JPEG and WebP files within those limits need neither.
 
 There are no npm dependencies, so `npm install` is not needed.
