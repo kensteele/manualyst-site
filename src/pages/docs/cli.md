@@ -47,12 +47,20 @@ manualyst manual list | show <id> | rebuild <id> | remove <id>
 manualyst manual check <id>                      # a newer version at the link it came from?
 manualyst import talk.m4a --speakers --assistant kitchen   # a recording, transcribed, with speaker labels
 manualyst import --url "https://www.youtube.com/watch?v=<video id>"   # a YouTube video's audio
+manualyst import photo.jpg screenshot.png        # images, each as one page with the id pdf-1
 manualyst manual speakers <id> "Speaker 1=Ada" "2=Ben"     # name a recording's speakers
 manualyst assistant list | show <id> | set <id> web=off color=#2f7d6b
 manualyst profile show | edit | import <file> | export [file]
 manualyst service log <project>                  # the maintenance log (item projects, in preview)
 manualyst service recalls <project> --check      # NHTSA for a vehicle, CPSC for other items
 ```
+
+An image's figure is a converted copy when the file is a HEIC photo, lies on its side or is over
+4 MB or 8,000 pixels on a side ([Photos and screenshots](/docs/docling#photos-and-screenshots)).
+`MANUALYST_FFMPEG` and `MANUALYST_FFPROBE` name the converter, as for recordings, and
+`MANUALYST_SIPS` names the sips program used when ffmpeg cannot convert a picture (`/usr/bin/sips`
+on a Mac by default, never one from PATH). `manualyst doctor` has an Images line that says which
+converter is used, or what is refused without one.
 
 ## For scripts and agents
 

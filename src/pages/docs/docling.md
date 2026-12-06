@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Docling"
-description: "Docling reads a PDF's tables, figures and page structure. Setup installs it by default and asks first; you can say no and install it later."
+description: "Docling reads a PDF's tables, figures and page structure, and the text in a photo or screenshot. Setup installs it by default and asks first; you can say no and install it later."
 ---
 
 Docling is the open-source converter that reads a PDF's layout: tables come out as rows, the
@@ -24,7 +24,9 @@ takes:
 ## Without Docling
 
 PDFs are read as text only: no tables as tables, no figures cut out or described, and weaker page
-structure for papers. Word and HTML files need Docling. Scanned PDFs are read through Docling's OCR.
+structure for papers. Word and HTML files need Docling. Scanned PDFs are read through Docling's OCR,
+and so is an imported image: without Docling its page has no text until its figure is described
+([Photos and screenshots](#photos-and-screenshots)).
 
 If you said no, the Library says what PDFs lose, with **Don't show again** to turn the note off,
 and Setup and Checks lists Docling as not installed, by your choice.
@@ -40,6 +42,35 @@ image captions.
 Notes and warnings, tables, code and tab panels are kept, a very short page is read whole, and
 the page as fetched is kept beside it. A link with a user name or password in it is refused before
 anything is downloaded, and a web page may be up to 25 MB.
+
+## Photos and screenshots
+
+A PNG, JPEG, WebP or HEIC file is imported like any document: drop it on the import box or choose
+it in the file picker. It becomes a document of one page. The page's text is Docling's reading
+(OCR) of the whole picture, so even the few words of a rating plate can be searched. The picture
+is also the page's figure, and Claude can describe it like a figure from a PDF. As for any
+document, a description is the step that uses your Claude subscription, and nothing new starts it
+by itself. Measured on an Apple silicon Mac with generated pictures of printed text, an import
+took 6 to 10 seconds, nearly all of it Docling, and OCR read every word; no real phone photo has
+been imported in the signed app yet.
+
+What Manualyst reads, shows and sends to Claude is a copy made for reading, never the file itself:
+
+- upright, PNG or JPEG, at most 4 MB and 8,000 pixels on a side;
+- without the file's metadata (where and when a photo was taken, the camera, the embedded
+  thumbnail), except its color profile, without which the colors would be wrong;
+- with the pixels unchanged when a PNG or JPEG is already upright and within those limits.
+
+The file you imported is kept beside the copy, untouched, in your library on your computer.
+Identifiers in an image's text, such as a serial number on a plate, are not masked.
+
+A HEIC photo, a picture stored on its side and one past those limits are converted, with ffmpeg
+(the one **Setup and Checks** installs for [recordings](/docs/recordings); for HEIC, ffmpeg 9 or
+later) or with macOS's own sips. As measured on generated photos, ffmpeg 7.1 and 8.0 wrote one
+tile of a HEIC stored as a grid of tiles and reported success, so a converted copy is checked
+against the photo's own size before it is kept. With neither converter, a HEIC photo and a picture past the limits are
+refused, and a picture stored on its side is kept as stored. A file over 40 MB or 100 megapixels
+is always refused. GIF files and a link to an image are not imported.
 
 ## Installing it later
 
