@@ -34,7 +34,8 @@ Docling the page has no text until then.
 
 ## What is stored is a copy without the photo's place, time and camera
 
-What Manualyst reads, shows and sends to Claude is never the file you imported. It is a copy: upright, PNG
+What Docling reads, what Claude is sent and what a published page carries is never the file you imported.
+It is a copy: upright, PNG
 or JPEG, within the limits above, and without the file's metadata (where and when a photo was taken, the
 camera, the embedded thumbnail) except its color profile, which the colors need. The file itself is kept
 beside the copy, untouched, in your library on your Mac.

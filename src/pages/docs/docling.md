@@ -54,7 +54,8 @@ by itself. Measured on an Apple silicon Mac with generated pictures of printed t
 took 6 to 10 seconds, nearly all of it Docling, and OCR read every word; no real phone photo has
 been imported in the signed app yet.
 
-What Manualyst reads, shows and sends to Claude is a copy made for reading, never the file itself:
+What Docling reads, what Claude is sent and what a published page carries is a copy made for
+reading, never the file itself:
 
 - upright, PNG or JPEG, at most 4 MB and 8,000 pixels on a side;
 - without the file's metadata (where and when a photo was taken, the camera, the embedded
