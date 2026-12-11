@@ -3,6 +3,7 @@
 // request, so a suspension or a ban holds before the access token expires.
 import { ApiError } from "./errors.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
+import { logError } from "./log.mjs";
 import { deleteUser } from "./supabase.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { bearer, dayStart, iso, normalEmail, nowSeconds, randomToken, sha256Hex } from "./util.mjs";
@@ -145,7 +146,11 @@ export async function deleteAccount(env, row) {
     // and writes nothing (releases.mjs).
     env.DB.prepare("DELETE FROM downloads WHERE account_id = ?1").bind(row.id),
   ]);
-  // 4. The bytes, then the records. If R2 fails the records stay, revoked and without an account, and
+  // 4. The sign-in rows go with the account too (#203). By themselves and caught, not in the batch
+  //    above: by then the sign-in at Supabase is gone, so nothing new may stop the row from going.
+  //    Rows this leaves have no account, and the sweep deletes those.
+  await env.DB.prepare("DELETE FROM signins WHERE account_id = ?1").bind(row.id).run().catch((err) => logError("account.signins", err));
+  // 5. The bytes, then the records. If R2 fails the records stay, revoked and without an account, and
   //    the sweep finishes the job.
   const shares = await env.DB.prepare("SELECT id, kept FROM shares WHERE account_id = ?1 AND bytes_deleted_at IS NULL").bind(row.id).all();
   await deleteObjects(env, shares.results.map(objectKey));

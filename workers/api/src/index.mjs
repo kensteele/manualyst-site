@@ -2,21 +2,24 @@
 // account, shares, reports, and the #192 release and download routes), and wraps every answer the same
 // way: a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
 // contract's {error, message}. It serves JSON, ciphertext and release files only, never HTML. The hourly
-// Cron Trigger runs the sweep.
+// Cron Trigger runs the sweep. A successful sign-in is noted for the owner's stats (#203), and two
+// routes under /v1/admin answer those stats to the owner alone.
 import { ApiError, errorResponse } from "./errors.mjs";
 import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
+import { adminActivity, adminStats } from "./admin.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
 import { download, latestRelease, releaseFeed } from "./releases.mjs";
 import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
+import { recordSignin, signinClient } from "./stats.mjs";
 import * as supabase from "./supabase.mjs";
 import { sweep } from "./sweep.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { checkCaptcha } from "./turnstile.mjs";
-import { ID_PATTERN, bearer, limitKeyForIp, normalEmail, nowSeconds, readJson } from "./util.mjs";
+import { ID_PATTERN, SITE_ORIGINS, bearer, limitKeyForIp, normalEmail, nowSeconds, readJson } from "./util.mjs";
 
-export const ALLOWED_ORIGINS = Object.freeze(["https://manualyst.com", "https://www.manualyst.com"]);
+export const ALLOWED_ORIGINS = SITE_ORIGINS;
 const COMMON_HEADERS = Object.freeze({
   "Cache-Control": "no-store",
   "Referrer-Policy": "no-referrer",
@@ -70,8 +73,11 @@ async function authCode(request, env, origin) {
   return json({ sent: true }, 202);
 }
 
-/** POST /v1/auth/verify {email, code}: the session and the account (made here on the first sign-in). */
-async function authVerify(request, env, ctx) {
+/**
+ * POST /v1/auth/verify {email, code, client?}: the session and the account (made here on the first
+ * sign-in). `client` is the app saying it is the app ("app"); the site is known by its Origin.
+ */
+async function authVerify(request, env, ctx, origin) {
   const body = await readJson(request);
   const email = normalEmail(body.email);
   if (!email || typeof body.code !== "string" || !/^\d{6}$/.test(body.code)) throw new ApiError("bad_request");
@@ -95,6 +101,9 @@ async function authVerify(request, env, ctx) {
   const session = await asked;
   const claims = await verifyAccessToken(session.accessToken, env);
   const account = await accountFor(env, claims);
+  // One row per sign-in for the owner's stats (#203): the account, the time and the client, nothing of
+  // the request. After the answer and never in its way: a count that fails is logged, the sign-in stands.
+  ctx.waitUntil(recordSignin(env.DB, account.id, signinClient(origin, body.client), nowSeconds()).catch((err) => logError("signin.count", err)));
   return json({ session, account: await accountJson(env, account) });
 }
 
@@ -140,7 +149,7 @@ async function route(request, env, ctx, url, origin) {
   const is = (m, p) => method === m && pathname === p;
 
   if (is("POST", "/v1/auth/code")) return authCode(request, env, origin);
-  if (is("POST", "/v1/auth/verify")) return authVerify(request, env, ctx);
+  if (is("POST", "/v1/auth/verify")) return authVerify(request, env, ctx, origin);
   if (is("POST", "/v1/auth/refresh")) return authRefresh(request, env);
   if (is("POST", "/v1/auth/logout")) return authLogout(request, env);
 
@@ -167,6 +176,10 @@ async function route(request, env, ctx, url, origin) {
   const feed = /^\/v1\/releases\/([^/]+)\/feed\/([^/]+)$/.exec(pathname);
   if (feed && method === "GET") return releaseFeed(request, env, feed[1], feed[2]);
   if ((method === "GET" || method === "HEAD") && pathname.startsWith("/v1/dl/")) return download(request, env, ctx, url);
+
+  // The owner's stats (#203): a signed-in caller whose address is in ADMIN_EMAILS and whose account is approved.
+  if (is("GET", "/v1/admin/stats")) return adminStats(request, env);
+  if (is("GET", "/v1/admin/activity")) return adminActivity(request, env, url);
   throw new ApiError("bad_request");
 }
 

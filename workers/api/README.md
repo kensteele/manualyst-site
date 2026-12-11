@@ -24,11 +24,12 @@ Cloudflare, Supabase or Turnstile.
 | Accounts: `GET` and `DELETE /v1/account`, statuses, `SHARE_MODE`, quotas with per-account overrides | Built, tested. |
 | Shares: create, read, revoke, list; expiry; one-view shares; the hourly sweep | Built, tested on local D1 and R2 (Miniflare). |
 | Reports: `POST /v1/reports` | Built, tested. Mailing the owner is later. |
-| Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown, downloads | Built, tested with `--local`; never run with `--remote` yet. |
+| Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown, downloads, stats, activity | Built, tested with `--local`; never run with `--remote` yet. |
 | The sign-in code email (#200): `emails/code.html`, the logo, `npm run email:push` with `--check` and `--dry-run` | Built, tested against a stand-in for Supabase's API. Not pushed yet: the live templates are still the four-line ones. Live checks 21 and 22. BIMI, the DMARC policy and a mark certificate are left for later (Emails, below). |
 | Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account; a reply goes to `support@manualyst.com` unless `NOTICE_REPLY_TO` says otherwise | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
 | Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
 | Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
+| The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Not live: migration `0004` and the real `ADMIN_EMAILS` are the coordinator's to apply and set ("Setting up the stats", below). Live checks 34 to 38. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
 ## Layout
@@ -41,6 +42,8 @@ Cloudflare, Supabase or Turnstile.
 | `src/supabase.mjs`, `src/turnstile.mjs` | The only calls out: Supabase Auth's REST endpoints, Turnstile siteverify. |
 | `src/accounts.mjs`, `src/shares.mjs`, `src/sweep.mjs`, `src/limits.mjs` | Accounts and quotas, shares, the hourly sweep, the D1 limit counters. |
 | `src/releases.mjs` | Downloads (#192): the three routes, the signed link, the checks on what the releases bucket holds, the count. |
+| `src/stats.mjs` | The owner's stats (#203): what a sign-in and a download keep, which client each came from, the 12-month sweep, and the two reads the admin routes and the admin script share. |
+| `src/admin.mjs` | The two admin routes and who is an admin. |
 | `src/throwaway.mjs`, `src/throwaway-domains.mjs` | The disposable-domain check and its generated list. |
 | `src/log.mjs` | The only file that logs. |
 | `migrations/` | D1's schema. |
@@ -75,6 +78,7 @@ Vars, in `wrangler.jsonc` (public, changed by editing the file and deploying):
 | `SHARE_MODE` | `approved-only` (the start) or `open` | Who may share: approved accounts only, or any confirmed address. Opening up is the owner's decision. |
 | `APP_CODE_REQUESTS` | `on` (default) or `off` | `on`: the app and the command line may ask for a sign-in code without a Turnstile token, under the limits. `off`: every code request needs a token, which sends them to the browser step on manualyst.com/signin. |
 | `TURNSTILE_HOSTNAMES` | `manualyst.com,www.manualyst.com` | The host names a Turnstile token may come from. |
+| `ADMIN_EMAILS` | `owner@example.com` (a placeholder: nobody) | Who may call the two admin routes (#203): addresses, comma separated. The real address goes in `wrangler.deploy.jsonc`. Unset, empty or not an address: nobody is an admin. |
 | `SUPABASE_URL` | `https://<project>.supabase.co` | The Supabase project, filled in at setup. The token's `iss` and the JWKS come from it. |
 | `SUPABASE_PUBLISHABLE_KEY` | `<supabase publishable key>` | Public by design; filled in at setup. |
 
@@ -180,6 +184,28 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   resume or ranges in parallel count once, asking for links counts nothing, and the rows go with the
   account when it is deleted.
 
+- **The owner's stats (#203).** Each successful `/v1/auth/verify` writes one row: the account, the
+  time and the client. The client is `site` when the request carries the site's Origin (a browser
+  cannot forge it, so it wins over the body), `app` when the body says `"client": "app"`, and `other`
+  for anything else; an unknown value never refuses a sign-in. A refresh, a wrong code and a banned
+  account write none. A download's row keeps its client too, read from the link's first request:
+  `site` when the browser marks it same-site or its referrer is the site's origin (the download page
+  sent the tab), `app` for a `.zip` fetched with no `Sec-Fetch-Site` header (the updater and its feed),
+  `other` otherwise. Neither row has a column for an IP address or a user agent, and neither is read
+  from the request for it. Both are written after the answer; a count that fails is logged
+  (`signin.count`, `download.count`) and the sign-in or the file is unaffected.
+- **Twelve months.** The hourly sweep deletes sign-in and download rows that are 365 days old
+  (`KEEP_SECONDS` in `src/stats.mjs`), and the sign-in rows of an account that is banned or gone. It
+  runs last and is caught by itself (`sweep.stats`), so the shares' expiry never waits on it. An
+  account's delete removes its rows of both kinds, and the admin script's `ban` removes its sign-in rows.
+- **The admin routes.** `GET /v1/admin/stats` and `GET /v1/admin/activity?email=` answer the same data
+  as the admin script's `stats` and `activity` (one module reads both). An admin is a signed-in
+  caller whose token's confirmed address is in `ADMIN_EMAILS` **and** whose account row is
+  `approved`, read from D1 on the request. Everyone else gets 403 `forbidden`, the same answer as any
+  other refusal, before the query is read, so a non-admin never learns whether a request was well
+  formed. The two share a limit of 120 calls an hour per admin account, counted only for an admin.
+  Like every answer they are `no-store`, with CORS for the site's origins alone.
+
 ## Logs
 
 `src/log.mjs` is the only file that logs (a test checks it). A line is one JSON object built from a fixed
@@ -205,6 +231,8 @@ npm run admin -- reports
 npm run admin -- takedown <share id> --yes
 npm run admin -- downloads                          # the counts per version and per account (#192)
 npm run admin -- downloads person@example.com       # one address's downloads, by file
+npm run admin -- stats                              # the totals (#203): accounts, the last 30 days, per version
+npm run admin -- activity person@example.com        # one address's sign-ins and downloads, with times
 npm run admin -- notice banned person@example.com --yes   # send one notice by hand; changes no account
 ```
 
@@ -237,6 +265,14 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   it, as they do when a person deletes their own account.
 - `downloads` only reads. One download is one signed link that was fetched at least once, so a number
   here is people's downloads, not requests. A deleted account's downloads are no longer counted.
+- `stats` and `activity <email>` (#203) only read, with `--local` or `--remote` like the rest. `stats`
+  prints the accounts by status, one line per UTC day for the last 30 days (sign-ups, sign-ins,
+  downloads; newest first), those 30 days summed with their clients, and downloads per version over
+  every row still kept. `activity` prints each sign-in and download of the accounts that hold the
+  address, newest first, at most 500 of each, with its time and client. A sign-up is an account row's
+  creation, so a deleted account is in no number. They print addresses, as `accounts` does: the
+  output is for the owner's terminal, and nothing of it goes to a log. `delete` removes the
+  account's sign-in rows with its download counts; `ban` removes its sign-in rows.
 - `--config wrangler.deploy.jsonc` names the owner's wrangler file with the real database id (Setup,
   below); the committed `wrangler.jsonc` holds a placeholder there.
 - `--local` (with `--persist-to <dir>`) works on wrangler's local state instead: for the tests, and for
@@ -481,6 +517,9 @@ These are decisions made here that the contract does not settle. Each is small t
 | A Turnstile token's `action` | A widget that names `signin` (code requests) or `report` passes; one that names another action is refused; one that names none passes. |
 | The upload's content type | Must be `application/octet-stream`. |
 | A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
+| Sign-ins: the `client` field of `/v1/auth/verify` | Optional, outside the shared fixture (which shows the body as `{email, code}` and is unchanged). Only the exact word `app` means the app; any other value, or none, is `other` unless the site's Origin says `site`. Until the app sends it, the app's sign-ins count as `other`. |
+| Downloads: which client | Read from the request, since a signed link carries none and the contract fixes its query. A link pasted into a terminal that names a `.zip` counts as `app`: the route cannot tell it from the updater. |
+| The admin routes' data | `stats`: `{generatedAt, days, accounts: {total, pending, approved, suspended, banned}, totals: {signups, signins: {total, site, app, other}, downloads: {...}}, daily: [{day, signups, signins, downloads}], versions: [{version, downloads, accounts}]}`. `activity`: `{email, accounts: [{status, createdAt, signins: [{at, client}], downloads: [{at, version, file, client}]}]}`; an address with no account answers an empty `accounts`. No account id, download key or token is in either. |
 | Downloads: a signed link's query | Exactly `?e=&a=&s=` in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
 | Downloads: a range that cannot be served | The whole file as 200, never 416: R2's binding answered it so when measured in Miniflare (the real bucket is live check 28), and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
 | Downloads: `HEAD` on a file | Answered under the same checks as `GET`, from the object's record (`RELEASES.head()`): the whole file's headers, no body, no count, no log line. A `Range` on a `HEAD` is not read. |
@@ -571,6 +610,31 @@ What each order protects against:
 - **Changing the key later** is the same pipe: every outstanding link stops passing, and none lives
   longer than ten minutes anyway. Nobody needs to know the key, so it is kept nowhere else.
 
+## Setting up the stats (#203; each step needs the owner's go; nothing here has been run)
+
+The Worker is already live, so the order matters. From `workers/api`, with `CLOUDFLARE_API_TOKEN` in
+the environment:
+
+```bash
+npm test && npm run check:bundle
+# 1. The table and the column, strictly before the deploy.
+npx wrangler d1 migrations apply manualyst-api --remote --config wrangler.deploy.jsonc
+# 2. Add the var to wrangler.deploy.jsonc: "ADMIN_EMAILS": "<the owner's account address>"
+#    (compare the file with wrangler.jsonc: the comment lines and this var are new).
+# 3. The deploy.
+npx wrangler deploy --config wrangler.deploy.jsonc
+```
+
+- **The migration before the deploy.** The new code writes `signins` and the `client` column. Deployed
+  first, sign-ins and downloads still work (a failed count is only logged), the sweep still expires
+  shares and an account can still be deleted, but every download's count fails until the migration is
+  applied, so those downloads are never counted.
+- **`ADMIN_EMAILS` is a var, not a secret**: it is the owner's own account address, and the deploy
+  copy is ignored by git. The owner's account must also be `approved` (it is, since Setup's step 7).
+  With the placeholder left in, both routes answer 403 to everyone.
+- **The app's part** is one field: the app's `verifyCode` sends `"client": "app"` with the email and
+  the code. Without it the app's sign-ins are counted as `other`; nothing else changes.
+
 ## Live checks (for kensteele/manualyst#19)
 
 None of these can be checked without the real services.
@@ -658,3 +722,18 @@ None of these can be checked without the real services.
     the empty bucket proves them for `--remote`.)
 33. With two releases in the bucket: `latest <older> --remote --yes`, and the app and the site offer
     the older release again; `latest <newer> --remote --yes` puts it back.
+
+34. After "Setting up the stats": sign in on manualyst.com/signin, in the app and with
+    `manualyst account login`; `npm run admin -- activity <that address> --config
+    wrangler.deploy.jsonc` shows three sign-ins with the right times (UTC) and the clients `site`,
+    then `app` once the app sends its field (`other` before). `/v1/auth/refresh` adds no row.
+35. A download from the site's page shows in `activity` as `site`, and an update the app installs as
+    `app`, each once with its time; `stats` counts both on today's line and under their version.
+36. Signed in on the site as the owner: `/v1/admin/stats` answers from manualyst.com/admin (the
+    browser's preflight for `Authorization` passes). The same call with another approved account's
+    session, and with the owner's while `ADMIN_EMAILS` names someone else, is 403.
+37. `SELECT name FROM pragma_table_info('signins')` on the live database lists `id`, `account_id`,
+    `at`, `client` and nothing else, and Workers Logs shows no line for a sign-in.
+38. Deleting a test account (on the site, and with the admin script) leaves no row of it in
+    `signins` or `downloads`; `ban --yes` leaves none in `signins`. The 12-month deletion cannot be
+    watched live: the tests move the clock.

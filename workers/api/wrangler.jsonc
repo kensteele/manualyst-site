@@ -39,6 +39,10 @@
     "APP_CODE_REQUESTS": "on",
     // The site's host names a Turnstile token may come from (siteverify's hostname must be one of them).
     "TURNSTILE_HOSTNAMES": "manualyst.com,www.manualyst.com",
+    // Who may read the owner's stats (/v1/admin/stats and /v1/admin/activity, #203): addresses, comma
+    // separated. A caller is an admin only when the token's confirmed address is one of them and the
+    // account is approved. A placeholder here, so nobody is: the real address goes in wrangler.deploy.jsonc.
+    "ADMIN_EMAILS": "owner@example.com",
     "SUPABASE_URL": "https://<project>.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "<supabase publishable key>"
   },

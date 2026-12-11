@@ -672,6 +672,28 @@ describe("counting", () => {
     // Asking for links counted nothing by itself: three calls, four rows, each from a fetch.
   });
 
+  it("a row keeps which client fetched the link (#203): the site's page, the app's updater, or neither, from its first request", async () => {
+    const links = (await (await api("/v1/releases/latest", { auth: true })).json()).files.map((f) => pathOf(f.url));
+    const [dmgArm, dmgX64, zipArm, zipX64] = links;
+    // The download page sends the tab to the link: a same-site navigation whose referrer is the origin.
+    await fetchAll(dmgArm, { "Sec-Fetch-Site": "same-site", "Sec-Fetch-Mode": "navigate", Referer: `${SITE}/` });
+    // A browser that sends no Sec-Fetch headers still names the site's origin.
+    await fetchAll(dmgX64, { Referer: `${SITE}/` });
+    // The updater: the zip of its feed, with no browser header.
+    await fetchAll(zipArm);
+    // The same zip opened from another site's page.
+    await fetchAll(zipX64, { "Sec-Fetch-Site": "cross-site" });
+    const clients = async () => (await env.DB.prepare("SELECT file, client FROM downloads ORDER BY id").all()).results.map((d) => [d.file.split("-").pop(), d.client]);
+    expect(await clients()).toEqual([["arm64.dmg", "site"], ["x64.dmg", "site"], ["arm64.zip", "app"], ["x64.zip", "other"]]);
+    // A resume of a counted link, made another way, changes nothing: the first request said who it was.
+    await fetchAll(dmgArm, { Range: "bytes=10-" });
+    expect(await clients()).toHaveLength(4);
+    expect((await clients())[0]).toEqual(["arm64.dmg", "site"]);
+    // Nothing of the request but that one word is kept.
+    const stored = JSON.stringify((await env.DB.prepare("SELECT * FROM downloads").all()).results);
+    for (const s of ["203.0.113.7", SITE, "navigate"]) expect(stored.includes(s), s).toBe(false);
+  });
+
   it("the rows go with the account, and a fetch that finishes after the delete writes none", async () => {
     await fetchAll(GOOD);
     const other = { id: "5d6e7f80-9a0b-4c1d-8e2f-3a4b5c6d7e8f", email: "other@example.com" };

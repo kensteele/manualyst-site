@@ -9,6 +9,7 @@ import { requireAccount } from "./accounts.mjs";
 import { ApiError } from "./errors.mjs";
 import { hit } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
+import { downloadClient } from "./stats.mjs";
 import { TOKEN_PATTERN, base64url, fromBase64url, iso, nowSeconds } from "./util.mjs";
 
 export const VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
@@ -322,10 +323,10 @@ export async function download(request, env, ctx, url) {
   if (partial) headers["Content-Range"] = `bytes ${offset}-${offset + length - 1}/${object.size}`;
   // One download is one link fetched at least once: the unique index on the link (account, version,
   // file, expiry) makes a retry, a resume or a parallel range count nothing more. An account deleted
-  // meanwhile gets no row.
+  // meanwhile gets no row. The row keeps which client fetched it (#203), from the link's first request.
   ctx.waitUntil(
-    env.DB.prepare("INSERT OR IGNORE INTO downloads (account_id, version, file, at, exp) SELECT ?1, ?2, ?3, ?4, ?5 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?1)")
-      .bind(account.id, version, file, nowSeconds(), Number(e))
+    env.DB.prepare("INSERT OR IGNORE INTO downloads (account_id, version, file, at, exp, client) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?1)")
+      .bind(account.id, version, file, nowSeconds(), Number(e), downloadClient(request.headers, file))
       .run()
       .catch((err) => logError("download.count", err)),
   );

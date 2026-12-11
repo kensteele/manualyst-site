@@ -268,7 +268,8 @@ describe("POST /v1/auth/verify", () => {
     const r = await worker.fetch(request, env, ctx);
     expect(r.status).toBe(200);
     // The handler has answered; the release is work registered with the platform, not awaited by it.
-    expect(waiting).toHaveLength(1);
+    // So is the sign-in's row for the owner's stats (#203), registered once the code turned out right.
+    expect(waiting).toHaveLength(2);
     await Promise.all(waiting);
     expect(await slots()).toBe(0);
     // While Supabase is still being asked the release is already registered: it hangs on Supabase's
