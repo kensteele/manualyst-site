@@ -6,8 +6,8 @@ import { publicPosts, tagSlug } from "../lib/drafts";
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)
   .map((f) => f.replace(/^\.\//, "/").replace(/\.(astro|md)$/, "").replace(/\/index$/, "") || "/")
-  // The sharing service's pages (the viewer, Report, sign-in) are noindex: never listed.
-  .filter((p) => !["/404", "/s", "/report", "/signin"].includes(p) && !p.includes("["))
+  // The sharing service's pages (the viewer, Report, sign-in) and the owner's page are noindex: never listed.
+  .filter((p) => !["/404", "/s", "/report", "/signin", "/admin"].includes(p) && !p.includes("["))
   .sort();
 
 export const GET: APIRoute = async ({ site }) => {

@@ -207,11 +207,11 @@ describe("the build without the switch", () => {
     assert.match(privacy, /The Mac download page asks GitHub's public API/);
     assert.match(privacy, /the Mac app asks GitHub whether a newer release is out/);
     assert.ok(!privacy.includes("Downloads.</strong>"));
-    // Turnstile is on two pages in this build, and Privacy says two.
+    // Turnstile is on three pages in this build (the owner's page has the sign-in parts, #203), and Privacy names the three.
     const said = parse(privacy).querySelector("main").text.replace(/\s+/g, " ");
-    assert.ok(said.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on those two pages."));
+    assert.ok(said.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the site owner's own page."));
     const withTurnstile = pages(DIST).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort();
-    assert.deepEqual(withTurnstile, ["/report", "/signin"]);
+    assert.deepEqual(withTurnstile, ["/admin", "/report", "/signin"]);
     // /signin says nothing of downloads while they need no account.
     assert.equal(parse(readFileSync(join(DIST, "signin", "index.html"), "utf8")).querySelector("[data-signin-downloads]"), null);
   });
@@ -223,6 +223,9 @@ function policyCheck(pageHtml, vercel = readFileSync(join(ROOT, "vercel.json"), 
   try {
     mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
     writeFileSync(join(dir, "dist", "download", "mac", "index.html"), pageHtml);
+    // The page carries the analytics loader (#203), and the check reads the loader for the two hosts the
+    // page's policy must allow for it: the loader goes in beside the page, as in a build.
+    writeFileSync(join(dir, "dist", "analytics.js"), readFileSync(join(ROOT, "public", "analytics.js"), "utf8"));
     if (vercel !== null) writeFileSync(join(dir, "vercel.json"), vercel);
     const env = { ...process.env };
     delete env.VERCEL_ENV;
@@ -345,15 +348,17 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
       "Short version: this website keeps nothing about you unless you sign in, to download the app or to share a page, and the app keeps your library on your own computer.",
       "The Mac download page asks you to sign in, and the download comes from our own service, not from anyone else.",
       "Two things use a service of ours: downloading the app, and sharing a page the assistant wrote through a private link.",
-      "Downloading the app needs an account with a confirmed email address; it does not wait for approval. A download link is made for your account, is good for ten minutes, and holds a random value of the account, never your email address. Each link that is used is counted once: the account, the version, the file and the time. The counts are deleted with the account.",
+      "Downloading the app needs an account with a confirmed email address; it does not wait for approval. A download link is made for your account, is good for ten minutes, and holds a random value of the account, never your email address. Each link that is used is counted once: the account, the version, the file, the time, and which client fetched it (this website's download page, the app's updater, or neither). We keep this to see how many people download and update Manualyst. A count is deleted after 12 months, and sooner when the account is deleted.",
       "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing.",
       "Older versions of the app ask GitHub instead, with nothing about you.",
     ]) assert.ok(text.includes(s), `the privacy page does not say: ${s}`);
     assert.equal(FIXTURE.limits.linkSeconds, 600, "ten minutes");
-    // Turnstile is on three pages in this build, and Privacy names the three.
-    assert.ok(text.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the Mac download page."));
-    assert.ok(!text.includes("it runs only on those two pages"));
-    assert.deepEqual(pages(build.dist).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort(), ["/download/mac", "/report", "/signin"]);
+    // Turnstile is on four pages in this build, and Privacy names the four.
+    assert.ok(text.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report, the Mac download page and the site owner's own page."));
+    assert.deepEqual(pages(build.dist).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort(), ["/admin", "/download/mac", "/report", "/signin"]);
+    // The page with the switch counts its visits as every page of the layout does, and its build passed the
+    // content check, which holds the loader's two hosts to the page's policy (test/static/analytics.test.mjs).
+    assert.equal(html.match(/<script type="module" src="\/analytics\.js"><\/script>/g)?.length, 1);
     assert.ok(!text.includes("The Mac download page asks GitHub's public API"));
     assert.ok(!text.includes("the download itself comes from GitHub"));
   });
@@ -427,7 +432,8 @@ describe("vercel.json for the download page", () => {
     for (const path of PATHS) {
       const csp = directives(header(path, "Content-Security-Policy"));
       const scripts = csp["script-src"];
-      assert.deepEqual(scripts.filter((s) => !s.startsWith("'sha256-")), ["'self'", "https://challenges.cloudflare.com"], path);
+      // The last one is Cloudflare Web Analytics' beacon (#203), which public/analytics.js adds on the live site.
+      assert.deepEqual(scripts.filter((s) => !s.startsWith("'sha256-")), ["'self'", "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com"], path);
       assert.ok(!scripts.includes("'unsafe-inline'") && !scripts.includes("'unsafe-eval'"));
       delete csp["script-src"];
       assert.deepEqual(csp, {
@@ -436,7 +442,7 @@ describe("vercel.json for the download page", () => {
         "style-src": ["'self'", "'unsafe-inline'"],
         "img-src": ["'self'", "data:"],
         "font-src": ["'self'"],
-        "connect-src": ["https://api.manualyst.com", "https://api.github.com"],
+        "connect-src": ["https://api.manualyst.com", "https://api.github.com", "https://cloudflareinsights.com"],
         "form-action": ["'none'"],
         "base-uri": ["'none'"],
         "object-src": ["'none'"],

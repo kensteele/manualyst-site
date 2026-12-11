@@ -1,0 +1,78 @@
+---
+// admin.astro: the owner's page (app issue #203): how many accounts there are, and the sign-ups, sign-ins and
+// downloads of the last 30 days, with a lookup of one address's sign-ins and downloads. It is the sign-in of
+// /signin (src/components/SignIn.astro) and public/share/admin.js, which asks the service; the service alone
+// decides who the owner is, and anyone else reads one sentence and no data. As built, and without JavaScript,
+// the page holds no number and no address. It uses the bare layout, so it is noindex, has no site header and
+// loads no analytics; it is in no sitemap and nothing on the site links to it. vercel.json gives it the policy
+// and headers of /signin.
+import Bare from "../layouts/Bare.astro";
+import SignIn from "../components/SignIn.astro";
+---
+<Bare title="Owner" description="Manualyst's own numbers, for the site's owner." referrer="strict-origin">
+  <Fragment slot="head">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>
+  </Fragment>
+  <h1>Stats</h1>
+  <section data-admin data-admin-state="checking" aria-label="Stats">
+    <p class="lede" data-admin-status role="status" aria-live="polite">Checking your sign-in.</p>
+    <noscript>
+      <style>[data-admin-status] { display: none; }</style>
+      <p class="lede">This page needs JavaScript, to sign in.</p>
+    </noscript>
+    <button type="button" class="plain" data-admin-retry hidden>Try again</button>
+
+    <div data-admin-stats hidden>
+      <h2>Accounts</h2>
+      <p data-admin-accounts></p>
+
+      <h2>The last 30 days</h2>
+      <p data-admin-totals></p>
+      <table data-admin-daily>
+        <caption>Per day (UTC), newest first. A deleted account is in none of these numbers.</caption>
+        <thead>
+          <tr><th scope="col">Day</th><th scope="col">Sign-ups</th><th scope="col">Sign-ins</th><th scope="col">Downloads</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Downloads per version</h2>
+      <table data-admin-versions>
+        <caption>Every download still kept (12 months).</caption>
+        <thead>
+          <tr><th scope="col">Version</th><th scope="col">Downloads</th><th scope="col">Accounts</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p data-admin-versions-none hidden>No download yet.</p>
+
+      <h2>One address</h2>
+      <form data-admin-lookup novalidate>
+        <div class="field">
+          <label for="admin-email">Email address</label>
+          <input id="admin-email" data-admin-email type="email" name="email" autocomplete="off" inputmode="email" autocapitalize="none" spellcheck="false" required />
+          <p class="hint">That account's sign-ins and downloads, with their times.</p>
+        </div>
+        <button class="go" type="submit">Look up</button>
+      </form>
+      <p class="notice" data-admin-lookup-status role="status" aria-live="polite"></p>
+      <div data-admin-activity></div>
+    </div>
+  </section>
+
+  <SignIn auto={false} />
+  <script type="module" src="/share/admin.js" is:inline></script>
+</Bare>
+
+<style is:global>
+  [data-admin] h2 { font-size: var(--step-1); margin-top: var(--space-6); }
+  [data-admin] h3 { font-size: var(--step-0); margin-top: var(--space-5); overflow-wrap: anywhere; }
+  [data-admin] table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  [data-admin] caption { text-align: left; color: var(--ink-soft); font-size: var(--step--1); padding-bottom: var(--space-2); }
+  [data-admin] th, [data-admin] td { text-align: right; padding: 0.3em 0.5em; border-bottom: 1px solid var(--rule); font-weight: 400; }
+  [data-admin] th:first-child { text-align: left; }
+  [data-admin] thead th { font-weight: 650; border-bottom-color: var(--rule-strong); }
+  [data-admin] [data-admin-activity] li { overflow-wrap: anywhere; }
+  [data-admin] form { margin-top: var(--space-4); }
+  [data-admin] + [data-signin] { margin-top: var(--space-6); }
+</style>

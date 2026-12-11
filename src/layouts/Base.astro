@@ -27,6 +27,11 @@ interface Props {
   modified?: Date;
   /** Extra JSON-LD nodes for this page (Organization and WebSite are always present). */
   schema?: object[];
+  /**
+   * Whether a visit to this page is counted (public/analytics.js, Cloudflare Web Analytics, #203). Off for
+   * the 404 page: it is served for any address at all, and an address nobody chose is not a page to report.
+   */
+  analytics?: boolean;
 }
 const {
   title,
@@ -38,6 +43,7 @@ const {
   published,
   modified,
   schema = [],
+  analytics = true,
 } = Astro.props;
 const fullTitle = title ? `${title} | Manualyst` : "Manualyst: ask your manuals, get the page";
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
@@ -292,6 +298,9 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
         window.addEventListener("beforeprint", showAll);
       })();
     </script>
+    {/* Page visits (#203): a file of the site's own, so no page's policy needs a new hash, and one that adds
+        Cloudflare's beacon on the live site only. The pages of the sharing service (Bare.astro) never get it. */}
+    {analytics && <script type="module" src="/analytics.js" is:inline></script>}
   </body>
 </html>
 

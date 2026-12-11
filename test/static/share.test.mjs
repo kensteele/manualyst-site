@@ -540,8 +540,9 @@ describe("vercel.json", () => {
   });
 
   test("the Report and sign-in pages allow their own scripts, Turnstile and the service, and nothing inline", () => {
-    // The built files' own paths too: a static host serves /report/index.html as well as /report.
-    for (const path of ["/report", "/signin", "/report/index.html", "/signin/index.html"]) {
+    // The built files' own paths too: a static host serves /report/index.html as well as /report. The
+    // owner's page (#203) has the sign-in parts and gets the same policy and headers, word for word.
+    for (const path of ["/report", "/signin", "/admin", "/report/index.html", "/signin/index.html", "/admin/index.html"]) {
       const csp = Object.fromEntries(header(path, "Content-Security-Policy").split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1).join(" ")]));
       assert.deepEqual(csp, {
         "default-src": "'none'",
@@ -564,7 +565,7 @@ describe("vercel.json", () => {
   });
 
   test("no path gets one header from two entries with different values, so the order of entries cannot matter", () => {
-    const paths = ["/", "/s", "/s/", `/s/${SAMPLE_ID}`, "/s/a/b", "/s/index.html", "/report", "/signin", "/report/index.html", "/signin/index.html", "/report/other", "/index.html", "/privacy", "/share/viewer.js", "/showcase", "/sitemap.xml", "/signing", "/reports", "/_astro/x.css", "/media/a.mp4"];
+    const paths = ["/", "/s", "/s/", `/s/${SAMPLE_ID}`, "/s/a/b", "/s/index.html", "/report", "/signin", "/report/index.html", "/signin/index.html", "/report/other", "/index.html", "/privacy", "/share/viewer.js", "/showcase", "/sitemap.xml", "/signing", "/reports", "/_astro/x.css", "/media/a.mp4", "/admin", "/admin/index.html", "/admin/x", "/administrator"];
     for (const path of paths) {
       const seen = new Map();
       for (const entry of VERCEL.headers) {
@@ -577,7 +578,7 @@ describe("vercel.json", () => {
       }
     }
     // The rest of the site keeps the headers it had.
-    for (const path of ["/", "/privacy", "/signing", "/sitemap.xml"]) {
+    for (const path of ["/", "/privacy", "/signing", "/sitemap.xml", "/admin/x", "/administrator"]) {
       assert.equal(header(path, "Referrer-Policy"), "strict-origin-when-cross-origin", path);
       assert.equal(header(path, "X-Content-Type-Options"), "nosniff", path);
       assert.equal(header(path, "Content-Security-Policy"), undefined, path);
@@ -673,11 +674,11 @@ describe("the built pages", () => {
       "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
       "The viewer sets no cookies, keeps nothing in the browser's storage, loads no script from anyone else and sends no referrer. It takes the key out of the address bar and holds it in that tab's own history entry, where the shared page cannot read it.",
       "A shared page can load code libraries, styles, images and fonts from three public hosts and from nowhere else: cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com. When it does, that host sees your IP address, as any website you visit does.",
-      "Sign in at manualyst.com/signin and choose Delete my account. That deletes the account row, every page it shared with its record, and the sign-in record.",
+      "Sign in at manualyst.com/signin and choose Delete my account. That deletes the account row, every page it shared with its record, the notes of its sign-ins and downloads, and the sign-in record.",
       // Deleted ids older than two hours go in the hourly sweep; a report row keeps the sharing account's id.
       "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
       "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
-      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Resend also sends the notice when we approve, pause, resume, ban or delete an account, so it handles that notice and your email address; deleting your own account sends none. Vercel hosts this website, the viewer included.",
+      "Cloudflare runs the service, stores the account, share and report records, the notes of sign-ins and downloads and the encrypted pages, provides Turnstile, and counts this website's page visits. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Resend also sends the notice when we approve, pause, resume, ban or delete an account, so it handles that notice and your email address; deleting your own account sends none. Vercel hosts this website, the viewer included.",
     ];
     for (const s of sentences) assert.ok(text.includes(s), `the privacy page no longer says: ${s}`);
     // The three hosts the note names are the three the viewer's policy names, and no other.
@@ -707,8 +708,11 @@ describe("the built pages", () => {
     const dir = mkdtempSync(join(tmpdir(), "manualyst-site-key-"));
     try {
       mkdirSync(join(dir, "dist", "share"), { recursive: true });
+      // The same build has a second guard, for the analytics token (#203, test/static/analytics.test.mjs):
+      // a made-up token of the right shape here, so that this test is about the key alone.
+      writeFileSync(join(dir, "dist", "analytics.js"), 'export const ANALYTICS_TOKEN = "0123456789abcdef0123456789abcdef";\n');
       const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
-      const withKey = (key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);
+      const withKey =(key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);
       // Cloudflare's always-pass test key, here only: the site itself carries the real one.
       withKey("1x00000000000000000000AA");
       const onVercel = check({ VERCEL: "1" });

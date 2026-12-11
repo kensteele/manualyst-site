@@ -17,8 +17,8 @@ import { SESSION_KEY } from "../../public/share/session.js";
 const DIST = join(ROOT, "dist");
 const SUPPORT = "support@manualyst.com";
 const ALL = pages(DIST);
-// The pages of the sharing service use the bare layout: no site header, no site footer.
-const BARE = ["/s", "/report", "/signin"];
+// The pages of the sharing service, and the owner's page (#203), use the bare layout: no site header, no site footer.
+const BARE = ["/s", "/report", "/signin", "/admin"];
 const SITE_PAGES = ALL.filter((p) => !BARE.includes(p.path));
 const page = (path) => ALL.find((p) => p.path === path);
 

@@ -90,8 +90,9 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
 // script its policy refuses loses its theme, its menu or its download without a word. So every build holds
 // the page it made to the policy beside it: each inline script's hash and each outside script's host must be
 // in script-src, or the build fails and prints what to add. This is also what stops a new script of the
-// layout (an analytics beacon, say) from shipping before the policy knows it. A script's own requests
-// (connect-src) cannot be read from the markup; those stay a matter for the tests and a look at the console.
+// layout from shipping before the policy knows it. A script's own requests (connect-src) cannot be read
+// from the markup; those stay a matter for the tests and a look at the console, with one exception: the
+// analytics loader names what it adds and where that reports to, so both are checked here (below).
 {
   const page = join(root, "download", "mac", "index.html");
   if (existsSync(page)) {
@@ -120,7 +121,35 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
         if (!allowed.has(hash)) missing.push(hash);
       }
       if (missing.length) problems.push(`${page}: ${missing.length} script(s) the page's policy in vercel.json refuses. Add to script-src of the /download/mac entry: ${[...new Set(missing)].join(" ")}`);
+      // The analytics loader (public/analytics.js, #203) is a file of the site's own, so the markup shows
+      // only 'self': the script it adds and the address that script reports to are named in the loader. A
+      // page that carries the loader must allow both, or the live page logs a refusal on every visit.
+      if (/<script\b[^>]*\bsrc\s*=\s*["']?\/analytics\.js\b/i.test(html)) {
+        const loader = existsSync(join(root, "analytics.js")) ? readFileSync(join(root, "analytics.js"), "utf8") : "";
+        const named = (name) => loader.match(new RegExp(`\\b${name}\\s*=\\s*"(https://[^"/]+)`))?.[1];
+        const connect = new Set((csp.split(";").map((d) => d.trim().split(/\s+/)).find((d) => d[0] === "connect-src") ?? []).slice(1));
+        const script = named("BEACON_SRC");
+        const endpoint = named("BEACON_ENDPOINT");
+        if (!script || !endpoint) problems.push(`${page}: loads /analytics.js, but dist/analytics.js does not name BEACON_SRC and BEACON_ENDPOINT, so the page's policy cannot be checked for them`);
+        else {
+          if (!allowed.has(script)) problems.push(`${page}: loads /analytics.js, which adds a script from ${script}. Add it to script-src of the /download/mac entry in vercel.json`);
+          if (!connect.has(endpoint)) problems.push(`${page}: loads /analytics.js, whose beacon reports to ${endpoint}. Add it to connect-src of the /download/mac entry in vercel.json`);
+        }
+      }
     }
+  }
+}
+// The analytics token (#203): public/analytics.js carries the token of the site in Cloudflare Web Analytics.
+// With the placeholder (or anything that is not a token) the live site would load the beacon and count
+// nothing, without a word. As for Turnstile's key above: a production build on Vercel itself fails on it,
+// and on the file being missing; local builds, CI and previews are not stopped (and never load the beacon).
+if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
+  const file = join(root, "analytics.js");
+  if (!existsSync(file)) problems.push(`${file}: missing in a production build on Vercel, so the analytics token cannot be checked`);
+  else {
+    const token = readFileSync(file, "utf8").match(/\bANALYTICS_TOKEN\s*=\s*"([^"]*)"/)?.[1];
+    if (token === undefined || !/^[0-9a-f]{32}$/.test(token) || /^(.)\1{31}$/.test(token))
+      problems.push(`${file}: ANALYTICS_TOKEN is the placeholder, or not a token, in a production build on Vercel: set it to the token of the site in Cloudflare Web Analytics`);
   }
 }
 if (problems.length) {
