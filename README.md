@@ -124,6 +124,78 @@ text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
 
+Three more pages belong to private links (next section): `/s/<id>` (the viewer), `/report` and `/signin`. They
+are `noindex`, left out of the sitemap, and use `src/layouts/Bare.astro` instead of the site's layout.
+
+## Private links: the viewer, Report and sign-in
+
+The web half of the app's Share link (app issues #190 and #191; the contract is the approved comment on #190,
+and `test/fixtures/share-contract-v1.json` is its shared fixture, byte-identical in the app and the Worker,
+its sha256 pinned in `test/static/share.test.mjs`). The service these pages talk to is the Worker at
+`https://api.manualyst.com` (`workers/api/`, its own README); the host is one constant, `API_BASE` in
+`public/share/api.js`, and nothing in a page's address, storage or markup can change it.
+
+| Part | Status | What it is |
+| --- | --- | --- |
+| `/s/<id>#k=<key>` | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/pages/s.astro` and `public/share/viewer.js`. One static page; `vercel.json` rewrites every `/s/<id>` to it. It reads the encrypted page from the service once, opens it in the browser with the key from the fragment (AES-256-GCM, then gunzip), and puts it in a frame through `srcdoc`. The key is never sent, stored or logged. States: loading, the page under a banner (with the expiry and a Report link), one view, gone, incomplete, newer, and an error line when the service gives no answer. |
+| The frame | Same | `sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"`, the app's own five tokens, in the markup and never set from script. Never `allow-same-origin`, `allow-top-navigation*` or `allow-popups-to-escape-sandbox`. The viewer's own document only ever gets text it wrote itself. |
+| Headers for `/s` and `/s/(.*)` | Same | The contract's Content-Security-Policy word for word, `Referrer-Policy: no-referrer`, `X-Robots-Tag`, `nosniff`, `Cross-Origin-Opener-Policy: same-origin`. The frame inherits the policy, so it is also the shared page's. |
+| `/report#<id>` | Built, tested in Chrome against a stand-in | `src/pages/report.astro`, `public/share/report.js`: a reason, optional details (500 characters) and a Turnstile token, posted to `/v1/reports`. The id stays in the fragment. |
+| `/signin` | Built, tested in Chrome against a stand-in | `src/components/SignIn.astro` and `public/share/signin.js`, `session.js`: the email, the emailed 6-digit code, then the account's state (waiting for approval, approved, paused, banned) and Sign out. The session is `{accessToken, refreshToken, expiresAt}` in the tab's `sessionStorage`; the viewer never reads it. The download page of #192 reuses the component (`auto={false}`, then `mountSignIn(root, { onAccount })`). |
+| Headers for `/report` and `/signin` | Same | A policy of their own: this site's scripts and Turnstile's, Turnstile's frame, the service, and no inline script. `Referrer-Policy: strict-origin`, not `no-referrer`: Turnstile's documentation does not say its frame works without knowing the embedding site, and the origin alone gives nothing away (a fragment is never in a referrer). Whether `no-referrer` would also work is a live check. |
+| Turnstile | Placeholder key | `TURNSTILE_SITEKEY` in `public/share/turnstile.js` is Cloudflare's documented test key until the site's widget exists: it always passes in the browser and a real secret refuses its token. Replace it at setup. Each form renders its own widget with an action (`signin`, `report`) and resets it after every request. |
+| `/privacy` | Written | The section "Private links and sign-in" says what the service keeps. |
+
+**Why the pages are built this way.** `public/share/*.js` are plain modules served as they are, not Astro
+scripts: Astro inlines a small script, and the policy of `/report` and `/signin` allows no inline script. The
+same files are imported by the node tests. The bare layout loads no web font (the viewer's policy has no font
+source of this site's) and no script of the site's.
+
+**`vercel.json`.** The contract names `/s/(.*)`, which does not match `/s` itself (where the gone page is), so
+`/s` has an entry of its own with the same headers. The site-wide `Referrer-Policy` moved to a source that
+leaves these pages out: no path gets one header from two entries with different values, so nothing depends on
+which entry Vercel lets win (`share.test.mjs` pins that).
+
+**What the browsers do** (measured by `test/browser/share.test.mjs` in the installed Chrome and Playwright's
+Firefox and WebKit builds):
+
+- The `srcdoc` frame inherits the viewer's policy in all three: a script, an image and a request to a host
+  outside it are refused with a `securitypolicyviolation`, and never become a request. The page's own inline
+  scripts and styles, `eval`, a library from `cdn.jsdelivr.net`, `blob:` workers and downloads work.
+- `frame-src` needs no entry: a `srcdoc` frame loads without one. It falls back to `child-src blob:`, which
+  refuses every navigation of the frame itself, to another site or to a page of this one. Firefox and WebKit
+  keep the shared page on screen; Chrome replaces it with its error page. So a plain link in a shared page
+  does not open in the frame.
+- Inside the frame the origin is `null`; `document.domain`, `localStorage`, `sessionStorage` and `indexedDB`
+  throw. `document.cookie` throws in Chrome and Firefox; WebKit answers an empty string and drops the write.
+- The frame can still open a popup to any address (`allow-popups`, as in the app). The policy's `connect-src`
+  is therefore not the only way out of a shared page; the banner and Report are the answer to a page that
+  misuses it.
+- `document.baseURI` inside the frame is the viewer's address with its fragment, so a shared page can read
+  its own key. That key opens only that page.
+- A request from the frame to the service carries `Origin: null`, which the Worker refuses.
+- In Chrome under Playwright only: a sandboxed frame runs in a process of its own, and the first script the
+  parser asks for there is dropped when requests are answered by the test. The CDN page therefore runs as
+  written in Firefox, WebKit and a Chrome with `IsolateSandboxedIframes` off, and Chrome with its defaults
+  loads the same library added after load. A real cross-origin script loads in Chrome without this.
+
+**Live checks, once the Worker and the site are deployed** (none can run before):
+
+- a real share from the app opened in another browser and on a phone; revoked in the app; then the same link
+  says it is gone;
+- `curl -sI https://manualyst.com/s/<id>` and `/s`, `/report`, `/signin`: the headers above, each once, with
+  `Referrer-Policy: no-referrer` on the viewer and `strict-origin` on the two forms (the tests model Vercel;
+  this is Vercel itself);
+- a one-view link pasted into an app that draws link previews (Messages, Slack): the preview fetches only the
+  page, never the share, so the view is not spent;
+- the viewer's read passes the Worker's CORS and `Sec-Fetch-Site` rules from manualyst.com, and the same read
+  from inside a shared page is refused (neither can be shown locally: the tests' answers skip the browser's
+  CORS check, and 127.0.0.1 is another site);
+- `https://manualyst.com/s/<id>` answers 200 with the viewer (the rewrite), `/s/` redirects to `/s`;
+- a shared page that loads a library from a CDN, opened in Chrome as written;
+- the Report form and sign-in with the site's real Turnstile key, and a report arriving in the admin script;
+- a one-view link opened twice.
+
 ## Blog and the draft switch
 
 **Writing a post (app issue #93).** The procedure is the `manualyst-blog` skill in
@@ -269,7 +341,7 @@ except `npm run check:release`.
 
 ```bash
 npm test                  # build, then the static checks (about 15 s)
-npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 5 minutes on a Mac: the pages, motion and paper checks about 70 s, the accessibility pass the rest)
+npm run test:browser      # build, then Chrome at 320, 390 and 1440 px, light and dark (about 6 minutes on a Mac: the pages, motion and paper checks about 70 s, the private-link checks in three engines about a minute, the accessibility pass the rest)
 npm run test:lighthouse   # build, then Lighthouse CI on desktop and mobile (about 3 min)
 npm run test:all          # all three on one build
 npm run check:release     # the live release check (network)
@@ -321,9 +393,24 @@ foreground process stopped by its PID) and stops it at the end.
 - the version (`test/static/version.test.mjs`, rules in `test/lib/version.mjs`): every page shows `APP_VERSION`
   and no unsigned-app wording outside text about 0.1.0, the pages that name the version read the constant, and
   negatives on a mutated copy (a stale hero version, a stale JSON-LD version, "Open Anyway" on another page, an
-  unreplaced `%APP_VERSION%`, a version newer than the release).
+  unreplaced `%APP_VERSION%`, a version newer than the release);
+- private links (`test/static/share.test.mjs`): the shared fixture's sha256; in Node, the envelope code opens
+  each of its vectors and gives each failing vector its state, a link without an id or a key makes no request,
+  a share is read once, the error wording, the session's refresh rules and the Turnstile wrapper; on
+  `vercel.json` and the build, the viewer's policy word for word, the other headers, that no path gets one
+  header twice with different values, the rewrite, the frame's sandbox, no script from another host but
+  Turnstile on the two forms, no inline script, robots and the sitemap; and the tests' stand-in for Vercel
+  (`test/lib/vercel-serve.mjs`), which throws on a `source` it does not model.
 
 **`npm run test:browser`** (`test/browser/`, Playwright's library with node:test):
+
+- private links (`share.test.mjs`, `account.test.mjs`): served by `test/lib/vercel-serve.mjs`, because
+  `astro preview` applies neither `vercel.json`'s headers nor its rewrites, with the service, the one CDN
+  library and Turnstile's script answered inside the browser (`test/lib/share.mjs`), so the pages still call
+  the real host. The viewer's checks run in Chrome, Firefox and WebKit; an engine whose Playwright build is
+  missing is skipped by name (`npx playwright install firefox webkit`; CI's runners have only Chrome until
+  the workflow installs them). What they show is under Private links above. The Report form and sign-in run
+  in Chrome;
 
 - every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
   out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host (GitHub's
