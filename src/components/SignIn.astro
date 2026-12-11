@@ -1,0 +1,41 @@
+---
+// SignIn.astro: the markup of the sign-in parts that public/share/signin.js wires: the email, the code, then
+// the account's state with sign-out. A page that uses it also needs Turnstile's script in its head and the
+// policy of /signin in vercel.json. `auto` mounts it by itself (as /signin does); a page that wants the
+// account (the download page of #192) leaves it off and calls mountSignIn with onAccount.
+interface Props { auto?: boolean }
+const { auto = true } = Astro.props;
+---
+<section data-signin data-auto={auto ? "" : undefined} aria-label="Sign in">
+  <p class="notice" data-signin-status role="status" aria-live="polite"></p>
+
+  <form data-step="email" novalidate hidden>
+    <div class="field">
+      <label for="signin-email">Email address</label>
+      <input id="signin-email" data-email-input type="email" name="email" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false" required />
+      <p class="hint">We send a 6-digit code to this address. Use an address you keep.</p>
+    </div>
+    <div class="check" data-turnstile></div>
+    <button class="go" type="submit">Send the code</button>
+  </form>
+
+  <form data-step="code" novalidate hidden>
+    <p>We sent a 6-digit code to <strong data-email-shown></strong>. It is good for 10 minutes. If you began in the Manualyst app, type the code there instead.</p>
+    <div class="field">
+      <label for="signin-code">Code</label>
+      <input id="signin-code" data-code-input type="text" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required />
+    </div>
+    <div class="row">
+      <button class="go" type="submit">Sign in</button>
+      <button class="plain" type="button" data-back>Use another address</button>
+    </div>
+  </form>
+
+  <div data-step="account" hidden>
+    <p data-account-line></p>
+    <p data-account-detail></p>
+    <button class="go" type="button" data-signout>Sign out</button>
+  </div>
+
+  <noscript><p>Signing in needs JavaScript.</p></noscript>
+</section>

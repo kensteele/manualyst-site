@@ -1,0 +1,57 @@
+---
+// report.astro: report a shared page, at /report#<id> (the Report link in the viewer's banner). The id is in
+// the fragment, so the request for this page never carries it. public/share/report.js posts the reason to the
+// service with a Cloudflare Turnstile token; Turnstile's script is the only thing here from another host, and
+// the page's policy in vercel.json names it.
+import Bare from "../layouts/Bare.astro";
+
+const reasons = [
+  { value: "illegal", label: "It is illegal content" },
+  { value: "abuse", label: "It abuses or harasses someone" },
+  { value: "malware", label: "It is malware or phishing" },
+  { value: "personal", label: "It shows someone's personal information" },
+  { value: "other", label: "Something else" },
+];
+---
+<Bare title="Report a shared page" description="Report a page that was shared from Manualyst through a private link." referrer="strict-origin">
+  <Fragment slot="head">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>
+  </Fragment>
+  <h1>Report a shared page</h1>
+  <div data-report>
+    <p class="notice" data-report-status role="status" aria-live="polite"></p>
+
+    <form data-report-form novalidate hidden>
+      <p class="lede">The page was made by someone using Manualyst, not by us, and it is encrypted: we cannot read it. A report tells us which link to look into and take down.</p>
+      <fieldset class="field">
+        <legend>What is wrong with it?</legend>
+        {reasons.map((r) => (
+          <div class="choice">
+            <input type="radio" name="reason" id={`reason-${r.value}`} value={r.value} />
+            <label for={`reason-${r.value}`}>{r.label}</label>
+          </div>
+        ))}
+      </fieldset>
+      <div class="field">
+        <label for="report-details">Details (optional)</label>
+        <textarea id="report-details" data-details name="details" maxlength="500"></textarea>
+        <p class="hint">Up to 500 characters. Do not paste the link's key (the part after #k=).</p>
+      </div>
+      <div class="check" data-turnstile></div>
+      <button class="go" type="submit">Send the report</button>
+    </form>
+
+    <div data-report-bad hidden>
+      <p class="lede">This report link is incomplete.</p>
+      <p>Open the shared page again and choose Report in the bar above it.</p>
+    </div>
+
+    <div data-report-sent hidden>
+      <p class="lede">Thank you. The report was received.</p>
+      <p>We look at every report. You will not get a reply, because the report carries no address of yours.</p>
+    </div>
+
+    <noscript><p>Reporting needs JavaScript.</p></noscript>
+  </div>
+  <script type="module" src="/share/report.js" is:inline></script>
+</Bare>

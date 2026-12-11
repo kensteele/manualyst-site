@@ -83,9 +83,16 @@ export async function openContext(browser, origin, { width = 1440, theme = "ligh
   });
   const external = [];
   const downloads = [];
+  const turnstile = [];
   await context.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith(origin + "/") || url === origin) return route.continue();
+    // Cloudflare Turnstile's script, which only /report and /signin load: an empty stand-in, and the page
+    // that asked is recorded (test/browser/account.test.mjs drives the forms with a working one).
+    if (url.startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js")) {
+      turnstile.push(new URL(route.request().frame().url()).pathname);
+      return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
+    }
     if (url === RELEASE_API) {
       if (api) return api(route);
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(release) });
@@ -97,7 +104,7 @@ export async function openContext(browser, origin, { width = 1440, theme = "ligh
     external.push(url);
     return route.abort("blockedbyclient");
   });
-  return { context, external, downloads };
+  return { context, external, downloads, turnstile };
 }
 
 /**

@@ -91,7 +91,8 @@ describe("paper explainers", () => {
   });
 
   test("every iframe on the site has exactly sandbox=\"allow-scripts\"", () => {
-    const problems = pages(DIST).flatMap((p) => iframeProblems(p.html, p.path));
+    // But the viewer of a private link at /s: its frame has the app's five tokens, pinned by share.test.mjs.
+    const problems = pages(DIST).filter((p) => p.path !== "/s").flatMap((p) => iframeProblems(p.html, p.path));
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
     const framed = pages(DIST).filter((p) => /<iframe/.test(p.html)).length;
     assert.ok(framed >= slugs.length * 2, `only ${framed} pages with an iframe`);

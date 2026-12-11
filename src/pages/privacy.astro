@@ -8,12 +8,12 @@ import { DOWNLOADS_ON } from "../config";
   <div class="wrap page">
     <p class="tag">Draft, not legal text</p>
     <h1>Privacy</h1>
-    <p class="lede">Short version: this website keeps nothing about you, and the app keeps your library on your own computer.</p>
+    <p class="lede">Short version: this website keeps nothing about you unless you sign in to share a page, and the app keeps your library on your own computer.</p>
 
     <section aria-labelledby="site-h">
       <h2 id="site-h">This website</h2>
       <ul>
-        <li>No cookies, no analytics, no advertising or tracking scripts, and no forms. The fonts, images and video are served from this site.</li>
+        <li>No cookies, no analytics, and no advertising or tracking scripts. The fonts, images and video are served from this site. The only forms are the sign-in and Report forms of the sharing service, described <a href="#sharing-h">below</a>.</li>
         <li>The theme toggle stores your choice, light or dark, in your browser on this device. It never leaves it.</li>
         <li>The site is hosted on Vercel, which, like any web host, handles each request and its address to deliver the page.</li>
         {DOWNLOADS_ON ? (
@@ -27,7 +27,7 @@ import { DOWNLOADS_ON } from "../config";
     <section aria-labelledby="app-h">
       <h2 id="app-h">The Manualyst app</h2>
       <ul>
-        <li>There is no Manualyst account and no Manualyst server. The app runs on your computer.</li>
+        <li>The app runs on your computer and needs no Manualyst account. The one exception is sharing a page through a private link, which uses the account and the service described <a href="#sharing-h">below</a>.</li>
         <li>Your documents, their pages and figures, the search index, your chats, the pages the assistant writes and your projects' profiles and maintenance logs are stored in one folder on your computer.</li>
         <li>Answers come from Claude through Claude Code, signed in with your own account. Your question and the pages and figures the assistant reads are sent to Claude for that answer, under Anthropic's terms for your account.</li>
         <li>A photo or screenshot you import is stored twice on your computer: the file as you imported it, untouched, and a copy made for reading. The copy is what Docling's OCR reads and what goes to Claude when the picture is read or described. It carries none of the file's metadata (where and when a photo was taken, the camera, the embedded thumbnail) except its color profile, which the colors need. From the source only: someone using a guest link reads that copy and cannot download the file you imported. Text in the picture itself, such as a serial number on a plate, is not masked.</li>
@@ -40,6 +40,20 @@ import { DOWNLOADS_ON } from "../config";
         <li>From the source only, not in the Mac app: if you share the web UI through a tunnel link, whoever has the link and its key can use the app on your computer, and a guest link can read and ask but not change anything.</li>
       </ul>
       <p><a href="/how-it-works#leaves-h">What stays and what leaves, in more detail</a></p>
+    </section>
+
+    <section aria-labelledby="sharing-h">
+      <h2 id="sharing-h">Private links and sign-in</h2>
+      <p>Sharing a page the assistant wrote through a private link is the one feature that uses a service of ours. It needs an account, so that a link can be traced to someone when it is abused.</p>
+      <ul>
+        <li><strong>What the account keeps:</strong> your email address (to send the sign-in code and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), and counts: how many pages you shared today, how many are live and their total size. Nothing else.</li>
+        <li><strong>Signing in</strong> is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it. Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on those two pages.</li>
+        <li><strong>A shared page is encrypted before it leaves</strong> the computer of the person sharing it. The key is the part of the link after <code>#k=</code>, which a browser never sends to any server. The service stores only the encrypted page, its size, when it was made and when it expires. We cannot read the page, its name or its title.</li>
+        <li><strong>Opening a link</strong> decrypts the page in your browser. The viewer uses no cookies, no storage and no script from anyone else, and sends no referrer. Like any web host, Vercel handles the request for the address, which holds the link's id and never its key.</li>
+        <li><strong>Links expire.</strong> The person sharing chooses a day, a week or a month, can make a link that opens once, and can revoke a link at any time. Only an account we have allowed to can make a link that stays. An expired, revoked or used link's encrypted page is deleted.</li>
+        <li><strong>Deleting your account</strong> deletes its row, every page it shared and the sign-in record.</li>
+        <li><strong>Report.</strong> Every shared page shows a Report link. A report keeps the link's id, the reason you chose and the details you typed; it asks for no name and no address. A reported page can be taken down and its account banned.</li>
+      </ul>
     </section>
   </div>
 </Base>
