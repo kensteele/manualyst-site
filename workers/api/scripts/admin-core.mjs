@@ -17,16 +17,17 @@ const usage = (message) => new AdminError(message, 64);
 export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangler config>] [--local [--persist-to <dir>]] [--yes]
   accounts [pending|approved|suspended|banned]   list accounts (the approval list)
   approve <email>        let the account share (it must have signed in once)
-  suspend <email>        pause an approved account's sharing; its shares stay
+  suspend <email>        pause an approved account's sharing; its shares stay; holds through a delete
   unsuspend <email>      back to approved
-  ban <email> --yes      its shares are deleted at once, and the address stays banned after a delete
-  unban <email>          forget the ban; an account it had goes back to pending
+  ban <email> --yes      for the address: its shares are deleted at once, and it stays banned after a delete
+  unban <email>          forget the ban; a banned account goes back to pending
   delete <email> --yes   delete the account, its shares and its Supabase user
   quota <email> [--max-share-bytes N] [--shares-per-day N] [--max-total-bytes N]
                 [--uploads-per-minute N] [--can-keep yes|no]   (N or "default"; no option: show)
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
-When two accounts hold one address, add --id <account id> (the command lists them).
+When two accounts hold one address, approve, suspend, unsuspend, delete and quota list them and
+take --id <account id>. ban and unban are for the address and take no --id.
 An address or a share id that starts with "--" is still taken as the address or id; "--" ends the options.`;
 
 /** A SQL string literal. Values are validated before they get here; this is the second lock. */
@@ -63,7 +64,11 @@ export function parseArgs(argv) {
       const v = argv[++i];
       if (a === "--persist-to") out.persistTo = v;
       else if (a === "--config") out.config = v;
-      else if (a === "--id") out.id = v;
+      else if (a === "--id") {
+        // "--id --yes" must not swallow the option after it as the id.
+        if (v.startsWith("--")) throw usage("--id needs an account id");
+        out.id = v;
+      }
       else out.options[a] = v;
     }
     // A share id is base64url and an address's name part may hold "-": either can start with "--".
@@ -114,7 +119,14 @@ async function deleteBytes(io, where, now) {
   return shares.length;
 }
 
-const banHash = async (email) => quote(await sha256Hex(email));
+const addressHash = async (email) => quote(await sha256Hex(email));
+
+/** The same rule as the Worker's HOLD_SQL (src/accounts.mjs): hold a status for an address; a ban is never weakened. */
+const holdSql = async (email, status, now) =>
+  `INSERT INTO held_addresses (hash, status, held_at) VALUES (${await addressHash(email)}, ${quote(status)}, ${now}) ON CONFLICT(hash) DO UPDATE SET status = CASE WHEN held_addresses.status = 'banned' THEN 'banned' ELSE excluded.status END`;
+
+/** The commands that act on one account, and so can take --id when two accounts hold one address. */
+const TAKES_ID = Object.freeze(["approve", "suspend", "unsuspend", "delete", "quota"]);
 
 const commands = {
   async accounts(io, parsed) {
@@ -136,25 +148,40 @@ const commands = {
     const account = await accountByEmail(io, emailArg(parsed), parsed);
     // Only an approved account: unsuspend puts an account back to approved, so suspending a pending
     // one and lifting it again would approve it by the back door.
+    if (account.status === "pending") throw new AdminError("That account is pending: approve it first, then suspend it. (A pending account cannot share yet.)");
     if (account.status !== "approved") throw new AdminError(`That account is ${account.status}; only an approved account can be suspended.`);
+    const now = io.now();
+    // The address is held as suspended too, so deleting the account and signing up again does not lift it.
+    await io.sql(await holdSql(account.email, "suspended", now));
     await io.sql(`UPDATE accounts SET status = 'suspended' WHERE id = ${quote(account.id)}`);
     io.print(`suspended ${account.email}; its shares stay`);
   },
 
   async unsuspend(io, parsed) {
-    const account = await accountByEmail(io, emailArg(parsed), parsed);
-    if (account.status !== "suspended") throw new AdminError(`That account is ${account.status}, not suspended.`);
-    await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
-    io.print(`unsuspended ${account.email}: approved`);
+    const email = emailArg(parsed);
+    const rows = await accountsByEmail(io, email, parsed);
+    const held = await io.sql(`SELECT status FROM held_addresses WHERE hash = ${await addressHash(email)}`);
+    const suspended = rows.filter((r) => r.status === "suspended");
+    if (rows.length > 1 && parsed.id === null && suspended.length > 0) await accountByEmail(io, email, parsed); // lists them and asks for --id
+    if (suspended.length === 0 && !(held.length && held[0].status === "suspended")) {
+      throw new AdminError(rows.length ? `That account is ${rows[0].status}, not suspended.` : `No suspended account, and no suspension held, for ${email}.`);
+    }
+    await io.sql(`DELETE FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'suspended'`);
+    for (const account of suspended) await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
+    io.print(suspended.length ? `unsuspended ${email}: approved` : `unsuspended ${email}: the suspension held for the address is lifted (no account now)`);
   },
 
   async ban(io, parsed) {
     const email = emailArg(parsed);
-    const rows = await accountsByEmail(io, email, parsed);
-    if (!parsed.yes) throw needsYes(`This bans ${email} and deletes every share it made (${rows.length} account${rows.length === 1 ? "" : "s"} now).`);
+    if (!parsed.yes) {
+      const current = await accountsByEmail(io, email, parsed);
+      throw needsYes(`This bans ${email} and deletes every share it made (${current.length} account${current.length === 1 ? "" : "s"} now).`);
+    }
     const now = io.now();
     // The address first, by its hash: the ban holds for an account made later, and after a delete.
-    await io.sql(`INSERT OR IGNORE INTO banned_emails (hash, banned_at) VALUES (${await banHash(email)}, ${now})`);
+    await io.sql(await holdSql(email, "banned", now));
+    // The accounts are read only now: one made a moment ago, before the hold was in place, is here too.
+    const rows = await accountsByEmail(io, email, parsed);
     let n = 0;
     for (const account of rows) {
       // The status next: from this statement on, none of its shares opens.
@@ -167,10 +194,16 @@ const commands = {
 
   async unban(io, parsed) {
     const email = emailArg(parsed);
-    await io.sql(`DELETE FROM banned_emails WHERE hash = ${await banHash(email)}`);
+    const held = await io.sql(`SELECT status FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'banned'`);
     const rows = (await accountsByEmail(io, email, parsed)).filter((r) => r.status === "banned");
-    // Back to pending, not approved: sharing again takes a fresh `approve`.
-    for (const account of rows) await io.sql(`UPDATE accounts SET status = 'pending' WHERE id = ${quote(account.id)}`);
+    if (held.length === 0 && rows.length === 0) {
+      io.print(`${email} was not banned; nothing was changed`);
+      return;
+    }
+    await io.sql(`DELETE FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'banned'`);
+    // Only a banned account changes, and back to pending, not approved: sharing again takes a fresh
+    // `approve`. An account with any other status is left exactly as it is.
+    for (const account of rows) await io.sql(`UPDATE accounts SET status = 'pending' WHERE id = ${quote(account.id)} AND status = 'banned'`);
     io.print(`unbanned ${email}${rows.length ? `; ${rows.length} account${rows.length === 1 ? "" : "s"} back to pending` : ""}`);
   },
 
@@ -183,9 +216,12 @@ const commands = {
     // The same order as the Worker's own delete (src/accounts.mjs): shares stop opening, the sign-in
     // goes, the row goes and its id is remembered, then the bytes and the records.
     await io.sql(`UPDATE shares SET revoked_at = COALESCE(revoked_at, ${now}) WHERE account_id = ${quote(account.id)}`);
-    if (account.status === "banned") await io.sql(`INSERT OR IGNORE INTO banned_emails (hash, banned_at) VALUES (${await banHash(account.email)}, ${now})`);
+    // A banned or suspended account's address is held with that status, as the Worker's delete does.
+    if (account.status === "banned" || account.status === "suspended") await io.sql(await holdSql(account.email, account.status, now));
     await io.deleteUser(account.id);
     await io.sql(`INSERT OR REPLACE INTO deleted_accounts (id, deleted_at) VALUES (${quote(account.id)}, ${now})`);
+    // Again, for a share made while Supabase was being asked.
+    await io.sql(`UPDATE shares SET revoked_at = COALESCE(revoked_at, ${now}) WHERE account_id = ${quote(account.id)}`);
     await io.sql(`DELETE FROM accounts WHERE id = ${quote(account.id)}`);
     const n = await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
@@ -248,5 +284,7 @@ const commands = {
 export async function runAdmin(parsed, io) {
   const command = Object.hasOwn(commands, parsed.command) ? commands[parsed.command] : null;
   if (!command) throw usage(USAGE);
+  // A ban is for the address, so for every account that holds it; the other commands have no account to pick.
+  if (parsed.id !== null && !TAKES_ID.includes(parsed.command)) throw usage(`${parsed.command} does not take --id${parsed.command === "ban" || parsed.command === "unban" ? ": a ban is for the address, whichever accounts hold it" : ""}`);
   await command(io, parsed);
 }

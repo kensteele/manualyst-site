@@ -117,8 +117,12 @@ describe("the package and the repo around it", () => {
     // The compatibility date is one that workerd knows: its version carries its build date.
     const built = workerds[0].match(/^1\.(\d{4})(\d{2})(\d{2})\./).slice(1).join("-");
     const date = jsonc(read("wrangler.jsonc")).compatibility_date;
+    expect(date, "a full date").toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(date <= built, `${date} <= ${built}`).toBe(true);
-    expect(date >= "2026-12-01").toBe(true);
+    // And not left far behind it: an upgrade of wrangler and the plugin moves the date along. Measured
+    // against the pinned workerd, so this never needs editing by hand.
+    const daysBehind = (Date.parse(built) - Date.parse(date)) / 86400000;
+    expect(daysBehind, `${date} is ${daysBehind} days behind workerd's ${built}`).toBeLessThanOrEqual(90);
     for (const [name, version] of Object.entries(pkg.devDependencies)) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
     const lock = JSON.parse(read("package-lock.json"));
     for (const [name, version] of Object.entries(pkg.devDependencies)) expect(lock.packages[`node_modules/${name}`].version, name).toBe(version);

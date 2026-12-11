@@ -2,8 +2,8 @@
 // requests without a token while APP_CODE_REQUESTS is on, the per-address and per-IP limits, throwaway
 // addresses), verifying it (the account row made on the first sign-in), refresh and sign-out. Supabase
 // and Turnstile are stand-ins.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { sha256Hex } from "../src/util.mjs";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { limitKeyForIp, sha256Hex } from "../src/util.mjs";
 import { EMAIL, SITE, SUB, advance, api, done, env, fixture, fresh, stubUpstream, token } from "./helpers.mjs";
 
 let calls;
@@ -130,7 +130,7 @@ describe("POST /v1/auth/code", () => {
 
   it("asking which addresses are banned is as limited as asking for codes: per IP, per address, and behind the captcha", async () => {
     const addresses = Array.from({ length: 12 }, (_, i) => `banned${i}@example.com`);
-    await env.DB.batch(await Promise.all(addresses.map(async (a) => env.DB.prepare("INSERT INTO banned_emails (hash, banned_at) VALUES (?1, 1)").bind(await sha256Hex(a)))));
+    await env.DB.batch(await Promise.all(addresses.map(async (a) => env.DB.prepare("INSERT INTO held_addresses (hash, status, held_at) VALUES (?1, 'banned', 1)").bind(await sha256Hex(a)))));
     for (let i = 0; i < 10; i++) {
       const r = await api("/v1/auth/code", { method: "POST", json: { email: addresses[i] } });
       expect(r.status, String(i)).toBe(403);
@@ -257,6 +257,79 @@ describe("POST /v1/auth/verify", () => {
     stubUpstream({ verify: () => res({}, 403) });
     expect((await verify(undefined, { ip: "198.51.100.21" })).status).toBe(400);
     expect((await verify(undefined, { ip: "198.51.100.22" })).status).toBe(429);
+  });
+
+  it("the slot is given back through waitUntil, so it does not depend on the request living to its end", async () => {
+    const worker = (await import("../src/index.mjs")).default;
+    const waiting = [];
+    const ctx = { waitUntil: (p) => waiting.push(p) };
+    const request = new Request("https://api.manualyst.com/v1/auth/verify", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": "198.51.100.1" }, body: JSON.stringify({ email: EMAIL, code: "123456" }) });
+    const slots = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM rate_events WHERE key = ?1").bind(await sha256Hex(`wrong-code:${EMAIL}`)).first()).n;
+    const r = await worker.fetch(request, env, ctx);
+    expect(r.status).toBe(200);
+    // The handler has answered; the release is work registered with the platform, not awaited by it.
+    expect(waiting).toHaveLength(1);
+    await Promise.all(waiting);
+    expect(await slots()).toBe(0);
+    // While Supabase is still being asked the release is already registered: it hangs on Supabase's
+    // answer, not on anything the handler does afterwards (which a caller hanging up could cut short).
+    let answer;
+    stubUpstream({ verify: () => new Promise((resolve) => { answer = resolve; }) });
+    waiting.length = 0;
+    const hung = worker.fetch(new Request(request.url, { method: "POST", headers: request.headers, body: JSON.stringify({ email: EMAIL, code: "123456" }) }), env, ctx);
+    await vi.waitFor(() => expect(waiting).toHaveLength(1));
+    expect(await slots()).toBe(1);
+    answer(res({}, 503));
+    await Promise.all(waiting);
+    expect(await slots()).toBe(0);
+    expect((await hung).status).toBe(502);
+  });
+
+  it("when giving the slot back fails, the answer is still the outcome's own, and the failure is logged by kind only", async () => {
+    const failing = new Proxy(env.DB, {
+      get(target, prop) {
+        if (prop !== "prepare") return typeof target[prop] === "function" ? target[prop].bind(target) : target[prop];
+        return (sql) => {
+          if (sql.startsWith("DELETE FROM rate_events")) throw new Error(`release failed for ${EMAIL}`);
+          return target.prepare(sql);
+        };
+      },
+    });
+    const lines = [];
+    const spy = vi.spyOn(console, "log").mockImplementation((l) => lines.push(l));
+    const ok = await verify(undefined, { vars: { DB: failing } });
+    stubUpstream({ verify: () => res({}, 503) });
+    const down = await verify(undefined, { vars: { DB: failing }, ip: "198.51.100.2" });
+    spy.mockRestore();
+    expect(ok.status).toBe(200);
+    expect(down.status).toBe(502);
+    expect(await error(down)).toBe("upstream_error");
+    expect(lines).toEqual(['{"event":"error","where":"limit.release","kind":"Error"}', '{"event":"error","where":"limit.release","kind":"Error"}']);
+  });
+
+  it("per-IP limits count an IPv6 address by its /64, however it is written; IPv4 by the address", async () => {
+    expect(limitKeyForIp("203.0.113.7")).toBe("203.0.113.7");
+    expect(limitKeyForIp("2001:db8:12:34:aaaa:bbbb:cccc:dddd")).toBe("2001:db8:12:34::/64");
+    expect(limitKeyForIp("2001:0DB8:0012:0034::1")).toBe("2001:db8:12:34::/64");
+    expect(limitKeyForIp("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(limitKeyForIp("::1")).toBe("0:0:0:0::/64");
+    expect(limitKeyForIp("2001:db8:12:35::1")).toBe("2001:db8:12:35::/64");
+    expect(limitKeyForIp("::ffff:203.0.113.7")).toBe("203.0.113.7");
+    expect(limitKeyForIp("unknown")).toBe("unknown");
+    expect(limitKeyForIp("not:an:address")).toBe("not:an:address");
+    // 20 code checks from 20 addresses of one /64 use that /64's hour up; the next /64 is untouched.
+    for (let i = 0; i < 20; i++) expect((await verify({ email: `v6-${i}@example.com`, code: "123456" }, { ip: `2001:db8:12:34::${(i + 1).toString(16)}` })).status, String(i)).toBe(200);
+    expect((await verify({ email: "v6-20@example.com", code: "123456" }, { ip: "2001:db8:12:34:ffff:ffff:ffff:ffff" })).status).toBe(429);
+    expect((await verify({ email: "v6-20@example.com", code: "123456" }, { ip: "2001:db8:12:35::1" })).status).toBe(200);
+    // The same for code requests, refreshes and reports.
+    for (let i = 0; i < 10; i++) expect((await api("/v1/auth/code", { method: "POST", json: { email: `c6-${i}@example.com` }, ip: `2001:db8:aa:bb::${i + 1}` })).status).toBe(202);
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: "c6-10@example.com" }, ip: "2001:db8:aa:bb:1:2:3:4" })).status).toBe(429);
+    for (let i = 0; i < 60; i++) await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: `r${i}` }, ip: `2001:db8:cc:dd::${i + 1}` });
+    expect((await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "r60" }, ip: "2001:db8:cc:dd:9:9:9:9" })).status).toBe(429);
+    for (let i = 0; i < 5; i++) await api("/v1/reports", { method: "POST", json: { id: "q7Xb2LmN9pRtVw3yZa1cEf", reason: "abuse", captchaToken: "t" }, ip: `2001:db8:ee:ff::${i + 1}` });
+    expect((await api("/v1/reports", { method: "POST", json: { id: "q7Xb2LmN9pRtVw3yZa1cEf", reason: "abuse", captchaToken: "t" }, ip: "2001:db8:ee:ff:7:7:7:7" })).status).toBe(429);
+    // Turnstile is still told the person's own address, not the /64.
+    expect(new URLSearchParams(calls.named("turnstile").at(-1).body).get("remoteip")).toBe("2001:db8:ee:ff:7:7:7:7");
   });
 
   it("only codes Supabase refused count against the address: right codes and other failures cannot lock it out", async () => {

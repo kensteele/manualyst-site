@@ -93,6 +93,25 @@ export function bearer(request) {
   return m[1];
 }
 
+/**
+ * What a per-IP limit counts for this client address. An IPv4 address counts as itself. One IPv6
+ * customer usually holds a whole /64 and can use any address in it, so an IPv6 address counts as its
+ * /64 (its first four groups); an IPv4 address written inside IPv6 counts as the IPv4 address.
+ */
+export function limitKeyForIp(ip) {
+  const text = String(ip).trim().toLowerCase();
+  if (!text.includes(":")) return text;
+  const tail = text.slice(text.lastIndexOf(":") + 1);
+  if (tail.includes(".")) return tail;
+  const [head, rest] = text.split("::");
+  const left = head ? head.split(":") : [];
+  const right = rest ? rest.split(":") : [];
+  // "::" stands for as many zero groups as it takes to make eight.
+  const groups = rest === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right];
+  if (groups.length !== 8 || groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return text;
+  return `${groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":")}::/64`;
+}
+
 /** A trimmed, lower-case email address, or null when it does not have an address's shape. */
 export function normalEmail(value) {
   if (typeof value !== "string") return null;

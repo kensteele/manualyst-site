@@ -13,7 +13,8 @@ const MAX_BATCHES = 10;
 
 export async function sweep(env) {
   const now = nowSeconds();
-  // A ban is final: its shares count as revoked from here on, whatever happens to the account later.
+  // A banned account's shares count as revoked from here on: their bytes are deleted below, so a later
+  // unban gives the account back, never its shares.
   await env.DB.prepare("UPDATE shares SET revoked_at = ?1 WHERE revoked_at IS NULL AND account_id IN (SELECT id FROM accounts WHERE status = 'banned')").bind(now).run();
 
   let deleted = 0;

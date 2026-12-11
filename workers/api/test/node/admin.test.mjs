@@ -120,7 +120,7 @@ describe("main", () => {
     expect(seen[0].init).toMatchObject({ method: "DELETE", headers: { apikey: SECRET } });
     expect(JSON.stringify(r.ran)).not.toContain(SECRET);
     // The shares are revoked before Supabase is asked; the id is remembered as the row goes.
-    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "DELETE FROM accounts", "SELECT id, kept", "DELETE FROM shares"]);
+    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "SELECT id, kept", "DELETE FROM shares"]);
   });
 
   it("delete: without the Supabase settings nothing changes; when Supabase refuses, the shares are revoked and the account stays", async () => {
@@ -203,7 +203,7 @@ describe("a real run against wrangler's local D1 and R2", () => {
     const row = rowsOf(wrangler(...d1Args("SELECT a.status, s.revoked_at IS NOT NULL AS revoked, s.bytes_deleted_at IS NOT NULL AS deleted FROM accounts a JOIN shares s ON s.account_id = a.id", { local: true, persistTo: dir })).stdout);
     expect(row).toEqual([{ status: "banned", revoked: 1, deleted: 1 }]);
     // The address is remembered by its SHA-256 only (the second migration's table).
-    expect(rowsOf(wrangler(...d1Args("SELECT hash FROM banned_emails", { local: true, persistTo: dir })).stdout)).toEqual([{ hash: createHash("sha256").update("person@example.com").digest("hex") }]);
+    expect(rowsOf(wrangler(...d1Args("SELECT hash, status FROM held_addresses", { local: true, persistTo: dir })).stdout)).toEqual([{ hash: createHash("sha256").update("person@example.com").digest("hex"), status: "banned" }]);
     expect(run("unban", "person@example.com").stdout.trim()).toBe("unbanned person@example.com; 1 account back to pending");
     expect(run("reports").stdout.trim()).toBe("0 reports");
     expect(outputs.join("\n")).not.toContain(TOKEN);

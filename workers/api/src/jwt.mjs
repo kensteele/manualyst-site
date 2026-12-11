@@ -7,6 +7,8 @@ import { fromBase64url } from "./util.mjs";
 const JWKS_TTL_MS = 10 * 60 * 1000; // the JWKS is cached for 10 minutes
 const REFETCH_GAP_MS = 60 * 1000; // an unknown kid refetches it, at most once a minute
 const LEEWAY_SECONDS = 30;
+/** The longest an access token may live: Supabase's default JWT expiry, which the project must keep. */
+export const MAX_LIFETIME_SECONDS = 3600;
 
 /**
  * The sign-in methods (the token's amr) that prove the address was confirmed: an emailed code. This is
@@ -89,6 +91,9 @@ export async function verifyAccessToken(token, env) {
   if (claims.aud !== "authenticated" || claims.role !== "authenticated") throw no();
   if (typeof claims.exp !== "number" || claims.exp <= now - LEEWAY_SECONDS) throw no();
   if (typeof claims.iat !== "number" || claims.iat > now + LEEWAY_SECONDS) throw no();
+  // No token may live longer than an hour: a deleted account's id is remembered for two (sweep.mjs),
+  // and that only keeps the account deleted if every token issued before the delete has run out.
+  if (claims.exp - claims.iat > MAX_LIFETIME_SECONDS + LEEWAY_SECONDS) throw no();
   if (claims.is_anonymous === true) throw no();
   if (typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 64) throw no();
   if (typeof claims.email !== "string" || !claims.email || claims.email.length > 254) throw no();

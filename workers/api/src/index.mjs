@@ -4,7 +4,7 @@
 // contract's {error, message}. It serves JSON and ciphertext only, never HTML. The hourly Cron Trigger
 // runs the sweep.
 import { ApiError, errorResponse } from "./errors.mjs";
-import { accountFor, accountJson, deleteAccount, isBannedEmail, requireAccount } from "./accounts.mjs";
+import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
@@ -13,7 +13,7 @@ import * as supabase from "./supabase.mjs";
 import { sweep } from "./sweep.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { checkCaptcha } from "./turnstile.mjs";
-import { ID_PATTERN, bearer, normalEmail, nowSeconds, readJson } from "./util.mjs";
+import { ID_PATTERN, bearer, limitKeyForIp, normalEmail, nowSeconds, readJson } from "./util.mjs";
 
 export const ALLOWED_ORIGINS = Object.freeze(["https://manualyst.com", "https://www.manualyst.com"]);
 const COMMON_HEADERS = Object.freeze({
@@ -40,6 +40,8 @@ const json = (value, status = 200) => new Response(JSON.stringify(value), { stat
 const empty = () => new Response(null, { status: 204 });
 // Cloudflare sets this header itself; a client cannot forge it through the edge.
 const clientIp = (request) => request.headers.get("cf-connecting-ip") || "unknown";
+// What the per-IP limits count: the address, or its /64 for IPv6.
+const limitIp = (request) => limitKeyForIp(clientIp(request));
 
 /** POST /v1/auth/code {email, captchaToken?}: the same 202 whether or not the account exists. */
 async function authCode(request, env, origin) {
@@ -57,17 +59,18 @@ async function authCode(request, env, origin) {
     throw new ApiError("captcha_failed");
   }
   const now = nowSeconds();
-  await hit(env.DB, "code-ip", ip, CODES_PER_IP, HOUR, now);
+  await hit(env.DB, "code-ip", limitIp(request), CODES_PER_IP, HOUR, now);
   await hit(env.DB, "code-address", email, CODES_PER_ADDRESS, HOUR, now);
   // A banned address gets no code: the ban outlives the account it was given to. Said only after
   // the captcha and the limits, so asking which addresses are banned is as limited as asking for codes.
-  if (await isBannedEmail(env.DB, email)) throw new ApiError("banned");
+  // (A suspended address still gets its code: a suspended person may sign in.)
+  if ((await heldStatus(env.DB, email)) === "banned") throw new ApiError("banned");
   await supabase.requestCode(env, email);
   return json({ sent: true }, 202);
 }
 
 /** POST /v1/auth/verify {email, code}: the session and the account (made here on the first sign-in). */
-async function authVerify(request, env) {
+async function authVerify(request, env, ctx) {
   const body = await readJson(request);
   const email = normalEmail(body.email);
   if (!email || typeof body.code !== "string" || !/^\d{6}$/.test(body.code)) throw new ApiError("bad_request");
@@ -76,16 +79,19 @@ async function authVerify(request, env) {
   // taken before Supabase is asked, so a burst of parallel guesses cannot pass the cap together; a try
   // that turns out right, or fails for another reason, gives the slot back.
   const now = nowSeconds();
-  await hit(env.DB, "verify-ip", clientIp(request), VERIFIES_PER_IP, HOUR, now);
+  await hit(env.DB, "verify-ip", limitIp(request), VERIFIES_PER_IP, HOUR, now);
   await hit(env.DB, "wrong-code", email, WRONG_CODES_PER_ADDRESS, HOUR, now);
-  let session;
-  try {
-    session = await supabase.verifyCode(env, email, body.code);
-  } catch (err) {
-    if (!(err instanceof ApiError && err.code === "code_invalid")) await release(env.DB, "wrong-code", email, now);
-    throw err;
-  }
-  await release(env.DB, "wrong-code", email, now);
+  const asked = supabase.verifyCode(env, email, body.code);
+  // Giving the slot back hangs on the outcome through waitUntil, not on this request staying alive:
+  // a caller that hangs up while Supabase is being asked cannot leave slots taken. If giving it back
+  // fails, that is logged and nothing else: the answer below is still the outcome's own.
+  ctx.waitUntil(
+    asked
+      .then(() => true, (err) => !(err instanceof ApiError && err.code === "code_invalid"))
+      .then((giveBack) => (giveBack ? release(env.DB, "wrong-code", email, now) : undefined))
+      .catch((err) => logError("limit.release", err)),
+  );
+  const session = await asked;
   const claims = await verifyAccessToken(session.accessToken, env);
   const account = await accountFor(env, claims);
   return json({ session, account: await accountJson(env, account) });
@@ -95,7 +101,7 @@ async function authVerify(request, env) {
 async function authRefresh(request, env) {
   const body = await readJson(request);
   if (typeof body.refreshToken !== "string" || !/^[A-Za-z0-9._-]{1,1024}$/.test(body.refreshToken)) throw new ApiError("bad_request");
-  await hit(env.DB, "refresh-ip", clientIp(request), REFRESHES_PER_IP, HOUR, nowSeconds());
+  await hit(env.DB, "refresh-ip", limitIp(request), REFRESHES_PER_IP, HOUR, nowSeconds());
   return json({ session: await supabase.refreshSession(env, body.refreshToken) });
 }
 
@@ -117,7 +123,7 @@ async function createReport(request, env) {
   const ip = clientIp(request);
   await checkCaptcha(env, body.captchaToken, { action: "report", ip });
   const now = nowSeconds();
-  await hit(env.DB, "report-ip", ip, REPORTS_PER_IP, HOUR, now);
+  await hit(env.DB, "report-ip", limitIp(request), REPORTS_PER_IP, HOUR, now);
   // The share's account is noted while it is still known, so a report leads to it.
   const share = await env.DB.prepare("SELECT account_id FROM shares WHERE id = ?1").bind(body.id).first();
   await env.DB.prepare("INSERT INTO reports (share_id, reason, details, account_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
@@ -133,7 +139,7 @@ async function route(request, env, ctx, url, origin) {
   const is = (m, p) => method === m && pathname === p;
 
   if (is("POST", "/v1/auth/code")) return authCode(request, env, origin);
-  if (is("POST", "/v1/auth/verify")) return authVerify(request, env);
+  if (is("POST", "/v1/auth/verify")) return authVerify(request, env, ctx);
   if (is("POST", "/v1/auth/refresh")) return authRefresh(request, env);
   if (is("POST", "/v1/auth/logout")) return authLogout(request, env);
 

@@ -2,7 +2,7 @@
 // section 5), with a key pair made here. Each case goes through GET /v1/account, so it is the check a
 // real request meets.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CONFIRMING_METHODS, resetJwks } from "../src/jwt.mjs";
+import { CONFIRMING_METHODS, MAX_LIFETIME_SECONDS, resetJwks } from "../src/jwt.mjs";
 import { base64url } from "../src/util.mjs";
 import { advance, api, done, env, fresh, makeKey, seedAccount, state, stubUpstream, token } from "./helpers.mjs";
 
@@ -132,6 +132,17 @@ describe("the claims", () => {
     const t = await token();
     advance(3600 + 31);
     expect(await status(t)).toBe(401);
+  });
+
+  it("a token made to live longer than an hour is refused, however fresh: a deleted account's id is only remembered for two", async () => {
+    expect(MAX_LIFETIME_SECONDS).toBe(3600);
+    expect(await status(await token({ exp: now() + 3600 }))).toBe(200);
+    expect(await status(await token({ exp: now() + 3630 }))).toBe(200);
+    expect(await status(await token({ exp: now() + 3631 }))).toBe(401);
+    expect(await status(await token({ exp: now() + 4 * 3600 }))).toBe(401);
+    // Issued two hours ago and still running: longer than an hour, so refused though not expired.
+    expect(await status(await token({ iat: now() - 7200, exp: now() + 60 }))).toBe(401);
+    expect(await status(await token({ iat: now() - 3500, exp: now() + 100 }))).toBe(200);
   });
 
   it("an anonymous user, or one without sub or email, is refused", async () => {

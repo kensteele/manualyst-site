@@ -93,7 +93,7 @@ export async function burn(db, id, now) {
     .prepare(
       `UPDATE shares SET burned_at = ?2
        WHERE id = ?1 AND once = 1 AND burned_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at > ?2)
-         AND account_id NOT IN (SELECT id FROM accounts WHERE status = 'banned')
+         AND account_id IN (SELECT id FROM accounts WHERE status != 'banned')
        RETURNING id, kept, once, expires_at`,
     )
     .bind(id, now)
@@ -110,7 +110,7 @@ export async function readShare(request, env, ctx, id) {
   const now = nowSeconds();
   let share = await env.DB.prepare(
     `SELECT id, kept, once, expires_at FROM shares
-     WHERE id = ?1 AND ${live("?2")} AND account_id NOT IN (SELECT id FROM accounts WHERE status = 'banned')`,
+     WHERE id = ?1 AND ${live("?2")} AND account_id IN (SELECT id FROM accounts WHERE status != 'banned')`,
   )
     .bind(id, now)
     .first();
@@ -150,7 +150,7 @@ export async function revokeShare(request, env, id) {
   if (!ID_PATTERN.test(id)) throw new ApiError("gone");
   const now = nowSeconds();
   // A banned account's share is gone for everyone, its delete token's holder included.
-  const share = await env.DB.prepare(`SELECT id, kept, delete_token_hash FROM shares WHERE id = ?1 AND ${live("?2")} AND account_id NOT IN (SELECT id FROM accounts WHERE status = 'banned')`)
+  const share = await env.DB.prepare(`SELECT id, kept, delete_token_hash FROM shares WHERE id = ?1 AND ${live("?2")} AND account_id IN (SELECT id FROM accounts WHERE status != 'banned')`)
     .bind(id, now)
     .first();
   if (!share) throw new ApiError("gone");

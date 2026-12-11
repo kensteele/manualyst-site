@@ -102,7 +102,7 @@ export function stubUpstream(handlers = {}) {
 export async function fresh() {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(T0);
-  await env.DB.batch(["shares", "accounts", "reports", "rate_events", "downloads", "deleted_accounts", "banned_emails"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
+  await env.DB.batch(["shares", "accounts", "reports", "rate_events", "downloads", "deleted_accounts", "held_addresses"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
   for (;;) {
     const listed = await env.SHARES.list();
     if (listed.objects.length === 0) break;

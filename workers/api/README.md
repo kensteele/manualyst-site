@@ -89,7 +89,8 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   `X-Robots-Tag: noindex, nofollow, noarchive` and `X-Content-Type-Options: nosniff`, errors and
   preflights included.
 - **Tokens.** ES256 only; the key by `kid` from the project's JWKS (cached 10 minutes; an unknown `kid`
-  refetches it at most once a minute); `iss`, `aud`, `role`, `exp` (30 s leeway), `iat`, not anonymous,
+  refetches it at most once a minute); `iss`, `aud`, `role`, `exp` (30 s leeway), `iat`, a lifetime
+  (`exp` minus `iat`) of no more than an hour, not anonymous,
   `sub` and `email` present, and the address confirmed. Confirmed means the token's `amr` holds `otp`
   (`CONFIRMING_METHODS` in `src/jwt.mjs`, the one place that decides it). `user_metadata.email_verified`
   is not trusted: a signed-in person can rewrite their own `user_metadata` at Supabase.
@@ -100,12 +101,16 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   so a parallel burst cannot pass the cap. Ten wrong codes from anyone do still lock that address's
   sign-in for the hour: that is the price of capping guesses at all) and 20
   code checks per IP; 60 refreshes per IP; 5 reports per IP. Per minute: 10 uploads per account.
-- **A ban outlives the account.** The SHA-256 of a banned address is kept (never the address): no
-  code is sent to it, and an account made for it later starts banned, so deleting the account does
-  not lift the ban. The admin script's `unban` forgets the hash.
-- **A deleted account stays deleted.** Its id is kept for two hours, so an access token issued before
-  the delete (valid for up to an hour) cannot make the row again. Deleting revokes the shares first,
-  then the Supabase user, then the row, then the bytes: wherever it fails, the hourly sweep finishes.
+  "Per IP" means the address for IPv4 and its /64 for IPv6, where one customer holds the whole /64.
+- **A ban or a suspension outlives the account.** The SHA-256 of the address is kept with its status
+  (never the address): an account made for it later starts banned or suspended, so deleting the
+  account and signing up again lifts nothing, and no code is sent to a banned address. A ban is never
+  weakened to a suspension. The admin script's `unban` and `unsuspend` forget the hash.
+- **A deleted account stays deleted.** Its id is kept for two hours, and no access token is accepted
+  whose lifetime is over an hour, so a token issued before the delete cannot make the row again.
+  Deleting revokes the shares first, then the Supabase user, then the row (revoking again, for a
+  share made meanwhile), then the bytes: wherever it fails, the hourly sweep finishes. A share whose
+  account is gone answers gone.
 - **A cross-site read is refused.** `GET /v1/shares/:id` with `Sec-Fetch-Site: cross-site` answers 403:
   a sandboxed shared page cannot read the API's answers, but its no-cors fetch would otherwise still be
   served and use up a one-view share. The viewer is same-site and the app sends no such header.
@@ -113,7 +118,7 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   shares, and "never" only with `canKeep`. The quota check and the insert are one SQL statement.
 - **One-view shares** are marked read by `UPDATE ... WHERE burned_at IS NULL ... RETURNING`, so of two
   parallel reads one gets the page; the bytes are deleted after the answer.
-- **Gone.** Missing, expired, revoked, read once and a banned account's share all answer the same
+- **Gone.** Missing, expired, revoked, read once and a banned or deleted account's share all answer the same
   `404 {"error":"gone"}`.
 - **Expiry.** The Cron Trigger (`0 * * * *`) deletes the bytes of every share that no longer opens. The
   bucket's 31-day lifecycle rule on `exp/` is a backstop; "never" shares live under `keep/`.
@@ -152,8 +157,14 @@ npm run admin -- takedown <share id> --yes
   owner's own address is approved the same way, first.
 - `ban`, `delete` and `takedown` do nothing without `--yes` (exit 3).
 - `suspend` is for an approved account only (`unsuspend` puts it back to approved, so suspending a
-  pending one would approve it by the back door). `ban` also works for an address with no account yet.
-- If two accounts hold one address, a command lists them and takes `--id <account id>`.
+  pending one would approve it by the back door: approve it first, then suspend). `suspend` and `ban`
+  hold the address too, so they survive the account being deleted; `unsuspend` and `unban` lift that,
+  also when no account is left. `unban` puts a banned account back to pending, says so plainly when the
+  address was not banned, and never changes an account with another status.
+- `ban` and `unban` are for the address: they act on every account that holds it, work for an address
+  with no account yet, and take no `--id`.
+- If two accounts hold one address, `approve`, `suspend`, `unsuspend`, `delete` and `quota` list them
+  and take `--id <account id>`.
 - A share id or an address that starts with `--` is still taken as the id or the address, and `--` ends
   the options.
 - `quota --max-share-bytes` cannot pass 3 MiB; the Worker holds every account to that cap as well.
@@ -176,10 +187,12 @@ writes `src/throwaway-domains.mjs` from it, and a test fails when they disagree.
 
 The tests run in workerd through `@cloudflare/vitest-plugin` 1.11.3 (the successor of
 `@cloudflare/vitest-pool-workers`, which the contract named and which is deprecated), with vitest 4.1.12.
-The plugin and wrangler 4.173.1 share one Miniflare and one workerd, so what the tests run on is what
-wrangler bundles for. `compatibility_date` must be a date that workerd knows (2026-12-08 here): a later
-one stops the tests from starting, and a test checks it. Upgrade the plugin and wrangler together, then
-move the date.
+The plugin and wrangler 4.173.1 each install their own copy of Miniflare and workerd, and the two copies
+are the same version (workerd 1.20261208.1), so what the tests run on is what wrangler bundles for; a
+test fails if the lockfile ever holds two different workerd versions. `compatibility_date` must be a
+date that workerd knows (2026-12-08 here): a later one stops the tests from starting. The same test
+checks that, and that the date is not more than 90 days behind the pinned workerd. Upgrade the plugin
+and wrangler together, then move the date.
 
 The suite needs no `.dev.vars`: every var and secret a test uses is a stand-in set in
 `vitest.config.mjs`.
@@ -277,3 +290,8 @@ None of these can be checked without the real services.
 18. Supabase's own per-IP limits see the Worker's outgoing addresses, not each person's. Check that
     ordinary use from several people is not throttled together, and whether Supabase accepts the
     person's address from a server-side caller (if so, pass `CF-Connecting-IP` on).
+19. The Supabase project's JWT expiry is 3600 s (its default). The Worker refuses any access token
+    whose lifetime is longer, so a longer setting would lock everyone out; a real token's `exp` minus
+    `iat` is 3600.
+20. A suspension holds through a delete: suspend a test account, delete it, sign up again with the same
+    address: the new account is suspended; `unsuspend` lifts it.
