@@ -1,0 +1,156 @@
+// header.test.mjs: the account link of the site's header in Chrome, served the way vercel.json says. Signed
+// out it reads "Sign in"; in a tab that holds a session (the one public/share/session.js keeps in
+// sessionStorage) it reads "Account"; both lead to /signin. Drawing it asks the service nothing, puts nothing
+// of the session in the page, and moves nothing: the link's box and its neighbours are where they were, and
+// the browser reports no layout shift. From 64em it is in the bar; below, in the phone menu with the pages.
+import { test as nodeTest, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { launch } from "../lib/browser.mjs";
+import { startSite } from "../lib/vercel-serve.mjs";
+import { standIn } from "../lib/share.mjs";
+
+const test = (name, fn) => nodeTest(name, { timeout: 90_000 }, fn);
+const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
+const PAGES = ["/", "/privacy", "/docs", "/download/mac?nostart"];
+
+let site;
+let browser;
+before(async () => {
+  site = await startSite();
+  browser = await launch();
+});
+after(async () => {
+  await browser?.close();
+  await site?.stop();
+});
+
+/** A context at a width; `stored` is put under the session's key before any script of the page runs. */
+async function open(path, { width = 1440, stored } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  if (stored !== undefined) await context.addInitScript((v) => sessionStorage.setItem("manualyst-session", v), stored);
+  // Layout shifts are collected from the first frame on.
+  await context.addInitScript(() => {
+    window.__shift = 0;
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) if (!e.hadRecentInput) window.__shift += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    } catch {}
+  });
+  const net = await standIn(context, site.url);
+  // GitHub's API (the download page as built today asks it) gets an empty answer; nothing else may leave.
+  // After standIn on purpose: the route added last is asked first.
+  await context.route("https://api.github.com/**", (route) => route.fulfill({ status: 503, body: "" }));
+  const page = await context.newPage();
+  const errors = [];
+  page.on("console", (m) => m.type() === "error" && !/503/.test(m.text()) && errors.push(m.text()));
+  page.on("pageerror", (e) => errors.push(`exception: ${e.message}`));
+  await page.goto(site.url + path, { waitUntil: "load" });
+  await page.evaluate(() => document.fonts.ready);
+  // The link's script is a module: it has run once the theme toggle (set by the same script) has its state.
+  await page.waitForSelector("[data-theme-toggle][data-current]");
+  return { context, page, net, errors };
+}
+const bar = (page) =>
+  page.evaluate(() => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height].map((n) => Math.round(n * 10) / 10);
+    };
+    const a = document.querySelector(".tools a.account");
+    return { text: a.textContent, href: a.getAttribute("href"), visible: getComputedStyle(a).display !== "none", box: box(a), tools: [...document.querySelectorAll(".tools > *")].map(box), nav: box(document.querySelector("#site-nav")) };
+  });
+
+test("signed out, the bar's link reads Sign in, leads to /signin, and the service is asked nothing", async () => {
+  for (const path of PAGES) {
+    const { context, page, net, errors } = await open(path);
+    try {
+      const b = await bar(page);
+      assert.deepEqual([b.text, b.href, b.visible], ["Sign in", "/signin", true], path);
+      assert.equal(await page.isVisible("a.nav-account"), false, "the menu's copy is for phones");
+      assert.deepEqual(net.calls, [], path);
+      assert.deepEqual(net.external, [], path);
+      assert.deepEqual(errors, [], path);
+    } finally {
+      await context.close();
+    }
+  }
+  const { context, page } = await open("/");
+  try {
+    await page.click(".tools a.account");
+    await page.waitForURL(site.url + "/signin");
+  } finally {
+    await context.close();
+  }
+});
+
+test("in a tab that holds a session it reads Account, with nothing moved, nothing asked and nothing of the session in the page", async () => {
+  for (const path of PAGES) {
+    const out = await open(path);
+    const before = await bar(out.page);
+    await out.context.close();
+    const { context, page, net, errors } = await open(path, { stored: JSON.stringify(SESSION) });
+    try {
+      const b = await bar(page);
+      assert.deepEqual([b.text, b.href, b.visible], ["Account", "/signin", true], path);
+      // The same boxes as signed out: the link's own, everything beside it in the bar, and the menu.
+      assert.deepEqual(b.box, before.box, path);
+      assert.deepEqual(b.tools, before.tools, path);
+      assert.deepEqual(b.nav, before.nav, path);
+      assert.equal(await page.evaluate(() => window.__shift), 0, `${path}: a layout shift`);
+      assert.deepEqual(net.calls, [], `${path}: the service was asked`);
+      assert.deepEqual(net.external, [], path);
+      const html = await page.content();
+      for (const secret of [SESSION.accessToken, SESSION.refreshToken]) assert.ok(!html.includes(secret), `${path}: the markup holds the session`);
+      // Looking at the session changed nothing in it.
+      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem("manualyst-session"))), SESSION);
+      assert.deepEqual(errors, [], path);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("a value that is not a session reads Sign in", async () => {
+  for (const stored of ["{not json", "null", JSON.stringify({ accessToken: "a" }), JSON.stringify({ accessToken: "a", refreshToken: "r", expiresAt: "soon" })]) {
+    const { context, page, errors } = await open("/privacy", { stored });
+    try {
+      assert.equal((await bar(page)).text, "Sign in", stored);
+      assert.deepEqual(errors, [], stored);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("on a phone the link is in the menu with the pages, not in the bar, signed out and signed in", async () => {
+  for (const width of [320, 390]) {
+    for (const [stored, want] of [[undefined, "Sign in"], [JSON.stringify(SESSION), "Account"]]) {
+      const { context, page, net } = await open("/", { width, stored });
+      try {
+        assert.equal((await bar(page)).visible, false, `${width}: the bar has no room for it`);
+        assert.equal(await page.isVisible("a.nav-account"), false, "the menu is closed");
+        await page.click("[data-menu]");
+        await page.waitForSelector("a.nav-account", { state: "visible" });
+        assert.equal(await page.textContent("a.nav-account"), want, `${width}`);
+        assert.equal(await page.getAttribute("a.nav-account", "href"), "/signin");
+        // A row like the pages above it: the whole width of the menu, and tall enough for a thumb.
+        const row = await page.evaluate(() => {
+          const r = document.querySelector("a.nav-account").getBoundingClientRect();
+          const first = document.querySelector("#site-nav li a").getBoundingClientRect();
+          return { height: r.height, left: r.left, firstLeft: first.left, after: r.top > first.top, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+        });
+        assert.ok(row.height >= 44, `${width}: ${row.height} px tall`);
+        assert.equal(row.left, row.firstLeft);
+        assert.ok(row.after);
+        assert.ok(row.overflow <= 0, `${width}: the page scrolls sideways by ${row.overflow} px`);
+        assert.equal(await page.evaluate(() => window.__shift), 0, `${width}: a layout shift`);
+        assert.deepEqual(net.calls, []);
+        await page.click("a.nav-account");
+        await page.waitForURL(site.url + "/signin");
+      } finally {
+        await context.close();
+      }
+    }
+  }
+});

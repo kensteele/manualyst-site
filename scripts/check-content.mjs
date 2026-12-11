@@ -6,6 +6,8 @@ import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 
 const root = "dist";
+// The one address the site prints: the support mailbox (SITE.support in src/config.ts). Any other fails the build.
+const SUPPORT = "support@manualyst.com";
 const TEXT = new Set([".html", ".htm", ".xml", ".txt", ".json", ".js", ".css", ".svg", ".webmanifest"]);
 const rules = [
   [/\bford\b/i, "Ford"],
@@ -21,7 +23,7 @@ const rules = [
   [/&mdash;|&#8212;|&#x2014;/i, "an em dash entity"],
   [/\u2013[a-z]/, "an en dash before a word (a command flag that smart punctuation rewrote?)"],
   [/\bwerdz?\b/i, "the owner's handle"],
-  [/[A-Za-z0-9._%+-]+@(?!media\b|font-face\b|keyframes\b|import\b|supports\b|layer\b|property\b|container\b)[A-Za-z0-9-]+\.[A-Za-z]{2,}\b/, "an email address"],
+  [/[A-Za-z0-9._%+-]+@(?!media\b|font-face\b|keyframes\b|import\b|supports\b|layer\b|property\b|container\b)[A-Za-z0-9-]+\.[A-Za-z]{2,}\b/, "an email address", (text, i) => text.startsWith(SUPPORT, i) && !/^(?:[A-Za-z0-9-]|\.[A-Za-z0-9])/.test(text.slice(i + SUPPORT.length, i + SUPPORT.length + 2))],
   [/attacker\.url|curl[^\n<]{0,40}\|\s*(ba)?sh\b/i, "an attack command"],
   [/app\.manualyst\.com/i, "the owner's tunnel host"],
   [/claude\.ai\/(?:artifact|public|code\/artifact)\//i, "a claude.ai publish link"],

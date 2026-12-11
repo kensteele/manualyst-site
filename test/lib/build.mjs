@@ -2,7 +2,9 @@
 // then scripts/check-content.mjs (what `npm run build` does), with VERCEL_ENV=production, the release
 // repository the live site uses, and no draft switch from the caller's shell. `copyProject` makes a
 // throwaway copy of the site (its own dist/ and its own Astro cache) for builds that change content, such as
-// a planted draft, so the tests never touch src/ or the dist/ the other checks read.
+// a planted draft, so the tests never touch src/ or the dist/ the other checks read. `buildSignin` is such a
+// copy built with PUBLIC_DOWNLOADS=signin: the download page as it is once downloads need an account (#192),
+// which the live site's build does not hold until that switch is set in Vercel.
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,7 +16,7 @@ export const RELEASE_REPO = "kensteele/manualyst-releases";
 /** The environment of a production build: the caller's shell may not switch drafts or settings on. */
 export function prodEnv(extra = {}) {
   const env = { ...process.env };
-  for (const k of ["SITE_DRAFTS", "VERCEL_ENV", "PUBLIC_RELEASE_REPO", "PUBLIC_GITHUB_REPO"]) delete env[k];
+  for (const k of ["SITE_DRAFTS", "VERCEL_ENV", "PUBLIC_RELEASE_REPO", "PUBLIC_GITHUB_REPO", "PUBLIC_DOWNLOADS"]) delete env[k];
   return { ...env, VERCEL_ENV: "production", PUBLIC_RELEASE_REPO: RELEASE_REPO, ...extra };
 }
 
@@ -48,4 +50,19 @@ export function copyProject() {
     symlinkSync(join(ROOT, "node_modules", name), join(dir, "node_modules", name));
   }
   return { dir, remove: () => rmSync(dir, { recursive: true, force: true }) };
+}
+
+/**
+ * The site built with PUBLIC_DOWNLOADS=signin (and whatever `extra` sets) in a throwaway copy. Returns
+ * { dist, remove }; throws when the build or the content check fails. dist/ itself is never touched: the
+ * suites run with --no-build reuse it as the build without the switch.
+ */
+export function buildSignin(extra = {}) {
+  const copy = copyProject();
+  const r = buildSite(copy.dir, prodEnv({ PUBLIC_DOWNLOADS: "signin", ...extra }));
+  if (!r.ok) {
+    copy.remove();
+    throw new Error(`the build with PUBLIC_DOWNLOADS=signin failed at ${r.step}:\n${r.out.slice(-4000)}`);
+  }
+  return { dist: join(copy.dir, "dist"), remove: copy.remove };
 }

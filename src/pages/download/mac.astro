@@ -4,14 +4,22 @@
 // With one, a small script picks the .dmg for this Mac's chip from the latest GitHub release, starts
 // the download, offers the other build and shows the version, size and date. GitHub's API is public
 // and needs no key, so this works on a static site; if it fails, the links go to the releases page.
+// Built with PUBLIC_DOWNLOADS=signin (#192) it is another page: downloads go through the service to a
+// signed-in account (src/components/DownloadSignin.astro, public/share/download.js), and nothing here names
+// GitHub. The GitHub branch and its script go once the old releases are deleted.
 import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
-import { DOWNLOADS_ON, RELEASE_REPO } from "../../config";
-const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/latest` : "";
+import DownloadSignin from "../../components/DownloadSignin.astro";
+import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, RELEASE_REPO } from "../../config";
+const releases = DOWNLOADS_ON && !DOWNLOADS_SIGNIN ? `https://github.com/${RELEASE_REPO}/releases/latest` : "";
 ---
 <Base title="Download for Mac" description="Download Manualyst for Mac, and how to open it the first time.">
+  {DOWNLOADS_SIGNIN && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>}
+  {DOWNLOADS_SIGNIN && <link slot="head" rel="stylesheet" href="/share/download.css" />}
   <div class="wrap dl">
-    {DOWNLOADS_ON ? (
+    {DOWNLOADS_SIGNIN ? (
+      <DownloadSignin />
+    ) : DOWNLOADS_ON ? (
       <section aria-labelledby="dl-h" data-release={RELEASE_REPO} id="dl">
         <h1 id="dl-h">Download Manualyst for Mac</h1>
         <p class="lede" data-status aria-live="polite">Finding the newest version.</p>
@@ -51,7 +59,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
   </div>
 </Base>
 
-<script>
+{!DOWNLOADS_SIGNIN && <script>
   // Runs only when the page was built with a release repository (#dl exists). Picks the build: Chromium
   // tells the architecture, elsewhere WebGL's renderer may, and Safari hides both, so the default is
   // Apple silicon with Intel always one tap away. The download starts by itself only on a Mac, and not
@@ -133,7 +141,7 @@ const releases = DOWNLOADS_ON ? `https://github.com/${RELEASE_REPO}/releases/lat
       }
     })();
   }
-</script>
+</script>}
 
 <style>
   .dl { padding-block: var(--space-7); max-width: 46rem; }

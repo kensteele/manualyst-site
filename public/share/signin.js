@@ -1,6 +1,6 @@
 // signin.js: the sign-in parts (src/components/SignIn.astro is their markup): the email, then the 6-digit code
 // the service mails, then the account's state, with sign-out and Delete my account. /signin mounts them; the
-// download page of #192 will mount the same parts and pass `onAccount` to go on from there. The service is the
+// download page of #192 (download.js) mounts the same parts and passes `onAccount` to go on from there. The service is the
 // contract on #190: /v1/auth/code (with a Turnstile token), /v1/auth/verify, /v1/account (GET, and DELETE
 // with X-Confirm), /v1/auth/logout. Everything shown is set with `textContent`.
 import { call, errorText } from "./api.js";
@@ -31,9 +31,12 @@ export const looksLikeEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.l
 /**
  * Wires one [data-signin] block. Returns once the first state is shown.
  * @param {HTMLElement} root
- * @param {{ onAccount?: (account: object | null) => void }} [opts]
+ * `detail` lets a page say its own line under "Signed in as" (the download page speaks of downloading, not
+ * of sharing). The returned `signedOut(text)` is for a page that learns by itself that the session is over.
+ * @param {{ onAccount?: (account: object | null) => void, detail?: (account: object) => string }} [opts]
+ * @returns {Promise<{ signedOut: (text: string) => void }>}
  */
-export async function mountSignIn(root, { onAccount = () => {} } = {}) {
+export async function mountSignIn(root, { onAccount = () => {}, detail = (account) => accountText(account).detail } = {}) {
   const q = (sel) => root.querySelector(sel);
   const steps = { email: q('[data-step="email"]'), code: q('[data-step="code"]'), account: q('[data-step="account"]') };
   const status = q("[data-signin-status]");
@@ -54,7 +57,7 @@ export async function mountSignIn(root, { onAccount = () => {} } = {}) {
   const showAccount = (account) => {
     const t = accountText(account);
     q("[data-account-line]").textContent = t.line;
-    q("[data-account-detail]").textContent = t.detail;
+    q("[data-account-detail]").textContent = detail(account);
     root.dataset.account = account.status;
     say("");
     show("account");
@@ -169,6 +172,7 @@ export async function mountSignIn(root, { onAccount = () => {} } = {}) {
     show("email");
   }
   mounting.then((c) => !c.ok && root.dataset.state === "email" && say(CHECK_MISSING));
+  return { signedOut: showSignedOut };
 }
 
 if (typeof document !== "undefined") for (const root of document.querySelectorAll("[data-signin][data-auto]")) mountSignIn(root);
