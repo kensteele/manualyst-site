@@ -3,14 +3,15 @@
 // resets the widget after every request it makes, passed or failed. The page itself loads Turnstile's script
 // (TURNSTILE_SRC, a tag in its head); this only renders into a container. The viewer at /s never loads either.
 
-// A placeholder until the owner creates the site's widget: Cloudflare's documented test key, which always
-// passes in the browser and whose dummy token a real secret refuses, so a build that ships it fails closed.
-export const TURNSTILE_SITEKEY = "1x00000000000000000000AA";
+// The site key of the live widget for manualyst.com and www.manualyst.com. It is public by design (every
+// visitor's browser gets it); the secret that checks its tokens is the Worker's. scripts/check-content.mjs
+// fails a production build on Vercel that carries one of Cloudflare's test keys here instead.
+export const TURNSTILE_SITEKEY = "0x4AAAAAAGqTl2Ku0HISsiyA";
 export const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 export const CHECK_MISSING = "The check that you are a person could not load. Turn off content blocking for this page and reload it.";
 export const CHECK_PENDING = "Waiting for the check that you are a person...";
-export const CHECK_WAIT ="Wait for the check to finish, then try again.";
+export const CHECK_WAIT = "Wait for the check to finish, then try again.";
 
 /** Waits for Turnstile's script (a deferred tag may run after this module); null when it never arrives. */
 export async function whenTurnstile({ win = window, tries = 100, wait = 100 } = {}) {

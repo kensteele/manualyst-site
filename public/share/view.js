@@ -43,8 +43,26 @@ export function linkParts({ pathname, hash }, state = null) {
  * work. The address bar then shows the link without its key: copy the link from where it was sent.
  */
 export function hideKey(key, { location, history }) {
-  history.replaceState({ k: key }, "", location.pathname + location.search);
+  // Only `k` goes: the contract lets the fragment carry other parameters later, and they stay.
+  const { rest } = fragmentKey(location.hash);
+  history.replaceState(key ? { k: key } : history.state, "", location.pathname + location.search + (rest ? `#${rest}` : ""));
 }
+
+/**
+ * What a fragment says about a key: whether it has a `k` at all, the key when it has a key's shape, and the
+ * fragment's other parameters. The viewer asks this again on every hashchange: pasting the whole link into a
+ * tab that already shows the page changes only the fragment, so the key would be back in the address, and in
+ * the frame's base URL, without a new page load.
+ */
+export function fragmentKey(hash) {
+  const p = new URLSearchParams((hash ?? "").replace(/^#/, ""));
+  const has = p.has("k");
+  const k = p.get("k");
+  p.delete("k");
+  return { has, key: k && KEY_RE.test(k) ? k : null, rest: p.toString() };
+}
+
+export const PASS_ON = "To pass this page on, send the original link: this tab's address no longer holds the key.";
 
 /**
  * What the viewer adds in front of a shared page, and why the page cannot go in quite as written. The frame's
@@ -58,7 +76,7 @@ export function hideKey(key, { location, history }) {
  * did without the base (Chrome would otherwise open an empty tab on every click).
  */
 export const PRELUDE =
-  '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.target="_self";return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>';
+  '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href],area[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.setAttribute("target","_self");return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>';
 
 /** The page with the prelude: after its doctype when it starts with one (before it would mean quirks mode). */
 export function withPrelude(html) {

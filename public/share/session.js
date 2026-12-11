@@ -108,7 +108,14 @@ export async function signOut({ store = sessionStore(), fetchImpl, now } = {}) {
   if (!session) return;
   try {
     if (needsRefresh(session, now)) session = await refresh(store, session, fetchImpl);
-    await call("POST", "/auth/logout", { token: session.accessToken, fetchImpl });
+    try {
+      await call("POST", "/auth/logout", { token: session.accessToken, fetchImpl });
+    } catch (e) {
+      // A token the service stopped taking early (its clock, a revoke elsewhere): one refresh, one more try.
+      if (!over(e)) throw e;
+      session = await refresh(store, session, fetchImpl);
+      await call("POST", "/auth/logout", { token: session.accessToken, fetchImpl });
+    }
   } catch {
   } finally {
     store.clear();

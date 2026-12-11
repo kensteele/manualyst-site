@@ -143,7 +143,7 @@ its sha256 pinned in `test/static/share.test.mjs`). The service these pages talk
 | `/report#<id>` | Built, tested in Chrome against a stand-in | `src/pages/report.astro`, `public/share/report.js`: a reason, optional details (500 characters) and a Turnstile token, posted to `/v1/reports`. The id stays in the fragment. |
 | `/signin` | Built, tested in Chrome against a stand-in | `src/components/SignIn.astro` and `public/share/signin.js`, `session.js`: the email, the emailed 6-digit code, then the account's state (waiting for approval, approved, paused, banned), Sign out and Delete my account. The session is `{accessToken, refreshToken, expiresAt}` in the tab's `sessionStorage`; the viewer never reads it. The download page of #192 reuses the component (`auto={false}`, then `mountSignIn(root, { onAccount })`). |
 | Headers for `/report` and `/signin` | Same | A policy of their own: this site's scripts and Turnstile's, Turnstile's frame, the service, and no inline script. `Referrer-Policy: strict-origin`, not `no-referrer`: Turnstile's documentation does not say its frame works without knowing the embedding site, and the origin alone gives nothing away (a fragment is never in a referrer). Whether `no-referrer` would also work is a live check. |
-| Turnstile | Placeholder key | `TURNSTILE_SITEKEY` in `public/share/turnstile.js` is Cloudflare's documented test key until the site's widget exists: it always passes in the browser and a real secret refuses its token. Replace it at setup. Each form renders its own widget with an action (`signin`, `report`) and resets it after every request. |
+| Turnstile | The live widget's key | `TURNSTILE_SITEKEY` in `public/share/turnstile.js` is the public site key of the widget for manualyst.com and www.manualyst.com; the secret that checks its tokens is the Worker's. Each form renders its own widget with an action (`signin`, `report`) and resets it after every request. |
 | `/privacy` | Written | The section "Private links and sign-in" says what the service keeps. |
 
 **Why the pages are built this way.** `public/share/*.js` are plain modules served as they are, not Astro
@@ -158,15 +158,20 @@ which entry Vercel lets win (`share.test.mjs` pins that). The forms' entry names
 `/signin/index.html` too, the built files' own paths, so the pages have their policy however they are asked
 for (`/s/index.html` is under `/s/(.*)` already).
 
-**The placeholder key cannot go live unnoticed.** `scripts/check-content.mjs`, which every build runs, fails a
-production build on Vercel itself (`VERCEL=1` and `VERCEL_ENV=production`) while `dist/share/turnstile.js`
-carries one of Cloudflare's test site keys. Local builds, CI and Vercel previews are not stopped. **So the
-first production deploy after this is merged fails until `TURNSTILE_SITEKEY` is the site widget's key.**
+**A test key cannot go live unnoticed.** `scripts/check-content.mjs`, which every build runs, fails a
+production build on Vercel itself (`VERCEL=1` and `VERCEL_ENV=production`) when `dist/share/turnstile.js`
+carries one of Cloudflare's test site keys, or is missing. Local builds, CI and Vercel previews are not
+stopped. The file carries the real key, so a production deploy passes; the test keys appear only in the
+guard's own test.
 
 **Delete my account** is on `/signin`, as the privacy page says: a second question that names what goes (the
 sign-in and every shared page), then `DELETE /v1/account` with `X-Confirm: delete`, then the signed-out state.
-A delete the service does not make changes nothing and can be tried again. Sign out and delete both refresh a
-token that is over or nearly over first, so the service can act on it.
+A delete the service does not make leaves the account and the sign-in as they were and can be tried again,
+but not always the shares: the Worker revokes every share before it deletes the sign-in, so the page says "The
+account was not deleted, but its shared pages may already be gone. Try again." When the session turns out to
+be over, the page says only that the tab is signed out and to sign in again if the account still exists: a
+delete whose answer was lost looks the same from here. Sign out and delete both refresh a token that is over
+or nearly over first, and sign out retries once after a refresh when the service refuses the token early.
 
 **What the browsers do** (measured by `test/browser/share.test.mjs` in the installed Chrome and Playwright's
 Firefox and WebKit builds):
@@ -199,7 +204,11 @@ Firefox and WebKit builds):
   `document.baseURI` and sent away through a popup. The viewer therefore takes the key out of the address
   before anything else runs and keeps it in the tab's history entry (`history.state`), which the frame, having
   another origin, cannot reach. A reload still opens the page. The address bar then shows the link without
-  its key: copy a link from where it was sent, not from the address bar.
+  its key, and the banner says so: "To pass this page on, send the original link: this tab's address no
+  longer holds the key." Pasting the whole link into the same tab again changes only the fragment, so the
+  viewer listens for `hashchange` and takes `k` out again at once (other fragment parameters stay; a
+  different key reloads the tab). In Firefox, which reads the address live, a shared page that polls
+  `document.baseURI` may still win the gap between the paste and that event.
 - **A one-view link is not spent without a view** in three cases: a browser without `DecompressionStream` or
   WebCrypto is told it is too old before anything is read; a prerendered page and a tab that is not visible
   wait until they are shown. What still spends one: anything that runs the page's JavaScript in a visible

@@ -146,6 +146,9 @@ for (const engine of engines()) {
         assert.deepEqual([s.state, s.statusShown, s.frameShown, s.bannerShown], ["ok", false, true, true]);
         assert.equal(await page.textContent("#banner-text"), "Shared from Manualyst. Made by AI from the owner's documents; check the cited pages.");
         assert.equal(await page.textContent("#banner-expiry"), "This link expires on December 17, 2026.");
+        // The address in this tab no longer opens the page, and the banner says what to send instead.
+        assert.equal(await page.textContent("#banner-pass"), "To pass this page on, send the original link: this tab's address no longer holds the key.");
+        assert.ok(await page.isVisible("#banner-pass"));
         assert.equal(await page.isVisible("#banner-once"), false);
         assert.equal(await page.getAttribute("#report-link", "href"), `/report#${links[v.name].id}`);
         assert.ok(await page.isVisible("#report-link"));
@@ -187,6 +190,42 @@ for (const engine of engines()) {
       await page.close();
     });
 
+    test("the whole link pasted into the tab again does not hand the key to the shared page", async () => {
+      const key = links.probe.key;
+      const { page, frame } = await openShared("probe");
+      await frame.evaluate(() => (window.__same = "this very document"));
+      const reads = net.calls.length;
+      // What pasting the link over the open page does: only the fragment changes, so no page load.
+      await page.evaluate((k) => (location.hash = `#k=${k}`), key);
+      await page.waitForFunction(() => location.hash === "", null, { timeout: 10000 });
+      // The key is out of the address again, and out of what the frame reads; the frame is the one it was,
+      // and nothing was read a second time (a one-view link would not survive that).
+      const seen = await frame.evaluate(() => [document.baseURI, new URL("x", document.baseURI).href, window.__same].join(" "));
+      assert.ok(!seen.includes(key) && !seen.includes("k="), seen);
+      assert.ok(seen.endsWith("this very document"), "the shared page was loaded again");
+      assert.equal(page.url(), `${site.url}/s/${links.probe.id}`);
+      assert.deepEqual(await page.evaluate(() => history.state), { k: key });
+      assert.equal(net.calls.length, reads);
+      // Other fragment parameters stay; a "k" that is no key is taken out and changes nothing.
+      await page.evaluate(() => (location.hash = "#k=nonsense&v=2"));
+      await page.waitForFunction(() => location.hash === "#v=2", null, { timeout: 10000 });
+      assert.deepEqual(await page.evaluate(() => history.state), { k: key });
+      assert.equal(await frame.evaluate(() => window.__same), "this very document");
+      // Another key is another link to open: the tab reloads with it (here it does not fit, so: incomplete).
+      const other = FIXTURE.envelope.failing.find((v) => v.name === "wrong-key").key;
+      await page.evaluate((k) => (location.hash = `#k=${k}`), other);
+      await page.waitForFunction(() => document.body.dataset.state === "incomplete", null, { timeout: 15000 });
+      assert.equal(new URL(page.url()).hash.includes("k="), false);
+      assert.deepEqual(await page.evaluate(() => history.state), { k: other });
+      // And on a page that shows nothing, the right key pasted in opens it.
+      await page.evaluate((k) => (location.hash = `#k=${k}`), key);
+      const again = await sharedFrame(page);
+      assert.equal(await again.evaluate(() => document.getElementById("probe-heading").textContent), "Probe");
+      assert.ok(!(await again.evaluate(() => document.baseURI)).includes(key));
+      assert.ok(!site.requests.some((p) => p.includes(key) || p.includes(other)), "a key was sent to the site");
+      await page.close();
+    });
+
     test("a link in a shared page opens a new tab, and an in-page link scrolls: the page stays", async () => {
       const { page, frame, errors } = await openShared("links");
       const d = await frame.evaluate(() => ({ ...document.body.dataset }));
@@ -217,6 +256,13 @@ for (const engine of engines()) {
       // An anchor named the old way, with an escaped name.
       await frame.evaluate(() => document.getElementById("named").click());
       await frame.waitForFunction(() => scrollY > 4000, null, { timeout: 10000 });
+      // An image map's area and a link drawn in SVG are in-page links too.
+      for (const press of [() => document.getElementById("area").click(), () => document.getElementById("svgrect").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))]) {
+        await frame.evaluate(() => document.getElementById("top").click());
+        await frame.waitForFunction(() => scrollY === 0, null, { timeout: 10000 });
+        await frame.evaluate(press);
+        await frame.waitForFunction(() => scrollY > 2500, null, { timeout: 10000 });
+      }
       // A "javascript:" link with a click handler, as menus are often written: the handler runs, twice for
       // two clicks, and no tab opens (with the base alone Chrome opens an empty one each time).
       await frame.evaluate(() => document.getElementById("top").click());

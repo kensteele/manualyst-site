@@ -77,7 +77,7 @@ describe("the Report form", () => {
       assert.equal(net.calls[0].headers.cookie, undefined);
       assert.equal(net.calls[0].headers.referer, undefined);
       const t = await page.evaluate(() => window.__turnstile);
-      assert.deepEqual(t.renders, [{ sitekey: "1x00000000000000000000AA", action: "report" }]);
+      assert.deepEqual(t.renders, [{ sitekey: "0x4AAAAAAGqTl2Ku0HISsiyA", action: "report" }]);
       assert.equal(t.resets, 1, "a token is spent by its request: the widget is reset after it");
       // The id is in the fragment: the request for the page never carried it.
       assert.ok(!site.requests.some((p) => p.includes(SAMPLE_ID)));
@@ -433,7 +433,7 @@ describe("sign-in", () => {
       assert.match(await page.textContent("[data-delete-confirm]"), /This deletes the account, your sign-in and every page you shared: their links stop working at once\. It cannot be undone\./);
       assert.equal(await page.isVisible("[data-delete]"), false);
       // The sign-in widget named its action, as the Worker expects of this form.
-      assert.deepEqual(await page.evaluate(() => window.__turnstile.renders), [{ sitekey: "1x00000000000000000000AA", action: "signin" }]);
+      assert.deepEqual(await page.evaluate(() => window.__turnstile.renders), [{ sitekey: "0x4AAAAAAGqTl2Ku0HISsiyA", action: "signin" }]);
       // The signed-in state with the confirmation open is a view the every-page accessibility pass never
       // reaches. (The page's policy refuses an inline script tag, so axe is evaluated, not added.)
       await page.evaluate(`${AXE}; void 0`);
@@ -476,7 +476,10 @@ describe("sign-in", () => {
       const { page } = await open("/signin");
       await signIn(page);
       await page.click("[data-delete]");
-      for (const want of ["Sign-in is unavailable. Try again later.", "Too many tries. Try again in 2 minutes.", "The service could not be reached. Check your connection and try again."]) {
+      // The Worker revokes the shares before it deletes the sign-in, so a failed delete cannot promise they
+      // are still there: the page says so first, then the service's own sentence.
+      const notDeleted = "The account was not deleted, but its shared pages may already be gone. Try again.";
+      for (const want of ["Sign-in is unavailable. Try again later.", "Too many tries. Try again in 2 minutes.", "The service could not be reached. Check your connection and try again."].map((s) => `${notDeleted} ${s}`)) {
         await page.click("[data-delete-yes]");
         await page.waitForFunction((w) => document.querySelector("[data-signin-status]").textContent === w, want);
         await page.waitForFunction(() => !document.querySelector("[data-delete-yes]").disabled);
@@ -499,7 +502,7 @@ describe("sign-in", () => {
       await page.click("[data-delete]");
       await page.click("[data-delete-yes]");
       await page.waitForSelector('[data-step="email"]:not([hidden])');
-      assert.equal(await status(page, "[data-signin-status]"), "You were signed out before the account could be deleted. Sign in again to delete it.");
+      assert.equal(await status(page, "[data-signin-status]"), "You are signed out. If the account still exists, sign in again to delete it.");
       assert.deepEqual(net.calls.slice(before).map((c) => `${c.method} ${c.path}`), ["DELETE /account", "POST /auth/refresh"]);
       assert.equal(await stored(page), null);
     } finally {

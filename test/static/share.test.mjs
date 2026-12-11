@@ -19,9 +19,9 @@ import { b64, engines, FIXTURE, FIXTURE_PATH, FIXTURE_SHA256, missingEngine, SAM
 import { headersFor, rewriteFor, sourceToRegExp, startSite } from "../lib/vercel-serve.mjs";
 import { API_BASE, ApiError, call, errorFrom, errorText, MESSAGES, UNREACHABLE } from "../../public/share/api.js";
 import { canOpen, EnvelopeError, fromBase64Url, ID_RE, KEY_RE, MAX_UNPACKED, openEnvelope } from "../../public/share/envelope.js";
-import { BANNER, expiryText, hideKey, linkParts, loadShare, PRELUDE, STATES, whenShown, withPrelude } from "../../public/share/view.js";
+import { BANNER, expiryText, fragmentKey, hideKey, linkParts, loadShare, PASS_ON, PRELUDE, STATES, whenShown, withPrelude } from "../../public/share/view.js";
 import { currentAccount, deleteAccount, needsRefresh, SESSION_KEY, sessionStore, signOut } from "../../public/share/session.js";
-import { mountTurnstile, TURNSTILE_SITEKEY, TURNSTILE_SRC } from "../../public/share/turnstile.js";
+import { CHECK_WAIT, mountTurnstile, TURNSTILE_SITEKEY, TURNSTILE_SRC } from "../../public/share/turnstile.js";
 import { accountText, looksLikeEmail } from "../../public/share/signin.js";
 import { MAX_DETAILS, REASONS, reportId } from "../../public/share/report.js";
 
@@ -137,6 +137,22 @@ describe("what the viewer decides", () => {
     hideKey(small.key, win);
     // One replaceState: the key as the entry's state, and an address with no fragment at all.
     assert.deepEqual(seen, [[{ k: small.key }, "", `/s/${SAMPLE_ID}?x=1`]]);
+    // Only `k` leaves the fragment: other parameters, which the contract allows later, stay where they are.
+    const kept = [];
+    hideKey(small.key, { location: { pathname: `/s/${SAMPLE_ID}`, search: "", hash: `#a=1&k=${small.key}&b=two` }, history: { replaceState: (...a) => kept.push(a) } });
+    assert.deepEqual(kept, [[{ k: small.key }, "", `/s/${SAMPLE_ID}#a=1&b=two`]]);
+    // A pasted "k" that is no key is taken out too, and the entry keeps the key it had.
+    const junk = [];
+    hideKey(null, { location: { pathname: `/s/${SAMPLE_ID}`, search: "", hash: "#k=nonsense" }, history: { state: { k: small.key }, replaceState: (...a) => junk.push(a) } });
+    assert.deepEqual(junk, [[{ k: small.key }, "", `/s/${SAMPLE_ID}`]]);
+    assert.deepEqual(fragmentKey(`#k=${small.key}`), { has: true, key: small.key, rest: "" });
+    assert.deepEqual(fragmentKey(`#x=1&k=${small.key}`), { has: true, key: small.key, rest: "x=1" });
+    assert.deepEqual(fragmentKey("#k=short"), { has: true, key: null, rest: "" });
+    assert.deepEqual(fragmentKey("#k="), { has: true, key: null, rest: "" });
+    assert.deepEqual(fragmentKey("#x=1"), { has: false, key: null, rest: "x=1" });
+    assert.deepEqual(fragmentKey(""), { has: false, key: null, rest: "" });
+    assert.deepEqual(fragmentKey(undefined), { has: false, key: null, rest: "" });
+    assert.equal(PASS_ON, "To pass this page on, send the original link: this tab's address no longer holds the key.");
     const bare = { pathname: `/s/${SAMPLE_ID}`, hash: "" };
     assert.deepEqual(linkParts(bare, { k: small.key }), { id: SAMPLE_ID, key: small.key, fromAddress: false });
     // Only a key's shape is taken from the entry; anything else there is no key.
@@ -149,7 +165,7 @@ describe("what the viewer decides", () => {
     // Pinned: a change to what is added to every shared page is a change to read twice.
     assert.equal(
       PRELUDE,
-      '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.target="_self";return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>',
+      '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href],area[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.setAttribute("target","_self");return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>',
     );
     // No href on the base: base-uri 'none' would refuse one, and the browsers' tests show this one passes.
     assert.doesNotMatch(PRELUDE, /<base[^>]*href/);
@@ -410,6 +426,25 @@ describe("the session", () => {
     await signOut({ store, fetchImpl: dead, now: 2_000_000_000 + 10 });
     assert.equal(dead.calls.length, 1);
     assert.equal(store.load(), null);
+    // A token with time left that the service refuses all the same: one refresh, one more logout, no third.
+    store.save(session());
+    const early = routes({
+      "POST /auth/logout": [errorResponse("unauthorized"), (init) => (assert.equal(init.headers.authorization, "Bearer a2"), new Response(null, { status: 204 }))],
+      "POST /auth/refresh": jsonResponse(200, fresh),
+    });
+    await signOut({ store, fetchImpl: early, now: 1_000 });
+    assert.deepEqual(early.calls.map((c) => c.url.slice(FIXTURE.api.base.length)), ["/auth/logout", "/auth/refresh", "/auth/logout"]);
+    assert.equal(store.load(), null);
+    store.save(session());
+    const twice = routes({ "POST /auth/logout": [errorResponse("unauthorized"), errorResponse("unauthorized")], "POST /auth/refresh": jsonResponse(200, fresh) });
+    await signOut({ store, fetchImpl: twice, now: 1_000 });
+    assert.equal(twice.calls.length, 3);
+    assert.equal(store.load(), null);
+    // Any other refusal of the logout is not retried.
+    store.save(session());
+    const down = routes({ "POST /auth/logout": errorResponse("upstream_error") });
+    await signOut({ store, fetchImpl: down, now: 1_000 });
+    assert.equal(down.calls.length, 1);
   });
 
   test("deleting the account sends DELETE with X-Confirm: delete, and the session goes only when the service deleted it", async () => {
@@ -441,9 +476,13 @@ describe("the session", () => {
 });
 
 describe("the forms' helpers", () => {
-  test("Turnstile renders with the placeholder key and the form's action, hands over its token, and resets", async () => {
-    // Cloudflare's documented always-pass test key: replaced by the site's own widget key at setup.
-    assert.equal(TURNSTILE_SITEKEY, "1x00000000000000000000AA");
+  test("Turnstile renders with the site's key and the form's action, hands over its token, and resets", async () => {
+    // The live widget's public site key for manualyst.com and www; never one of Cloudflare's test keys.
+    assert.equal(TURNSTILE_SITEKEY, "0x4AAAAAAGqTl2Ku0HISsiyA");
+    assert.doesNotMatch(TURNSTILE_SITEKEY, /^[123]x0{20}/);
+    assert.equal(CHECK_WAIT, "Wait for the check to finish, then try again.");
+    // The messages' source is spaced as the rest of the file is (a formatter would otherwise rewrite the line).
+    assert.doesNotMatch(readFileSync(join(SHARE, "turnstile.js"), "utf8"), /=["']/);
     assert.equal(TURNSTILE_SRC, "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit");
     const seen = [];
     let opts;
@@ -638,7 +677,7 @@ describe("the built pages", () => {
       // Deleted ids older than two hours go in the hourly sweep; a report row keeps the sharing account's id.
       "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
       "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
-      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address, and sends the code. Vercel hosts this website, the viewer included.",
+      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Vercel hosts this website, the viewer included.",
     ];
     for (const s of sentences) assert.ok(text.includes(s), `the privacy page no longer says: ${s}`);
     // The three hosts the note names are the three the viewer's policy names, and no other.
@@ -670,7 +709,8 @@ describe("the built pages", () => {
       mkdirSync(join(dir, "dist", "share"), { recursive: true });
       const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
       const withKey = (key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);
-      withKey(TURNSTILE_SITEKEY);
+      // Cloudflare's always-pass test key, here only: the site itself carries the real one.
+      withKey("1x00000000000000000000AA");
       const onVercel = check({ VERCEL: "1" });
       assert.equal(onVercel.status, 1, onVercel.out);
       assert.match(onVercel.out, /turnstile\.js: Cloudflare's Turnstile test site key in a production build on Vercel/);
@@ -682,13 +722,20 @@ describe("the built pages", () => {
         withKey(key);
         assert.equal(check({ VERCEL: "1" }).status, 1, key);
       }
-      withKey("0x4AAAAAAAstandInForARealKey");
+      withKey(TURNSTILE_SITEKEY);
       assert.equal(check({ VERCEL: "1" }).status, 0);
+      // No file to check is a failure on the live site's build too: a moved file must not pass unchecked.
+      rmSync(join(dir, "dist", "share", "turnstile.js"));
+      const gone = check({ VERCEL: "1" });
+      assert.equal(gone.status, 1, gone.out);
+      assert.match(gone.out, /turnstile\.js: missing in a production build on Vercel/);
+      assert.equal(check({}).status, 0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
-    // And the built site carries the same file the check reads.
+    // And the built site carries the same file the check reads, with the real key: this build would pass.
     assert.ok(built("share/turnstile.js").includes(`"${TURNSTILE_SITEKEY}"`));
+    assert.doesNotMatch(built("share/turnstile.js"), /["'][123]x0{20}[A-F]{2}["']/);
   });
 });
 

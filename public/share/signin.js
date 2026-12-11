@@ -9,7 +9,12 @@ import { CHECK_MISSING, CHECK_PENDING, CHECK_WAIT, mountTurnstile } from "./turn
 
 export const SIGNED_OUT = "You are signed out.";
 export const DELETED = "Your account, the pages it shared and its sign-in are deleted.";
-export const SESSION_OVER = "You were signed out before the account could be deleted. Sign in again to delete it.";
+// Said when the service no longer takes the session. That is also what a delete looks like when it went
+// through but its answer was lost and the retry found no account: so the words claim neither.
+export const SESSION_OVER = "You are signed out. If the account still exists, sign in again to delete it.";
+// The Worker revokes every share before it deletes the sign-in, so a delete that fails after that leaves the
+// account in place with its pages already gone.
+export const NOT_DELETED = "The account was not deleted, but its shared pages may already be gone. Try again.";
 
 /** What the page says about an account: { line, detail }. */
 export function accountText(account) {
@@ -146,8 +151,9 @@ export async function mountSignIn(root, { onAccount = () => {} } = {}) {
     try {
       showSignedOut((await deleteAccount({ store })) ? DELETED : SESSION_OVER);
     } catch (err) {
-      // Not deleted: the account and the session are as they were, and the person can try again.
-      say(errorText(err));
+      // The account and the session are still there and the person can try again; the shares may not be
+      // (NOT_DELETED). The service's own sentence follows, for what it says about when to try.
+      say(`${NOT_DELETED} ${errorText(err)}`);
     } finally {
       busy(steps.account, false);
     }
