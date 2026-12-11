@@ -9,7 +9,9 @@ import sansLatin from "@fontsource-variable/atkinson-hyperlegible-next/files/atk
 import Logo from "../components/Logo.astro";
 import Icon from "../components/Icon.astro";
 import DownloadButton from "../components/DownloadButton.astro";
-import { SITE, YEAR, github, GITHUB_ON } from "../config";
+// DOWNLOADS_SIGNIN: once downloads need an account (#192) no release is on GitHub, so the footer's Releases
+// link to the source repository's releases is left out; its GitHub and Issues links stay.
+import { SITE, YEAR, github, GITHUB_ON, DOWNLOADS_SIGNIN } from "../config";
 import { graph, organization, website } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
@@ -176,7 +178,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
               <li><a href="/privacy">Privacy</a></li>
               <li><a href={`mailto:${SITE.support}`}>Support</a></li>
               {GITHUB_ON && github && <li><a href={github.repo}>GitHub</a></li>}
-              {GITHUB_ON && github && <li><a href={github.releases}>Releases</a></li>}
+              {GITHUB_ON && github && !DOWNLOADS_SIGNIN && <li><a href={github.releases}>Releases</a></li>}
               {GITHUB_ON && github && <li><a href={github.issues}>Issues</a></li>}
             </ul>
           </div>
@@ -356,8 +358,16 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
     .nav a:hover { color: var(--ink); }
     .nav a[aria-current="page"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 0.45em; }
     .nav-cta, .menu-btn, .nav .nav-account { display: none; }
-    .account { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 5.5em; padding-inline: var(--space-2); color: var(--ink-soft); font-weight: 500; text-decoration: none; white-space: nowrap; border-radius: var(--radius-s); }
+    .account { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 5em; padding-inline: var(--space-1); color: var(--ink-soft); font-weight: 500; text-decoration: none; white-space: nowrap; border-radius: var(--radius-s); }
     .account:hover { color: var(--ink); }
+  }
+  /* The narrowest windows that hold the pages in the bar: with the account link beside them the row was 38 px
+     too wide at 1024 px, so the gaps are drawn in until there is room (measured in test/browser/header.test.mjs). */
+  @media (min-width: 64em) and (max-width: 76em) {
+    .bar { column-gap: var(--space-3); }
+    .nav ul { gap: 0; }
+    .nav a { padding-inline: var(--space-2); }
+    .actions { margin-left: var(--space-1); }
   }
 
   main:focus { outline: none; }

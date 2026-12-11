@@ -123,6 +123,37 @@ test("a value that is not a session reads Sign in", async () => {
   }
 });
 
+test("at 1024 px, where the bar first holds the pages and the link, nothing sticks out sideways", async () => {
+  // 64em is 1024 px: the narrowest window with the pages, the theme button, the account link and the download
+  // button all in one row. One pixel below, the pages are in the menu again and the link with them.
+  for (const [width, inBar] of [[1024, true], [1023, false]]) {
+    for (const stored of [undefined, JSON.stringify(SESSION)]) {
+      for (const path of ["/", "/docs", "/download/mac?nostart"]) {
+        const { context, page } = await open(path, { width, stored });
+        try {
+          const m = await page.evaluate(() => {
+            const el = document.documentElement;
+            const barBox = document.querySelector(".site-header .bar").getBoundingClientRect();
+            const kids = [...document.querySelectorAll(".site-header .bar > *, .site-header .tools > *, #site-nav li")].filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+            return { overflow: el.scrollWidth - el.clientWidth, right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)), left: Math.min(...kids.map((e) => e.getBoundingClientRect().left)), barRight: barBox.right, barLeft: barBox.left, barHeight: barBox.height, wrapped: new Set([...document.querySelectorAll("#site-nav li")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => Math.round(e.getBoundingClientRect().top))).size };
+          });
+          const where = `${width} px, ${path}, ${stored ? "signed in" : "signed out"}`;
+          assert.ok(m.overflow <= 0, `${where}: the page scrolls sideways by ${m.overflow} px`);
+          assert.equal((await bar(page)).visible, inBar, where);
+          if (inBar) {
+            // Everything in the bar is inside it, on one row.
+            assert.ok(m.right <= m.barRight + 0.5 && m.left >= m.barLeft - 0.5, `${where}: the bar's parts reach from ${m.left} to ${m.right}, the bar from ${m.barLeft} to ${m.barRight}`);
+            assert.equal(m.wrapped, 1, `${where}: the pages wrap onto ${m.wrapped} rows`);
+            assert.ok(m.barHeight <= 80, `${where}: the bar is ${m.barHeight} px tall`);
+          }
+        } finally {
+          await context.close();
+        }
+      }
+    }
+  }
+});
+
 test("on a phone the link is in the menu with the pages, not in the bar, signed out and signed in", async () => {
   for (const width of [320, 390]) {
     for (const [stored, want] of [[undefined, "Sign in"], [JSON.stringify(SESSION), "Account"]]) {

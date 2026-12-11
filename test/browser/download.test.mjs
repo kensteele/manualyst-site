@@ -116,6 +116,18 @@ const LATER = { ...LATEST, files: LATEST.files.map((f) => ({ ...f, url: f.url.re
 const urlOf = (rel, arch) => rel.files.find((f) => f.name === `Manualyst-${rel.version}-${arch}.dmg`).url;
 const fileOf = (arch) => LATEST.files.find((f) => f.name === `Manualyst-${LATEST.version}-${arch}.dmg`);
 const otherOf = (arch) => (arch === "arm64" ? "x64" : "arm64");
+// An answer of /releases/latest that takes its time, so a test can change the account while it is on its
+// way. `late.sent` counts the ones the stand-in has handed over.
+const late = { sent: 0 };
+const slow = (a, ms = 1200) => () =>
+  new Promise((resolve) =>
+    setTimeout(() => {
+      late.sent++;
+      resolve(a);
+    }, ms),
+  );
+// The header's account link, in the bar and in the phone menu.
+const accountLinks = (page) => page.evaluate(() => [...document.querySelectorAll("[data-account-link]")].map((a) => a.textContent));
 
 /**
  * A stand-in for the service: sign-in with one address and code, the account, and the newest release.
@@ -135,7 +147,8 @@ function service({ account = ACCOUNT, latest = [answer(200, LATEST)], accountAns
     }
     if (c.method === "GET" && c.path === "/releases/latest") {
       if (c.headers.authorization !== `Bearer ${SESSION.accessToken}`) return refused("latest.signedOut");
-      return latest.length > 1 ? latest.shift() : latest[0];
+      const next = latest.length > 1 ? latest.shift() : latest[0];
+      return typeof next === "function" ? next() : next;
     }
     // A file: nothing is downloaded, the request is what the tests look at.
     if (c.method === "GET" && c.path.startsWith("/dl/")) return { status: 204, body: "" };
@@ -251,9 +264,12 @@ for (const engine of engines()) {
       try {
         const { page, errors } = await open();
         await state(page, "signedout");
+        assert.deepEqual(await accountLinks(page), ["Sign in", "Sign in"]);
         await signIn(page);
         assert.equal(JSON.parse(net.calls.find((c) => c.path === "/auth/code").body).captchaToken, `${STAND_IN_TOKEN}-1`);
         await state(page, "ready");
+        // The header's link was drawn before the sign-in; signing in here makes it say so, in both places.
+        assert.deepEqual(await accountLinks(page), ["Account", "Account"]);
         // The account is pending on purpose: a confirmed email is enough, and the page says so in its own words.
         assert.equal(ACCOUNT.status, "pending");
         assert.equal(await text(page, "[data-account-line]"), `Signed in as ${EMAIL}.`);
@@ -289,6 +305,8 @@ for (const engine of engines()) {
         await state(page, "signedout");
         assert.equal(await page.isVisible("[data-dl-primary]"), false);
         assert.equal(await page.evaluate(() => document.querySelector("[data-dl-sums]").closest("[hidden]") !== null), true);
+        // And the header's link goes back with it.
+        assert.deepEqual(await accountLinks(page), ["Sign in", "Sign in"]);
       } finally {
         await context.close();
       }
@@ -359,15 +377,73 @@ for (const engine of engines()) {
       } finally {
         await context.close();
       }
-      // The service's own refusal, for an account banned after the page read it, says the same.
+      // The service's own refusal, for an account banned after the page read it, says the same, and the
+      // line under "Signed in as" stops saying that it can download.
       const late = await session({ signedIn: true, api: service({ latest: [refused("latest.banned")] }) });
       try {
         const { page } = await late.open();
         await state(page, "banned");
         assert.equal(await text(page, "[data-dl-status]"), FIXTURE.messages.banned);
+        assert.equal(await text(page, "[data-account-detail]"), FIXTURE.messages.banned);
         assert.equal(await page.isVisible("[data-dl-primary]"), false);
       } finally {
         await late.context.close();
+      }
+      // Banned between the release shown and the click: the same, and nothing starts.
+      const mid = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), refused("latest.banned")] }) });
+      try {
+        const { page } = await mid.open();
+        await state(page, "ready");
+        assert.equal(await text(page, "[data-account-detail]"), "This account can download Manualyst.");
+        await page.click("[data-dl-primary]");
+        await state(page, "banned");
+        assert.equal(await text(page, "[data-account-detail]"), FIXTURE.messages.banned);
+        assert.equal(await page.isVisible("[data-dl-primary]"), false);
+        assert.deepEqual(fileCalls(mid.net), []);
+      } finally {
+        await mid.context.close();
+      }
+    });
+
+    test("signing out while the release is on its way drops that answer: no buttons, no download", async () => {
+      const sentBefore = late.sent;
+      // The page's first read of the release, answered late, after the sign-out.
+      const first = await session({ signedIn: true, api: service({ latest: [slow(answer(200, LATEST))] }) });
+      try {
+        const { page, errors } = await first.open();
+        await page.waitForSelector('[data-step="account"]:not([hidden])');
+        await eventually(() => calls(first.net, "/releases/latest").length === 1, "the release was asked for");
+        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "loading");
+        await page.click("[data-signout]");
+        await state(page, "signedout");
+        await eventually(() => late.sent === sentBefore + 1, "the late answer was sent", { timeout: 5000 });
+        await page.waitForTimeout(400);
+        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "signedout");
+        assert.equal(await page.isVisible("[data-dl-ready]"), false);
+        assert.equal(await page.isVisible("[data-dl-primary]"), false);
+        assert.equal(await text(page, "[data-dl-status]"), "Downloading Manualyst needs a free account with a confirmed email address. Sign in below.");
+        assert.equal(await page.evaluate(() => document.querySelector("[data-dl-sums]").children.length), 0, "the late answer drew the checksums");
+        assert.deepEqual(errors, []);
+      } finally {
+        await first.context.close();
+      }
+      // A click's read, answered late, after the sign-out: the download never starts.
+      const click = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), slow(answer(200, LATER))] }) });
+      try {
+        const { page } = await click.open();
+        await state(page, "ready");
+        await page.click("[data-dl-primary]");
+        await eventually(() => calls(click.net, "/releases/latest").length === 2, "the click asked for the release");
+        await page.click("[data-signout]");
+        await state(page, "signedout");
+        await eventually(() => late.sent === sentBefore + 2, "the late answer was sent", { timeout: 5000 });
+        await page.waitForTimeout(400);
+        assert.deepEqual(fileCalls(click.net), [], "a download started for an account that had signed out");
+        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "signedout");
+        assert.equal(await page.isVisible("[data-dl-primary]"), false);
+        assert.equal(page.url(), site.url + "/download/mac");
+      } finally {
+        await click.context.close();
       }
     });
 

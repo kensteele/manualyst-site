@@ -3,8 +3,11 @@
 // download, asks the service for the newest release (GET /v1/releases/latest) and offers the .dmg for this
 // Mac's chip and the other one, with each file's sha256. The buttons are buttons, not links: a click asks for
 // the release again and goes to the link of that answer, which is good for ten minutes, so a page left open
-// never offers an expired one. No link and no token is ever put in the page's markup, its address or storage
-// of its own; everything shown is set with `textContent`.
+// never offers an expired one. The page puts no link and no token in its markup, in its own address or in
+// storage of its own; everything shown is set with `textContent`. One limit: the download is the tab going to
+// the link. A file answer leaves the page in place, but should the service answer that link with an error (it
+// expired on the way, the account was banned), the tab shows that answer under the link's address, and the
+// link is then in the tab's history until it expires ten minutes after it was made.
 import { ApiError, call, errorText } from "./api.js";
 import { currentAccount, sessionStore } from "./session.js";
 import { mountSignIn } from "./signin.js";
@@ -31,6 +34,8 @@ export const TEXT = {
   canDownload: "This account can download Manualyst.",
 };
 export const LABEL = { arm64: "Apple silicon", x64: "Intel" };
+// The two words of the header's account link (src/layouts/Base.astro writes the same two).
+export const LINK_TEXT = { signIn: "Sign in", account: "Account" };
 
 /** The detail line under "Signed in as": about downloading, where signin.js's own speaks of sharing. */
 export const downloadDetail = (account) => (mayDownload(account) ? TEXT.canDownload : TEXT.banned);
@@ -180,30 +185,41 @@ export async function mountDownload(root, { navigate = (url) => window.location.
 
   const fail = (err) => {
     const f = failure(err);
+    // An account banned after the page read it: the line under "Signed in as" must not go on saying it can.
+    if (f.state === "banned") q("[data-account-detail]").textContent = TEXT.banned;
     show(f.state, f.text);
   };
   // The session is over: back to the sign-in step, which calls onAccount(null) and so shows the signed-out state.
   const over = () => (signin ? signin.signedOut(TEXT.again) : onAccount(null));
 
+  // Every change of the account starts a new turn. An answer that was asked for in an earlier turn (someone
+  // signed out, or in as another account, while it was on its way) is dropped: it must not draw the buttons
+  // of an account that is gone, nor start its download.
+  let turn = 0;
+
   const load = async () => {
+    const mine = turn;
     show("loading", TEXT.finding);
     busy(true);
     try {
       const r = await latestRelease({ store });
+      if (mine !== turn) return;
       if (r.signedOut) over();
       else render(r.release);
     } catch (err) {
-      fail(err);
+      if (mine === turn) fail(err);
     } finally {
-      busy(false);
+      if (mine === turn) busy(false);
     }
   };
 
   const start = async (button) => {
+    const mine = turn;
     busy(true);
     status.textContent = TEXT.fresh;
     try {
       const r = await latestRelease({ store });
+      if (mine !== turn) return;
       if (r.signedOut) return over();
       // The answer of this click is what the page shows and what it goes to: a newer release takes over.
       render(r.release);
@@ -214,14 +230,19 @@ export async function mountDownload(root, { navigate = (url) => window.location.
       status.textContent = `Your download of ${file.name} should start in a moment.`;
       navigate(url);
     } catch (err) {
-      fail(err);
+      if (mine === turn) fail(err);
     } finally {
-      busy(false);
+      if (mine === turn) busy(false);
     }
   };
 
   function onAccount(next) {
+    turn++;
     account = next;
+    // The header's account link was drawn before anyone signed in or out on this page (the layout's script
+    // reads the session once, as the page loads): keep it true to what happened here.
+    for (const a of win.document.querySelectorAll("[data-account-link]")) a.textContent = account ? LINK_TEXT.account : LINK_TEXT.signIn;
+    busy(false);
     if (!account) return show("signedout", TEXT.need);
     if (!mayDownload(account)) return show("banned", TEXT.banned);
     load();

@@ -43,7 +43,8 @@ export function buildSite(dir = ROOT, env = prodEnv()) {
 export function copyProject() {
   const dir = mkdtempSync(join(tmpdir(), "manualyst-site-test-"));
   for (const name of ["src", "public", "scripts"]) cpSync(join(ROOT, name), join(dir, name), { recursive: true });
-  for (const name of ["astro.config.mjs", "package.json"]) cpSync(join(ROOT, name), join(dir, name));
+  // vercel.json too: the content check holds the built download page's scripts to the policy in it.
+  for (const name of ["astro.config.mjs", "package.json", "vercel.json"]) cpSync(join(ROOT, name), join(dir, name));
   mkdirSync(join(dir, "node_modules"));
   for (const name of readdirSync(join(ROOT, "node_modules"))) {
     if ([".astro", ".vite", ".cache"].includes(name)) continue;

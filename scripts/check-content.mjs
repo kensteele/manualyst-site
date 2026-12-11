@@ -4,6 +4,7 @@
 // research-paper explainer, publish links, and (in a Vercel production build) any draft blog post.
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
+import { createHash } from "node:crypto";
 
 const root = "dist";
 // The one address the site prints: the support mailbox (SITE.support in src/config.ts). Any other fails the build.
@@ -82,6 +83,45 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
   if (!existsSync(file)) problems.push(`${file}: missing in a production build on Vercel, so the Turnstile site key cannot be checked`);
   else if (/["'][123]x0{20}[A-F]{2}["']/.test(readFileSync(file, "utf8")))
     problems.push(`${file}: Cloudflare's Turnstile test site key in a production build on Vercel: set TURNSTILE_SITEKEY to the site widget's key`);
+}
+// The download page's policy (#192): vercel.json serves /download/mac under a Content-Security-Policy that
+// allows inline scripts by sha256 hash only, and scripts from named hosts only. The hashes are of the bytes a
+// build emits, so they go stale with any change to an inline script of the layout, and a page that ships a
+// script its policy refuses loses its theme, its menu or its download without a word. So every build holds
+// the page it made to the policy beside it: each inline script's hash and each outside script's host must be
+// in script-src, or the build fails and prints what to add. This is also what stops a new script of the
+// layout (an analytics beacon, say) from shipping before the policy knows it. A script's own requests
+// (connect-src) cannot be read from the markup; those stay a matter for the tests and a look at the console.
+{
+  const page = join(root, "download", "mac", "index.html");
+  if (existsSync(page)) {
+    const entry = existsSync("vercel.json") ? (JSON.parse(readFileSync("vercel.json", "utf8")).headers ?? []).find((e) => /download\/mac/.test(e.source) && e.headers.some((h) => h.key.toLowerCase() === "content-security-policy")) : null;
+    const csp = entry?.headers.find((h) => h.key.toLowerCase() === "content-security-policy").value;
+    if (!csp) problems.push(`${page}: no vercel.json with a Content-Security-Policy for /download/mac beside the build, so the page's scripts cannot be checked against it`);
+    else {
+      const allowed = new Set((csp.split(";").map((d) => d.trim().split(/\s+/)).find((d) => d[0] === "script-src") ?? []).slice(1));
+      const html = readFileSync(page, "utf8");
+      const missing = [];
+      for (const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        const attr = (name) => m[1].match(new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i"))?.slice(1).find((v) => v !== undefined);
+        const src = attr("src");
+        if (src !== undefined) {
+          // The site's own files are 'self'; anything else must name its origin in the policy.
+          if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(src)) {
+            const origin = new URL(src, "https://manualyst.com").origin;
+            if (!allowed.has(origin)) missing.push(origin);
+          }
+          continue;
+        }
+        const type = (attr("type") ?? "").toLowerCase();
+        // Data blocks (JSON-LD) are never run, so no policy has to allow them.
+        if (type && type !== "module" && type !== "text/javascript") continue;
+        const hash = `'sha256-${createHash("sha256").update(m[2], "utf8").digest("base64")}'`;
+        if (!allowed.has(hash)) missing.push(hash);
+      }
+      if (missing.length) problems.push(`${page}: ${missing.length} script(s) the page's policy in vercel.json refuses. Add to script-src of the /download/mac entry: ${[...new Set(missing)].join(" ")}`);
+    }
+  }
 }
 if (problems.length) {
   console.error(`check-content: ${problems.length} problem(s)\n` + problems.join("\n"));

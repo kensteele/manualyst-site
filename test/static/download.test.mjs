@@ -10,11 +10,12 @@
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
-import { ROOT, buildSignin } from "../lib/build.mjs";
-import { checkLinks, checkMeta, checkSitemap } from "../lib/site.mjs";
+import { ROOT, buildSignin, runNode } from "../lib/build.mjs";
+import { checkLinks, checkMeta, checkSitemap, pages } from "../lib/site.mjs";
 import { headersFor, sourceToRegExp } from "../lib/vercel-serve.mjs";
 import { directives, DOWNLOAD_FIXTURE as FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, refusal } from "../lib/download.mjs";
 import { ApiError } from "../../public/share/api.js";
@@ -206,6 +207,71 @@ describe("the build without the switch", () => {
     assert.match(privacy, /The Mac download page asks GitHub's public API/);
     assert.match(privacy, /the Mac app asks GitHub whether a newer release is out/);
     assert.ok(!privacy.includes("Downloads.</strong>"));
+    // Turnstile is on two pages in this build, and Privacy says two.
+    const said = parse(privacy).querySelector("main").text.replace(/\s+/g, " ");
+    assert.ok(said.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on those two pages."));
+    const withTurnstile = pages(DIST).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort();
+    assert.deepEqual(withTurnstile, ["/report", "/signin"]);
+    // /signin says nothing of downloads while they need no account.
+    assert.equal(parse(readFileSync(join(DIST, "signin", "index.html"), "utf8")).querySelector("[data-signin-downloads]"), null);
+  });
+});
+
+/** Runs scripts/check-content.mjs over a throwaway dist/ holding only a /download/mac page, beside `vercel` (or none). */
+function policyCheck(pageHtml, vercel = readFileSync(join(ROOT, "vercel.json"), "utf8")) {
+  const dir = mkdtempSync(join(tmpdir(), "manualyst-site-policy-"));
+  try {
+    mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
+    writeFileSync(join(dir, "dist", "download", "mac", "index.html"), pageHtml);
+    if (vercel !== null) writeFileSync(join(dir, "vercel.json"), vercel);
+    const env = { ...process.env };
+    delete env.VERCEL_ENV;
+    return runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], env);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+describe("the build's own check of the download page against its policy", () => {
+  const page = downloadPage(DIST);
+  const sha = (text) => `'sha256-${createHash("sha256").update(text, "utf8").digest("base64")}'`;
+
+  test("passes the page as built, and reads the same hashes as the tests do", () => {
+    const r = policyCheck(page);
+    assert.equal(r.status, 0, r.out);
+  });
+
+  test("a changed inline script fails the build and names the hash to add", () => {
+    const marker = 'localStorage.getItem("manualyst-theme")';
+    assert.ok(page.includes(marker), "the layout's theme script is not where this test looks");
+    const changed = page.replace(marker, 'localStorage.getItem("manualyst-theme-2")');
+    const r = policyCheck(changed);
+    assert.notEqual(r.status, 0, "a page whose inline script the policy refuses passed the build");
+    const added = inlineScriptHashes(changed).filter((h) => !inlineScriptHashes(page).includes(h));
+    assert.equal(added.length, 1);
+    assert.match(r.out, /script\(s\) the page's policy in vercel\.json refuses/);
+    assert.ok(r.out.includes(added[0]), `the output does not name ${added[0]}:\n${r.out}`);
+  });
+
+  test("a new inline script, or one from a host the policy does not name, fails it too", () => {
+    const beacon = 'navigator.sendBeacon("/x")';
+    const inline = policyCheck(page.replace("</body>", `<script>${beacon}</script></body>`));
+    assert.notEqual(inline.status, 0);
+    assert.ok(inline.out.includes(sha(beacon)), inline.out);
+    const outside = policyCheck(page.replace("</body>", '<script defer src="https://static.example.net/beacon.min.js"></script></body>'));
+    assert.notEqual(outside.status, 0);
+    assert.ok(outside.out.includes("https://static.example.net"), outside.out);
+    // The site's own files, Turnstile's host (which the policy names) and a data block pass.
+    const fine = policyCheck(page.replace("</body>", '<script type="module" src="/share/x.js"></script><script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script><script type="application/ld+json">{"a":1}</script></body>'));
+    assert.equal(fine.status, 0, fine.out);
+  });
+
+  test("a page with no policy beside it fails: nothing was checked", () => {
+    const none = policyCheck(page, null);
+    assert.notEqual(none.status, 0);
+    assert.match(none.out, /no vercel\.json with a Content-Security-Policy for \/download\/mac/);
+    const other = policyCheck(page, JSON.stringify({ headers: [{ source: "/(.*)", headers: [{ key: "X-Content-Type-Options", value: "nosniff" }] }] }));
+    assert.notEqual(other.status, 0);
   });
 });
 
@@ -253,6 +319,15 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
     assert.deepEqual(root.querySelectorAll('link[rel="stylesheet"]').map((l) => l.getAttribute("href")).filter((h) => !h.startsWith("/")), []);
   });
 
+  test("the build's own check passes its page too, and /signin says that a download needs no approval", () => {
+    const r = policyCheck(html);
+    assert.equal(r.status, 0, r.out);
+    const line = parse(readFileSync(join(build.dist, "signin", "index.html"), "utf8")).querySelector("[data-signin-downloads]");
+    assert.ok(line, "no line about downloads on /signin");
+    assert.equal(line.text.replace(/\s+/g, " ").trim(), "Downloading the app needs only this: an account that is waiting for approval can already download Manualyst.");
+    assert.equal(line.querySelector("a").getAttribute("href"), "/download/mac");
+  });
+
   test("stays indexed, and the build passes the link, metadata and sitemap checks", () => {
     assert.equal(root.querySelector('meta[name="robots"]'), null);
     assert.equal(root.querySelector('link[rel="canonical"]').getAttribute("href"), "https://manualyst.com/download/mac");
@@ -275,6 +350,10 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
       "Older versions of the app ask GitHub instead, with nothing about you.",
     ]) assert.ok(text.includes(s), `the privacy page does not say: ${s}`);
     assert.equal(FIXTURE.limits.linkSeconds, 600, "ten minutes");
+    // Turnstile is on three pages in this build, and Privacy names the three.
+    assert.ok(text.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the Mac download page."));
+    assert.ok(!text.includes("it runs only on those two pages"));
+    assert.deepEqual(pages(build.dist).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort(), ["/download/mac", "/report", "/signin"]);
     assert.ok(!text.includes("The Mac download page asks GitHub's public API"));
     assert.ok(!text.includes("the download itself comes from GitHub"));
   });
@@ -303,11 +382,40 @@ describe("the switch's other values", () => {
     } finally {
       alone.remove();
     }
-    const typo = buildSignin({ PUBLIC_DOWNLOADS: "yes" });
+    // A typo in production would quietly put the GitHub page back on the live site: that build stops.
+    assert.throws(() => buildSignin({ PUBLIC_DOWNLOADS: "yes" }).remove(), /PUBLIC_DOWNLOADS="yes" is not "signin": a production build stops here/);
+    assert.throws(() => buildSignin({ PUBLIC_DOWNLOADS: "Signin" }).remove(), /a production build stops here/);
+    // Anywhere else (a preview, a developer's machine) it warns and builds the page without the switch.
+    const typo = buildSignin({ PUBLIC_DOWNLOADS: "yes", VERCEL_ENV: "preview" });
     try {
-      assert.equal(downloadPage(typo.dist), downloadPage(DIST), "an unknown value changed the page");
+      const html = downloadPage(typo.dist);
+      assert.ok(html.includes('data-release="kensteele/manualyst-releases"'), "an unknown value changed the page");
+      assert.ok(!html.includes("data-downloads"));
     } finally {
       typo.remove();
+    }
+  });
+
+  test("with the source repository linked too, the footer offers no Releases on GitHub once downloads need an account", () => {
+    const REPO = "example/manualyst-source";
+    const footerLinks = (dist) => parse(readFileSync(join(dist, "index.html"), "utf8")).querySelectorAll("footer.site-footer a[href^='https://github.com/']").map((a) => a.getAttribute("href"));
+    const both = buildSignin({ PUBLIC_GITHUB_REPO: REPO });
+    try {
+      assert.deepEqual(footerLinks(both.dist), [`https://github.com/${REPO}`, `https://github.com/${REPO}/issues`]);
+      // No page of that build links the source repository's releases (the posts' own links to old release
+      // pages are another matter: they stay until those releases are deleted).
+      for (const p of pages(both.dist)) assert.ok(!p.html.includes(`github.com/${REPO}/releases`), p.path);
+      assert.doesNotMatch(downloadPage(both.dist), /github\.com\/[^"' <]*\/releases|api\.github\.com/);
+      assert.ok(downloadPage(both.dist).includes('data-downloads="signin"'));
+    } finally {
+      both.remove();
+    }
+    // Without the switch the link is there as before.
+    const linked = buildSignin({ PUBLIC_DOWNLOADS: "", PUBLIC_GITHUB_REPO: REPO });
+    try {
+      assert.deepEqual(footerLinks(linked.dist), [`https://github.com/${REPO}`, `https://github.com/${REPO}/releases`, `https://github.com/${REPO}/issues`]);
+    } finally {
+      linked.remove();
     }
   });
 });
