@@ -12,7 +12,7 @@ import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
 import { download, latestRelease, releaseFeed } from "./releases.mjs";
 import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
-import { recordSignin, signinClient } from "./stats.mjs";
+import { recordSignin, signinClient, sweepStats } from "./stats.mjs";
 import * as supabase from "./supabase.mjs";
 import { sweep } from "./sweep.mjs";
 import { isThrowaway } from "./throwaway.mjs";
@@ -228,5 +228,9 @@ export default {
     // Caught here so a failed sweep is logged by our own line: an uncaught one would be logged by the
     // platform with the error's message. The next hour's run picks up what this one left.
     ctx.waitUntil(sweep(env).catch((err) => logError("sweep", err)));
+    // The 12 months of the sign-in and download rows (#203), as work of its own: a throw from R2 or D1
+    // in the shares' sweep must not leave old rows kept, and these rows must not hold up the shares.
+    // Started in a then, so a throw before its first await is caught here like any other.
+    ctx.waitUntil(Promise.resolve().then(() => sweepStats(env.DB, nowSeconds())).catch((err) => logError("sweep.stats", err)));
   },
 };

@@ -33,8 +33,10 @@ export function signinClient(origin, said) {
 /**
  * Which client fetched a release file, as far as the request can tell (a signed link carries no client).
  * The download page sends the tab to the link: a browser marks that request same-site, and its referrer
- * is the site's origin. The app's updater fetches the zip its feed names, with no browser header at all.
- * A link fetched any other way (pasted into a terminal, opened from another page) is "other".
+ * is the site's origin. The app's updater fetches the zip its feed names, with no browser header at all,
+ * so a .zip fetched with no Sec-Fetch-Site header is "app": that includes a zip's link pasted into a
+ * terminal (curl), which the route cannot tell from the updater. Everything else is "other": a .dmg
+ * fetched without a browser's headers, and any file opened from another site's page.
  */
 export function downloadClient(headers, file) {
   const fetchSite = headers.get("sec-fetch-site");

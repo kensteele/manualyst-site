@@ -158,6 +158,21 @@ const notify = async (io, kind, email) => {
   if (io.notify) await io.notify(kind, email);
 };
 
+/**
+ * Removes an account's sign-in rows (#203) as part of a ban or a delete, and never stops either: a ban
+ * must go on to the address's other accounts and its notice, a delete to its notice. A failure (the
+ * table is not there before migration 0004, or D1 refused) is said in one line and left to the Worker's
+ * hourly sweep, which deletes the sign-in rows of every banned or deleted account. The cause is not
+ * printed: wrangler's words can repeat the statement.
+ */
+async function dropSignins(io, account) {
+  try {
+    await io.sql(`DELETE FROM signins WHERE account_id = ${quote(account.id)}`);
+  } catch {
+    io.print(`the sign-in rows of ${account.email} were not removed here (is migration 0004 applied?); the hourly sweep removes them`);
+  }
+}
+
 /** The notices there are: emails/notices.mjs has their words (a test holds the two lists together). */
 export const NOTICE_KINDS = Object.freeze(["approved", "suspended", "unsuspended", "banned", "deleted"]);
 /** The command that sends one notice by hand, as a line the owner can run. */
@@ -243,7 +258,7 @@ const commands = {
       await io.sql(`UPDATE shares SET revoked_at = ${now} WHERE account_id = ${quote(account.id)} AND revoked_at IS NULL`);
       n += await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
       // A ban removes the account's sign-in rows (#203), after the takedown, which is the urgent part.
-      await io.sql(`DELETE FROM signins WHERE account_id = ${quote(account.id)}`);
+      await dropSignins(io, account);
     }
     io.print(`banned ${email}; ${n} share${n === 1 ? "" : "s"} deleted${rows.length === 0 ? " (no account yet: one made for this address will start banned)" : ""}`);
     // After the shares are gone, never before: the takedown is the urgent part and must not wait on a
@@ -294,7 +309,7 @@ const commands = {
     const n = await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
     // Its sign-in rows go too (#203), after everything the delete did before there were any.
-    await io.sql(`DELETE FROM signins WHERE account_id = ${quote(account.id)}`);
+    await dropSignins(io, account);
     io.print(`deleted ${account.email}; ${n} share${n === 1 ? "" : "s"} deleted`);
     await notify(io, "deleted", account.email);
   },

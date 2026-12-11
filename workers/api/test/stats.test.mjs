@@ -172,6 +172,37 @@ describe("the sweep keeps 12 months", () => {
     expect(batches).toBe(1);
     expect(logs.split("\n")).toEqual(['{"event":"error","where":"sweep.stats","kind":"Error"}', '{"event":"sweep","count":0}']);
   });
+
+  it("is work of its own in the Cron Trigger: the shares' sweep failing (D1 or R2 throwing) does not keep old rows", async () => {
+    await seedAccount();
+    await signin(SUB, NOW - KEEP_SECONDS);
+    await signin(SUB, NOW);
+    await download(SUB, "0.1.11", "Manualyst-0.1.11-arm64.dmg", NOW - KEEP_SECONDS, 1, "site");
+    const real = env.DB;
+    // Every statement of the shares' sweep throws at once, as a broken table or bucket would make it.
+    const db = {
+      prepare: (text) => {
+        if (/\bshares\b/.test(text)) throw new Error(`boom ${EMAIL}`);
+        return real.prepare(text);
+      },
+      batch: (statements) => real.batch(statements),
+    };
+    const worker = (await import("../src/index.mjs")).default;
+    const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
+    const logs = await captureLogs(async () => {
+      const ctx = createExecutionContext();
+      await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: db }, ctx);
+      await waitOnExecutionContext(ctx);
+    });
+    expect(logs.split("\n")).toEqual(['{"event":"error","where":"sweep","kind":"Error"}']);
+    expect((await signins()).map((r) => r.at)).toEqual([NOW]);
+    expect(await count("downloads")).toBe(0);
+    // And it is registered with the platform by itself: two pieces of work, not one after the other.
+    const waiting = [];
+    await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), env, { waitUntil: (p) => waiting.push(p) });
+    expect(waiting).toHaveLength(2);
+    await captureLogs(() => Promise.all(waiting));
+  });
 });
 
 describe("the rows go with the account", () => {
@@ -230,6 +261,48 @@ describe("the rows go with the account", () => {
     expect((await signins()).map((r) => r.account_id)).toEqual([OTHER.id, "sub-3"]);
     await admin("ban", OTHER.email, "--yes");
     expect((await signins()).map((r) => r.account_id)).toEqual(["sub-3"]);
+  });
+
+  it("a ban or a delete whose sign-in rows cannot be removed (no table before migration 0004) still finishes: every account, and the notice", async () => {
+    /** An io whose signins statements fail as wrangler does for a missing table, recording the notices. */
+    const without = () => {
+      const o = io();
+      const sql = o.sql;
+      o.notified = [];
+      o.notify = async (kind, email) => void o.notified.push([kind, email]);
+      o.sql = async (text) => {
+        if (/\bsignins\b/.test(text)) {
+          o.ran.push(text);
+          throw new AdminError(`wrangler d1 execute failed:\nno such table: signins: ${text}`);
+        }
+        return sql(text);
+      };
+      return o;
+    };
+    const statuses = async () => (await sql("SELECT id, status FROM accounts ORDER BY id")).map((r) => `${r.id}:${r.status}`);
+    // Two accounts hold one address: the first one's failure must not leave the second unbanned.
+    await seedAccount();
+    await seedAccount({ id: "sub-9", email: EMAIL, status: "pending" });
+    await seedAccount(OTHER);
+    const ban = without();
+    await runAdmin(parseArgs(["ban", EMAIL, "--yes"]), ban);
+    expect(await statuses()).toEqual([`${SUB}:banned`, `${OTHER.id}:approved`, "sub-9:banned"]);
+    expect(ban.notified).toEqual([["banned", EMAIL]]);
+    const said = `the sign-in rows of ${EMAIL} were not removed here (is migration 0004 applied?); the hourly sweep removes them`;
+    expect(ban.printed).toEqual([said, said, `banned ${EMAIL}; 0 shares deleted`]);
+    expect(ban.ran.filter((t) => t.includes("signins"))).toHaveLength(2);
+    // Nothing of wrangler's words (they can repeat the statement) is printed.
+    expect(ban.printed.join("\n")).not.toContain("no such table");
+    const del = without();
+    await runAdmin(parseArgs(["delete", OTHER.email, "--yes"]), del);
+    expect(await statuses()).toEqual([`${SUB}:banned`, "sub-9:banned"]);
+    expect(del.notified).toEqual([["deleted", OTHER.email]]);
+    expect(del.printed).toEqual([said.replace(EMAIL, OTHER.email), `deleted ${OTHER.email}; 0 shares deleted`]);
+    // What was left is the sweep's: a banned account's rows, and a deleted one's.
+    await signin(SUB, NOW);
+    await signin(OTHER.id, NOW);
+    await cron();
+    expect(await signins()).toEqual([]);
   });
 
   describe("the admin script's stats and activity", () => {

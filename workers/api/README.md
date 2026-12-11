@@ -196,7 +196,9 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   (`signin.count`, `download.count`) and the sign-in or the file is unaffected.
 - **Twelve months.** The hourly sweep deletes sign-in and download rows that are 365 days old
   (`KEEP_SECONDS` in `src/stats.mjs`), and the sign-in rows of an account that is banned or gone. It
-  runs last and is caught by itself (`sweep.stats`), so the shares' expiry never waits on it. An
+  is work of its own in the Cron Trigger (its own `waitUntil`, logged as `sweep.stats` when it fails):
+  the shares' expiry never waits on it, and a throw from R2 or D1 in the shares' sweep cannot keep old
+  rows. An
   account's delete removes its rows of both kinds, and the admin script's `ban` removes its sign-in rows.
 - **The admin routes.** `GET /v1/admin/stats` and `GET /v1/admin/activity?email=` answer the same data
   as the admin script's `stats` and `activity` (one module reads both). An admin is a signed-in
@@ -272,7 +274,10 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   address, newest first, at most 500 of each, with its time and client. A sign-up is an account row's
   creation, so a deleted account is in no number. They print addresses, as `accounts` does: the
   output is for the owner's terminal, and nothing of it goes to a log. `delete` removes the
-  account's sign-in rows with its download counts; `ban` removes its sign-in rows.
+  account's sign-in rows with its download counts; `ban` removes its sign-in rows. Neither is stopped
+  when those rows cannot be removed (the table is missing before migration `0004`): the command says
+  so in one line, goes on to the address's other accounts and to the notice, and the hourly sweep
+  removes the rows.
 - `--config wrangler.deploy.jsonc` names the owner's wrangler file with the real database id (Setup,
   below); the committed `wrangler.jsonc` holds a placeholder there.
 - `--local` (with `--persist-to <dir>`) works on wrangler's local state instead: for the tests, and for
@@ -617,7 +622,8 @@ the environment:
 
 ```bash
 npm test && npm run check:bundle
-# 1. The table and the column, strictly before the deploy.
+# 1. The table and the column, strictly before the deploy, and before any --remote run of this
+#    version's admin script (stats and activity read the new table; ban and delete write to it).
 npx wrangler d1 migrations apply manualyst-api --remote --config wrangler.deploy.jsonc
 # 2. Add the var to wrangler.deploy.jsonc: "ADMIN_EMAILS": "<the owner's account address>"
 #    (compare the file with wrangler.jsonc: the comment lines and this var are new).
@@ -629,6 +635,10 @@ npx wrangler deploy --config wrangler.deploy.jsonc
   first, sign-ins and downloads still work (a failed count is only logged), the sweep still expires
   shares and an account can still be deleted, but every download's count fails until the migration is
   applied, so those downloads are never counted.
+- **The migration before the admin script too.** This version's `npm run admin -- ... --remote` needs
+  migration `0004` whether or not the new Worker is deployed: `stats` and `activity` read `signins`
+  and fail without it, and `ban` and `delete` then say that the sign-in rows were not removed (they
+  still ban, delete and send their notice).
 - **`ADMIN_EMAILS` is a var, not a secret**: it is the owner's own account address, and the deploy
   copy is ignored by git. The owner's account must also be `approved` (it is, since Setup's step 7).
   With the placeholder left in, both routes answer 403 to everyone.

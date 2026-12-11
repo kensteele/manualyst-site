@@ -226,7 +226,8 @@ describe("logs", () => {
       // Resolves: the failure was caught, so nothing is left for the platform to log.
       await waitOnExecutionContext(ctx);
     });
-    expect(text.split("\n")).toEqual(['{"event":"error","where":"sweep","kind":"Error"}']);
+    // Two pieces of work, each caught by itself: the shares' sweep, and the 12 months of the stats' rows (#203).
+    expect(text.split("\n")).toEqual(['{"event":"error","where":"sweep","kind":"Error"}', '{"event":"error","where":"sweep.stats","kind":"Error"}']);
     expect(text).not.toContain("detail");
   });
 

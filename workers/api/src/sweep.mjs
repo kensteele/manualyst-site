@@ -1,11 +1,11 @@
 // sweep.mjs: the hourly Cron Trigger's work, and the real expiry (the bucket's lifecycle rule is only a
 // backstop). It deletes the bytes of every share that no longer opens (expired, revoked, read once, its
-// account banned or gone), then the records whose day is over, then old limit counters, and last the
-// sign-in and download rows that are 12 months old (#203).
+// account banned or gone), then the records whose day is over, then old limit counters. The 12 months of
+// the sign-in and download rows (#203, stats.mjs) are a piece of work of their own beside this one
+// (index.mjs, scheduled): neither can stop the other.
 import { deleteObjects, objectKey } from "./accounts.mjs";
 import { sweepEvents } from "./limits.mjs";
-import { log, logError } from "./log.mjs";
-import { sweepStats } from "./stats.mjs";
+import { log } from "./log.mjs";
 import { dayStart, nowSeconds } from "./util.mjs";
 
 const BATCH = 500;
@@ -42,9 +42,6 @@ export async function sweep(env) {
   await sweepEvents(env.DB, now);
   // A deleted account's id is kept two hours: an access token lives one, with room to spare.
   await env.DB.prepare("DELETE FROM deleted_accounts WHERE deleted_at <= ?1").bind(now - 7200).run();
-  // Last, and caught: the shares' part above is the real expiry and must never wait on these rows. What
-  // a failed run leaves is deleted by the next hour's.
-  await sweepStats(env.DB, now).catch((err) => logError("sweep.stats", err));
   log("sweep", { count: deleted });
   return deleted;
 }
