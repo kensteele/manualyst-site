@@ -1,0 +1,7 @@
+# .gitignore: dependencies, wrangler's local state and local secrets stay out of git.
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*

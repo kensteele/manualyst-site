@@ -1,0 +1,46 @@
+// wrangler.jsonc: the one Worker behind https://api.manualyst.com (sign-in, accounts, encrypted shares;
+// downloads later). Nothing here is a secret: SUPABASE_SECRET_KEY and TURNSTILE_SECRET are Worker secrets
+// (README.md says how they are set), and the values in <angle brackets> are placeholders filled in at setup.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "manualyst-api",
+  "main": "src/index.mjs",
+  // The newest date the test pool's workerd knows (@cloudflare/vitest-pool-workers 0.23.0); a later one
+  // stops the tests from starting. Move it forward with the pool (README.md, "The test pool").
+  "compatibility_date": "2026-08-22",
+  // Only the custom domain serves it: no workers.dev host and no preview URLs, so CORS and the app's
+  // allowed hosts have one name to know.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.manualyst.com", "custom_domain": true }],
+  // The hourly sweep that deletes the bytes of expired, revoked, read-once and banned accounts' shares.
+  "triggers": { "crons": ["0 * * * *"] },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "manualyst-api",
+      "database_id": "<d1 database id, from wrangler d1 create>",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Ciphertext only. Keys are exp/<id> (covered by the bucket's 31-day lifecycle rule) and keep/<id>.
+  "r2_buckets": [{ "binding": "SHARES", "bucket_name": "manualyst-shares" }],
+  "vars": {
+    // approved-only (the start) or open. Opening up is the owner's decision: change it and deploy.
+    "SHARE_MODE": "approved-only",
+    // on: the app and the command line may ask for a sign-in code without a Turnstile token, under the
+    // per-address and per-IP limits. off: every code request needs a token (the browser step).
+    "APP_CODE_REQUESTS": "on",
+    // The site's host names a Turnstile token may come from (siteverify's hostname must be one of them).
+    "TURNSTILE_HOSTNAMES": "manualyst.com,www.manualyst.com",
+    "SUPABASE_URL": "https://<project>.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "<supabase publishable key>"
+  },
+  // Our own log lines only. Invocation logs record each request's URL, and a share's URL holds its id;
+  // traces record the same URLs, so they stay off too.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "manualyst-api",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "The Worker behind api.manualyst.com: sign-in, accounts and encrypted shares (downloads later). Deployed with wrangler, never by Vercel.",
+  "scripts": {
+    "test": "vitest run",
+    "check:bundle": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "dev": "wrangler dev",
+    "admin": "node scripts/admin.mjs",
+    "build:throwaway": "node scripts/build-throwaway.mjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "0.23.0",
+    "vitest": "4.1.12",
+    "wrangler": "4.173.1"
+  }
+}

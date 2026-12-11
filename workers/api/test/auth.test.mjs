@@ -1,0 +1,258 @@
+// auth.test.mjs: sign-in through the Worker: asking for a code (Turnstile for the site, the app's
+// requests without a token while APP_CODE_REQUESTS is on, the per-address and per-IP limits, throwaway
+// addresses), verifying it (the account row made on the first sign-in), refresh and sign-out. Supabase
+// and Turnstile are stand-ins.
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { EMAIL, SITE, SUB, advance, api, done, env, fixture, fresh, stubUpstream, token } from "./helpers.mjs";
+
+let calls;
+beforeEach(async () => {
+  calls = await fresh();
+});
+afterEach(done);
+
+const code = (init = {}) => api("/v1/auth/code", { method: "POST", json: { email: EMAIL }, ...init });
+const error = async (r) => (await r.json()).error;
+const res = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json", ...headers } });
+
+describe("POST /v1/auth/code", () => {
+  it("from the app (no Origin, no token): asks Supabase with the secret key, and never Turnstile", async () => {
+    const r = await code();
+    expect(r.status).toBe(202);
+    expect(await r.json()).toEqual({ sent: true });
+    const [otp] = calls.named("otp");
+    expect(otp.method).toBe("POST");
+    expect(otp.headers.apikey).toBe(env.SUPABASE_SECRET_KEY);
+    expect(JSON.parse(otp.body)).toEqual({ email: EMAIL, create_user: true });
+    expect(calls.named("turnstile")).toHaveLength(0);
+  });
+
+  it("from the site: a token is required and checked at siteverify before Supabase is asked", async () => {
+    const none = await code({ origin: SITE });
+    expect(none.status).toBe(403);
+    expect(await none.json()).toEqual({ error: "captcha_failed", message: "The check did not pass. Try again." });
+    expect(calls.named("otp")).toHaveLength(0);
+
+    const ok = await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "tok-1" }, ip: "198.51.100.9" });
+    expect(ok.status).toBe(202);
+    const [verify] = calls.named("turnstile");
+    const form = new URLSearchParams(verify.body);
+    expect(form.get("secret")).toBe(env.TURNSTILE_SECRET);
+    expect(form.get("response")).toBe("tok-1");
+    expect(form.get("remoteip")).toBe("198.51.100.9");
+    expect(calls.named("otp")).toHaveLength(1);
+  });
+
+  it("a failed, foreign-host, wrong-action, unreachable or oversized Turnstile answer is captcha_failed", async () => {
+    const cases = {
+      failed: () => res({ success: false, "error-codes": ["invalid-input-response"] }),
+      "other host": () => res({ success: true, hostname: "evil.example" }),
+      "other action": () => res({ success: true, hostname: "manualyst.com", action: "report" }),
+      "http 500": () => res({}, 500),
+      "not json": () => new Response("<html>", { status: 200 }),
+      throws: () => { throw new Error("network"); },
+    };
+    for (const [name, turnstile] of Object.entries(cases)) {
+      const c = stubUpstream({ turnstile });
+      const r = await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "tok" } });
+      expect(r.status, name).toBe(403);
+      expect(await error(r), name).toBe("captcha_failed");
+      expect(c.named("otp"), name).toHaveLength(0);
+    }
+    const c = stubUpstream();
+    expect((await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "x".repeat(2049) } })).status).toBe(403);
+    expect(c.named("turnstile")).toHaveLength(0);
+    // The widget's own action for this form passes.
+    stubUpstream({ turnstile: () => res({ success: true, hostname: "www.manualyst.com", action: "signin" }) });
+    expect((await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "tok" } })).status).toBe(202);
+  });
+
+  it("APP_CODE_REQUESTS=off: the app needs a token too (the browser step); on is the default", async () => {
+    const off = await code({ vars: { APP_CODE_REQUESTS: "off" } });
+    expect(off.status).toBe(403);
+    expect(await error(off)).toBe("captcha_failed");
+    expect(calls.named("otp")).toHaveLength(0);
+    const withToken = await api("/v1/auth/code", { method: "POST", json: { email: EMAIL, captchaToken: "tok" }, vars: { APP_CODE_REQUESTS: "off" } });
+    expect(withToken.status).toBe(202);
+    expect((await code({ vars: { APP_CODE_REQUESTS: "on" } })).status).toBe(202);
+  });
+
+  it("3 codes an hour per address: the 4th is rate_limited with retryAfter, another address is not, and the hour ends", async () => {
+    expect(fixture.quotas.codesPerAddressPerHour).toBe(3);
+    for (let i = 0; i < 3; i++) expect((await code({ ip: `203.0.113.${i}` })).status).toBe(202);
+    advance(600);
+    const r = await code({ ip: "203.0.113.50" });
+    expect(r.status).toBe(429);
+    expect(await r.json()).toEqual({ error: "rate_limited", message: "Too many tries. Try again later.", retryAfter: 3000 });
+    expect(r.headers.get("retry-after")).toBe("3000");
+    expect(calls.named("otp")).toHaveLength(3);
+    // Case and spaces do not make a new address.
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: "  Person@Example.COM " }, ip: "203.0.113.51" })).status).toBe(429);
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: "other@example.com" } })).status).toBe(202);
+    advance(3001);
+    expect((await code()).status).toBe(202);
+  });
+
+  it("10 codes an hour per IP: the 11th from that IP is rate_limited, another IP is not", async () => {
+    expect(fixture.quotas.codesPerIpPerHour).toBe(10);
+    for (let i = 0; i < 10; i++) expect((await api("/v1/auth/code", { method: "POST", json: { email: `p${i}@example.com` } })).status, String(i)).toBe(202);
+    const r = await api("/v1/auth/code", { method: "POST", json: { email: "p10@example.com" } });
+    expect(r.status).toBe(429);
+    expect(await error(r)).toBe("rate_limited");
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: "p10@example.com" }, ip: "198.51.100.1" })).status).toBe(202);
+  });
+
+  it("the limits hold for the site's requests with a token as well", async () => {
+    for (let i = 0; i < 3; i++) expect((await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "t" } })).status).toBe(202);
+    expect((await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "t" } })).status).toBe(429);
+  });
+
+  it("no IP or address is stored for a limit, only a hash", async () => {
+    await code({ ip: "203.0.113.77" });
+    const rows = (await env.DB.prepare("SELECT key FROM rate_events").all()).results;
+    expect(rows).toHaveLength(2);
+    for (const r of rows) expect(r.key).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("a throwaway address is refused before anything is sent, subdomains included", async () => {
+    for (const email of ["someone@mailinator.com", "someone@sub.mailinator.com", "SOMEONE@Mailinator.com"]) {
+      const r = await api("/v1/auth/code", { method: "POST", json: { email } });
+      expect(r.status, email).toBe(400);
+      expect(await r.json()).toEqual({ error: "throwaway_email", message: "Use an address you keep." });
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it("a wrong shape is bad_request", async () => {
+    const bad = [
+      { json: { email: "not-an-address" } },
+      { json: { email: 5 } },
+      { json: {} },
+      { json: [EMAIL] },
+      { json: { email: EMAIL, captchaToken: 5 } },
+      { json: { email: `${"a".repeat(250)}@example.com` } },
+      { body: "{not json", headers: { "content-type": "application/json" } },
+      { body: JSON.stringify({ email: EMAIL, pad: "x".repeat(5000) }), headers: { "content-type": "application/json" } },
+    ];
+    for (const init of bad) {
+      const r = await api("/v1/auth/code", { method: "POST", ...init });
+      expect(r.status, JSON.stringify(init).slice(0, 60)).toBe(400);
+      expect(await error(r)).toBe("bad_request");
+    }
+    expect(calls).toHaveLength(0);
+  });
+
+  it("Supabase down is upstream_error, its own rate limit is rate_limited, and nothing of its answer is passed on", async () => {
+    stubUpstream({ otp: () => res({ msg: `internal error for ${EMAIL}` }, 500) });
+    const down = await code();
+    expect(down.status).toBe(502);
+    expect(await down.json()).toEqual({ error: "upstream_error", message: "Sign-in is unavailable. Try again later." });
+    stubUpstream({ otp: () => { throw new Error("connect failed"); } });
+    expect((await code({ ip: "198.51.100.2" })).status).toBe(502);
+    stubUpstream({ otp: () => res({ code: "over_email_send_rate_limit" }, 429, { "retry-after": "42" }) });
+    const limited = await api("/v1/auth/code", { method: "POST", json: { email: "third@example.com" } });
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toMatchObject({ error: "rate_limited", retryAfter: 42 });
+  });
+});
+
+describe("POST /v1/auth/verify", () => {
+  const verify = (json = { email: EMAIL, code: "123456" }, init = {}) => api("/v1/auth/verify", { method: "POST", json, ...init });
+
+  it("checks the code at Supabase with the publishable key and makes the account row, pending", async () => {
+    const r = await verify();
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(body.session).toMatchObject({ refreshToken: "refresh-token-1", expiresAt: Math.floor(Date.now() / 1000) + 3600 });
+    expect(body.session.accessToken.split(".")).toHaveLength(3);
+    expect(body.account).toMatchObject({ id: SUB, email: EMAIL, status: "pending", mode: "approved-only", canShare: false, canKeep: false, canDownload: true });
+    const [call] = calls.named("verify");
+    expect(call.headers.apikey).toBe(env.SUPABASE_PUBLISHABLE_KEY);
+    expect(JSON.parse(call.body)).toEqual({ type: "email", email: EMAIL, token: "123456" });
+    const row = await env.DB.prepare("SELECT * FROM accounts").first();
+    expect(row).toMatchObject({ id: SUB, email: EMAIL, status: "pending", can_keep: 0 });
+    expect(row.download_key).not.toContain("@");
+  });
+
+  it("a wrong or expired code is code_invalid; a code of the wrong shape never reaches Supabase", async () => {
+    stubUpstream({ verify: () => res({ error_code: "otp_expired", msg: "Token has expired or is invalid" }, 403) });
+    const wrong = await verify();
+    expect(wrong.status).toBe(400);
+    expect(await wrong.json()).toEqual({ error: "code_invalid", message: "That code is wrong or has expired." });
+    const c = stubUpstream();
+    for (const code of ["12345", "1234567", "12345a", 123456, undefined]) {
+      const r = await verify({ email: EMAIL, code });
+      expect(r.status, String(code)).toBe(400);
+      expect(await error(r)).toBe("bad_request");
+    }
+    expect(c).toHaveLength(0);
+  });
+
+  it("10 tries an hour per address, so six digits cannot be guessed through the Worker", async () => {
+    stubUpstream({ verify: () => res({}, 403) });
+    for (let i = 0; i < 10; i++) expect((await verify()).status).toBe(400);
+    const r = await verify();
+    expect(r.status).toBe(429);
+    expect(await error(r)).toBe("rate_limited");
+  });
+
+  it("a throwaway address that signed up straight at Supabase gets no account row", async () => {
+    stubUpstream({ verify: async () => res({ access_token: await token({ email: "x@mailinator.com" }), refresh_token: "r", expires_in: 3600 }) });
+    const r = await verify({ email: "real@example.com", code: "123456" });
+    expect(r.status).toBe(400);
+    expect(await error(r)).toBe("throwaway_email");
+    const direct = await api("/v1/account", { auth: await token({ email: "y@mailinator.com", sub: "another-sub" }) });
+    expect(direct.status).toBe(400);
+    expect(await error(direct)).toBe("throwaway_email");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM accounts").first()).n).toBe(0);
+  });
+
+  it("a session whose token does not pass the Worker's own check is refused", async () => {
+    stubUpstream({ verify: async () => res({ access_token: await token({ is_anonymous: true }), refresh_token: "r", expires_in: 3600 }) });
+    expect((await verify()).status).toBe(401);
+    stubUpstream({ verify: () => res({ user: {} }) });
+    expect((await verify({ email: "b@example.com", code: "123456" })).status).toBe(502);
+  });
+});
+
+describe("POST /v1/auth/refresh and /v1/auth/logout", () => {
+  it("refresh passes the refresh token to Supabase and answers the new session only", async () => {
+    const r = await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "refresh-token-1" } });
+    expect(r.status).toBe(200);
+    const body = await r.json();
+    expect(Object.keys(body)).toEqual(["session"]);
+    expect(body.session.refreshToken).toBe("refresh-token-2");
+    const [call] = calls.named("token");
+    expect(call.path).toBe("/auth/v1/token?grant_type=refresh_token");
+    expect(JSON.parse(call.body)).toEqual({ refresh_token: "refresh-token-1" });
+  });
+
+  it("a refresh token Supabase refuses is unauthorized; a wrong shape is bad_request", async () => {
+    stubUpstream({ token: () => res({ error_code: "refresh_token_not_found" }, 400) });
+    const r = await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "gone" } });
+    expect(r.status).toBe(401);
+    expect(await r.json()).toEqual({ error: "unauthorized", message: "Sign in again." });
+    for (const refreshToken of [undefined, 5, "", "has space", "x".repeat(1025)]) {
+      expect((await api("/v1/auth/refresh", { method: "POST", json: { refreshToken } })).status).toBe(400);
+    }
+  });
+
+  it("logout revokes this session at Supabase with the person's own token, and needs one", async () => {
+    const t = await token();
+    const r = await api("/v1/auth/logout", { method: "POST", auth: t });
+    expect(r.status).toBe(204);
+    const [call] = calls.named("logout");
+    expect(call.path).toBe("/auth/v1/logout?scope=local");
+    expect(call.headers.authorization).toBe(`Bearer ${t}`);
+    expect(call.headers.apikey).toBe(env.SUPABASE_PUBLISHABLE_KEY);
+    expect((await api("/v1/auth/logout", { method: "POST" })).status).toBe(401);
+    expect((await api("/v1/auth/logout", { method: "POST", auth: "a.b.c" })).status).toBe(401);
+  });
+
+  it("logout is done when Supabase no longer knows the session, and upstream_error when it is down", async () => {
+    stubUpstream({ logout: () => res({ msg: "session not found" }, 403) });
+    expect((await api("/v1/auth/logout", { method: "POST", auth: true })).status).toBe(204);
+    stubUpstream({ logout: () => res({}, 503) });
+    expect((await api("/v1/auth/logout", { method: "POST", auth: true })).status).toBe(502);
+  });
+});

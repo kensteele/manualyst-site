@@ -1,0 +1,190 @@
+// index.mjs: the Worker behind https://api.manualyst.com/v1. It routes the contract's endpoints (sign-in,
+// account, shares, reports; the #192 download routes are reserved), and wraps every answer the same way:
+// a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
+// contract's {error, message}. It serves JSON and ciphertext only, never HTML. The hourly Cron Trigger
+// runs the sweep.
+import { ApiError, errorResponse } from "./errors.mjs";
+import { accountFor, accountJson, deleteAccount, requireAccount } from "./accounts.mjs";
+import { verifyAccessToken } from "./jwt.mjs";
+import { hit } from "./limits.mjs";
+import { log, logError } from "./log.mjs";
+import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
+import * as supabase from "./supabase.mjs";
+import { sweep } from "./sweep.mjs";
+import { isThrowaway } from "./throwaway.mjs";
+import { checkCaptcha } from "./turnstile.mjs";
+import { ID_PATTERN, bearer, normalEmail, nowSeconds, readJson } from "./util.mjs";
+
+export const ALLOWED_ORIGINS = Object.freeze(["https://manualyst.com", "https://www.manualyst.com"]);
+const COMMON_HEADERS = Object.freeze({
+  "Cache-Control": "no-store",
+  "Referrer-Policy": "no-referrer",
+  "X-Robots-Tag": "noindex, nofollow, noarchive",
+  "X-Content-Type-Options": "nosniff",
+});
+const ALLOW_HEADERS = "authorization, content-type, x-delete-token";
+const EXPOSE_HEADERS = "x-share-expires-at, x-share-once, retry-after";
+const ALLOW_METHODS = "GET, POST, DELETE, OPTIONS";
+
+// The limits the contract fixes (codes), and two it leaves open (verify tries, reports).
+const HOUR = 3600;
+const CODES_PER_ADDRESS = 3;
+const CODES_PER_IP = 10;
+const VERIFIES_PER_ADDRESS = 10;
+const REPORTS_PER_IP = 5;
+const REPORT_REASONS = Object.freeze(["illegal", "abuse", "malware", "personal", "other"]);
+
+const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json; charset=utf-8" } });
+const empty = () => new Response(null, { status: 204 });
+// Cloudflare sets this header itself; a client cannot forge it through the edge.
+const clientIp = (request) => request.headers.get("cf-connecting-ip") || "unknown";
+
+/** POST /v1/auth/code {email, captchaToken?}: the same 202 whether or not the account exists. */
+async function authCode(request, env, origin) {
+  const body = await readJson(request);
+  const email = normalEmail(body.email);
+  if (!email) throw new ApiError("bad_request");
+  if (body.captchaToken !== undefined && typeof body.captchaToken !== "string") throw new ApiError("bad_request");
+  if (isThrowaway(email)) throw new ApiError("throwaway_email");
+  const ip = clientIp(request);
+  if (body.captchaToken) {
+    await checkCaptcha(env, body.captchaToken, { action: "signin", ip });
+  } else if (origin !== null || env.APP_CODE_REQUESTS === "off") {
+    // The site always sends a token. The app and the command line may go without one only while
+    // APP_CODE_REQUESTS is on; off sends them to the browser step.
+    throw new ApiError("captcha_failed");
+  }
+  const now = nowSeconds();
+  await hit(env.DB, "code-ip", ip, CODES_PER_IP, HOUR, now);
+  await hit(env.DB, "code-address", email, CODES_PER_ADDRESS, HOUR, now);
+  await supabase.requestCode(env, email);
+  return json({ sent: true }, 202);
+}
+
+/** POST /v1/auth/verify {email, code}: the session and the account (made here on the first sign-in). */
+async function authVerify(request, env) {
+  const body = await readJson(request);
+  const email = normalEmail(body.email);
+  if (!email || typeof body.code !== "string" || !/^\d{6}$/.test(body.code)) throw new ApiError("bad_request");
+  // Six digits can be guessed; the tries per address are capped here as well as at Supabase.
+  await hit(env.DB, "verify-address", email, VERIFIES_PER_ADDRESS, HOUR, nowSeconds());
+  const session = await supabase.verifyCode(env, email, body.code);
+  const claims = await verifyAccessToken(session.accessToken, env);
+  const account = await accountFor(env, claims);
+  return json({ session, account: await accountJson(env, account) });
+}
+
+/** POST /v1/auth/refresh {refreshToken}. */
+async function authRefresh(request, env) {
+  const body = await readJson(request);
+  if (typeof body.refreshToken !== "string" || !/^[A-Za-z0-9._-]{1,1024}$/.test(body.refreshToken)) throw new ApiError("bad_request");
+  return json({ session: await supabase.refreshSession(env, body.refreshToken) });
+}
+
+/** POST /v1/auth/logout: revokes the session's refresh token at Supabase. */
+async function authLogout(request, env) {
+  const token = bearer(request);
+  await verifyAccessToken(token, env);
+  await supabase.logout(env, token);
+  return empty();
+}
+
+/** POST /v1/reports {id, reason, details, captchaToken}: kept even when the share is gone. */
+async function createReport(request, env) {
+  const body = await readJson(request);
+  const details = body.details === undefined ? "" : body.details;
+  if (typeof body.id !== "string" || !ID_PATTERN.test(body.id) || !REPORT_REASONS.includes(body.reason) || typeof details !== "string" || details.length > 500) {
+    throw new ApiError("bad_request");
+  }
+  const ip = clientIp(request);
+  await checkCaptcha(env, body.captchaToken, { action: "report", ip });
+  const now = nowSeconds();
+  await hit(env.DB, "report-ip", ip, REPORTS_PER_IP, HOUR, now);
+  // The share's account is noted while it is still known, so a report leads to it.
+  const share = await env.DB.prepare("SELECT account_id FROM shares WHERE id = ?1").bind(body.id).first();
+  await env.DB.prepare("INSERT INTO reports (share_id, reason, details, account_id, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+    .bind(body.id, body.reason, details, share ? share.account_id : null, now)
+    .run();
+  log("report", { id: body.id, kind: body.reason });
+  return json({ received: true }, 202);
+}
+
+async function route(request, env, ctx, url, origin) {
+  const { pathname } = url;
+  const method = request.method;
+  const is = (m, p) => method === m && pathname === p;
+
+  if (is("POST", "/v1/auth/code")) return authCode(request, env, origin);
+  if (is("POST", "/v1/auth/verify")) return authVerify(request, env);
+  if (is("POST", "/v1/auth/refresh")) return authRefresh(request, env);
+  if (is("POST", "/v1/auth/logout")) return authLogout(request, env);
+
+  if (is("GET", "/v1/account")) return json(await accountJson(env, await requireAccount(request, env)));
+  if (is("DELETE", "/v1/account")) {
+    const account = await requireAccount(request, env);
+    if (request.headers.get("x-confirm") !== "delete") throw new ApiError("bad_request");
+    await deleteAccount(env, account);
+    log("account.delete");
+    return empty();
+  }
+
+  if (is("POST", "/v1/shares")) return createShare(request, env, url);
+  if (is("GET", "/v1/shares")) return listShares(request, env);
+  const share = /^\/v1\/shares\/([^/]+)$/.exec(pathname);
+  if (share && method === "GET") return readShare(env, ctx, share[1]);
+  if (share && method === "DELETE") return revokeShare(request, env, share[1]);
+
+  if (is("POST", "/v1/reports")) return createReport(request, env);
+
+  // Reserved for #192 (downloads): the paths exist so clients and CORS are settled; nothing is served yet.
+  if (method === "GET" && (pathname === "/v1/releases/latest" || /^\/v1\/releases\/[^/]+\/feed\/[^/]+$/.test(pathname) || /^\/v1\/dl\/[^/]+\/[^/]+$/.test(pathname))) {
+    throw new ApiError("not_implemented");
+  }
+  throw new ApiError("bad_request");
+}
+
+/** The common headers on every answer, and CORS only for the site's own origins. */
+function finish(response, origin) {
+  const out = new Response(response.body, response);
+  for (const [k, v] of Object.entries(COMMON_HEADERS)) out.headers.set(k, v);
+  out.headers.append("Vary", "Origin");
+  if (origin !== null && ALLOWED_ORIGINS.includes(origin)) {
+    out.headers.set("Access-Control-Allow-Origin", origin);
+    out.headers.set("Access-Control-Expose-Headers", EXPOSE_HEADERS);
+  }
+  return out;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const origin = request.headers.get("origin");
+    let response;
+    try {
+      // Any Origin but the site's is refused, "null" included: that is what a sandboxed shared page
+      // sends, and it must not reach the API. The app's requests carry no Origin at all.
+      if (origin !== null && !ALLOWED_ORIGINS.includes(origin)) throw new ApiError("forbidden");
+      if (request.method === "OPTIONS") {
+        response = new Response(null, { status: 204 });
+        if (origin !== null) {
+          response.headers.set("Access-Control-Allow-Methods", ALLOW_METHODS);
+          response.headers.set("Access-Control-Allow-Headers", ALLOW_HEADERS);
+          response.headers.set("Access-Control-Max-Age", "600");
+        }
+      } else {
+        response = await route(request, env, ctx, new URL(request.url), origin);
+      }
+    } catch (err) {
+      if (err instanceof ApiError) {
+        response = errorResponse(err.code, { message: err.publicMessage, retryAfter: err.retryAfter });
+      } else {
+        logError("fetch", err);
+        response = errorResponse("server_error");
+      }
+    }
+    return finish(response, origin);
+  },
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(sweep(env));
+  },
+};
