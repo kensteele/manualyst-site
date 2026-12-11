@@ -434,6 +434,13 @@ describe("the file", () => {
     const failed = await api(GOOD, { headers: { "If-Match": '"0123456789abcdef0123456789abcdef"' } });
     expect(failed.status).toBe(412);
     expect((await failed.arrayBuffer()).byteLength).toBe(0);
+    // The date conditions the same way: a cache's question is 304, a guard is 412.
+    const notSince = await api(GOOD, { headers: { "If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT" } });
+    expect(notSince.status).toBe(304);
+    await notSince.arrayBuffer();
+    const changedSince = await api(GOOD, { headers: { "If-Unmodified-Since": "Thu, 01 Jan 2004 00:00:00 GMT" } });
+    expect(changedSince.status).toBe(412);
+    await changedSince.arrayBuffer();
     expect(await downloads()).toEqual([]);
     // One that holds is served as usual.
     const held = await api(GOOD, { headers: { "If-Match": stored.httpEtag } });

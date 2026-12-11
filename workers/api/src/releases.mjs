@@ -229,8 +229,10 @@ export async function download(request, env, ctx, url) {
   if (!object) throw new ApiError("gone");
   if (!object.body) {
     // A condition of the request did not hold (R2 answers the object without its bytes): nothing is
-    // sent and nothing is counted.
-    return new Response(null, { status: request.headers.has("if-none-match") ? 304 : 412, headers: { ETag: object.httpEtag } });
+    // sent and nothing is counted. A condition that guards a change of the object is 412; the ones a
+    // cache asks with are 304.
+    const guarded = request.headers.has("if-match") || request.headers.has("if-unmodified-since");
+    return new Response(null, { status: guarded ? 412 : 304, headers: { ETag: object.httpEtag } });
   }
   // R2 does not read If-Range (measured in Miniflare), so a resume against a replaced object would
   // join two files. A range that names another object than this one gets the whole file instead.

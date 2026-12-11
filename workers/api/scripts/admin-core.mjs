@@ -35,6 +35,8 @@ When two accounts hold one address, approve, suspend, unsuspend, delete and quot
 take --id <account id>. ban and unban are for the address and take no --id.
 approve, suspend, unsuspend, ban and delete email the person a notice when the account's status really
 changes (RESEND_API_KEY in the environment). --no-email skips it; with --local none is sent unless --email.
+A reply to a notice goes to support@manualyst.com; NOTICE_REPLY_TO in the environment names another
+address, and an empty NOTICE_REPLY_TO sends no Reply-To (the notice then says replies are not read).
 An address or a share id that starts with "--" is still taken as the address or id; "--" ends the options.`;
 
 /** A SQL string literal. Values are validated before they get here; this is the second lock. */

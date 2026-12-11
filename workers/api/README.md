@@ -1,13 +1,16 @@
 # manualyst-api: the Worker behind api.manualyst.com
 
 One Cloudflare Worker for Manualyst's private artifact links: sign-in with an emailed code (through
-Supabase Auth), accounts with an approval list, and encrypted shares stored in R2. It serves JSON and
-ciphertext only, never HTML. The key of a share lives only in the link's fragment, so this service never
-sees a key or a page. Downloads (#192) are reserved on the same Worker and not built yet.
+Supabase Auth), accounts with an approval list, and encrypted shares stored in R2. It serves JSON,
+ciphertext and release files only, never HTML. The key of a share lives only in the link's fragment, so
+this service never sees a key or a page. The same Worker is how Manualyst itself is downloaded (#192):
+a signed-in account gets ten-minute links to the release files in a second, private bucket.
 
 The contract it implements is kensteele/manualyst#190 (the approved comment) and the shared fixture
 `test/fixtures/share-contract-v1.json`, the same bytes in the app and in the site's viewer tests. A test
-pins its sha256; change it only through the coordinator.
+pins its sha256; change it only through the coordinator. Downloads have a fixture of their own,
+`test/fixtures/download-contract-v1.json` (#192), byte-identical in the app and the site and pinned the
+same way; the share fixture was not edited for them.
 
 It lives in the site's repository but is not part of the site: Vercel never uploads `workers/`
 (`.vercelignore`), and it is deployed by hand with wrangler. Nothing in the tests or in CI reaches
@@ -21,10 +24,11 @@ Cloudflare, Supabase or Turnstile.
 | Accounts: `GET` and `DELETE /v1/account`, statuses, `SHARE_MODE`, quotas with per-account overrides | Built, tested. |
 | Shares: create, read, revoke, list; expiry; one-view shares; the hourly sweep | Built, tested on local D1 and R2 (Miniflare). |
 | Reports: `POST /v1/reports` | Built, tested. Mailing the owner is later. |
-| Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown | Built, tested with `--local`; never run with `--remote` yet. |
+| Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown, downloads | Built, tested with `--local`; never run with `--remote` yet. |
 | The sign-in code email (#200): `emails/code.html`, the logo, `npm run email:push` with `--check` and `--dry-run` | Built, tested against a stand-in for Supabase's API. Not pushed yet: the live templates are still the four-line ones. Live checks 21 and 22. BIMI, the DMARC policy and a mark certificate are left for later (Emails, below). |
-| Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
-| Downloads (#192): `/v1/releases/latest`, `/v1/releases/:version/feed/:arch`, `/v1/dl/:version/:file` | Reserved: each answers the contract's 501 `not_implemented`. The `downloads` table and `accounts.download_key` exist. |
+| Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account; a reply goes to `support@manualyst.com` unless `NOTICE_REPLY_TO` says otherwise | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
+| Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
+| Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
 ## Layout
@@ -36,10 +40,12 @@ Cloudflare, Supabase or Turnstile.
 | `src/jwt.mjs` | The access token check: ES256 against the cached JWKS, with WebCrypto (no JWT library). |
 | `src/supabase.mjs`, `src/turnstile.mjs` | The only calls out: Supabase Auth's REST endpoints, Turnstile siteverify. |
 | `src/accounts.mjs`, `src/shares.mjs`, `src/sweep.mjs`, `src/limits.mjs` | Accounts and quotas, shares, the hourly sweep, the D1 limit counters. |
+| `src/releases.mjs` | Downloads (#192): the three routes, the signed link, the checks on what the releases bucket holds, the count. |
 | `src/throwaway.mjs`, `src/throwaway-domains.mjs` | The disposable-domain check and its generated list. |
 | `src/log.mjs` | The only file that logs. |
 | `migrations/` | D1's schema. |
 | `scripts/admin.mjs`, `scripts/admin-core.mjs` | The owner's admin commands. |
+| `scripts/release.mjs`, `scripts/release-core.mjs` | The owner's release commands: upload a release to the private bucket, verify it, roll back. |
 | `emails/code.html` | The sign-in code email as Supabase sends it: one file for both of its sign-in templates. |
 | `emails/notices.mjs` | The account notices: their words, their HTML (the shell of `code.html`) and their plain text. |
 | `scripts/email-push.mjs` | Puts `emails/code.html` into the Supabase project, or checks that it is there. |
@@ -54,6 +60,7 @@ npm test                # every test, hermetic (about 15 s)
 npm run check:bundle    # wrangler deploy --dry-run: bundles as a deploy would, uploads nothing, needs no login
 npm run dev             # wrangler dev, local D1 and R2 (needs a .dev.vars, below)
 npm run admin -- help   # the admin script
+npm run release -- help # the release script (Releases, below)
 npm run email:push -- --dry-run   # the sign-in email: what a push would send (Emails, below)
 ```
 
@@ -78,7 +85,7 @@ the command line):
 | --- | --- |
 | `SUPABASE_SECRET_KEY` | Asking Supabase to send a code (this key is what passes Supabase's own CAPTCHA check), and deleting a user. |
 | `TURNSTILE_SECRET` | Turnstile siteverify. |
-| (later, #192) a download signing key | Signed download links. |
+| `DOWNLOAD_SIGNING_KEY` | The HMAC key of the signed download links (#192): 32 random bytes as base64url, 43 characters, made at setup and piped to `wrangler secret put`, so it is never on a command line, in a file or on the screen ("Setting up downloads"). Without it the three download routes answer 500. Changing it ends every outstanding link at once (none lives longer than 10 minutes anyway); there is no second key. |
 
 The two scripts that send or set email read their own settings from the environment of the terminal
 that runs them. None is a Worker var or secret, none is ever an argument, and each secret is cut out of
@@ -87,7 +94,7 @@ anything the scripts print:
 | Variable | Read by | Meaning |
 | --- | --- | --- |
 | `RESEND_API_KEY` | `npm run admin` | Resend's API key, for the account notices. Missing: a command that would send a notice stops before changing anything (a ban goes through and says the notice was not sent). |
-| `NOTICE_REPLY_TO` | `npm run admin` | Optional. An address a person can reply to; it becomes the notice's Reply-To. Unset: no Reply-To, and the notice says replies are not read. |
+| `NOTICE_REPLY_TO` | `npm run admin` | Optional. Unset: a notice's Reply-To is `support@manualyst.com`, the support mailbox. Set to an address: that address instead. Set and empty (`NOTICE_REPLY_TO= npm run admin -- ...`): no Reply-To, and the notice says replies are not read. Anything else is refused before a change. |
 | `SUPABASE_ACCESS_TOKEN` | `npm run email:push` | A Supabase access token (the dashboard's Account, Access Tokens), for `--check` and a push. `--dry-run` needs none. |
 
 For `npm run dev` only, a `.dev.vars` file (ignored by git) holds stand-in values for the two secrets
@@ -140,6 +147,37 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   bucket's 31-day lifecycle rule on `exp/` is a backstop; "never" shares live under `keep/`.
 - **Throwaway addresses** are refused when a code is asked for, and again when an account row is first
   made.
+- **Downloads (#192).** Anyone with a confirmed email may download: pending, approved and suspended
+  accounts all get `/v1/releases/latest` and a feed, and only a banned one is refused (403 `banned`,
+  "This account cannot download Manualyst."). The two share one limit, 60 calls an hour per account.
+  A file's link is
+  `https://api.manualyst.com/v1/dl/<version>/<file>?e=<unix seconds>&a=<account key>&s=<sig>`, where
+  `sig` is base64url of HMAC-SHA256 over `<version>/<file>/<e>/<a>` with the 32 bytes
+  `DOWNLOAD_SIGNING_KEY` decodes to, `e` is ten minutes ahead and `a` is the account's opaque
+  `download_key`, never its email. `/v1/dl` takes no Bearer (an updater and a browser's navigation
+  carry none) and checks in this order: the shapes (the file must be one of the release's four, with
+  the path's version; exactly `e`, `a`, `s` in that order), the signature (WebCrypto's `verify`, and
+  only the spelling that was minted), the time (passes while now is at or before `e`, no leeway,
+  checked when the request starts, so a long transfer finishes), and only then D1 (no such account,
+  or a banned one) and R2. Every refusal a link can cause is the same 403 `forbidden`; a well-signed
+  link for a file the bucket does not hold is 404 `gone`. A test takes D1 and R2 away and still gets
+  403 for a bad link.
+- **The file is streamed** from the bucket binding, never buffered, as an attachment with
+  `Content-Length`, `ETag` and `Accept-Ranges: bytes`. One range is served as 206 with `Content-Range`;
+  a range that cannot be served (past the end, several at once) gets the whole file as 200. R2 does not
+  read `If-Range` (measured in Miniflare), so the Worker does: a resume that names another ETag gets
+  the whole file. The other conditions (`If-None-Match`, `If-Match` and the two dates) are R2's own:
+  304 or 412 with no body, and no count.
+- **What the releases bucket holds is checked on every read.** `latest.json` names a version,
+  `releases/<version>/release.json` describes its files (names of the release's own pattern, 64-hex
+  sha256, a positive size, notes of at most 1500 characters), and a stored feed must name exactly its
+  zip's canonical address, once. Anything else is 500 `server_error` with our own log line; no
+  `latest.json` is 404 `gone`. A feed is answered as the stored text with that one address replaced
+  by the signed one, every other byte as the app's build wrote it.
+- **One download is one signed link fetched at least once.** The count is a row in `downloads` with
+  the link's expiry, unique per (account, version, file, expiry), written after the answer: a retry, a
+  resume or ranges in parallel count once, asking for links counts nothing, and the rows go with the
+  account when it is deleted.
 
 ## Logs
 
@@ -147,8 +185,9 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
 list of fields: an event name, a share id cut to its first 6 characters, a size, a count. No token, email,
 body or IP can be passed to it, and an error is logged by where it happened and its class, never its
 message. Workers Logs' automatic invocation logs record each request's URL, and a share's URL holds its
-id, so `observability.logs.invocation_logs` is `false` in `wrangler.jsonc`; traces record the same URLs
-and are off too.
+id and a download's URL its signature, so `observability.logs.invocation_logs` is `false` in
+`wrangler.jsonc`; traces record the same URLs and are off too. A served release file is one line with
+its version and its name: never the account's key, the signature or the link.
 
 ## The admin script
 
@@ -163,6 +202,8 @@ npm run admin -- delete person@example.com --yes    # the account, its shares, i
 npm run admin -- quota person@example.com --shares-per-day 500 --can-keep yes
 npm run admin -- reports
 npm run admin -- takedown <share id> --yes
+npm run admin -- downloads                          # the counts per version and per account (#192)
+npm run admin -- downloads person@example.com       # one address's downloads, by file
 npm run admin -- notice banned person@example.com --yes   # send one notice by hand; changes no account
 ```
 
@@ -191,7 +232,10 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   the options.
 - `quota --max-share-bytes` cannot pass 3 MiB; the Worker holds every account to that cap as well.
 - `delete` also deletes the Supabase user, so it needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the
-  environment. Without them it stops before changing anything.
+  environment. Without them it stops before changing anything. The account's download counts go with
+  it, as they do when a person deletes their own account.
+- `downloads` only reads. One download is one signed link that was fetched at least once, so a number
+  here is people's downloads, not requests. A deleted account's downloads are no longer counted.
 - `--config wrangler.deploy.jsonc` names the owner's wrangler file with the real database id (Setup,
   below); the committed `wrangler.jsonc` holds a placeholder there.
 - `--local` (with `--persist-to <dir>`) works on wrangler's local state instead: for the tests, and for
@@ -253,6 +297,13 @@ npm run admin -- approve person@example.com --no-email                       # t
 - **Nothing of the account is in a notice's body**: the words are fixed (`emails/notices.mjs`), the
   address is only the recipient. Each notice has an HTML body (the code email's shell) and a plain-text
   body written from the same sentences. The request has a 30-second limit.
+- **A reply reaches a person.** A notice's Reply-To is `support@manualyst.com`, the support mailbox,
+  unless `NOTICE_REPLY_TO` in the environment says otherwise: an address there is used in its place,
+  and an empty value (`NOTICE_REPLY_TO= npm run admin -- ban ...`) sends no Reply-To at all, in which
+  case both bodies say that replies are not read. Empty is the way to say none, not a flag, so the
+  variable stays the one place a Reply-To is chosen. A value that is not an address stops the command
+  with nothing changed (a ban goes through and says the notice was not sent). The sender stays
+  `no-reply@mail.manualyst.com`.
 
 ## Emails
 
@@ -323,9 +374,75 @@ npm run email:push -- --yes         # PATCH: both templates and both subjects, a
 
 **Not done here (#200's other items).** The sender's icon in the inbox needs BIMI: DMARC at
 `p=quarantine` or `p=reject` for `mail.manualyst.com` and the organizational domain, a `default._bimi`
-record pointing at an SVG Tiny PS logo, and for Gmail a mark certificate. None of that is set up, no
-DNS was touched, and there is no support mailbox yet, so `NOTICE_REPLY_TO` is unset until the owner
-names one.
+record pointing at an SVG Tiny PS logo, and for Gmail a mark certificate. None of that is set up, and
+no DNS was touched for it. The support mailbox, `support@manualyst.com`, does exist now and is the
+notices' default Reply-To (Account notices, above); the code email still takes none, as Supabase's
+custom SMTP path has no setting for one.
+
+## Releases
+
+The release files live in the private bucket `manualyst-releases` (no public URL, no custom domain),
+read only by the Worker:
+
+```
+latest.json                                  {"v":1,"version":"0.1.12"}
+releases/0.1.12/release.json                 the manifest: version, date, notes, each file's size and sha256
+releases/0.1.12/Manualyst-0.1.12-arm64.dmg   and -x64.dmg, -arm64.zip, -x64.zip
+releases/0.1.12/update-mac-arm64.json        and -x64: the update feeds, as the app's build wrote them
+releases/0.1.12/SHA256SUMS.txt
+```
+
+The owner's commands, run from `workers/api` on the Mac that built the release, with
+`CLOUDFLARE_API_TOKEN` in the environment (never on a command line):
+
+```bash
+npm run release -- publish --dist <the app's dist folder> --version 0.1.12 --remote --dry-run   # every check, no upload
+npm run release -- publish --dist <the app's dist folder> --version 0.1.12 --remote --yes
+npm run release -- verify --version 0.1.12 --remote --dist <the app's dist folder>
+npm run release -- list --remote
+npm run release -- latest 0.1.11 --remote --yes      # a rollback: latest.json names an older release again
+```
+
+- **Every command says where it works**: `--remote` (the real bucket) or `--local` (wrangler's local
+  state, with `--persist-to <dir>`: the tests, and trying a command). There is no default, because
+  wrangler's own documentation disagrees about which one it is. Add
+  `--config wrangler.deploy.jsonc` as for the admin script.
+- **`publish` checks before it uploads anything**: the folder holds the seven files (the four
+  `Manualyst-<version>-<arch>.<dmg|zip>`, the two feeds, `SHA256SUMS.txt`); every sha256 and size is
+  computed again from the bytes; `SHA256SUMS.txt` lists exactly those six files with those hashes; each
+  feed is this version's, names its zip's canonical address
+  (`https://api.manualyst.com/v1/dl/<version>/<zip>`) once, and carries that zip's sha256 and size;
+  both feeds carry one date and the same notes. The checks on the feeds and the manifest are the
+  Worker's own functions (`src/releases.mjs`), so what a publish accepts is what the routes serve.
+  Nothing else in the folder is read or uploaded.
+- **The manifest is built from the feeds**: its date is their `pub_date` (written with a `Z`), its
+  notes are their notes. There is no `--notes` option: one source, so the site and the update dialog
+  cannot say different things.
+- **The order is the point**: the four files, the feeds and the sums, then `release.json`, then
+  `latest.json` last. A release appears whole or not at all, and an upload that fails leaves the
+  routes on the release before it.
+- **A release is never replaced, and a publish only moves latest forward.** If `release.json` for
+  that version is already in the bucket, or `latest.json` names a version that is not older, `publish`
+  refuses before any upload. A publish that failed after `release.json` is finished with
+  `latest <version> --yes`.
+- Without `--yes`, `publish` and `latest` print what they would do and exit 3. `--dry-run` uploads
+  nothing, whatever else is given.
+- **`verify`** gets every object of a release back into a new, empty temporary folder (removed
+  afterwards), hashes each again and compares it with the manifest, the feeds and the sums, and with
+  the folder when `--dist` is given. It is the check after every upload.
+- **`latest <version>`** only names a release whose manifest is in the bucket and passes the Worker's
+  check: `latest.json` never points at a hole.
+- **`list`** shows what `latest.json` names and that release's files. It cannot show older releases:
+  wrangler has no command that lists a bucket's objects (the dashboard does; `verify --version` checks
+  one by name).
+- **One object a call**, through `wrangler r2 object put` and `get` by file path, started with an
+  argv array and never a shell. Wrangler uploads at most 300 MiB a file (its own
+  `MAX_UPLOAD_SIZE_BYTES`; a test reads the number out of the pinned wrangler), and `publish` refuses
+  a larger file before any upload. The largest file of a release so far is about 129 MB. If a file
+  ever passes the cap, upload that release with an S3 multipart tool such as rclone against R2's S3
+  endpoint; that is not built here.
+- Nothing about a release is public: the checksums are in the bucket and in `release.json`, shown on
+  the download page once signed in, and checked by the updater from the feed.
 
 ## The throwaway list
 
@@ -363,6 +480,12 @@ These are decisions made here that the contract does not settle. Each is small t
 | A Turnstile token's `action` | A widget that names `signin` (code requests) or `report` passes; one that names another action is refused; one that names none passes. |
 | The upload's content type | Must be `application/octet-stream`. |
 | A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
+| Downloads: a signed link's query | Exactly `?e=&a=&s=` in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
+| Downloads: a range that cannot be served | The whole file as 200, never 416: R2 answers it so, and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
+| Downloads: a condition that does not hold | A bare 412 when the request carried `If-Match` or `If-Unmodified-Since`, else a bare 304 (`If-None-Match`, `If-Modified-Since`), with the ETag and no body: R2's own answer, outside the error table. |
+| Downloads: the order of checks on a feed | The token and the ban first, then the shape of the version and arch (400), then the limit: a signed-out caller learns nothing, and a malformed request uses up none of the count. |
+| Downloads: a manifest with fewer than four files | Served as it is (the routes ask only that each file be one of the release's own names, once). The release script always writes four. |
+| Downloads: an account's first request | `/v1/releases/latest` makes the account row, pending, as `/v1/account` does: signing in on the download page is enough. |
 
 ## Setup (each step needs the owner's go; nothing here has been run)
 
@@ -402,6 +525,48 @@ npm run admin -- approve <the owner's address> --config wrangler.deploy.jsonc --
 Also at setup, outside this folder: the Turnstile widget for `manualyst.com` and `www.manualyst.com`
 (its secret is step 6's `TURNSTILE_SECRET`; the site's widgets should name the actions `signin` and
 `report`), and Supabase Auth's settings as the contract's section 4 lists them.
+
+## Setting up downloads (#192; each step needs the owner's go; nothing here has been run)
+
+The Worker is already live, so these go in this order, from `workers/api` with
+`CLOUDFLARE_API_TOKEN` in the environment. `wrangler.deploy.jsonc` is the owner's copy of
+`wrangler.jsonc` (Setup, above): give it the new `r2_buckets` entry and the comment lines of the
+committed file first (compare the two; only the database id, the Supabase URL and the publishable
+key should differ).
+
+```bash
+npm test && npm run check:bundle                     # green before anything is created
+
+# 1. The bucket for release files: private, no r2.dev URL, no custom domain, no lifecycle rule.
+npx wrangler r2 bucket create manualyst-releases
+npx wrangler r2 bucket dev-url get manualyst-releases     # must say it is disabled
+# 2. The count's column and index. Before the deploy: the new code writes the column.
+npx wrangler d1 migrations apply manualyst-api --remote --config wrangler.deploy.jsonc
+# 3. The signing key: 32 random bytes as base64url, made and handed over in one pipe, so it is never
+#    on a command line, in a file, in the shell's history or on the screen. wrangler reads a secret
+#    from its input when that is not a terminal.
+node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))' \
+  | npx wrangler secret put DOWNLOAD_SIGNING_KEY --config wrangler.deploy.jsonc
+# 4. The deploy, with the new binding.
+npx wrangler deploy --config wrangler.deploy.jsonc
+# 5. The first release (Releases, above), then live checks 24 to 33.
+```
+
+What each order protects against:
+
+- **The bucket before the deploy.** A deploy whose binding names a bucket that is not there either
+  fails or, where wrangler provisions missing resources by itself, makes one with settings nobody
+  looked at. Which of the two wrangler 4.173.1 does was not tried; step 1 first makes it not matter.
+- **A deploy before migration `0003`** serves files, but every count fails (logged as
+  `download.count`) until the migration is applied; nothing is counted twice afterwards.
+- **A deploy before the secret** answers 500 on the three download routes (logged as `release.key`)
+  and changes nothing else. `wrangler secret put` on the live Worker deploys a new version of the
+  code that is live at that moment, so step 3 before step 4 only adds an unused secret to the old
+  code.
+- **An empty bucket** is not an error: `/v1/releases/latest` answers 404 `gone`, which the site
+  shows as "No release yet." and the app as nothing to update to.
+- **Changing the key later** is the same pipe: every outstanding link stops passing, and none lives
+  longer than ten minutes anyway. Nobody needs to know the key, so it is kept nowhere else.
 
 ## Live checks (for kensteele/manualyst#19)
 
@@ -454,7 +619,36 @@ None of these can be checked without the real services.
     is centred, readable and copies as six digits, and the generated plain-text part reads well.
 22. `npm run email:push -- --check` says the live templates match the files, and says they differ
     after a template is edited in the dashboard.
-23. `approve` a test account with `RESEND_API_KEY` set: the notice arrives in the inbox, SPF, DKIM and
-    DMARC pass, and the request was accepted with the script's `User-Agent`. Then `suspend`,
-    `unsuspend`, `ban --yes` and `delete --yes` on a test account each send theirs, and
-    `notice approved <a test address> --yes` sends one by hand with no account changed.
+23. `approve` a test account with `RESEND_API_KEY` set and `NOTICE_REPLY_TO` unset: the notice arrives
+    in the inbox, SPF, DKIM and DMARC pass, the request was accepted with the script's `User-Agent`,
+    and its Reply-To defaults to `support@manualyst.com`: a reply to the notice arrives in the support
+    mailbox, and the notice does not say that replies are not read. Then `suspend`, `unsuspend`,
+    `ban --yes` and `delete --yes` on a test account each send theirs, `notice approved <a test
+    address> --yes` sends one by hand with no account changed, and one sent with an empty
+    `NOTICE_REPLY_TO` has no Reply-To and says replies are not read.
+24. Downloads, after "Setting up downloads": `wrangler r2 bucket dev-url get manualyst-releases` says
+    disabled, the bucket has no custom domain, and before the first release a signed-in
+    `/v1/releases/latest` answers 404 `gone`.
+25. Signed out, no file can be fetched: `/v1/releases/latest` without a token is 401, and `curl` of a
+    `/v1/dl/<version>/<file>` address with no signature, and with a made-up one, is 403.
+26. Signed in with a pending account: `/v1/releases/latest` lists the four files; a link downloads the
+    file with a `Content-Length` (the browser shows a size and progress), its sha256 is the one in the
+    answer, and it opens and passes Gatekeeper. Ten minutes later the same link answers 403.
+27. A transfer of a whole file (about 120 MB) completes through the Worker, also on a slow connection
+    that runs past the link's ten minutes.
+28. A browser's resume of an interrupted download works within the ten minutes (a `Range` request
+    with `If-Range`: 206, and the finished file's sha256 is right), and Squirrel.Mac's fetch of the zip
+    from a signed feed completes.
+29. A banned account: `/v1/releases/latest` answers 403 "This account cannot download Manualyst.", and
+    a link minted before the ban answers 403 at once.
+30. The count: after one download in a browser, `npm run admin -- downloads --config
+    wrangler.deploy.jsonc` shows one, however many requests the browser made; after deleting that test
+    account the row is gone.
+31. Workers Logs shows one `download` line per served request with the version and file name only:
+    no link, no `e`, `a` or `s`, no address.
+32. `npm run release -- publish ... --remote --dry-run`, then `--yes`, then
+    `verify --version <v> --remote --dist <folder>` passes; `list --remote` names it. (A missing
+    object is read from wrangler's words, "The specified key does not exist": the first publish into
+    the empty bucket proves them for `--remote`.)
+33. With two releases in the bucket: `latest <older> --remote --yes`, and the app and the site offer
+    the older release again; `latest <newer> --remote --yes` puts it back.
