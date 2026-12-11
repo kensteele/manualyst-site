@@ -21,7 +21,7 @@ import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { errorAnswer, eventually, SAMPLE_ID } from "../lib/share.mjs";
 import { release } from "../fixtures/release.mjs";
-import { BEACON_ENDPOINT, BEACON_SRC, beaconUrl } from "../../public/analytics.js";
+import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, PLACEHOLDER_RE } from "../../public/analytics.js";
 
 const test = (name, a, b) => nodeTest(name, { timeout: 120_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
 const LIVE = "https://manualyst.com";
@@ -29,13 +29,21 @@ const WWW = "https://www.manualyst.com";
 const KEY = "k".repeat(43);
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
 
-// Cloudflare's beacon, as far as these checks need it: it reads its token from its own address (the form the
-// loader uses), and reports the page's address and referrer to the endpoint, as the real one does.
-const BEACON_STUB = `
-const token = new URL(import.meta.url).searchParams.get("token");
-window.__beaconRan = (window.__beaconRan || 0) + 1;
-navigator.sendBeacon("${BEACON_ENDPOINT}/cdn-cgi/rum", JSON.stringify({ token, location: location.href, referrer: document.referrer }));
-`;
+// The loader loads nothing while its token is the placeholder, so while the file still holds it the tests'
+// copy of the live site serves the same file with a made-up token in its place, and with the real token
+// once the coordinator has set it: either way the token the beacon gets is the one the served file holds.
+const TEST_TOKEN = "0123456789abcdef0123456789abcdef";
+const HELD = PLACEHOLDER_RE.test(ANALYTICS_TOKEN);
+const TOKEN = HELD ? TEST_TOKEN : ANALYTICS_TOKEN;
+
+// Cloudflare's beacon, as far as these checks need it. Like the real one it is a classic script that reads
+// its settings from its own tag through document.currentScript (null in a module, so a loader that added
+// it as one would report nothing here), and reports the page's address and referrer to the endpoint.
+const BEACON_STUB = `(() => {
+  const settings = JSON.parse(document.currentScript.getAttribute("data-cf-beacon"));
+  window.__beaconRan = (window.__beaconRan || 0) + 1;
+  navigator.sendBeacon("${BEACON_ENDPOINT}/cdn-cgi/rum", JSON.stringify({ token: settings.token, spa: settings.spa, location: location.href, referrer: document.referrer }));
+})();`;
 
 /**
  * A context in which https://manualyst.com (and www) is this build, served by `site`, and Cloudflare's two
@@ -55,6 +63,7 @@ async function live(browser, site) {
     if (url.origin === LIVE || url.origin === WWW || url.origin === site.url) {
       if (url.origin === site.url) return route.continue();
       const response = await route.fetch({ url: site.url + url.pathname + url.search, maxRedirects: 0 });
+      if (HELD && url.pathname === "/analytics.js") return route.fulfill({ response, body: (await response.text()).replace(`"${ANALYTICS_TOKEN}"`, `"${TEST_TOKEN}"`) });
       return route.fulfill({ response });
     }
     if (/^(data|blob|about):/.test(req.url())) return route.continue();
@@ -117,11 +126,13 @@ describe("on the live site's address", () => {
         const { page, res, errors } = await open(LIVE + path);
         assert.equal(res.status(), 200, path);
         await eventually(() => seen.reports.length === 1, `${path}: the beacon's report`);
-        assert.deepEqual(seen.beacons, [{ url: beaconUrl(), page: path }], path);
-        assert.match(seen.beacons[0].url, /^https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js\?token=[0-9a-f]{32}&spa=false$/);
-        assert.deepEqual(seen.reports, [{ method: "POST", path: "/cdn-cgi/rum", token: new URL(beaconUrl()).searchParams.get("token"), location: LIVE + path, referrer: "" }], path);
+        // The script's address carries nothing: the token is in the tag, where the beacon reads it.
+        assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: path }], path);
+        assert.deepEqual(seen.reports, [{ method: "POST", path: "/cdn-cgi/rum", token: TOKEN, spa: false, location: LIVE + path, referrer: "" }], path);
         assert.equal(await page.evaluate(() => window.__beaconRan), 1, path);
-        assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-analytics]").length), 1, path);
+        // Cloudflare's manual tag: one deferred classic script with its settings as JSON.
+        const tags = await page.evaluate(() => [...document.querySelectorAll("script[data-cf-beacon]")].map((s) => ({ src: s.src, type: s.type, defer: s.defer, settings: s.getAttribute("data-cf-beacon") })));
+        assert.deepEqual(tags, [{ src: BEACON_SRC, type: "", defer: true, settings: JSON.stringify({ token: TOKEN, spa: false }) }], path);
         // Nothing kept in the browser for it, and nothing else asked of another host.
         assert.deepEqual(await page.evaluate(() => [document.cookie, Object.keys(localStorage), Object.keys(sessionStorage)]), ["", [], []], path);
         assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], [], path);
@@ -149,7 +160,7 @@ describe("on the live site's address", () => {
       const csp = res.headers()["content-security-policy"];
       assert.match(csp, /^default-src 'none'; script-src 'self' 'sha256-/);
       await eventually(() => seen.reports.length === 1, "the beacon's report from the download page");
-      assert.deepEqual(seen.beacons, [{ url: beaconUrl(), page: "/download/mac" }]);
+      assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: "/download/mac" }]);
       assert.equal(seen.reports[0].location, LIVE + "/download/mac?nostart");
       // The page itself still works under that policy: it read the release and offers the builds.
       await page.waitForFunction(() => document.querySelector("[data-meta]").textContent !== "");
@@ -179,8 +190,8 @@ describe("the download page once downloads need an account (PUBLIC_DOWNLOADS=sig
       assert.match(res.headers()["content-security-policy"], /^default-src 'none'; script-src 'self' 'sha256-/);
       assert.equal(await page.getAttribute("[data-downloads]", "data-downloads"), "signin");
       await eventually(() => seen.reports.length === 1, "the beacon's report from the sign-in download page");
-      assert.deepEqual(seen.beacons, [{ url: beaconUrl(), page: "/download/mac" }]);
-      assert.deepEqual(Object.keys(seen.reports[0]).sort(), ["location", "method", "path", "referrer", "token"]);
+      assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: "/download/mac" }]);
+      assert.deepEqual(Object.keys(seen.reports[0]).sort(), ["location", "method", "path", "referrer", "spa", "token"]);
       assert.equal(seen.reports[0].location, LIVE + "/download/mac");
       await page.waitForFunction(() => document.querySelector("[data-downloads]").dataset.dlState === "signedout");
       assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], []);
@@ -209,7 +220,7 @@ describe("never counted", () => {
         await settle(page);
         assert.deepEqual(seen.beacons, [], address);
         assert.deepEqual(seen.reports, [], address);
-        assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-analytics]").length), 0);
+        assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-cf-beacon]").length), 0);
         assert.equal(await page.evaluate(() => window.__beaconRan), undefined);
         assert.deepEqual(seen.external, []);
       } finally {
@@ -225,10 +236,11 @@ describe("never counted", () => {
         const { page } = await open(LIVE + address);
         await page.evaluate((src) => {
           const s = document.createElement("script");
-          s.type = "module";
+          s.defer = true;
           s.src = src;
+          s.setAttribute("data-cf-beacon", "{}");
           document.head.append(s);
-        }, beaconUrl());
+        }, BEACON_SRC);
         // And the report by itself, as a script of the page's own could try it.
         await page.evaluate((to) => navigator.sendBeacon(`${to}/cdn-cgi/rum`, "x"), BEACON_ENDPOINT).catch(() => {});
         await eventually(async () => (await violations(page)).length >= 2, `${address}: the refusals`);
@@ -301,7 +313,7 @@ describe("on any other host", () => {
         const { page } = await open(site.url + path);
         assert.equal(await page.evaluate(() => document.querySelectorAll('script[src="/analytics.js"]').length), 1, path);
         await settle(page);
-        assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-analytics]").length), 0, path);
+        assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-cf-beacon]").length), 0, path);
         await page.close();
       }
       assert.deepEqual(seen.beacons, []);

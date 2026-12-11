@@ -1,7 +1,8 @@
 // analytics.js: counts page visits with Cloudflare Web Analytics (app issue #203), which sets no cookie and
 // keeps nothing in the browser. The site's layout (src/layouts/Base.astro) loads this file on its pages, and
-// this file adds Cloudflare's beacon script, in the form its documentation gives for a script that is added
-// by another script (the token in the address). Three things are decided here and nowhere else:
+// this file adds Cloudflare's beacon script, as the tag its documentation gives for a site that is not
+// behind Cloudflare (a deferred script with the token in data-cf-beacon). Three things are decided here
+// and nowhere else:
 //
 // - The token of the site in Cloudflare is ANALYTICS_TOKEN, the one place it is written. It is public by
 //   design (every visitor's browser gets it). scripts/check-content.mjs fails a production build on Vercel
@@ -16,7 +17,7 @@
 /** The site's token in Cloudflare Web Analytics. A placeholder until the coordinator has made the site there. */
 export const ANALYTICS_TOKEN = "00000000000000000000000000000000";
 export const TOKEN_RE = /^[0-9a-f]{32}$/;
-/** What the placeholder looks like: one character, 32 times. The build's guard refuses it in production. */
+/** What the placeholder looks like: one character, 32 times. The build's guard refuses it in production, and so does `counted`. */
 export const PLACEHOLDER_RE = /^(.)\1{31}$/;
 export const BEACON_SRC = "https://static.cloudflareinsights.com/beacon.min.js";
 /** Where the beacon sends what it counted (the page's policy on /download/mac allows exactly this origin). */
@@ -32,25 +33,33 @@ const HOLDS_KEY = /(?:^|[#?&])k=/;
  * @param {{ protocol: string, hostname: string, pathname: string, search?: string, hash?: string }} location
  */
 export function counted(location, token = ANALYTICS_TOKEN) {
-  if (!TOKEN_RE.test(token)) return false;
+  // The placeholder too: should a build ever get past the guard with it, the live site loads nothing
+  // rather than a beacon that counts nothing.
+  if (!TOKEN_RE.test(token) || PLACEHOLDER_RE.test(token)) return false;
   if (location.protocol !== "https:" || !COUNTED_HOSTS.includes(location.hostname)) return false;
   if (NEVER_COUNTED.test(location.pathname)) return false;
   return !HOLDS_KEY.test(location.hash ?? "") && !HOLDS_KEY.test(location.search ?? "");
 }
 
 /**
- * The beacon's address with the token. `spa=false`: every page of the site is a full page load, so the
- * beacon reads the address once and never watches the History API or later changes of the address.
+ * What the beacon reads from its own tag (`data-cf-beacon`). `spa: false`: every page of the site is a full
+ * page load, so the beacon reads the address once and never watches the History API or later changes of
+ * the address.
  */
-export const beaconUrl = (token = ANALYTICS_TOKEN) => `${BEACON_SRC}?token=${token}&spa=false`;
+export const beaconConfig = (token = ANALYTICS_TOKEN) => JSON.stringify({ token, spa: false });
 
-/** Adds the beacon to the page when this visit is counted. Returns whether it did. */
-export function mountAnalytics(doc = document, location = doc.location) {
-  if (!counted(location) || doc.querySelector("script[data-analytics]")) return false;
+/**
+ * Adds the beacon to the page when this visit is counted. Returns whether it did. The tag is Cloudflare's
+ * manual one, `<script defer src=".../beacon.min.js" data-cf-beacon='{"token": ...}'>`: a classic script,
+ * not a module, because the beacon finds its settings through document.currentScript, which a module does
+ * not have, and a module would also need Cloudflare's host to allow the fetch across origins.
+ */
+export function mountAnalytics(doc = document, location = doc.location, token = ANALYTICS_TOKEN) {
+  if (!counted(location, token) || doc.querySelector("script[data-cf-beacon]")) return false;
   const script = doc.createElement("script");
-  script.type = "module";
-  script.src = beaconUrl();
-  script.dataset.analytics = "";
+  script.defer = true;
+  script.src = BEACON_SRC;
+  script.setAttribute("data-cf-beacon", beaconConfig(token));
   doc.head.append(script);
   return true;
 }

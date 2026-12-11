@@ -64,7 +64,9 @@ describe("what is kept of a sign-in", () => {
     const stats = worker("src", "stats.mjs");
     assert.match(stats, /DELETE FROM signins WHERE at <= \?1/);
     assert.match(stats, /DELETE FROM downloads WHERE at <= \?1/);
-    assert.match(worker("src", "sweep.mjs"), /await sweepStats\(env\.DB, now\)/);
+    // Every hour, as work of its own in the Cron Trigger, so a failed sweep of the shares cannot keep old rows.
+    const index = worker("src", "index.mjs");
+    assert.match(index.slice(index.indexOf("async scheduled(")), /ctx\.waitUntil\(Promise\.resolve\(\)\.then\(\(\) => sweepStats\(env\.DB, nowSeconds\(\)\)\)/);
     assert.ok(SIGNINS.includes("deleted after 12 months"));
     assert.ok(DOWNLOADS.includes("deleted after 12 months"));
   });
@@ -76,7 +78,9 @@ describe("what is kept of a sign-in", () => {
     assert.match(del, /DELETE FROM downloads WHERE account_id = \?1/);
     const admin = worker("scripts", "admin-core.mjs");
     const adminDelete = admin.slice(admin.indexOf("  async delete(io, parsed) {"), admin.indexOf("  async notice(io, parsed) {"));
-    assert.match(adminDelete, /DELETE FROM signins WHERE account_id = /);
+    // Through the script's one helper for it, which a ban uses too.
+    assert.match(adminDelete, /await dropSignins\(io, account\);/);
+    assert.match(admin.slice(admin.indexOf("async function dropSignins("), admin.indexOf("/** The notices there are")), /DELETE FROM signins WHERE account_id = /);
     assert.match(adminDelete, /DELETE FROM downloads WHERE account_id = /);
     assert.ok(text.includes("That deletes the account row, every page it shared with its record, the notes of its sign-ins and downloads, and the sign-in record."));
   });

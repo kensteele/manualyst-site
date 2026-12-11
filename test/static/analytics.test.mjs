@@ -18,7 +18,7 @@ import { directives } from "../lib/download.mjs";
 import { SAMPLE_ID } from "../lib/share.mjs";
 import { files, pages } from "../lib/site.mjs";
 import { headersFor } from "../lib/vercel-serve.mjs";
-import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, COUNTED_HOSTS, NEVER_COUNTED, PLACEHOLDER_RE, TOKEN_RE, beaconUrl, counted, mountAnalytics } from "../../public/analytics.js";
+import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, COUNTED_HOSTS, NEVER_COUNTED, PLACEHOLDER_RE, TOKEN_RE, beaconConfig, counted, mountAnalytics } from "../../public/analytics.js";
 
 const DIST = join(ROOT, "dist");
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
@@ -82,29 +82,52 @@ describe("public/analytics.js", () => {
     for (const f of ["src/layouts/Base.astro", "src/layouts/Bare.astro", "src/config.ts", "vercel.json"]) assert.ok(!readFileSync(join(ROOT, f), "utf8").includes(ANALYTICS_TOKEN), f);
   });
 
-  test("adds Cloudflare's beacon once, as a module with the token in its address and no watching of later address changes", () => {
+  test("the placeholder loads nothing even on the live site, should a build ever get past the guard with it", () => {
+    for (const placeholder of ["0".repeat(32), "f".repeat(32), "a".repeat(32)]) {
+      assert.match(placeholder, TOKEN_RE);
+      assert.equal(counted(at("https://manualyst.com/"), placeholder), false, placeholder);
+    }
+    // With the file's own token: counted exactly when that token is a real one.
+    assert.equal(counted(at("https://manualyst.com/")), !PLACEHOLDER_RE.test(ANALYTICS_TOKEN));
+  });
+
+  test("adds Cloudflare's beacon once, as its documented tag: a deferred classic script with the token in data-cf-beacon", () => {
     assert.equal(BEACON_SRC, "https://static.cloudflareinsights.com/beacon.min.js");
     assert.equal(BEACON_ENDPOINT, "https://cloudflareinsights.com");
-    assert.equal(beaconUrl(TOKEN), `https://static.cloudflareinsights.com/beacon.min.js?token=${TOKEN}&spa=false`);
+    // No watching of later address changes: the site is full page loads, and the viewer rewrites its address.
+    assert.equal(beaconConfig(TOKEN), `{"token":"${TOKEN}","spa":false}`);
     const doc = (href) => {
       const added = [];
       return {
         added,
         location: at(href),
-        querySelector: (sel) => (sel === "script[data-analytics]" ? added[0] ?? null : null),
-        createElement: (tag) => ({ tag, dataset: {} }),
+        querySelector: (sel) => (sel === "script[data-cf-beacon]" ? added[0] ?? null : null),
+        createElement: (tag) => {
+          const el = { tag, attributes: {}, setAttribute: (k, v) => void (el.attributes[k] = v) };
+          return el;
+        },
         head: { append: (el) => added.push(el) },
       };
     };
     const live = doc("https://manualyst.com/how-it-works");
-    assert.equal(mountAnalytics(live), true);
-    assert.equal(mountAnalytics(live), false, "a second run adds nothing");
-    assert.deepEqual(live.added, [{ tag: "script", type: "module", src: beaconUrl(), dataset: { analytics: "" } }]);
+    assert.equal(mountAnalytics(live, live.location, TOKEN), true);
+    assert.equal(mountAnalytics(live, live.location, TOKEN), false, "a second run adds nothing");
+    assert.equal(live.added.length, 1);
+    const [tag] = live.added;
+    assert.deepEqual({ tag: tag.tag, defer: tag.defer, src: tag.src, attributes: tag.attributes }, { tag: "script", defer: true, src: BEACON_SRC, attributes: { "data-cf-beacon": `{"token":"${TOKEN}","spa":false}` } });
+    // A classic script: the beacon reads its settings through document.currentScript, which a module lacks,
+    // and its address carries no token.
+    assert.equal(tag.type, undefined);
+    assert.ok(!tag.src.includes("?"));
     for (const href of ["http://127.0.0.1:4321/how-it-works", `https://manualyst.com/s/${SAMPLE_ID}`, "https://manualyst.com/admin", `https://manualyst.com/privacy#k=${KEY}`]) {
       const d = doc(href);
-      assert.equal(mountAnalytics(d), false, href);
+      assert.equal(mountAnalytics(d, d.location, TOKEN), false, href);
       assert.deepEqual(d.added, [], href);
     }
+    // And never with a placeholder, wherever it runs.
+    const held = doc("https://manualyst.com/how-it-works");
+    assert.equal(mountAnalytics(held, held.location, "0".repeat(32)), false);
+    assert.deepEqual(held.added, []);
     // It keeps nothing in the browser and reads nothing of the session.
     const code = readFileSync(join(ROOT, "public", "analytics.js"), "utf8").replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
     for (const banned of ["cookie", "localStorage", "sessionStorage", "indexedDB", "fetch(", "sendBeacon", "import "]) assert.ok(!code.includes(banned), `analytics.js uses ${banned}`);
