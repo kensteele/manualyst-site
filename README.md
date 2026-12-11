@@ -276,7 +276,7 @@ The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identic
 
 | Part | Status | What it is |
 | --- | --- | --- |
-| The switch | Built and tested; **off on the live site** until `PUBLIC_DOWNLOADS=signin` is set in Vercel | `src/config.ts`. Unset, the built page is byte for byte what it was (compared once by hand against a build of the commit before; the tests pin that nothing of the new page is in it). `signin` builds the page below. |
+| The switch | Built and tested; **off on the live site** until `PUBLIC_DOWNLOADS=signin` is set in Vercel | `src/config.ts`. The switch alone changes nothing: with only the switch's code in, the page built without it was byte for byte the page of the commit before (compared once by hand), and the tests pin that nothing of the new page is in it. What did change on it, as on every page, are the layout's additions of the same change: the header's account link with its script and styles, and the footer's Support link. `signin` builds the page below. |
 | `/download/mac` with the switch | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/components/DownloadSignin.astro`, `public/share/download.js` and `download.css`. It mounts the sign-in parts of `/signin` (`SignIn.astro`, `signin.js` with the page's own line under "Signed in as"). States: checking; signed out (one sentence and the sign-in step, no link to any file); the release (version, date, a button for this Mac's chip and one for the other with their sizes, each file's sha256 beside `shasum -a 256 <file>`, Sign out); a banned account ("This account cannot download Manualyst.", no button); no release yet; the service down or limited (its sentence and Try again); no JavaScript. |
 | The buttons | Same | Buttons, not links. A click reads the account (so a token that is nearly over is renewed), asks `/v1/releases/latest` again and sends the tab to that answer's link, which is good for ten minutes; a page left open never offers an expired one. It goes only to an address of the contract's signed shape on the service's host for the very file offered. A 401 on the click returns to the sign-in step. Nothing starts by itself (the GitHub page started the download on a Mac). No link and no token is ever in the markup, an attribute, the address or storage of the page's own; the session stays in the tab's `sessionStorage`. |
 | Headers for `/download/mac` | Same; applies to the page as built today too, from the first deploy | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. Until the GitHub page is deleted the policy also carries that page's own script hash and `https://api.github.com` in `connect-src`. `Referrer-Policy: strict-origin`, as `/signin` and for its reason (Turnstile's frame); the address holds nothing secret, and the file's request then carries the origin alone. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
@@ -292,7 +292,16 @@ the page with the switch: it would load Turnstile from Cloudflare, and the tests
 
 **The flip** (the owner's go, after the bridge release is out and the Worker's routes, the bucket and the
 signing key are live): set `PUBLIC_DOWNLOADS=signin` for Production in Vercel and deploy by the rules above.
-`PUBLIC_RELEASE_REPO` stays until the old releases are deleted.
+`PUBLIC_RELEASE_REPO` stays until the old releases are deleted. In the same change, add `PUBLIC_DOWNLOADS: "signin"`
+to `prodEnv` in `test/lib/build.mjs`: until then `dist/`, and with it `a11y.test.mjs`, `pages.test.mjs`, the
+screenshots and Lighthouse, test the GitHub page, which is then no longer the live one. The other pages that
+speak of updates from GitHub (How it works, the install doc, What's new, `llms.txt`) are not behind the
+switch: they are the app's text and change with the release that changes the app.
+
+**Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
+and open `/download/mac` there before production, since a build that emitted other bytes would stop the
+page's own script. And any inline script added to `Base.astro` later (analytics, for one) must be allowed in
+the `/download/mac` entry too; the static test fails until it is.
 
 **Live checks** (none can run before the deploys they name):
 
