@@ -152,7 +152,8 @@ every page with the site's layout, one sentence on Privacy ("Questions and reque
 build carry (`test/static/support.test.mjs`).
 
 Three more pages belong to private links (next section): `/s/<id>` (the viewer), `/report` and `/signin`. They
-are `noindex`, left out of the sitemap, and use `src/layouts/Bare.astro` instead of the site's layout.
+are `noindex`, left out of the sitemap, and use `src/layouts/Bare.astro` instead of the site's layout. So does
+`/admin`, the owner's page ("Page visits and the owner's stats", below), which nothing on the site links to.
 
 ## Private links: the viewer, Report and sign-in
 
@@ -283,7 +284,7 @@ The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identic
 | The switch | Built and tested; **off on the live site** until `PUBLIC_DOWNLOADS=signin` is set in Vercel | `src/config.ts`. The switch alone changes nothing: with only the switch's code in, the page built without it was byte for byte the page of the commit before (compared once by hand), and the tests pin that nothing of the new page is in it. What did change on it, as on every page, are the layout's additions of the same change: the header's account link with its script and styles, and the footer's Support link. `signin` builds the page below. |
 | `/download/mac` with the switch | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/components/DownloadSignin.astro`, `public/share/download.js` and `download.css`. It mounts the sign-in parts of `/signin` (`SignIn.astro`, `signin.js` with the page's own line under "Signed in as"). States: checking; signed out (one sentence and the sign-in step, no link to any file); the release (version, date, a button for this Mac's chip and one for the other with their sizes, each file's sha256 beside `shasum -a 256 <file>`, Sign out); a banned account ("This account cannot download Manualyst.", no button); no release yet; the service down or limited (its sentence and Try again); no JavaScript. |
 | The buttons | Same | Buttons, not links. A click reads the account (so a token that is nearly over is renewed), asks `/v1/releases/latest` again and sends the tab to that answer's link, which is good for ten minutes; a page left open never offers an expired one. It goes only to an address of the contract's signed shape on the service's host for the very file offered. A 401 on the click returns to the sign-in step. Nothing starts by itself (the GitHub page started the download on a Mac). The page puts no link and no token in its markup, an attribute, its own address or storage of its own; the session stays in the tab's `sessionStorage`. One limit: the download is the tab going to the link. A file answer leaves the page in place, but if the service answers the link with an error (it expired on the way, the account was banned), the tab shows that answer under the link's address and the link is in the tab's history until it expires. An answer that arrives after the account changed (someone signed out while it was on its way) is dropped: it draws nothing and starts nothing. Signing in or out here also updates the header's account link. |
-| Headers for `/download/mac` | Same; applies to the page as built today too, from the first deploy | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout (an analytics beacon, say) cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests. Until the GitHub page is deleted the policy also carries that page's own script hash and `https://api.github.com` in `connect-src`. `Referrer-Policy: strict-origin` is a **deliberate deviation from the plan for #192**, which said `no-referrer`: the page embeds Turnstile, whose documentation does not say its frame works without knowing the embedding site, and a sign-in that cannot pass the check would mean nobody downloads; it is what `/signin` does for the same reason. It costs nothing: the address holds nothing secret, and the file's request carries the origin alone. Whether `no-referrer` would also work is the same open live check as for `/signin`. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
+| Headers for `/download/mac` | Same; applies to the page as built today too, from the first deploy | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests, with one exception: the analytics loader (`/analytics.js`, #203) is a file of the site's own, so the markup shows only `'self'`, and the build reads from the loader the host of the script it adds and the address that script reports to, and fails when the policy lacks either. Both are in the entry: `https://static.cloudflareinsights.com` in `script-src`, `https://cloudflareinsights.com` in `connect-src`. Until the GitHub page is deleted the policy also carries that page's own script hash and `https://api.github.com` in `connect-src`. `Referrer-Policy: strict-origin` is a **deliberate deviation from the plan for #192**, which said `no-referrer`: the page embeds Turnstile, whose documentation does not say its frame works without knowing the embedding site, and a sign-in that cannot pass the check would mean nobody downloads; it is what `/signin` does for the same reason. It costs nothing: the address holds nothing secret, and the file's request carries the origin alone. Whether `no-referrer` would also work is the same open live check as for `/signin`. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
 | `npm run check:release` | Built and tested; switches by itself | `scripts/check-release.mjs` reads the live page first. While it is the GitHub page it checks the GitHub release as before. Once it says `data-downloads="signin"` it checks the gate instead: the page answers 200, says sign-in and names no GitHub release address; `/v1/releases/latest` without a token is `401 unauthorized`; a `/v1/dl/` address without a signature, and one with a made-up signature, is `403 forbidden`. It sends no token and downloads nothing. |
 | Privacy | Written, behind the switch | With the switch: downloads need an account, what a download link holds, that each used link is counted once per account and that the counts go with the account; the app asks the service, not GitHub, for updates. Without it the sentences about GitHub stand as before. |
 
@@ -304,8 +305,9 @@ switch: they are the app's text and change with the release that changes the app
 
 **Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
 and open `/download/mac` there before production, since a build that emitted other bytes would stop the
-page's own script. And any inline script added to `Base.astro` later (analytics, for one) must be allowed in
-the `/download/mac` entry too; the static test fails until it is.
+page's own script. And any inline script added to `Base.astro` later must be allowed in the `/download/mac`
+entry too; the static test fails until it is. (Analytics, #203, added none: its loader is a file, and the
+hashes did not change.)
 
 **Live checks** (none can run before the deploys they name):
 
@@ -335,6 +337,62 @@ the `/download/mac` entry too; the static test fails until it is.
   and `curl -sI https://manualyst.com/download/mac` shows the shorter policy;
 - at a window 1024 px wide (and with the GitHub icon, once `PUBLIC_GITHUB_REPO` is set): the bar holds the
   pages, the theme button, the account link and the download button on one row, and nothing scrolls sideways.
+
+## Page visits and the owner's stats
+
+The site's half of app issue #203 (the Worker's half is `workers/api`, its README): page visits counted by
+Cloudflare Web Analytics, an owner-only page for the service's own numbers, and what Privacy says about both.
+
+| Part | Status | What it is |
+| --- | --- | --- |
+| Page visits | Built and tested against stand-ins; **counts nothing until the token is set** (below) | `public/analytics.js`, loaded as a module by `src/layouts/Base.astro` on every page of the site's layout. On `https://manualyst.com` and `www` it adds Cloudflare's beacon, `https://static.cloudflareinsights.com/beacon.min.js?token=<token>&spa=false`, the form Cloudflare documents for a script added by another script; the beacon reports to `https://cloudflareinsights.com/cdn-cgi/rum`. No cookie, nothing in the browser's storage, no consent banner. On any other host (a Vercel preview, `npm run dev`, the tests, Lighthouse) the loader adds nothing, so nothing but the live site ever reaches Cloudflare. |
+| Never counted | Same | The viewer (`/s`, `/s/<id>`), `/report`, `/signin` and `/admin` use the bare layout and never load the file; the 404 page turns it off (`analytics={false}`), since it is served for any address at all, a mistyped shared link among them. The loader refuses those paths by itself too, and any address whose fragment or query holds `k=`. The policies of the viewer and of the forms do not name Cloudflare's analytics hosts, so a beacon added there by anything would be refused. A shared page's address and key never reach an analytics service, and a visit that came from a shared page carries no referrer (the viewer sends none). |
+| The token | A placeholder | `ANALYTICS_TOKEN` in `public/analytics.js`, the one place it is written, is 32 zeros until the site exists in Cloudflare Web Analytics. It is public by design. `scripts/check-content.mjs` fails a production build on Vercel itself (`VERCEL=1`, `VERCEL_ENV=production`) while it is a placeholder, not a token's shape, or the file is missing; local builds, CI and previews pass. So **the next production deploy is blocked until the token is set**, on purpose. No test names the token's value. |
+| The download page's policy | Built and tested | The two hosts above are in the `/download/mac` entry of `vercel.json`, and the build fails when a page with the loader lacks one (see "Sign in to download"). The loader added no inline script, so the hashes are unchanged. It works in both builds of the page (with and without `PUBLIC_DOWNLOADS=signin`). |
+| `/admin` | Built, tested in Chrome against a stand-in | `src/pages/admin.astro` and `public/share/admin.js`. The sign-in parts of `/signin`, then `GET /v1/admin/stats`: accounts by status, sign-ups, sign-ins and downloads per day for the last 30 days, the clients, downloads per version; and a lookup of one address (`GET /v1/admin/activity?email=`): each sign-in and download with its time and client. The Worker alone decides who the owner is (`ADMIN_EMAILS` and an approved account); the page knows no address. Anyone else gets the service's 403, shown as "This page is for the site's owner." with no data. Signing out takes every number off the page, and an answer that arrives after it is dropped. As built, and without JavaScript, the page holds nothing. `noindex`, in no sitemap, linked from nowhere (not from the header, for anyone); `vercel.json` gives it the policy and headers of `/signin`. |
+| Privacy | Written | What a sign-in keeps (the account, the time, which client; no IP address, nothing of the browser), why, for 12 months and sooner on a delete; the same for a download (behind `PUBLIC_DOWNLOADS=signin`, with the other download sentences); that page visits are counted by Cloudflare Web Analytics without cookies; that the viewer, Report and sign-in are never counted. `test/static/privacy.test.mjs` pins the sentences and reads each fact from the Worker's own files (migration `0004`'s columns, `KEEP_DAYS`, the three clients, where a row is written and deleted). "No analytics" is gone from the page, and Turnstile's sentence now names the owner's page too. |
+
+**Why a loader and not Cloudflare's tag in the layout.** A tag in the markup would be requested from
+Cloudflare by every test, preview and Lighthouse run (the tests never reach the network), would have to be
+left out of some pages by the layout alone, and could not look at the address before loading. The loader is
+one more small file of the site's own (deferred, as every module is), decides in one place, and is the same
+bytes the Node tests import. The cost: the beacon's own weight is not in the local Lighthouse run, which
+measures the page with the loader and nothing behind it, and a Vercel preview cannot show the beacon
+working, so its first real run is production (live checks below).
+
+**What the coordinator sets at deploy.**
+
+1. In the Cloudflare dashboard, Web Analytics, add the site `manualyst.com` (the manual setup: the site is
+   not proxied through Cloudflare) and copy the token from the snippet it shows.
+2. Put it in `ANALYTICS_TOKEN` in `public/analytics.js`, run `npm test` and commit. Until then a production
+   build on Vercel stops.
+3. The Worker first (its README, "Setting up the stats": migration `0004`, then `ADMIN_EMAILS` in the deploy
+   config, then the deploy), then the site.
+
+**Not done here.** The header shows no link to `/admin`, also for the owner: the header's script asks the
+service nothing, by design, so it cannot know who the owner is. `/signin`, `/report` and the 404 page are
+not counted, beyond what #203 asked (the viewer and `/admin`): the first two are pages of the sharing service
+under a policy that allows no other host's script, and Report's address holds a shared link's id.
+
+**Live checks** (none can run before the deploys they name):
+
+- right after the production deploy with the real token: on `https://manualyst.com/` and
+  `/download/mac` the browser's console shows no Content-Security-Policy error, the Network tab shows
+  `beacon.min.js?token=...&spa=false` loaded once and a POST to `cloudflareinsights.com/cdn-cgi/rum` answered
+  2xx (the browser tests answer for both hosts; this is Cloudflare itself, and the first time the beacon runs
+  anywhere);
+- a few minutes later the visit shows in Cloudflare Web Analytics for `manualyst.com`, with the page's path;
+- `/s/<id>#k=...` of a real share, `/report`, `/signin`, `/admin` and a made-up address: no request to
+  either Cloudflare analytics host, and after a day none of those paths is in the dashboard's list of pages;
+- Lighthouse (PageSpeed Insights, or Chrome's own) on the live home page and `/download/mac`, desktop and
+  mobile: the budgets of this README's table still hold with the real beacon (performance 99 and 95, best
+  practices 100); the local run cannot measure it;
+- `curl -sI https://manualyst.com/admin`: the policy of `/signin`, `X-Robots-Tag: noindex, nofollow,
+  noarchive` and `Referrer-Policy: strict-origin`, each once;
+- signed in at `https://manualyst.com/admin` as the owner: the stats show, with today's own sign-in counted
+  on today's line under "from the site"; a lookup of the owner's address lists that sign-in with the right
+  time in UTC; with another account (or signed out) the page shows its one sentence and no number;
+- with ad blocking on, the page works as before and logs nothing but the blocked request.
 
 ## Blog and the draft switch
 
@@ -408,7 +466,8 @@ before production (list below).
 
 - **Framework: Astro**, static output. Every page is plain HTML with its CSS inlined; JavaScript runs only for
   the theme toggle and phone menu, the reveal on scroll (inline in `Base.astro`), the looping clips
-  (`src/scripts/clips.ts`), the made-up cited-answer tabs and the download page. Markdown pages and the blog keep the text easy to check against the app's own files.
+  (`src/scripts/clips.ts`), the made-up cited-answer tabs, the download page and, on the live site, the count
+  of page visits (`public/analytics.js`). Markdown pages and the blog keep the text easy to check against the app's own files.
 - **Direction: the page, checked.** The promise is "the page for every answer", so the site shows the real app
   doing exactly that: a citation tapped, its page opening, Check sources going value by value. The five owner
   leads (printed page, Check sources, exact model, drawings and languages, on your Mac) are the five numbered
@@ -536,6 +595,22 @@ foreground process stopped by its PID) and stops it at the end.
 - the support address and the header's account link (`test/static/support.test.mjs`): in the footer and the
   header of every page with the site's layout, the sentences on Privacy and `/signin`, and the content
   check's one exception with its negatives;
+- page visits (`test/static/analytics.test.mjs`, #203): `public/analytics.js` in Node (only the live site's
+  two hosts over https, never the viewer, Report, sign-in or the owner's page, never an address with a
+  link's key, the beacon added once in Cloudflare's documented form, nothing kept in the browser); in the
+  build, exactly the pages of the layout carry the loader once and the listed five do not, and no other
+  file names Cloudflare's analytics hosts; the viewer's and the forms' policies do not allow them and the
+  download page's does; the build's guards on throwaway copies (a placeholder or malformed token, or a
+  missing file, fails a production build on Vercel and no other; a download page with the loader and a
+  policy lacking either host fails any build);
+- the owner's page (`test/static/admin.test.mjs`): `public/share/admin.js` in Node (nobody signed in asks
+  nothing; the service's 403 is the one sentence and keeps the session; a 401 ends it; only an answer of the
+  service's shape is drawn; the address looked up goes in the request alone), and the built page holds no
+  number and no address, is `noindex`, in no sitemap, linked from no page, and loads its own script and
+  Turnstile's only;
+- Privacy against the Worker (`test/static/privacy.test.mjs`): the sentences about sign-ins, downloads and
+  page visits, each fact read from `workers/api` (the table's columns, 365 days, the clients, the one place
+  a sign-in is written, the deletes);
 - claims (`test/static/claims.test.mjs`): a paragraph, list item or cell that names a source-only feature (a
   tunnel, a guest or phone link, the terminal client, `--no-web`) says "source", except on the docs pages about
   running from the source (whose first paragraph must say so) and What's new (whose lede must); Privacy and How it
@@ -584,6 +659,17 @@ foreground process stopped by its PID) and stops it at the end.
   button; a link that is not the service's signed link is never followed; nothing starts by itself; no link
   and no token in the markup or the address; no JavaScript; and axe at 390 and 1440 px, light and dark
   (`a11y.test.mjs` only sees the build without the switch);
+- **page visits** (`test/browser/analytics.test.mjs`, in Chrome): the browser is given the live site's
+  address, answered from the build with `vercel.json`'s headers, with stand-ins for Cloudflare's two hosts.
+  A page of the layout loads the beacon once with the token and its report gets out, also under the policy
+  of `/download/mac` in both builds; the viewer with a key in its address, Report, sign-in, the owner's page
+  and two addresses that are no page load nothing and report nothing; the service's pages refuse a beacon
+  added by hand; a page opened with `#k=` is not counted; a visit after the viewer carries no referrer; on
+  the tests' own host nothing is loaded. Negatives take each host out of the policy and must see the refusal;
+- **the owner's page** (`test/browser/admin.test.mjs`, in Chrome, under its policy): signed out; the owner's
+  stats and a lookup; anyone else (the 403 as one sentence, no data); signing out clears the page; a late
+  answer is dropped; a session that is over; a limit with Try again; no JavaScript; axe at 390 and 1440 px,
+  light and dark, in three states;
 - **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out and "Account" in a tab
   with a session, on four pages, with the same boxes, no layout shift, no request to the service and nothing
   of the session in the page; a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
@@ -835,7 +921,8 @@ against bots. No other secret belongs in this repository.
 
 ## Secrets
 
-None. The two settings above are public by design (`PUBLIC_`), and the site has no API keys. Vercel's
+None. The two settings above are public by design (`PUBLIC_`), and the site has no API keys. The Turnstile
+site key and the Web Analytics token in `public/` are public values too: every visitor's browser gets them. Vercel's
 own login stays in the Vercel CLI, never in this folder.
 
 ## DNS
