@@ -481,7 +481,7 @@ These are decisions made here that the contract does not settle. Each is small t
 | The upload's content type | Must be `application/octet-stream`. |
 | A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
 | Downloads: a signed link's query | Exactly `?e=&a=&s=` in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
-| Downloads: a range that cannot be served | The whole file as 200, never 416: R2 answers it so, and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
+| Downloads: a range that cannot be served | The whole file as 200, never 416: R2's binding answered it so when measured in Miniflare (the real bucket is live check 28), and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
 | Downloads: a condition that does not hold | A bare 412 when the request carried `If-Match` or `If-Unmodified-Since`, else a bare 304 (`If-None-Match`, `If-Modified-Since`), with the ETag and no body: R2's own answer, outside the error table. |
 | Downloads: the order of checks on a feed | The token and the ban first, then the shape of the version and arch (400), then the limit: a signed-out caller learns nothing, and a malformed request uses up none of the count. |
 | Downloads: a manifest with fewer than four files | Served as it is (the routes ask only that each file be one of the release's own names, once). The release script always writes four. |
@@ -638,7 +638,10 @@ None of these can be checked without the real services.
     that runs past the link's ten minutes.
 28. A browser's resume of an interrupted download works within the ten minutes (a `Range` request
     with `If-Range`: 206, and the finished file's sha256 is right), and Squirrel.Mac's fetch of the zip
-    from a signed feed completes.
+    from a signed feed completes. Ranges were measured only in Miniflare, so with `curl` on a fresh
+    link against the real bucket: `-r -100` answers 206 with the file's last 100 bytes and a
+    `Content-Range`; `-r 999999999999-` (past the end) and `-r 0-1,5-6` (two ranges) each answer 200
+    with the whole file and its full `Content-Length`, never a 500 or a short body.
 29. A banned account: `/v1/releases/latest` answers 403 "This account cannot download Manualyst.", and
     a link minted before the ban answers 403 at once.
 30. The count: after one download in a browser, `npm run admin -- downloads --config
