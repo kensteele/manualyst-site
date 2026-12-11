@@ -7,3 +7,5 @@ dist
 review
 test-results
 .lighthouseci
+# The API Worker is deployed to Cloudflare with wrangler, never built or served by Vercel.
+workers

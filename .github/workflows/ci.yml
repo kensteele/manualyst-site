@@ -71,3 +71,25 @@ jobs:
           path: test-results/lighthouse/
           if-no-files-found: ignore
           retention-days: 14
+
+  # The Worker behind api.manualyst.com (workers/api): its own package and tests, in workerd through
+  # Miniflare, with no Cloudflare credentials. Nothing here deploys it: that is `wrangler deploy` by hand.
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: workers/api/package-lock.json
+      - name: Install the Worker's dependencies
+        working-directory: workers/api
+        run: npm ci
+      - name: Worker tests (npm test)
+        working-directory: workers/api
+        run: npm test
+      - name: Bundle check (wrangler deploy --dry-run, nothing is uploaded)
+        working-directory: workers/api
+        run: npm run check:bundle

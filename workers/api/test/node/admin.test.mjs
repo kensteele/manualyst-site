@@ -1,0 +1,213 @@
+// admin.test.mjs: the admin script's own side (scripts/admin.mjs): the wrangler argv it builds (an array,
+// --remote unless --local), its exit codes, that no secret it could know is ever printed, and one real
+// run of the script against wrangler's local D1 and R2 in a temporary folder. What each command does to
+// the data is tested in ../accounts.test.mjs.
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { BUCKET, DATABASE, d1Args, main, makeIo, r2Args, rowsOf, scrub } from "../../scripts/admin.mjs";
+import { parseArgs } from "../../scripts/admin-core.mjs";
+
+const ROOT = join(import.meta.dirname, "..", "..");
+const TOKEN = "cf-token-marker-0123456789abcdef";
+const SECRET = "sb-secret-marker-0123456789abcdef";
+
+describe("the wrangler commands it builds", () => {
+  it("d1 execute: the real database unless --local, one statement, JSON out", () => {
+    expect(DATABASE).toBe("manualyst-api");
+    expect(d1Args("SELECT 1")).toEqual(["d1", "execute", "manualyst-api", "--remote", "--json", "--yes", "--command", "SELECT 1"]);
+    expect(d1Args("SELECT 1", { local: true })).toEqual(["d1", "execute", "manualyst-api", "--local", "--json", "--yes", "--command", "SELECT 1"]);
+    expect(d1Args("SELECT 1", { local: true, persistTo: "/tmp/x" })).toEqual(["d1", "execute", "manualyst-api", "--local", "--persist-to", "/tmp/x", "--json", "--yes", "--command", "SELECT 1"]);
+    // --persist-to never rides along with --remote.
+    expect(d1Args("SELECT 1", { persistTo: "/tmp/x" })).not.toContain("--persist-to");
+  });
+
+  it("r2 object delete: the shares bucket, --remote unless --local", () => {
+    expect(BUCKET).toBe("manualyst-shares");
+    expect(r2Args("exp/abc")).toEqual(["r2", "object", "delete", "manualyst-shares/exp/abc", "--remote"]);
+    expect(r2Args("keep/abc", { local: true, persistTo: "/tmp/x" })).toEqual(["r2", "object", "delete", "manualyst-shares/keep/abc", "--local", "--persist-to", "/tmp/x"]);
+  });
+
+  it("--config names the owner's wrangler file (the one with the real database id) on every wrangler call", async () => {
+    expect(d1Args("SELECT 1", { config: "wrangler.deploy.jsonc" })).toEqual(["d1", "execute", "manualyst-api", "--remote", "--config", "wrangler.deploy.jsonc", "--json", "--yes", "--command", "SELECT 1"]);
+    expect(r2Args("exp/abc", { config: "wrangler.deploy.jsonc" })).toEqual(["r2", "object", "delete", "manualyst-shares/exp/abc", "--remote", "--config", "wrangler.deploy.jsonc"]);
+    const ran = [];
+    const exit = await main(["accounts", "--config", "wrangler.deploy.jsonc"], { run: (args) => (ran.push(args), "[]"), print: () => {}, printError: () => {} });
+    expect(exit).toBe(0);
+    expect(ran[0].slice(3, 6)).toEqual(["--remote", "--config", "wrangler.deploy.jsonc"]);
+    expect(parseArgs(["accounts"]).config).toBeNull();
+  });
+
+  it("the script starts wrangler by file with an argv array: no shell, no bare program name", () => {
+    const text = readFileSync(join(ROOT, "scripts", "admin.mjs"), "utf8");
+    expect(text).toContain("spawnSync(process.execPath, [bin, ...args]");
+    expect(text).not.toMatch(/shell:\s*true/);
+    expect(text).not.toMatch(/\bexec(Sync)?\(/);
+    // The API token is wrangler's to read from the environment: this script only ever masks it.
+    expect(text.match(/CLOUDFLARE_API_TOKEN/g).length).toBe(2);
+  });
+
+  it("reads the rows out of wrangler's JSON, whatever is printed before it", () => {
+    expect(rowsOf('[{"results":[{"n":1}],"success":true,"meta":{}}]')).toEqual([{ n: 1 }]);
+    expect(rowsOf('a banner line\n[{"results":[],"success":true}]')).toEqual([]);
+    expect(() => rowsOf("no json here")).toThrow();
+  });
+});
+
+describe("main", () => {
+  /** Runs main with a stand-in for wrangler that answers canned rows and records its argv. */
+  async function run(argv, { rows = {}, env = {}, fetch } = {}) {
+    const ran = [];
+    const out = [];
+    const errors = [];
+    const exit = await main(argv, {
+      run: (args) => {
+        ran.push(args);
+        const sql = args[0] === "d1" ? args.at(-1) : "";
+        const match = Object.keys(rows).find((k) => sql.startsWith(k));
+        return JSON.stringify([{ results: match ? rows[match] : [], success: true }]);
+      },
+      fetch: fetch || (async () => new Response("{}", { status: 200 })),
+      env,
+      print: (l) => out.push(l),
+      printError: (l) => errors.push(l),
+    });
+    return { exit, ran, out, errors };
+  }
+  const account = { "SELECT id, email, status, created_at FROM accounts": [{ id: "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f", email: "person@example.com", status: "approved", created_at: 1765324800 }] };
+
+  it("no command prints the usage and exits 64; an unknown one too", async () => {
+    const none = await run([]);
+    expect(none.exit).toBe(64);
+    expect(none.out.join("\n")).toContain("usage: node scripts/admin.mjs");
+    expect((await run(["nonsense"])).exit).toBe(64);
+    expect((await run(["help"])).exit).toBe(0);
+    expect((await run(["accounts", "--persist-to", "/tmp/x"])).exit).toBe(64);
+  });
+
+  it("every command is --remote by default and --local only when asked", async () => {
+    const remote = await run(["approve", "person@example.com"], { rows: account });
+    expect(remote.exit).toBe(0);
+    expect(remote.ran).toHaveLength(2);
+    for (const args of remote.ran) expect(args).toContain("--remote");
+    const local = await run(["approve", "person@example.com", "--local"], { rows: account });
+    for (const args of local.ran) expect(args).toContain("--local");
+  });
+
+  it("a destructive command without --yes exits 3 and changes nothing", async () => {
+    for (const argv of [["ban", "person@example.com"], ["delete", "person@example.com"], ["takedown", "q7Xb2LmN9pRtVw3yZa1cEf"]]) {
+      const r = await run(argv, { rows: account });
+      expect(r.exit, argv[0]).toBe(3);
+      expect(r.errors.join("\n")).toContain("--yes");
+      for (const args of r.ran) expect(args.at(-1), argv[0]).toMatch(/^SELECT /);
+    }
+  });
+
+  it("delete: asks Supabase to delete the user with the secret key from the environment, before anything else", async () => {
+    const seen = [];
+    const fetch = async (url, init) => {
+      seen.push({ url, init });
+      return new Response("{}", { status: 200 });
+    };
+    const r = await run(["delete", "person@example.com", "--yes"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test/", SUPABASE_SECRET_KEY: SECRET }, fetch });
+    expect(r.exit).toBe(0);
+    expect(seen).toHaveLength(1);
+    expect(seen[0].url).toBe("https://project.supabase.test/auth/v1/admin/users/8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f");
+    expect(seen[0].init).toMatchObject({ method: "DELETE", headers: { apikey: SECRET } });
+    expect(JSON.stringify(r.ran)).not.toContain(SECRET);
+    // The shares are revoked before Supabase is asked; the id is remembered as the row goes.
+    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "SELECT id, kept", "DELETE FROM shares"]);
+  });
+
+  it("delete: without the Supabase settings nothing changes; when Supabase refuses, the shares are revoked and the account stays", async () => {
+    const missing = await run(["delete", "person@example.com", "--yes"], { rows: account });
+    expect(missing.exit).toBe(1);
+    expect(missing.errors.join("\n")).toContain("SUPABASE_SECRET_KEY");
+    expect(missing.errors.join("\n")).toContain("Nothing was changed");
+    expect(missing.ran).toHaveLength(1);
+    const refused = await run(["delete", "person@example.com", "--yes"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test", SUPABASE_SECRET_KEY: SECRET }, fetch: async () => new Response(`denied ${SECRET}`, { status: 500 }) });
+    expect(refused.exit).toBe(1);
+    expect(refused.ran.map((a) => a.at(-1).split(" ")[0])).toEqual(["SELECT", "UPDATE"]);
+    expect(refused.errors.join("\n")).toContain("the account is still there");
+    expect(refused.errors.join("\n")).not.toContain(SECRET);
+    // --local never touches Supabase.
+    let called = 0;
+    const local = await run(["delete", "person@example.com", "--yes", "--local"], { rows: account, fetch: async () => { called++; } });
+    expect(local.exit).toBe(0);
+    expect(called).toBe(0);
+  });
+
+  it("never prints a secret it could know of, even when wrangler or the data repeats one", async () => {
+    const env = { CLOUDFLARE_API_TOKEN: TOKEN, SUPABASE_SECRET_KEY: SECRET };
+    expect(scrub(`error: token ${TOKEN} rejected, key ${SECRET}`, env)).toBe("error: token [hidden] rejected, key [hidden]");
+    const io = makeIo(parseArgs(["accounts"]), { env, print: (l) => l, run: () => "[]" });
+    expect(io.print(`x ${TOKEN}`)).toBe("x [hidden]");
+    const r = await run(["accounts"], { env, rows: { "SELECT email": [{ email: `${TOKEN}@example.com`, status: "pending", can_keep: 0, created_at: 1 }] } });
+    expect(r.out.join("\n")).not.toContain(TOKEN);
+    expect(JSON.stringify(r.ran)).not.toContain(TOKEN);
+  });
+
+  it("an unexpected failure prints its kind, not its message", async () => {
+    const errors = [];
+    const exit = await main(["accounts"], { run: () => { throw new TypeError(`boom ${TOKEN}`); }, print: () => {}, printError: (l) => errors.push(l) });
+    expect(exit).toBe(1);
+    expect(errors).toEqual(["admin: unexpected TypeError"]);
+  });
+});
+
+describe("a real run against wrangler's local D1 and R2", () => {
+  const dir = mkdtempSync(join(tmpdir(), "manualyst-admin-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const wranglerBin = join(dirname(createRequire(import.meta.url).resolve("wrangler/package.json")), "bin", "wrangler.js");
+  // No credentials reach these children: everything is --local.
+  const env = { PATH: process.env.PATH, HOME: dir, CI: "true", WRANGLER_SEND_METRICS: "false", WRANGLER_HIDE_BANNER: "true", CLOUDFLARE_API_TOKEN: TOKEN };
+  const wrangler = (...args) => spawnSync(process.execPath, [wranglerBin, ...args], { cwd: ROOT, env, encoding: "utf8" });
+  const admin = (...args) => spawnSync(process.execPath, [join(ROOT, "scripts", "admin.mjs"), ...args, "--local", "--persist-to", dir], { cwd: ROOT, env, encoding: "utf8" });
+  const ID = "q7Xb2LmN9pRtVw3yZa1cEf";
+
+  it("migrates, then approve, quota, ban and takedown do what they say, and the token is never printed", () => {
+    const migrated = wrangler("d1", "migrations", "apply", DATABASE, "--local", "--persist-to", dir);
+    expect(migrated.status, migrated.stderr + migrated.stdout).toBe(0);
+    const seeded = wrangler(...d1Args(`INSERT INTO accounts (id, email, status, download_key, created_at) VALUES ('sub-1', 'person@example.com', 'pending', 'dk-1', 1765324800)`, { local: true, persistTo: dir }));
+    expect(seeded.status, seeded.stderr).toBe(0);
+    wrangler(...d1Args(`INSERT INTO shares (id, account_id, size, created_at, expires_at, delete_token_hash) VALUES ('${ID}', 'sub-1', 5, 1765324800, 4102444800, 'x')`, { local: true, persistTo: dir }));
+    const file = join(dir, "bytes.bin");
+    writeFileSync(file, "12345");
+    const put = wrangler("r2", "object", "put", `${BUCKET}/exp/${ID}`, "--file", file, "--local", "--persist-to", dir);
+    expect(put.status, put.stderr).toBe(0);
+
+    const outputs = [];
+    const run = (...args) => {
+      const r = admin(...args);
+      outputs.push(r.stdout, r.stderr);
+      return r;
+    };
+    const approved = run("approve", "person@example.com");
+    expect(approved.status, approved.stderr).toBe(0);
+    expect(approved.stdout.trim()).toBe("approved person@example.com (was pending)");
+    expect(run("accounts", "approved").stdout).toContain("approved  2025-12-10 person@example.com");
+    expect(run("quota", "person@example.com", "--shares-per-day", "5").stdout).toContain("shares-per-day 5");
+    expect(run("approve", "nobody@example.com").status).toBe(1);
+    expect(run("ban", "person@example.com").status).toBe(3);
+    expect(run("takedown", ID).status).toBe(3);
+    expect(wrangler("r2", "object", "get", `${BUCKET}/exp/${ID}`, "--pipe", "--local", "--persist-to", dir).stdout).toBe("12345");
+
+    const banned = run("ban", "person@example.com", "--yes");
+    expect(banned.status, banned.stderr).toBe(0);
+    expect(banned.stdout.trim()).toBe("banned person@example.com; 1 share deleted");
+    expect(wrangler("r2", "object", "get", `${BUCKET}/exp/${ID}`, "--pipe", "--local", "--persist-to", dir).status).not.toBe(0);
+    const row = rowsOf(wrangler(...d1Args("SELECT a.status, s.revoked_at IS NOT NULL AS revoked, s.bytes_deleted_at IS NOT NULL AS deleted FROM accounts a JOIN shares s ON s.account_id = a.id", { local: true, persistTo: dir })).stdout);
+    expect(row).toEqual([{ status: "banned", revoked: 1, deleted: 1 }]);
+    // The address is remembered by its SHA-256 only (the second migration's table).
+    expect(rowsOf(wrangler(...d1Args("SELECT hash, status FROM held_addresses", { local: true, persistTo: dir })).stdout)).toEqual([{ hash: createHash("sha256").update("person@example.com").digest("hex"), status: "banned" }]);
+    expect(run("unban", "person@example.com").stdout.trim()).toBe("unbanned person@example.com; 1 account back to pending");
+    expect(run("reports").stdout.trim()).toBe("0 reports");
+    expect(outputs.join("\n")).not.toContain(TOKEN);
+    // About 30 wrangler processes, a second each on a quiet machine and several on a busy one (it
+    // took 50 s, and once passed the old 60 s limit, while other suites were running): hence 5 minutes.
+  }, 300_000);
+});

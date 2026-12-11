@@ -1,0 +1,46 @@
+// errors.mjs: the one table of error codes the API answers with (the contract's section 7; the shared
+// fixture's "errors" list pins it in a test), and the error type handlers throw to answer with one.
+
+/** code -> [HTTP status, the default one-sentence message]. */
+export const ERRORS = Object.freeze({
+  bad_request: [400, "That request is not valid."],
+  throwaway_email: [400, "Use an address you keep."],
+  captcha_failed: [403, "The check did not pass. Try again."],
+  code_invalid: [400, "That code is wrong or has expired."],
+  unauthorized: [401, "Sign in again."],
+  pending_approval: [403, "Your account is waiting for approval."],
+  suspended: [403, "Sharing is paused for this account."],
+  banned: [403, "This account can no longer share."],
+  keep_not_allowed: [403, "Links from this account expire."],
+  forbidden: [403, "Not allowed."],
+  gone: [404, "This link has expired or was removed."],
+  too_large: [413, "The page is too large to share."],
+  rate_limited: [429, "Too many tries. Try again later."],
+  quota_exceeded: [429, "This account's sharing limit is reached."],
+  upstream_error: [502, "Sign-in is unavailable. Try again later."],
+  server_error: [500, "Something went wrong."],
+  // The #192 download routes are reserved and not built yet.
+  not_implemented: [501, "Not available yet."],
+});
+
+/** Thrown anywhere in a handler; the outermost wrapper turns it into the JSON answer. */
+export class ApiError extends Error {
+  constructor(code, { message, retryAfter } = {}) {
+    super(code);
+    this.code = code in ERRORS ? code : "server_error";
+    this.publicMessage = message;
+    this.retryAfter = Number.isFinite(retryAfter) ? Math.max(1, Math.ceil(retryAfter)) : undefined;
+  }
+}
+
+/** The JSON answer for a code: {error, message}, plus retryAfter and its header when given. */
+export function errorResponse(code, { message, retryAfter } = {}) {
+  const [status, fallback] = ERRORS[code] || ERRORS.server_error;
+  const body = { error: code in ERRORS ? code : "server_error", message: message || fallback };
+  const headers = { "content-type": "application/json; charset=utf-8" };
+  if (retryAfter !== undefined) {
+    body.retryAfter = retryAfter;
+    headers["retry-after"] = String(retryAfter);
+  }
+  return new Response(JSON.stringify(body), { status, headers });
+}
