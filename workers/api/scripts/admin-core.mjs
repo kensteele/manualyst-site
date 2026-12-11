@@ -1,7 +1,9 @@
 // admin-core.mjs: what the owner's admin commands do, with no knowledge of how SQL or R2 is reached:
 // admin.mjs hands it `io` (run one SQL statement, delete one R2 object, fetch, print), and the tests hand
 // it the local D1 and R2. `wrangler d1 execute` takes no bound parameters, so every value that goes into
-// SQL here is validated to a narrow shape first and then quoted.
+// SQL here is validated to a narrow shape first and then quoted. A command that really changes an
+// account's status ends by handing `io.notify` the kind of notice and the address (#201): whether an
+// email is then sent, and how, is admin.mjs's side. This file reads no disk and no environment.
 import { ID_PATTERN, normalEmail, sha256Hex } from "../src/util.mjs";
 
 export class AdminError extends Error {
@@ -14,7 +16,7 @@ export class AdminError extends Error {
 const needsYes = (what) => new AdminError(`${what}\nNothing was changed. Run it again with --yes to do it.`, 3);
 const usage = (message) => new AdminError(message, 64);
 
-export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangler config>] [--local [--persist-to <dir>]] [--yes]
+export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangler config>] [--local [--persist-to <dir>]] [--yes] [--no-email]
   accounts [pending|approved|suspended|banned]   list accounts (the approval list)
   approve <email>        let the account share (it must have signed in once)
   suspend <email>        pause an approved account's sharing; its shares stay; holds through a delete
@@ -26,8 +28,12 @@ export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangle
                 [--uploads-per-minute N] [--can-keep yes|no]   (N or "default"; no option: show)
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
+  notice <approved|suspended|unsuspended|banned|deleted> <email> --yes
+                         send that notice by hand; changes no account
 When two accounts hold one address, approve, suspend, unsuspend, delete and quota list them and
 take --id <account id>. ban and unban are for the address and take no --id.
+approve, suspend, unsuspend, ban and delete email the person a notice when the account's status really
+changes (RESEND_API_KEY in the environment). --no-email skips it; with --local none is sent unless --email.
 An address or a share id that starts with "--" is still taken as the address or id; "--" ends the options.`;
 
 /** A SQL string literal. Values are validated before they get here; this is the second lock. */
@@ -46,7 +52,7 @@ const ACCOUNT_ID = /^[A-Za-z0-9-]{1,64}$/;
 
 /** Splits argv into the command, its positional arguments and its options. */
 export function parseArgs(argv) {
-  const out = { command: null, args: [], yes: false, local: false, persistTo: null, config: null, id: null, options: {} };
+  const out = { command: null, args: [], yes: false, local: false, persistTo: null, config: null, id: null, noEmail: false, email: false, options: {} };
   const valued = new Set([...Object.keys(QUOTA_OPTIONS), "--can-keep", "--limit", "--persist-to", "--config", "--id"]);
   const positional = (a) => {
     if (out.command === null) out.command = a;
@@ -59,6 +65,8 @@ export function parseArgs(argv) {
     else if (a === "--") optionsEnded = true;
     else if (a === "--yes") out.yes = true;
     else if (a === "--local") out.local = true;
+    else if (a === "--no-email") out.noEmail = true;
+    else if (a === "--email") out.email = true;
     else if (valued.has(a)) {
       if (i + 1 >= argv.length) throw usage(`${a} needs a value`);
       const v = argv[++i];
@@ -76,6 +84,7 @@ export function parseArgs(argv) {
     else positional(a);
   }
   if (out.id !== null && !ACCOUNT_ID.test(out.id)) throw usage("--id takes an account id");
+  if (out.noEmail && out.email) throw usage("--email and --no-email cannot go together");
   return out;
 }
 
@@ -96,9 +105,9 @@ async function accountsByEmail(io, email, parsed) {
 }
 
 /** The one account a command acts on. Two rows for one address: the command says which, and asks for --id. */
-async function accountByEmail(io, email, parsed) {
+async function accountByEmail(io, email, parsed, whenNone = "") {
   const rows = await accountsByEmail(io, email, parsed);
-  if (rows.length === 0) throw new AdminError(parsed.id ? `No account ${parsed.id} for ${email}.` : `No account for ${email}. It appears once that person has signed in.`);
+  if (rows.length === 0) throw new AdminError((parsed.id ? `No account ${parsed.id} for ${email}.` : `No account for ${email}. It appears once that person has signed in.`) + whenNone);
   if (rows.length > 1) {
     const list = rows.map((r) => `  ${r.id}  ${r.status.padEnd(9)} since ${day(r.created_at)}`).join("\n");
     throw new AdminError(`${rows.length} accounts hold ${email}:\n${list}\nRun the command again with --id <one of these>.`);
@@ -125,6 +134,24 @@ const addressHash = async (email) => quote(await sha256Hex(email));
 const holdSql = async (email, status, now) =>
   `INSERT INTO held_addresses (hash, status, held_at) VALUES (${await addressHash(email)}, ${quote(status)}, ${now}) ON CONFLICT(hash) DO UPDATE SET status = CASE WHEN held_addresses.status = 'banned' THEN 'banned' ELSE excluded.status END`;
 
+/**
+ * Before a command changes a status it will send a notice for: can the notice be sent from here at all?
+ * (admin.mjs stops with "Nothing was changed" when the mail key is missing.) A ban never asks: taking
+ * pages down must not wait on mail settings.
+ */
+const notifyReady = (io, kind) => {
+  if (io.notifyReady) io.notifyReady(kind);
+};
+/** The notice, as a command's last step: by then the change is made, so a failed send undoes nothing. */
+const notify = async (io, kind, email) => {
+  if (io.notify) await io.notify(kind, email);
+};
+
+/** The notices there are: emails/notices.mjs has their words (a test holds the two lists together). */
+export const NOTICE_KINDS = Object.freeze(["approved", "suspended", "unsuspended", "banned", "deleted"]);
+/** The command that sends one notice by hand, as a line the owner can run. */
+const byHand = (kind, email) => `npm run admin -- notice ${kind} ${email} --yes`;
+
 /** The commands that act on one account, and so can take --id when two accounts hold one address. */
 const TAKES_ID = Object.freeze(["approve", "suspend", "unsuspend", "delete", "quota"]);
 
@@ -140,8 +167,15 @@ const commands = {
   async approve(io, parsed) {
     const account = await accountByEmail(io, emailArg(parsed), parsed);
     if (account.status === "banned") throw new AdminError("That account is banned. `unban` it first if the ban was a mistake.");
+    // A suspension has one way out, `unsuspend`: it also forgets the suspension held for the address
+    // and sends the right notice. Approving here would leave that hold behind, to come back after a delete.
+    if (account.status === "suspended") throw new AdminError("That account is suspended: `unsuspend` it instead, which also lifts the suspension held for the address. Nothing was changed.");
+    // A repeat (already approved) changes nothing for the person, so it sends nothing.
+    const changes = account.status !== "approved";
+    if (changes) notifyReady(io, "approved");
     await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
     io.print(`approved ${account.email} (was ${account.status})`);
+    if (changes) await notify(io, "approved", account.email);
   },
 
   async suspend(io, parsed) {
@@ -150,11 +184,13 @@ const commands = {
     // one and lifting it again would approve it by the back door.
     if (account.status === "pending") throw new AdminError("That account is pending: approve it first, then suspend it. (A pending account cannot share yet.)");
     if (account.status !== "approved") throw new AdminError(`That account is ${account.status}; only an approved account can be suspended.`);
+    notifyReady(io, "suspended");
     const now = io.now();
     // The address is held as suspended too, so deleting the account and signing up again does not lift it.
     await io.sql(await holdSql(account.email, "suspended", now));
     await io.sql(`UPDATE accounts SET status = 'suspended' WHERE id = ${quote(account.id)}`);
     io.print(`suspended ${account.email}; its shares stay`);
+    await notify(io, "suspended", account.email);
   },
 
   async unsuspend(io, parsed) {
@@ -166,9 +202,13 @@ const commands = {
     if (suspended.length === 0 && !(held.length && held[0].status === "suspended")) {
       throw new AdminError(rows.length ? `That account is ${rows[0].status}, not suspended.` : `No suspended account, and no suspension held, for ${email}.`);
     }
+    // Only an account that goes back to approved gets a notice: a suspension held for an address with
+    // no account left has nobody to tell.
+    if (suspended.length) notifyReady(io, "unsuspended");
     await io.sql(`DELETE FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'suspended'`);
     for (const account of suspended) await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
     io.print(suspended.length ? `unsuspended ${email}: approved` : `unsuspended ${email}: the suspension held for the address is lifted (no account now)`);
+    if (suspended.length) await notify(io, "unsuspended", email);
   },
 
   async ban(io, parsed) {
@@ -183,6 +223,9 @@ const commands = {
     // The accounts are read only now: one made a moment ago, before the hold was in place, is here too.
     const rows = await accountsByEmail(io, email, parsed);
     let n = 0;
+    // One notice for the address, and only when an account of it was not banned already: a repeat, or
+    // a ban of an address with no account, tells nobody.
+    const changes = rows.some((r) => r.status !== "banned");
     for (const account of rows) {
       // The status next: from this statement on, none of its shares opens.
       await io.sql(`UPDATE accounts SET status = 'banned' WHERE id = ${quote(account.id)}`);
@@ -190,6 +233,12 @@ const commands = {
       n += await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     }
     io.print(`banned ${email}; ${n} share${n === 1 ? "" : "s"} deleted${rows.length === 0 ? " (no account yet: one made for this address will start banned)" : ""}`);
+    // After the shares are gone, never before: the takedown is the urgent part and must not wait on a
+    // mail service, and the notice says the pages have been deleted, which is only then true.
+    if (changes) await notify(io, "banned", email);
+    // A rerun of a ban that failed partway (the status was set, a share's bytes were not deleted) lands
+    // here: nothing is left to change, so no notice goes by itself, and the line says how to send one.
+    else if (rows.length) io.print(`no notice was sent: ${email} was banned already; use \`${byHand("banned", email)}\` if one is owed`);
   },
 
   async unban(io, parsed) {
@@ -208,10 +257,14 @@ const commands = {
   },
 
   async delete(io, parsed) {
-    const account = await accountByEmail(io, emailArg(parsed), parsed);
+    const email = emailArg(parsed);
+    // No account can also mean a delete that failed after the row went (its notice is the last step):
+    // the rerun has nothing to delete and sends nothing, so it says how to send the notice by hand.
+    const account = await accountByEmail(io, email, parsed, ` Nothing was changed and no notice was sent; if this account was deleted by a run that failed partway, use \`${byHand("deleted", email)}\` if a notice is owed.`);
     if (!parsed.yes) throw needsYes(`This deletes ${account.email}: the account, every share it made and its sign-in.`);
     // Stops here, with nothing changed, when the sign-in could not be deleted from this machine at all.
     if (io.canDeleteUser) io.canDeleteUser();
+    notifyReady(io, "deleted");
     const now = io.now();
     // The same order as the Worker's own delete (src/accounts.mjs): shares stop opening, the sign-in
     // goes, the row goes and its id is remembered, then the bytes and the records.
@@ -226,6 +279,24 @@ const commands = {
     const n = await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
     io.print(`deleted ${account.email}; ${n} share${n === 1 ? "" : "s"} deleted`);
+    await notify(io, "deleted", account.email);
+  },
+
+  /**
+   * Sends one notice by hand and changes no account: for a change whose own notice failed (exit 4), or
+   * a ban or delete that failed partway and whose rerun found nothing left to change. No table is read:
+   * a deleted account has no row, and the owner is the one saying the notice is owed.
+   */
+  async notice(io, parsed) {
+    const [kind, address] = parsed.args;
+    if (parsed.args.length !== 2 || !NOTICE_KINDS.includes(kind)) throw usage(`notice takes one of ${NOTICE_KINDS.join(", ")} and then one email address`);
+    const email = normalEmail(address);
+    if (!email) throw usage("give one email address");
+    if (parsed.noEmail) throw usage("notice sends an email: it does not go with --no-email");
+    if (!io.notify) throw new AdminError("This run has no way to send email.");
+    if (!parsed.yes) throw needsYes(`This emails ${email} the "${kind}" notice. It changes no account.`);
+    notifyReady(io, kind);
+    await notify(io, kind, email);
   },
 
   async quota(io, parsed) {

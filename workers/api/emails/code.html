@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- code.html: Manualyst's sign-in code email. One file serves both of the mail service's sign-in templates, so a first sign-in and a later one look the same. -->
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
+<title>Your Manualyst sign-in code</title>
+<style>
+  :root { color-scheme: light dark; supported-color-schemes: light dark; }
+  @media (prefers-color-scheme: dark) {
+    .m-page { background-color: #0e181d !important; }
+    .m-card { background-color: #142229 !important; border-color: #2c3f48 !important; }
+    .m-ink { color: #e7edef !important; }
+    .m-soft { color: #b3c1c8 !important; }
+    .m-box { background-color: #183831 !important; border-color: #2a7d69 !important; color: #e7edef !important; }
+    .m-link { color: #74cdb5 !important; }
+  }
+</style>
+</head>
+<body class="m-page" style="margin:0; padding:0; background-color:#f6f8f7; -webkit-text-size-adjust:100%; -ms-text-size-adjust:100%;">
+<table role="presentation" class="m-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f6f8f7" style="width:100%; table-layout:fixed; background-color:#f6f8f7;">
+  <tr>
+    <td align="center" style="padding:32px 12px;">
+      <table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:100%;">
+        <tr>
+          <td style="padding:0 4px 20px 4px;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td width="48" valign="middle" style="width:48px;"><img src="https://manualyst.com/email/logo.png" width="48" height="48" alt="Manualyst" style="display:block; width:48px; height:48px; border:0; outline:none; border-radius:10px;"></td>
+                <td class="m-ink" valign="middle" style="padding-left:12px; font-family:Georgia, 'Times New Roman', serif; font-size:22px; line-height:28px; font-weight:bold; color:#15212a;">Manualyst</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td class="m-card" bgcolor="#ffffff" style="background-color:#ffffff; border:1px solid #d5dcdf; border-radius:12px; padding:32px 28px;">
+<!-- content -->
+            <h1 class="m-ink" style="margin:0 0 12px 0; font-family:Georgia, 'Times New Roman', serif; font-size:24px; line-height:30px; font-weight:bold; color:#15212a;">Your sign-in code</h1>
+            <p class="m-ink" style="margin:0 0 20px 0; font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#15212a;">Enter this code where you asked for it:</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;">
+              <tr>
+                <td class="m-box" align="center" bgcolor="#e3f0ec" style="background-color:#e3f0ec; border:1px solid #b8d8ce; border-radius:10px; padding:18px 12px 18px 18px; font-family:ui-monospace, 'SF Mono', Menlo, Consolas, 'Courier New', monospace; font-size:34px; line-height:40px; font-weight:bold; letter-spacing:6px; color:#15212a;">{{ .Token }}</td>
+              </tr>
+            </table>
+            <p class="m-ink" style="margin:20px 0 0 0; font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:16px; line-height:24px; color:#15212a;">It works for 10 minutes.</p>
+            <p class="m-soft" style="margin:12px 0 0 0; font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:14px; line-height:21px; color:#3e4d58;">You asked to sign in to Manualyst on manualyst.com or in the app. If you did not ask for it, you can ignore this email.</p>
+<!-- /content -->
+          </td>
+        </tr>
+        <tr>
+          <td class="m-soft" align="center" style="padding:20px 8px 0 8px; font-family:-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif; font-size:13px; line-height:20px; color:#3e4d58;">
+            Manualyst &middot; <a class="m-link" href="https://manualyst.com/" style="color:#1f6b5a; text-decoration:underline;">manualyst.com</a> &middot; <a class="m-link" href="https://manualyst.com/privacy" style="color:#1f6b5a; text-decoration:underline;">Privacy</a>
+<!-- replies -->
+            <br>Replies to this email are not read.
+<!-- /replies -->
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>

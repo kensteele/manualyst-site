@@ -144,7 +144,8 @@ its sha256 pinned in `test/static/share.test.mjs`). The service these pages talk
 | `/signin` | Built, tested in Chrome against a stand-in | `src/components/SignIn.astro` and `public/share/signin.js`, `session.js`: the email, the emailed 6-digit code, then the account's state (waiting for approval, approved, paused, banned), Sign out and Delete my account. The session is `{accessToken, refreshToken, expiresAt}` in the tab's `sessionStorage`; the viewer never reads it. The download page of #192 reuses the component (`auto={false}`, then `mountSignIn(root, { onAccount })`). |
 | Headers for `/report` and `/signin` | Same | A policy of their own: this site's scripts and Turnstile's, Turnstile's frame, the service, and no inline script. `Referrer-Policy: strict-origin`, not `no-referrer`: Turnstile's documentation does not say its frame works without knowing the embedding site, and the origin alone gives nothing away (a fragment is never in a referrer). Whether `no-referrer` would also work is a live check. |
 | Turnstile | The live widget's key | `TURNSTILE_SITEKEY` in `public/share/turnstile.js` is the public site key of the widget for manualyst.com and www.manualyst.com; the secret that checks its tokens is the Worker's. Each form renders its own widget with an action (`signin`, `report`) and resets it after every request. |
-| `/privacy` | Written | The section "Private links and sign-in" says what the service keeps. |
+| `/privacy` | Written | The section "Private links and sign-in" says what the service keeps, and that Resend sends the code emails and the account notices. |
+| `/email/logo.png` | Added; the site is deployed with it first, and only then is the email template pushed (the push refuses until this address serves an image) | The mark as a 96 x 96 PNG on white, shown at 48 x 48 in the sign-in code email and the account notices (`workers/api/emails/`; that folder's README section "Emails" says how it is made). An email names it by its full address, so it stays at this path. |
 
 **Why the pages are built this way.** `public/share/*.js` are plain modules served as they are, not Astro
 scripts: Astro inlines a small script, and the policy of `/report` and `/signin` allows no inline script. The
@@ -365,7 +366,8 @@ before production (list below).
 - **Mark:** a page with a folded corner whose middle line is the accent color: the cited line. Drawn by hand as
   SVG (`src/components/Logo.astro`, `public/favicon.svg` with its own dark colors); no generated imagery.
   `scripts/make-images.sh` renders `public/og.png`, the touch icon and `favicon.ico`; `scripts/make-og.mjs`
-  renders one Open Graph image per page and post into `public/og/`.
+  renders one Open Graph image per page and post into `public/og/`. `public/email/logo.png` is the same mark
+  for emails (Gmail shows no SVG); `workers/api/README.md`, "Emails", has the two commands that render it.
 - **SEO:** a title and description per page, a canonical URL, Open Graph and Twitter cards with a per-page image,
   JSON-LD on every page (Organization and WebSite; SoftwareApplication with the download, version and macOS
   requirement on the home page; FAQPage on the home and compare pages; BlogPosting on posts; BreadcrumbList on

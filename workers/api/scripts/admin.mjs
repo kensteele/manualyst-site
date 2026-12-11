@@ -2,16 +2,25 @@
 // delete, quota, reports, takedown; admin-core.mjs has what each does). It reaches D1 and R2 only through
 // the project's own wrangler (`d1 execute`, `r2 object delete`), started with an argv array, never a
 // shell. Wrangler reads CLOUDFLARE_API_TOKEN from the environment by itself: this script never reads it
-// for use, never puts it on argv and never prints it. --local works on wrangler's local state (tests, and
+// for use, never puts it on argv and never prints it. When a command really changes an account's status
+// it emails the person one notice through Resend's HTTP API (emails/notices.mjs has the words), with
+// RESEND_API_KEY from the environment only: never argv, never printed. --local works on wrangler's local state (tests, and
 // trying a command out); without it every command is --remote, the real database and bucket.
 import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AdminError, USAGE, parseArgs, runAdmin } from "./admin-core.mjs";
+import { FROM, renderNotice } from "../emails/notices.mjs";
+import { normalEmail } from "../src/util.mjs";
 
 export const DATABASE = "manualyst-api";
 export const BUCKET = "manualyst-shares";
+/** Where an account notice is sent (#201). A constant: no flag or environment variable moves it. */
+export const RESEND_EMAILS = "https://api.resend.com/emails";
+/** The exit code when the change was made and its notice was not sent. */
+export const NOTICE_FAILED = 4;
+const NOTICE_TIMEOUT_MS = 30_000;
 const ROOT = join(import.meta.dirname, "..");
 
 /** The argv (after `wrangler`) that runs one SQL statement and answers JSON. */
@@ -32,7 +41,7 @@ function where({ local, persistTo, config }) {
 /** Text safe to print: every secret this process could know of is cut out of it. */
 export function scrub(text, env = process.env) {
   let out = String(text);
-  for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "SUPABASE_SECRET_KEY"]) {
+  for (const name of ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_API_KEY", "SUPABASE_SECRET_KEY", "SUPABASE_ACCESS_TOKEN", "RESEND_API_KEY"]) {
     if (env[name] && env[name].length >= 8) out = out.split(env[name]).join("[hidden]");
   }
   return out;
@@ -65,11 +74,79 @@ export function rowsOf(stdout) {
   return (first && first.results) || [];
 }
 
-/** The `io` admin-core needs, built on wrangler. `run`, `fetch` and `print` can be replaced in tests. */
-export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env = process.env, print = console.log } = {}) {
+/**
+ * The `io` admin-core needs, built on wrangler. `run`, `fetch`, `print`, `now` (the clock, in seconds)
+ * and `render` (a notice's bodies) can be replaced in tests; none of them is a flag or an env var.
+ */
+export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env = process.env, print = console.log, now = () => Math.floor(Date.now() / 1000), render = renderNotice } = {}) {
   const target = { local: parsed.local, persistTo: parsed.persistTo, config: parsed.config };
+  // A notice goes out for a real (--remote) change unless --no-email; a --local run sends none unless
+  // --email asks, so trying a command out never writes to a real person.
+  // `notice` is the send itself, asked for by hand, so it goes whatever --local says.
+  const byHand = parsed.command === "notice";
+  const wantsEmail = byHand || (!parsed.noEmail && (!parsed.local || parsed.email));
+  /** Everything a send needs, or `error`: the sentence saying what is missing. Reaches no service. */
+  const prepare = (kind) => {
+    const key = env.RESEND_API_KEY;
+    if (!key) return { error: `This emails the person a notice, and RESEND_API_KEY is not set: set it in the environment first${byHand ? "" : ", or pass --no-email to send none"}.` };
+    const replyTo = env.NOTICE_REPLY_TO ? normalEmail(env.NOTICE_REPLY_TO) : null;
+    if (env.NOTICE_REPLY_TO && !replyTo) return { error: "NOTICE_REPLY_TO is not an email address." };
+    try {
+      return { kind, key, replyTo, notice: render(kind, { replies: Boolean(replyTo) }) };
+    } catch {
+      return { error: "The notice could not be built from emails/code.html and emails/notices.mjs." };
+    }
+  };
+  let prepared = null;
   return {
-    now: () => Math.floor(Date.now() / 1000),
+    /**
+     * Before a status changes: stops, with nothing changed, when its notice could not be sent from here.
+     * The notice is built here too, so a broken template is found before the change, not after it.
+     */
+    notifyReady(kind) {
+      if (!wantsEmail) return;
+      const p = prepare(kind);
+      if (p.error) throw new AdminError(`${p.error} ${byHand ? "Nothing was sent." : "Nothing was changed."}`);
+      prepared = p;
+    },
+    /**
+     * The notice for a change that is already made. A failure is exit 4 and says the change stands: the
+     * owner has to know the person was not told, and running the command again would be a repeat, which
+     * sends nothing, so the line names the command that sends it by hand. Only the HTTP status is
+     * reported, never the service's words.
+     */
+    async notify(kind, to) {
+      if (!wantsEmail) return;
+      const byHandLine = `npm run admin -- notice ${kind} ${to} --yes`;
+      /** What is left to do, for a send that failed (`told` false) or that may have gone anyway (null). */
+      const after = (told) => {
+        const whether = told === null ? "may not have been told" : "was not told";
+        if (byHand) return `No account was changed, and ${to} ${whether}.`;
+        return `The change above stands, but ${to} ${whether}. Running the command again will not send the notice: ${told === null ? "if it did not arrive" : "once the cause is fixed"}, send it with \`${byHandLine}\`.`;
+      };
+      // A ban does not check first (it must not wait on mail settings), so the notice is prepared here.
+      const p = prepared && prepared.kind === kind ? prepared : prepare(kind);
+      if (p.error) throw new AdminError(`No notice was sent. ${p.error} ${after(false)}`, NOTICE_FAILED);
+      const { subject, html, text } = p.notice;
+      let r;
+      try {
+        r = await fetch(RESEND_EMAILS, {
+          method: "POST",
+          // The service refuses a request with no User-Agent (its 403, code 1010).
+          headers: { authorization: `Bearer ${p.key}`, "content-type": "application/json", "user-agent": "manualyst-admin" },
+          body: JSON.stringify({ from: FROM, to: [to], subject, html, text, ...(p.replyTo ? { reply_to: p.replyTo } : {}) }),
+          // A send that hangs must not hold the terminal after the change is made.
+          signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS),
+        });
+      } catch (err) {
+        // Cut off while waiting for the answer: the request may have been taken, so "not told" would be a guess.
+        if (err && (err.name === "TimeoutError" || err.name === "AbortError")) throw new AdminError(`The mail service did not answer in time, so the notice may or may not have been sent. ${after(null)}`, NOTICE_FAILED);
+        throw new AdminError(`The notice could not be sent: the mail service could not be reached. ${after(false)}`, NOTICE_FAILED);
+      }
+      if (!r.ok) throw new AdminError(`The notice was not sent: the mail service answered HTTP ${r.status}. ${after(false)}`, NOTICE_FAILED);
+      print(scrub(`emailed ${to}: ${subject}`, env));
+    },
+    now,
     print: (line) => print(scrub(line, env)),
     sql: async (sql) => rowsOf(run(d1Args(sql, target))),
     r2Delete: async (key) => {

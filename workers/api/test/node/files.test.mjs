@@ -149,16 +149,16 @@ describe("the package and the repo around it", () => {
       const text = read("src", f);
       if (f !== "log.mjs") expect(/console\.\w+\(/.test(text), f).toBe(false);
     }
-    for (const dir of ["src", "scripts", "test", "test/node", "migrations", "."]) {
+    for (const dir of ["src", "scripts", "emails", "test", "test/node", "migrations", "."]) {
       for (const f of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
-        if (!f.isFile() || !/\.(mjs|md|sql|jsonc|json)$/.test(f.name) || f.name === "package-lock.json" || f.name === "throwaway-domains.mjs") continue;
+        if (!f.isFile() || !/\.(mjs|md|sql|jsonc|json|html)$/.test(f.name) || f.name === "package-lock.json" || f.name === "throwaway-domains.mjs") continue;
         expect(read(dir, f.name).includes(String.fromCharCode(0x2014)), `${dir}/${f.name}`).toBe(false);
       }
     }
   });
 
   it("every source file starts with a comment saying what it is for", () => {
-    for (const dir of ["src", "scripts", "test", "test/node"]) {
+    for (const dir of ["src", "scripts", "emails", "test", "test/node"]) {
       for (const f of readdirSync(join(ROOT, dir)).filter((n) => n.endsWith(".mjs"))) expect(read(dir, f).startsWith(`// ${f}: `), `${dir}/${f}`).toBe(true);
     }
   });
