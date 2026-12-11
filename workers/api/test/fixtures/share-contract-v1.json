@@ -1,0 +1,470 @@
+{
+  "contract": "share-contract-v1",
+  "about": "Shared by the app (#191) and the site's Worker and viewer (#190). The contract: kensteele/manualyst#190, comment 7606242006, approved 2026-12-10. Change it only through the coordinator; both repos pin this file's sha256.",
+  "link": {
+    "viewerBase": "https://manualyst.com/s/",
+    "idPattern": "^[A-Za-z0-9_-]{22}$",
+    "keyPattern": "^[A-Za-z0-9_-]{43}$",
+    "deleteTokenPattern": "^[A-Za-z0-9_-]{43}$",
+    "example": "https://manualyst.com/s/q7Xb2LmN9pRtVw3yZa1cEf#k=1erW_dPRZjCq1PB_XklIYzekLlj7Tu8N6qu4FMADsTQ",
+    "keyParam": "k"
+  },
+  "envelope": {
+    "versionByte": 1,
+    "ivBytes": 12,
+    "tagBytes": 16,
+    "aadHex": "01",
+    "maxBytes": 3145728,
+    "plaintext": "gzip (RFC 1952) of UTF-8 JSON {v:1,type:'text/html',name,html}",
+    "vectors": [
+      {
+        "name": "small",
+        "key": "1erW_dPRZjCq1PB_XklIYzekLlj7Tu8N6qu4FMADsTQ",
+        "ivHex": "359fe46bd36f9420f42e6e31",
+        "plaintextJson": "{\"v\":1,\"type\":\"text/html\",\"name\":\"page.html\",\"html\":\"<!DOCTYPE html><html><head><title>Hello</title></head><body><h1>Hello</h1><p>See page 251.</p></body></html>\"}",
+        "gzipBase64": "H4sIAAAAAAACE6tWKlOyMtRRKqksSFWyUipJrSjRzyjJzVHSUcpLzAUJFSSmp+pBhcCUlZKNoou/c0hkgKsCSMDOBkqmJqbY2ZRkluSk2nmk5uTk2+hDODb6EKmk/JRKO5sMQ5hshqGdTYFdcGqqAsgOBSNTQz0b/QI7G32IQrA77JRqAS0sO0KjAAAA",
+        "envelopeBase64": "ATWf5GvTb5Qg9C5uMZ72yF+oyovyjF8Qdu6kHDzwpAHYyzJ+rN+cduePbuHtsLme8v67UyCMoId55nT0I9apUKd2HfU9Dqi0s0UNmfbVV7VyOl42d3KpjptDAAfNp/171OynacTmy1SOGUPalOH+PYTe/cnNxZkeHaE/fy34Y9+0mOla9eLnXK2PcPJuwYszjHbtq4QXs5IQN1Xn++SKIttLWKGJV+BdGNA="
+      },
+      {
+        "name": "unicode",
+        "key": "vil0VGl443OebW2oXEvp8zTOMt8rn9S2_xtVwNV-nUQ",
+        "ivHex": "b0f7ef81b08a4a8af928d28b",
+        "plaintextJson": "{\"v\":1,\"type\":\"text/html\",\"name\":\"gauges.html\",\"html\":\"<!DOCTYPE html><html><head><meta charset=\\\"utf-8\\\"><title>Jauges</title></head><body><p>Pression des pneus: 2,4 bar ≈ 35 psi. Étape 3 ✔ 🚗</p><script>document.body.dataset.ok='1'</script></body></html>\"}",
+        "gzipBase64": "H4sIAAAAAAACEy2PTUoDQRCFr1KpTTZjNzEKMlR6o26ySRZuhGwq02UymJlppmuCQdybvSBIIIfxJjmBR5D52bzifVS94r3jHtNJgnoIgimqvKndarHDBEsuWrThZiPRDLAbKdLoYXH/9Lx8hBY4GlTYOypEGbIt11F0tsJGX67uVuhIc92Jm3dxZHtHtr9ZV/7gKLhlLTHmVQleIoRSmpjCdXIDa67hcvyE6S2EmBv4PSoHgSlcTl/wd/75JhscxazOgzpfZU0hpZo21XhWjqKmep2NJ2OywxLZ/mfX1uHHPx3WNK8JAQAA",
+        "envelopeBase64": "AbD374GwikqK+SjSi/Q3SGB4vUINu2hV8h6T1N/pIzvtpxtiHuLaa+Rez9lQp94oB1QACug+zwFwyBA6yoIkLE6vNRRs2Dn6h2fTTRLCJkskGfM8uS9KNDhptVHVL5Dw0oCunfsIyx+qvwWUVhQmMIMY7/VvAodvBOdVgw1wwIX/ItyktrZ93A+8tHEijlzTAzQtds8aC4kj8eG6qinDZJf4oDaeyMK3SA2NOt74j2YcUCRahgJE6ELcBmqLuu547oOrhtqt2s7SrI0pgO0/3V9k4LPtd6jh2WT1hCdpkd7MG8bYRbwHyIxzAZi6PA3vc1UZyLmObyR7m7p6GjeH/mkS4EFZh/g="
+      }
+    ],
+    "failing": [
+      {
+        "name": "tampered-ciphertext",
+        "key": "1erW_dPRZjCq1PB_XklIYzekLlj7Tu8N6qu4FMADsTQ",
+        "envelopeBase64": "ATWf5GvTb5Qg9C5uMZ72yF+oyovzjF8Qdu6kHDzwpAHYyzJ+rN+cduePbuHtsLme8v67UyCMoId55nT0I9apUKd2HfU9Dqi0s0UNmfbVV7VyOl42d3KpjptDAAfNp/171OynacTmy1SOGUPalOH+PYTe/cnNxZkeHaE/fy34Y9+0mOla9eLnXK2PcPJuwYszjHbtq4QXs5IQN1Xn++SKIttLWKGJV+BdGNA=",
+        "expect": "incomplete"
+      },
+      {
+        "name": "wrong-key",
+        "key": "WAhD0D0iFv8aJ10JkbrWbk0a-HEXHZKeneYEt5Wfm8o",
+        "envelopeBase64": "ATWf5GvTb5Qg9C5uMZ72yF+oyovyjF8Qdu6kHDzwpAHYyzJ+rN+cduePbuHtsLme8v67UyCMoId55nT0I9apUKd2HfU9Dqi0s0UNmfbVV7VyOl42d3KpjptDAAfNp/171OynacTmy1SOGUPalOH+PYTe/cnNxZkeHaE/fy34Y9+0mOla9eLnXK2PcPJuwYszjHbtq4QXs5IQN1Xn++SKIttLWKGJV+BdGNA=",
+        "expect": "incomplete"
+      },
+      {
+        "name": "newer-version",
+        "key": "1erW_dPRZjCq1PB_XklIYzekLlj7Tu8N6qu4FMADsTQ",
+        "envelopeBase64": "AjWf5GvTb5Qg9C5uMZ72yF+oyovyjF8Qdu6kHDzwpAHYyzJ+rN+cduePbuHtsLme8v67UyCMoId55nT0I9apUKd2HfU9Dqi0s0UNmfbVV7VyOl42d3KpjptDAAfNp/171OynacTmy1SOGUPalOH+PYTe/cnNxZkeHaE/fy34Y9+0mOla9eLnXK2PcPJuwYszjHbtq4QXs5IQN1Xn++SKIttLWKGJV+BdGNA=",
+        "expect": "newer"
+      },
+      {
+        "name": "truncated",
+        "key": "1erW_dPRZjCq1PB_XklIYzekLlj7Tu8N6qu4FMADsTQ",
+        "envelopeBase64": "ATWf5GvTb5Qg9C5uMZ72yF+oyos=",
+        "expect": "incomplete"
+      }
+    ]
+  },
+  "sandbox": "allow-scripts allow-forms allow-modals allow-popups allow-downloads",
+  "api": {
+    "base": "https://api.manualyst.com/v1",
+    "allowedOrigins": [
+      "https://manualyst.com",
+      "https://www.manualyst.com"
+    ],
+    "exposedHeaders": [
+      "x-share-expires-at",
+      "x-share-once",
+      "retry-after"
+    ],
+    "allowedRequestHeaders": [
+      "authorization",
+      "content-type",
+      "x-delete-token"
+    ],
+    "commonHeaders": {
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex, nofollow, noarchive",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "expiries": [
+      "1d",
+      "7d",
+      "30d",
+      "never"
+    ],
+    "defaultExpiry": "7d",
+    "examples": [
+      {
+        "name": "auth.code",
+        "method": "POST",
+        "path": "/v1/auth/code",
+        "body": {
+          "email": "person@example.com",
+          "captchaToken": "<turnstile token, site only>"
+        },
+        "status": 202,
+        "response": {
+          "sent": true
+        }
+      },
+      {
+        "name": "auth.verify",
+        "method": "POST",
+        "path": "/v1/auth/verify",
+        "body": {
+          "email": "person@example.com",
+          "code": "123456"
+        },
+        "status": 200,
+        "response": {
+          "session": {
+            "accessToken": "<jwt>",
+            "refreshToken": "<refresh token>",
+            "expiresAt": 1765400000
+          },
+          "account": {
+            "id": "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+            "email": "person@example.com",
+            "status": "approved",
+            "mode": "approved-only",
+            "canShare": true,
+            "canKeep": false,
+            "canDownload": true,
+            "quota": {
+              "maxShareBytes": 3145728,
+              "sharesPerDay": 100,
+              "maxTotalBytes": 500000000
+            },
+            "usage": {
+              "sharesToday": 1,
+              "liveShares": 1,
+              "totalBytes": 1234
+            },
+            "createdAt": "2026-12-10T00:00:00Z"
+          }
+        }
+      },
+      {
+        "name": "auth.refresh",
+        "method": "POST",
+        "path": "/v1/auth/refresh",
+        "body": {
+          "refreshToken": "<refresh token>"
+        },
+        "status": 200,
+        "response": {
+          "session": {
+            "accessToken": "<jwt>",
+            "refreshToken": "<refresh token>",
+            "expiresAt": 1765400000
+          }
+        }
+      },
+      {
+        "name": "auth.logout",
+        "method": "POST",
+        "path": "/v1/auth/logout",
+        "auth": true,
+        "status": 204
+      },
+      {
+        "name": "account.get",
+        "method": "GET",
+        "path": "/v1/account",
+        "auth": true,
+        "status": 200,
+        "response": {
+          "id": "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+          "email": "person@example.com",
+          "status": "approved",
+          "mode": "approved-only",
+          "canShare": true,
+          "canKeep": false,
+          "canDownload": true,
+          "quota": {
+            "maxShareBytes": 3145728,
+            "sharesPerDay": 100,
+            "maxTotalBytes": 500000000
+          },
+          "usage": {
+            "sharesToday": 1,
+            "liveShares": 1,
+            "totalBytes": 1234
+          },
+          "createdAt": "2026-12-10T00:00:00Z"
+        }
+      },
+      {
+        "name": "account.get.pending",
+        "method": "GET",
+        "path": "/v1/account",
+        "auth": true,
+        "status": 200,
+        "response": {
+          "id": "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+          "email": "person@example.com",
+          "status": "pending",
+          "mode": "approved-only",
+          "canShare": false,
+          "canKeep": false,
+          "canDownload": true,
+          "quota": {
+            "maxShareBytes": 3145728,
+            "sharesPerDay": 100,
+            "maxTotalBytes": 500000000
+          },
+          "usage": {
+            "sharesToday": 1,
+            "liveShares": 1,
+            "totalBytes": 1234
+          },
+          "createdAt": "2026-12-10T00:00:00Z"
+        }
+      },
+      {
+        "name": "account.delete",
+        "method": "DELETE",
+        "path": "/v1/account",
+        "auth": true,
+        "headers": {
+          "X-Confirm": "delete"
+        },
+        "status": 204
+      },
+      {
+        "name": "shares.create",
+        "method": "POST",
+        "path": "/v1/shares?expires=7d&once=0",
+        "auth": true,
+        "contentType": "application/octet-stream",
+        "body": "<envelope bytes>",
+        "status": 201,
+        "response": {
+          "id": "q7Xb2LmN9pRtVw3yZa1cEf",
+          "url": "https://manualyst.com/s/q7Xb2LmN9pRtVw3yZa1cEf",
+          "deleteToken": "eYoLpdpGihTw-aAmmy8O4BD_I7dk0OLd2DOBWQ2oe7A",
+          "expiresAt": "2026-12-17T00:00:00Z",
+          "once": false,
+          "size": 1234
+        }
+      },
+      {
+        "name": "shares.create.never",
+        "method": "POST",
+        "path": "/v1/shares?expires=never&once=0",
+        "auth": true,
+        "contentType": "application/octet-stream",
+        "body": "<envelope bytes>",
+        "status": 201,
+        "response": {
+          "id": "q7Xb2LmN9pRtVw3yZa1cEf",
+          "url": "https://manualyst.com/s/q7Xb2LmN9pRtVw3yZa1cEf",
+          "deleteToken": "eYoLpdpGihTw-aAmmy8O4BD_I7dk0OLd2DOBWQ2oe7A",
+          "expiresAt": null,
+          "once": false,
+          "size": 1234
+        }
+      },
+      {
+        "name": "shares.read",
+        "method": "GET",
+        "path": "/v1/shares/q7Xb2LmN9pRtVw3yZa1cEf",
+        "status": 200,
+        "contentType": "application/octet-stream",
+        "responseHeaders": {
+          "x-share-expires-at": "2026-12-17T00:00:00Z",
+          "x-share-once": "0"
+        },
+        "response": "<envelope bytes>"
+      },
+      {
+        "name": "shares.read.gone",
+        "method": "GET",
+        "path": "/v1/shares/q7Xb2LmN9pRtVw3yZa1cEf",
+        "status": 404,
+        "response": {
+          "error": "gone",
+          "message": "This link has expired or was removed."
+        }
+      },
+      {
+        "name": "shares.delete",
+        "method": "DELETE",
+        "path": "/v1/shares/q7Xb2LmN9pRtVw3yZa1cEf",
+        "headers": {
+          "X-Delete-Token": "eYoLpdpGihTw-aAmmy8O4BD_I7dk0OLd2DOBWQ2oe7A"
+        },
+        "status": 204
+      },
+      {
+        "name": "shares.delete.wrong",
+        "method": "DELETE",
+        "path": "/v1/shares/q7Xb2LmN9pRtVw3yZa1cEf",
+        "headers": {
+          "X-Delete-Token": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        },
+        "status": 403,
+        "response": {
+          "error": "forbidden",
+          "message": "Not allowed."
+        }
+      },
+      {
+        "name": "shares.list",
+        "method": "GET",
+        "path": "/v1/shares",
+        "auth": true,
+        "status": 200,
+        "response": {
+          "shares": [
+            {
+              "id": "q7Xb2LmN9pRtVw3yZa1cEf",
+              "size": 1234,
+              "createdAt": "2026-12-10T00:00:00Z",
+              "expiresAt": "2026-12-17T00:00:00Z",
+              "once": false,
+              "burned": false
+            }
+          ]
+        }
+      },
+      {
+        "name": "reports.create",
+        "method": "POST",
+        "path": "/v1/reports",
+        "body": {
+          "id": "q7Xb2LmN9pRtVw3yZa1cEf",
+          "reason": "abuse",
+          "details": "Spam.",
+          "captchaToken": "<turnstile token>"
+        },
+        "status": 202,
+        "response": {
+          "received": true
+        }
+      }
+    ],
+    "reserved192": [
+      {
+        "method": "GET",
+        "path": "/v1/releases/latest",
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/v1/releases/:version/feed/:arch",
+        "auth": true
+      },
+      {
+        "method": "GET",
+        "path": "/v1/dl/:version/:file?e=<unix>&a=<account key>&s=<sig>"
+      }
+    ]
+  },
+  "errors": [
+    {
+      "code": "bad_request",
+      "status": 400,
+      "message": "That request is not valid."
+    },
+    {
+      "code": "throwaway_email",
+      "status": 400,
+      "message": "Use an address you keep."
+    },
+    {
+      "code": "captcha_failed",
+      "status": 403,
+      "message": "The check did not pass. Try again."
+    },
+    {
+      "code": "code_invalid",
+      "status": 400,
+      "message": "That code is wrong or has expired."
+    },
+    {
+      "code": "unauthorized",
+      "status": 401,
+      "message": "Sign in again."
+    },
+    {
+      "code": "pending_approval",
+      "status": 403,
+      "message": "Your account is waiting for approval."
+    },
+    {
+      "code": "suspended",
+      "status": 403,
+      "message": "Sharing is paused for this account."
+    },
+    {
+      "code": "banned",
+      "status": 403,
+      "message": "This account can no longer share."
+    },
+    {
+      "code": "keep_not_allowed",
+      "status": 403,
+      "message": "Links from this account expire."
+    },
+    {
+      "code": "forbidden",
+      "status": 403,
+      "message": "Not allowed."
+    },
+    {
+      "code": "gone",
+      "status": 404,
+      "message": "This link has expired or was removed."
+    },
+    {
+      "code": "too_large",
+      "status": 413,
+      "message": "The page is too large to share."
+    },
+    {
+      "code": "rate_limited",
+      "status": 429,
+      "message": "Too many tries. Try again later."
+    },
+    {
+      "code": "quota_exceeded",
+      "status": 429,
+      "message": "This account's sharing limit is reached."
+    },
+    {
+      "code": "upstream_error",
+      "status": 502,
+      "message": "Sign-in is unavailable. Try again later."
+    },
+    {
+      "code": "server_error",
+      "status": 500,
+      "message": "Something went wrong."
+    }
+  ],
+  "quotas": {
+    "maxShareBytes": 3145728,
+    "sharesPerDay": 100,
+    "maxTotalBytes": 500000000,
+    "uploadsPerMinute": 10,
+    "codesPerAddressPerHour": 3,
+    "codesPerIpPerHour": 10
+  },
+  "statuses": {
+    "pending": {
+      "share": "open mode only",
+      "download": true
+    },
+    "approved": {
+      "share": true,
+      "download": true
+    },
+    "suspended": {
+      "share": false,
+      "download": true
+    },
+    "banned": {
+      "share": false,
+      "download": false
+    }
+  }
+}
