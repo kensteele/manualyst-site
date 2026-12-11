@@ -137,11 +137,11 @@ its sha256 pinned in `test/static/share.test.mjs`). The service these pages talk
 
 | Part | Status | What it is |
 | --- | --- | --- |
-| `/s/<id>#k=<key>` | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/pages/s.astro` and `public/share/viewer.js`. One static page; `vercel.json` rewrites every `/s/<id>` to it. It reads the encrypted page from the service once, opens it in the browser with the key from the fragment (AES-256-GCM, then gunzip), and puts it in a frame through `srcdoc`. The key is never sent, stored or logged. States: loading, the page under a banner (with the expiry and a Report link), one view, gone, incomplete, newer, and an error line when the service gives no answer. |
+| `/s/<id>#k=<key>` | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/pages/s.astro` and `public/share/viewer.js`. One static page; `vercel.json` rewrites every `/s/<id>` to it. It reads the encrypted page from the service once, opens it in the browser with the key from the fragment (AES-256-GCM, then gunzip), and puts it in a frame through `srcdoc`. The key is never sent to any server, put in web storage or a cookie, or logged; it is moved out of the address into the tab's history entry (below). States: loading, the page under a banner (with the expiry and a Report link), one view, gone, incomplete, newer, too old a browser, and an error line when the service gives no answer. |
 | The frame | Same | `sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads"`, the app's own five tokens, in the markup and never set from script. Never `allow-same-origin`, `allow-top-navigation*` or `allow-popups-to-escape-sandbox`. The viewer's own document only ever gets text it wrote itself. |
 | Headers for `/s` and `/s/(.*)` | Same | The contract's Content-Security-Policy word for word, `Referrer-Policy: no-referrer`, `X-Robots-Tag`, `nosniff`, `Cross-Origin-Opener-Policy: same-origin`. The frame inherits the policy, so it is also the shared page's. |
 | `/report#<id>` | Built, tested in Chrome against a stand-in | `src/pages/report.astro`, `public/share/report.js`: a reason, optional details (500 characters) and a Turnstile token, posted to `/v1/reports`. The id stays in the fragment. |
-| `/signin` | Built, tested in Chrome against a stand-in | `src/components/SignIn.astro` and `public/share/signin.js`, `session.js`: the email, the emailed 6-digit code, then the account's state (waiting for approval, approved, paused, banned) and Sign out. The session is `{accessToken, refreshToken, expiresAt}` in the tab's `sessionStorage`; the viewer never reads it. The download page of #192 reuses the component (`auto={false}`, then `mountSignIn(root, { onAccount })`). |
+| `/signin` | Built, tested in Chrome against a stand-in | `src/components/SignIn.astro` and `public/share/signin.js`, `session.js`: the email, the emailed 6-digit code, then the account's state (waiting for approval, approved, paused, banned), Sign out and Delete my account. The session is `{accessToken, refreshToken, expiresAt}` in the tab's `sessionStorage`; the viewer never reads it. The download page of #192 reuses the component (`auto={false}`, then `mountSignIn(root, { onAccount })`). |
 | Headers for `/report` and `/signin` | Same | A policy of their own: this site's scripts and Turnstile's, Turnstile's frame, the service, and no inline script. `Referrer-Policy: strict-origin`, not `no-referrer`: Turnstile's documentation does not say its frame works without knowing the embedding site, and the origin alone gives nothing away (a fragment is never in a referrer). Whether `no-referrer` would also work is a live check. |
 | Turnstile | Placeholder key | `TURNSTILE_SITEKEY` in `public/share/turnstile.js` is Cloudflare's documented test key until the site's widget exists: it always passes in the browser and a real secret refuses its token. Replace it at setup. Each form renders its own widget with an action (`signin`, `report`) and resets it after every request. |
 | `/privacy` | Written | The section "Private links and sign-in" says what the service keeps. |
@@ -154,7 +154,19 @@ source of this site's) and no script of the site's.
 **`vercel.json`.** The contract names `/s/(.*)`, which does not match `/s` itself (where the gone page is), so
 `/s` has an entry of its own with the same headers. The site-wide `Referrer-Policy` moved to a source that
 leaves these pages out: no path gets one header from two entries with different values, so nothing depends on
-which entry Vercel lets win (`share.test.mjs` pins that).
+which entry Vercel lets win (`share.test.mjs` pins that). The forms' entry names `/report/index.html` and
+`/signin/index.html` too, the built files' own paths, so the pages have their policy however they are asked
+for (`/s/index.html` is under `/s/(.*)` already).
+
+**The placeholder key cannot go live unnoticed.** `scripts/check-content.mjs`, which every build runs, fails a
+production build on Vercel itself (`VERCEL=1` and `VERCEL_ENV=production`) while `dist/share/turnstile.js`
+carries one of Cloudflare's test site keys. Local builds, CI and Vercel previews are not stopped. **So the
+first production deploy after this is merged fails until `TURNSTILE_SITEKEY` is the site widget's key.**
+
+**Delete my account** is on `/signin`, as the privacy page says: a second question that names what goes (the
+sign-in and every shared page), then `DELETE /v1/account` with `X-Confirm: delete`, then the signed-out state.
+A delete the service does not make changes nothing and can be tried again. Sign out and delete both refresh a
+token that is over or nearly over first, so the service can act on it.
 
 **What the browsers do** (measured by `test/browser/share.test.mjs` in the installed Chrome and Playwright's
 Firefox and WebKit builds):
@@ -164,15 +176,31 @@ Firefox and WebKit builds):
   scripts and styles, `eval`, a library from `cdn.jsdelivr.net`, `blob:` workers and downloads work.
 - `frame-src` needs no entry: a `srcdoc` frame loads without one. It falls back to `child-src blob:`, which
   refuses every navigation of the frame itself, to another site or to a page of this one. Firefox and WebKit
-  keep the shared page on screen; Chrome replaces it with its error page. So a plain link in a shared page
-  does not open in the frame.
+  keep the shared page on screen; Chrome replaces it with its error page. Left alone, a plain link in a
+  shared page would therefore blank it in Chrome and do nothing elsewhere, and an in-page link (`#notes`)
+  would do the same, because the frame's base URL is the viewer's address (the kit's contents list handles
+  its own clicks and was never affected). So the viewer
+  puts a short prelude in front of every shared page (`PRELUDE` in `public/share/view.js`, pinned by a test):
+  `<base target="_blank">`, which opens links and forms in a new tab and passes `base-uri 'none'` in all three
+  engines because it has no `href`, and one small script that scrolls to an in-page link's target. It goes
+  after the page's doctype, so the page keeps its rendering mode. A page that sets `location` from its own
+  script is still refused, and in Chrome that still blanks it.
 - Inside the frame the origin is `null`; `document.domain`, `localStorage`, `sessionStorage` and `indexedDB`
   throw. `document.cookie` throws in Chrome and Firefox; WebKit answers an empty string and drops the write.
-- The frame can still open a popup to any address (`allow-popups`, as in the app). The policy's `connect-src`
-  is therefore not the only way out of a shared page; the banner and Report are the answer to a page that
-  misuses it.
-- `document.baseURI` inside the frame is the viewer's address with its fragment, so a shared page can read
-  its own key. That key opens only that page.
+- The frame can still open a popup to any address (`allow-popups`, as in the app; a test opens one). The
+  policy's `connect-src` is therefore not the only way out of a shared page; the banner and Report are the
+  answer to a page that misuses it.
+- **The shared page cannot read the link's key.** A `srcdoc` frame's base URL is its parent's address, and
+  Firefox reads it live, so a key left in the address (or put back after the frame loads) could be read from
+  `document.baseURI` and sent away through a popup. The viewer therefore takes the key out of the address
+  before anything else runs and keeps it in the tab's history entry (`history.state`), which the frame, having
+  another origin, cannot reach. A reload still opens the page. The address bar then shows the link without
+  its key: copy a link from where it was sent, not from the address bar.
+- **A one-view link is not spent without a view** in three cases: a browser without `DecompressionStream` or
+  WebCrypto is told it is too old before anything is read; a prerendered page and a tab that is not visible
+  wait until they are shown. What still spends one: anything that runs the page's JavaScript in a visible
+  browser and never shows a person the result, such as a mail or chat security scanner that opens links in a
+  real browser.
 - A request from the frame to the service carries `Origin: null`, which the Worker refuses.
 - In Chrome under Playwright only: a sandboxed frame runs in a process of its own, and the first script the
   parser asks for there is dropped when requests are answered by the test. The CDN page therefore runs as
@@ -194,7 +222,12 @@ Firefox and WebKit builds):
 - `https://manualyst.com/s/<id>` answers 200 with the viewer (the rewrite), `/s/` redirects to `/s`;
 - a shared page that loads a library from a CDN, opened in Chrome as written;
 - the Report form and sign-in with the site's real Turnstile key, and a report arriving in the admin script;
-- a one-view link opened twice.
+- Delete my account on `/signin` with a real account that has a live share: the share's link says it is gone,
+  and signing in again makes a new, empty account;
+- a one-view link opened twice; and a one-view link opened in a background tab, which is spent only when the
+  tab is looked at;
+- in Safari and Firefox on a real device: after the page opens, the address bar shows no `#k=`, a reload
+  opens the page again, and a link inside the page opens a new tab.
 
 ## Blog and the draft switch
 
@@ -408,8 +441,9 @@ foreground process stopped by its PID) and stops it at the end.
   `astro preview` applies neither `vercel.json`'s headers nor its rewrites, with the service, the one CDN
   library and Turnstile's script answered inside the browser (`test/lib/share.mjs`), so the pages still call
   the real host. The viewer's checks run in Chrome, Firefox and WebKit; an engine whose Playwright build is
-  missing is skipped by name (`npx playwright install firefox webkit`; CI's runners have only Chrome until
-  the workflow installs them). What they show is under Private links above. The Report form and sign-in run
+  missing is skipped by name on a developer's machine (`npx playwright install firefox webkit`) and fails the
+  suite when `CI` is set, where the workflow installs both before the browser checks. What they show is under
+  Private links above. The Report form and sign-in run
   in Chrome;
 
 - every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
