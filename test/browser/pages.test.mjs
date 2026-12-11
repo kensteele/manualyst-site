@@ -36,7 +36,7 @@ describe("every page", { concurrency: 3 }, () => {
   for (const theme of THEMES)
     for (const width of WIDTHS)
       test(`${width} px, ${theme}: no sideways scroll, no console errors, frames match their media`, async () => {
-        const { context, external } = await openContext(browser, server.url, { width, theme });
+        const { context, external, turnstile } = await openContext(browser, server.url, { width, theme });
         const problems = [];
         let frames = 0;
         try {
@@ -69,6 +69,9 @@ describe("every page", { concurrency: 3 }, () => {
           await context.close();
         }
         problems.push(...[...new Set(external)].map((u) => `loads from another host: ${u}`));
+        // Turnstile is the one script from another host, and only the Report and sign-in forms may load it.
+        problems.push(...[...new Set(turnstile)].filter((p) => !["/report", "/signin"].includes(p)).map((p) => `${p} loads Turnstile`));
+        assert.deepEqual([...new Set(turnstile)].sort(), ["/report", "/signin"]);
         assert.deepEqual(problems, [], "\n" + problems.join("\n"));
         assert.ok(frames >= 8, `only ${frames} device frames checked`);
       });

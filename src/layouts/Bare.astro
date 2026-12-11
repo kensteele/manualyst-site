@@ -1,0 +1,122 @@
+---
+// Bare.astro: the document of the three pages that work with the sharing and sign-in service (/s, /report,
+// /signin). They are served under a strict Content-Security-Policy (vercel.json), so unlike Base.astro this
+// has no inline script, no web font (the viewer's policy has no font source of the site's own) and nothing
+// from another host. Every page here is kept out of search engines and sends no referrer. The head keeps what
+// the site's static checks ask of every page (one title, description, canonical, Open Graph image, JSON-LD);
+// the JSON-LD block is data, which no script policy runs or blocks.
+import "../styles/global.css";
+import Logo from "../components/Logo.astro";
+import { SITE } from "../config";
+import { graph, organization, website } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+  /** The viewer fills the window and brings its own banner: no header or footer around it. */
+  chrome?: boolean;
+  /**
+   * The same value as the page's Referrer-Policy header in vercel.json. The viewer sends none. The two forms
+   * send the origin alone ("strict-origin"): Turnstile's frame may need to know which site embeds it, and its
+   * documentation does not say it works without. A fragment is never part of a referrer either way.
+   */
+  referrer?: "no-referrer" | "strict-origin";
+}
+const { title, description, chrome = true, referrer = "no-referrer" } = Astro.props;
+const fullTitle = `${title} | Manualyst`;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(path, SITE.url).toString();
+const og = new URL("/og.png", SITE.url).toString();
+const ogAlt = "Manualyst: ask your manuals, get the page.";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content={referrer} />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Manualyst" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={ogAlt} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph([organization, website]))} />
+    <slot name="head" />
+  </head>
+  <body>
+    {chrome ? (
+      <>
+        <header class="bare-header">
+          <div class="wrap"><a href="/" class="bare-home" aria-label="Manualyst home"><Logo /></a></div>
+        </header>
+        <main id="main" class="wrap bare-main">
+          <slot />
+        </main>
+        <footer class="bare-footer">
+          <div class="wrap small"><a href="/privacy#sharing-h">What the sharing and sign-in service keeps</a></div>
+        </footer>
+      </>
+    ) : (
+      <slot />
+    )}
+  </body>
+</html>
+
+<style is:global>
+  /* The site's faces are web fonts, which these pages do not load: the same stacks without them. */
+  :root {
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .bare-header { border-bottom: 1px solid var(--rule); }
+  .bare-home { display: inline-flex; min-height: 60px; align-items: center; text-decoration: none; }
+  .bare-main { max-width: 34rem; padding-block: var(--space-7); min-height: 60vh; }
+  .bare-footer { border-top: 1px solid var(--rule); padding-block: var(--space-5); }
+  .bare-footer a { display: inline-flex; min-height: 44px; align-items: center; }
+
+  /* The forms of /report and /signin. */
+  .field { display: grid; gap: var(--space-2); margin-bottom: var(--space-5); }
+  .field label, .field legend { font-weight: 650; }
+  .field input[type="email"], .field input[type="text"], .field textarea {
+    font: inherit; color: var(--ink); background: var(--surface); border: 1.5px solid var(--rule-strong);
+    border-radius: var(--radius-s); padding: 0.6em 0.75em; width: 100%; min-height: 48px;
+  }
+  .field textarea { min-height: 7rem; resize: vertical; }
+  .field .hint { color: var(--ink-soft); font-size: var(--step--1); margin: 0; }
+  fieldset.field { border: 0; padding: 0; margin-inline: 0; }
+  .choice { display: flex; gap: var(--space-3); align-items: center; min-height: 44px; }
+  .choice input { width: 1.15rem; height: 1.15rem; accent-color: var(--accent); flex: none; }
+  .choice label { font-weight: 400; }
+  .go {
+    font: inherit; font-weight: 650; color: var(--accent-ink); background: var(--accent); border: 0;
+    border-radius: 999px; padding: 0.7em 1.4em; min-height: 48px; cursor: pointer;
+  }
+  .go:hover { background: var(--accent-hover); }
+  .go:disabled { opacity: 0.55; cursor: default; }
+  .plain {
+    font: inherit; color: var(--link); background: none; border: 0; padding: 0 0.25em; min-height: 44px;
+    text-decoration: underline; cursor: pointer;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+  .notice { border-left: 3px solid var(--accent); padding: var(--space-2) var(--space-4); margin: 0 0 var(--space-5); background: var(--surface-2); }
+  .notice:empty { display: none; }
+  .danger { border: 1.5px solid var(--rule-strong); border-radius: var(--radius-m); padding: var(--space-4); margin-top: var(--space-5); }
+  .go.warn { background: #a32626; color: #fff; }
+  .go.warn:hover { background: #861d1d; }
+  .check { min-height: 65px; margin-bottom: var(--space-5); }
+  [hidden] { display: none !important; }
+</style>

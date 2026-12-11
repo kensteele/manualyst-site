@@ -1,0 +1,17 @@
+---
+// signin.astro: sign in to the sharing service with an emailed code (the contract on #190, section 4). The
+// page shows the sign-in parts (src/components/SignIn.astro, public/share/signin.js) and, once signed in, the
+// account's state and Sign out. The session lives in this tab's sessionStorage. The only thing from another
+// host is Cloudflare Turnstile's script, which the page's policy in vercel.json names.
+import Bare from "../layouts/Bare.astro";
+import SignIn from "../components/SignIn.astro";
+---
+<Bare title="Sign in" description="Sign in to Manualyst's sharing service with a code sent to your email address." referrer="strict-origin">
+  <Fragment slot="head">
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>
+  </Fragment>
+  <h1>Sign in</h1>
+  <p class="lede">Sharing a page through a private link needs an account with a confirmed email address.</p>
+  <SignIn />
+  <script type="module" src="/share/signin.js" is:inline></script>
+</Bare>

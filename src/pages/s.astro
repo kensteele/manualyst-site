@@ -1,0 +1,63 @@
+---
+// s.astro: the viewer of a private link, https://manualyst.com/s/<id>#k=<key> (vercel.json rewrites every
+// /s/<id> here; /s itself shows the "gone" state). The page shared is encrypted: public/share/viewer.js reads
+// it from the service, opens it in this browser with the key in the address, and shows it in the frame below.
+// The frame's sandbox gives the page scripts, forms, dialogs, popups and downloads, as the app's own viewer
+// does, and never this site's origin: no allow-same-origin, no top navigation, no escaping popups. The page
+// loads no script but its own and nothing from another host.
+import Bare from "../layouts/Bare.astro";
+import Logo from "../components/Logo.astro";
+---
+<Bare title="Shared page" description="A page shared from Manualyst through a private link. It is decrypted in your browser with the key in the link." chrome={false}>
+  <Fragment slot="head">
+    <!-- viewer.js imports these in a chain; asked for at once, the share is read a round trip or two sooner. -->
+    <link rel="modulepreload" href="/share/view.js" />
+    <link rel="modulepreload" href="/share/api.js" />
+    <link rel="modulepreload" href="/share/envelope.js" />
+  </Fragment>
+  <header id="banner" class="banner" hidden>
+    <!-- Each state shows one heading: this one with the page, the status's otherwise. -->
+    <h1 class="visually-hidden">Shared page</h1>
+    <a href="/" class="banner-home" aria-label="Manualyst home"><Logo size={22} wordmark={false} /></a>
+    <p class="banner-lines">
+      <span id="banner-text"></span>
+      <span id="banner-expiry"></span>
+      <span id="banner-pass"></span>
+      <strong id="banner-once" hidden></strong>
+    </p>
+    <a id="report-link" class="banner-report" href="/report">Report</a>
+  </header>
+  <main class="stage">
+    <div id="status" class="status" aria-live="polite">
+      <a href="/" class="status-home" aria-label="Manualyst home"><Logo /></a>
+      <h1 id="status-title">Opening the shared page...</h1>
+      <p id="status-text" hidden></p>
+      <p id="status-once" hidden></p>
+      <noscript><p>This page needs JavaScript: the shared page is decrypted in your browser.</p></noscript>
+    </div>
+    <iframe id="page" class="page" title="The shared page" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" hidden></iframe>
+  </main>
+  <script type="module" src="/share/viewer.js" is:inline></script>
+</Bare>
+
+<style>
+  :global(html), :global(body) { height: 100%; }
+  :global(body) { display: flex; flex-direction: column; overflow: hidden; }
+  .banner {
+    display: flex; align-items: center; gap: var(--space-3); flex: none;
+    padding: var(--space-1) var(--space-3); background: var(--surface-2); border-bottom: 1px solid var(--rule);
+    font-size: var(--step--1); line-height: 1.35;
+  }
+  .banner-home { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; flex: none; }
+  .banner-lines { margin: 0; flex: 1; min-width: 0; }
+  .banner-lines span, .banner-lines strong { margin-right: 0.6em; }
+  .banner-report { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-2); flex: none; font-weight: 650; }
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .status { flex: 1; overflow: auto; max-width: 34rem; width: 100%; margin-inline: auto; padding: var(--space-8) var(--space-5); }
+  .status-home { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; margin-bottom: var(--space-5); }
+  .status h1 { font-size: var(--step-2); margin: 0 0 var(--space-3); }
+  .status p { color: var(--ink-soft); }
+  /* White behind the frame, as a browser tab has: a page written without a background stays readable in dark mode. */
+  .page { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; color-scheme: light; }
+  [hidden] { display: none !important; }
+</style>
