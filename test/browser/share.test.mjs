@@ -205,12 +205,27 @@ for (const engine of engines()) {
       await frame.waitForFunction(() => scrollY > 2500, null, { timeout: 10000 });
       const at = await frame.evaluate(() => Math.round(document.getElementById("torque").getBoundingClientRect().top));
       assert.ok(Math.abs(at) < 5, `the heading is ${at} px from the top`);
-      // An anchor named the old way, with an escaped name, then "#" for the top.
-      await frame.evaluate(() => document.getElementById("named").click());
-      await frame.waitForFunction(() => scrollY > 4000, null, { timeout: 10000 });
+      // As in a tab of its own: the hash is the frame's (never the viewer's), hashchange fires, :target matches.
+      await frame.waitForFunction(() => document.body.dataset.hash === "#torque", null, { timeout: 10000 });
+      assert.deepEqual(await frame.evaluate(() => [location.href, document.querySelector(":target")?.id]), ["about:srcdoc#torque", "torque"]);
+      assert.equal(new URL(page.url()).hash, "");
+      // The same link again, after scrolling away: the hash does not change, and it still scrolls there.
       await frame.evaluate(() => document.getElementById("top").click());
       await frame.waitForFunction(() => scrollY === 0, null, { timeout: 10000 });
-      assert.deepEqual(await frame.evaluate(() => [location.href, document.body.dataset.alive, document.body.dataset.violation ?? null]), ["about:srcdoc", "1", null]);
+      await frame.evaluate(() => document.getElementById("jump").click());
+      await frame.waitForFunction(() => scrollY > 2500, null, { timeout: 10000 });
+      // An anchor named the old way, with an escaped name.
+      await frame.evaluate(() => document.getElementById("named").click());
+      await frame.waitForFunction(() => scrollY > 4000, null, { timeout: 10000 });
+      // A "javascript:" link with a click handler, as menus are often written: the handler runs, twice for
+      // two clicks, and no tab opens (with the base alone Chrome opens an empty one each time).
+      await frame.evaluate(() => document.getElementById("top").click());
+      await frame.waitForFunction(() => scrollY === 0, null, { timeout: 10000 });
+      await frame.click("#menu");
+      await frame.click("#menu");
+      await frame.waitForFunction(() => document.body.dataset.menu === "2", null, { timeout: 10000 });
+      assert.equal(await frame.evaluate(() => document.getElementById("menu").target), "_self");
+      assert.deepEqual(await frame.evaluate(() => [location.href.split("#")[0], document.body.dataset.alive, document.body.dataset.violation ?? null]), ["about:srcdoc", "1", null]);
       assert.equal(context.pages().length, tabs, "an in-page link opened a tab");
       assert.deepEqual(site.requests.slice(asked), [], "an in-page link asked the site for a page");
       assert.equal(new URL(page.url()).pathname, `/s/${links.links.id}`);

@@ -149,7 +149,7 @@ describe("what the viewer decides", () => {
     // Pinned: a change to what is added to every shared page is a change to read twice.
     assert.equal(
       PRELUDE,
-      '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(h.charAt(0)!=="#")return;e.preventDefault();var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=id?document.getElementById(id)||document.getElementsByName(id)[0]:document.documentElement;if(t)t.scrollIntoView()});document.currentScript.remove()</script>',
+      '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.target="_self";return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>',
     );
     // No href on the base: base-uri 'none' would refuse one, and the browsers' tests show this one passes.
     assert.doesNotMatch(PRELUDE, /<base[^>]*href/);
@@ -627,14 +627,16 @@ describe("the built pages", () => {
     const sentences = [
       "The account row keeps: an id, your email address (to send the sign-in code and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
       "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
-      "To count sign-in codes, code checks, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself, for up to an hour.",
+      // The Worker sweeps counts older than an hour, once an hour: so within about two.
+      "To count sign-in codes, code checks, sign-in renewals, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
       "Its own logs hold no IP address, no email address and no full link id.",
       "A shared page is encrypted before it leaves the computer of the person sharing it. The key is the part of the link after #k=, which a browser never sends to any server. We cannot read the page, its name or its title.",
       "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
       "The viewer sets no cookies, keeps nothing in the browser's storage, loads no script from anyone else and sends no referrer. It takes the key out of the address bar and holds it in that tab's own history entry, where the shared page cannot read it.",
       "A shared page can load code libraries, styles, images and fonts from three public hosts and from nowhere else: cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com. When it does, that host sees your IP address, as any website you visit does.",
       "Sign in at manualyst.com/signin and choose Delete my account. That deletes the account row, every page it shared with its record, and the sign-in record.",
-      "Three things outlive it: the account's id, for about two hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
+      // Deleted ids older than two hours go in the hourly sweep; a report row keeps the sharing account's id.
+      "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
       "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
       "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address, and sends the code. Vercel hosts this website, the viewer included.",
     ];

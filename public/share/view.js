@@ -51,10 +51,14 @@ export function hideKey(key, { location, history }) {
  * base URL is the viewer's address and the policy lets the frame navigate nowhere, so without help a plain
  * link blanks the page in Chrome and does nothing elsewhere, and an in-page link ("#notes") is taken
  * for a link to the viewer. The base makes links and forms open a new tab (it has no
- * href, which `base-uri 'none'` would refuse); the script scrolls to an in-page link's target itself.
+ * href, which `base-uri 'none'` would refuse). The script handles the two kinds of link a new tab is wrong
+ * for. An in-page link sets `location.hash`, which stays inside the frame (about:srcdoc#notes), scrolls,
+ * fires hashchange and matches :target, as in a tab of its own; a second click on the same link scrolls
+ * again by hand, since the hash does not change. A `javascript:` link gets target _self, so it does what it
+ * did without the base (Chrome would otherwise open an empty tab on every click).
  */
 export const PRELUDE =
-  '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(h.charAt(0)!=="#")return;e.preventDefault();var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=id?document.getElementById(id)||document.getElementsByName(id)[0]:document.documentElement;if(t)t.scrollIntoView()});document.currentScript.remove()</script>';
+  '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(/^\\s*javascript:/i.test(h)){a.target="_self";return}if(h.charAt(0)!=="#")return;e.preventDefault();if(h==="#"){scrollTo(0,0);return}if(location.hash!==h){location.hash=h;return}var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView()});document.currentScript.remove()</script>';
 
 /** The page with the prelude: after its doctype when it starts with one (before it would mean quirks mode). */
 export function withPrelude(html) {

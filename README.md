@@ -182,7 +182,11 @@ Firefox and WebKit builds):
   its own clicks and was never affected). So the viewer
   puts a short prelude in front of every shared page (`PRELUDE` in `public/share/view.js`, pinned by a test):
   `<base target="_blank">`, which opens links and forms in a new tab and passes `base-uri 'none'` in all three
-  engines because it has no `href`, and one small script that scrolls to an in-page link's target. It goes
+  engines because it has no `href`, and one small script for the two kinds of link a new tab is wrong for. An
+  in-page link sets the frame's own `location.hash` (the frame stays at `about:srcdoc#notes`, scrolls, fires
+  `hashchange` and matches `:target`, as in a tab of its own). A `javascript:` link, as menus are often
+  written, gets `target="_self"`, so its click handlers run and no tab opens; the `javascript:` address
+  itself runs only in WebKit, as it did before the base (Chrome and Firefox never ran one in this frame). It goes
   after the page's doctype, so the page keeps its rendering mode. A page that sets `location` from its own
   script is still refused, and in Chrome that still blanks it.
 - Inside the frame the origin is `null`; `document.domain`, `localStorage`, `sessionStorage` and `indexedDB`

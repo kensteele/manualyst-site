@@ -87,7 +87,7 @@ export function linksPage() {
   return page(
     "Links",
     `<h1>Service notes</h1>
-     <p><a id="out" href="https://evil.example/link">The maker's page</a> <a id="beside" href="other.html">Another page</a> <a id="jump" href="#torque">Torque values</a> <a id="top" href="#">Top</a> <a id="named" href="#old%20name">Old anchor</a></p>
+     <p><a id="out" href="https://evil.example/link">The maker's page</a> <a id="beside" href="other.html">Another page</a> <a id="jump" href="#torque">Torque values</a> <a id="top" href="#">Top</a> <a id="named" href="#old%20name">Old anchor</a> <a id="menu" href="javascript:void(0)" onclick="document.body.dataset.menu = String(Number(document.body.dataset.menu || 0) + 1)">Menu</a></p>
      <div style="height:3000px"></div><h2 id="torque">Torque values</h2><div style="height:1500px"></div><a name="old name">Named the old way</a><div style="height:1500px"></div>
      <script>
        document.addEventListener("securitypolicyviolation", (e) => (document.body.dataset.violation = e.effectiveDirective + " " + e.blockedURI));
@@ -95,6 +95,7 @@ export function linksPage() {
        document.body.dataset.baseTarget = document.querySelector("base") ? document.querySelector("base").target : "none";
        document.body.dataset.scripts = String(document.scripts.length);
        document.body.dataset.alive = "1";
+       addEventListener("hashchange", () => (document.body.dataset.hash = location.hash));
      </script>`,
   );
 }
