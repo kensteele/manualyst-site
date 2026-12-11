@@ -32,6 +32,9 @@ function checkDocument(html, name) {
   // may strip comments), so nothing depends on one.
   expect(html.match(/<table[^>]*width="560"[^>]*>/g), name).toEqual(['<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:100%;">']);
   expect(html, name).not.toMatch(/<!--\[if|<!\[endif\]/);
+  // The outer table has a fixed layout: without it a 560 px column widens its cell past a phone's
+  // screen and max-width does nothing (seen in Chrome at 360 px: the code was cut off).
+  expect(html.match(/<table[^>]*width="100%"[^>]*bgcolor[^>]*>/)[0], name).toContain("style=\"width:100%; table-layout:fixed;");
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   expect(style.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*\n  \}/, "").match(/\.m-/g), name).toBeNull();
   // Nothing runs, nothing is fetched but the one logo, nothing is posted.
