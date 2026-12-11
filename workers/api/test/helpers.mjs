@@ -10,6 +10,8 @@ import { base64url } from "../src/util.mjs";
 
 export { env };
 export const fixture = JSON.parse(env.TEST_FIXTURE);
+/** The #192 fixture (sign in to download), the same bytes in the app and the site. */
+export const downloadFixture = JSON.parse(env.TEST_DOWNLOAD_FIXTURE);
 export const BASE = "https://api.manualyst.com";
 export const SITE = "https://manualyst.com";
 export const SUB = "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f";
@@ -103,10 +105,12 @@ export async function fresh() {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(T0);
   await env.DB.batch(["shares", "accounts", "reports", "rate_events", "downloads", "deleted_accounts", "held_addresses"].map((t) => env.DB.prepare(`DELETE FROM ${t}`)));
-  for (;;) {
-    const listed = await env.SHARES.list();
-    if (listed.objects.length === 0) break;
-    await env.SHARES.delete(listed.objects.map((o) => o.key));
+  for (const bucket of [env.SHARES, env.RELEASES]) {
+    for (;;) {
+      const listed = await bucket.list();
+      if (listed.objects.length === 0) break;
+      await bucket.delete(listed.objects.map((o) => o.key));
+    }
   }
   resetJwks();
   state.key = await makeKey("test-key-1");
@@ -150,11 +154,11 @@ export async function cron() {
 }
 
 /** Puts an account row in place, as the admin script or an earlier sign-in would have. */
-export async function seedAccount({ id = SUB, email = EMAIL, status = "approved", canKeep = 0, ...over } = {}) {
+export async function seedAccount({ id = SUB, email = EMAIL, status = "approved", canKeep = 0, downloadKey = `dk-${id}`, ...over } = {}) {
   await env.DB.prepare(
     "INSERT INTO accounts (id, email, status, can_keep, max_share_bytes, shares_per_day, max_total_bytes, uploads_per_minute, download_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
   )
-    .bind(id, email, status, canKeep, over.maxShareBytes ?? null, over.sharesPerDay ?? null, over.maxTotalBytes ?? null, over.uploadsPerMinute ?? null, `dk-${id}`, Math.floor(Date.parse("2026-12-10T00:00:00Z") / 1000))
+    .bind(id, email, status, canKeep, over.maxShareBytes ?? null, over.sharesPerDay ?? null, over.maxTotalBytes ?? null, over.uploadsPerMinute ?? null, downloadKey, Math.floor(Date.parse("2026-12-10T00:00:00Z") / 1000))
     .run();
 }
 

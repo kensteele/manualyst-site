@@ -1,13 +1,14 @@
 // index.mjs: the Worker behind https://api.manualyst.com/v1. It routes the contract's endpoints (sign-in,
-// account, shares, reports; the #192 download routes are reserved), and wraps every answer the same way:
-// a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
-// contract's {error, message}. It serves JSON and ciphertext only, never HTML. The hourly Cron Trigger
-// runs the sweep.
+// account, shares, reports, and the #192 release and download routes), and wraps every answer the same
+// way: a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
+// contract's {error, message}. It serves JSON, ciphertext and release files only, never HTML. The hourly
+// Cron Trigger runs the sweep.
 import { ApiError, errorResponse } from "./errors.mjs";
 import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
+import { download, latestRelease, releaseFeed } from "./releases.mjs";
 import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
 import * as supabase from "./supabase.mjs";
 import { sweep } from "./sweep.mjs";
@@ -160,10 +161,12 @@ async function route(request, env, ctx, url, origin) {
 
   if (is("POST", "/v1/reports")) return createReport(request, env);
 
-  // Reserved for #192 (downloads): the paths exist so clients and CORS are settled; nothing is served yet.
-  if (method === "GET" && (pathname === "/v1/releases/latest" || /^\/v1\/releases\/[^/]+\/feed\/[^/]+$/.test(pathname) || /^\/v1\/dl\/[^/]+\/[^/]+$/.test(pathname))) {
-    throw new ApiError("not_implemented");
-  }
+  // Sign in to download (#192). The two release routes need the Bearer; a download needs only its
+  // signed link, and anything under /v1/dl/ that is not one is refused there, never as an unknown route.
+  if (is("GET", "/v1/releases/latest")) return latestRelease(request, env);
+  const feed = /^\/v1\/releases\/([^/]+)\/feed\/([^/]+)$/.exec(pathname);
+  if (feed && method === "GET") return releaseFeed(request, env, feed[1], feed[2]);
+  if ((method === "GET" || method === "HEAD") && pathname.startsWith("/v1/dl/")) return download(request, env, ctx, url);
   throw new ApiError("bad_request");
 }
 

@@ -173,7 +173,7 @@ describe("headers on every class of answer", () => {
       empty: await api("/v1/auth/logout", { method: "POST", auth: true, origin: SITE }),
       error: await api("/v1/account", { origin: SITE }),
       preflight: await api("/v1/shares", { method: "OPTIONS", origin: SITE, headers: { "access-control-request-method": "POST" } }),
-      reserved: await api("/v1/releases/latest", { origin: SITE }),
+      release: await api("/v1/releases/latest", { origin: SITE }),
       unknown: await api("/v1/nothing", { origin: SITE }),
       foreign: await api("/v1/account", { auth: true, origin: "https://evil.example" }),
       crash: await api("/v1/account", { auth: true, origin: SITE, vars: { DB: null } }),
@@ -190,7 +190,7 @@ describe("headers on every class of answer", () => {
 
   it("CORS names the site's origin exactly, exposes the fixture's headers, and is absent for anyone else", async () => {
     const all = await answers();
-    for (const name of ["json", "bytes", "empty", "error", "preflight", "reserved", "unknown", "crash"]) {
+    for (const name of ["json", "bytes", "empty", "error", "preflight", "release", "unknown", "crash"]) {
       expect(all[name].headers.get("access-control-allow-origin"), name).toBe(SITE);
     }
     expect(all.bytes.headers.get("access-control-expose-headers").split(", ")).toEqual(fixture.api.exposedHeaders);
@@ -236,12 +236,16 @@ describe("headers on every class of answer", () => {
     }
   });
 
-  it("the #192 download routes are reserved: 501 not_implemented, in the error shape", async () => {
+  it("the #192 download routes are built: none answers the reserved 501 any more, though the code stays in the table", async () => {
     expect(fixture.api.reserved192).toHaveLength(3);
-    for (const path of ["/v1/releases/latest", "/v1/releases/0.1.11/feed/arm64", "/v1/dl/0.1.11/Manualyst.zip?e=1&a=x&s=y"]) {
+    // The share fixture still lists not_implemented, so the table keeps it (the errors test above).
+    expect(fixture.errors.map((e) => e.code)).toContain("not_implemented");
+    // Signed in, with an empty bucket: no release yet; a made-up link is refused. (releases.test.mjs has the rest.)
+    const expected = { "/v1/releases/latest": [404, "gone"], "/v1/releases/0.1.11/feed/arm64": [404, "gone"], "/v1/dl/0.1.11/Manualyst.zip?e=1&a=x&s=y": [403, "forbidden"] };
+    for (const [path, [status, code]] of Object.entries(expected)) {
       const r = await api(path, { auth: true });
-      expect(r.status, path).toBe(501);
-      expect(await r.json()).toEqual({ error: "not_implemented", message: "Not available yet." });
+      expect(r.status, path).toBe(status);
+      expect((await r.json()).error, path).toBe(code);
     }
   });
 });

@@ -141,6 +141,9 @@ export async function deleteAccount(env, row) {
     env.DB.prepare("INSERT OR REPLACE INTO deleted_accounts (id, deleted_at) VALUES (?1, ?2)").bind(row.id, now),
     revoke(),
     env.DB.prepare("DELETE FROM accounts WHERE id = ?1").bind(row.id),
+    // The download counts go with the account (#192). A download still being counted finds no account
+    // and writes nothing (releases.mjs).
+    env.DB.prepare("DELETE FROM downloads WHERE account_id = ?1").bind(row.id),
   ]);
   // 4. The bytes, then the records. If R2 fails the records stay, revoked and without an account, and
   //    the sweep finishes the job.

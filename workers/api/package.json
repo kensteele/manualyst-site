@@ -3,12 +3,13 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "The Worker behind api.manualyst.com: sign-in, accounts and encrypted shares (downloads later). Deployed with wrangler, never by Vercel.",
+  "description": "The Worker behind api.manualyst.com: sign-in, accounts, encrypted shares and signed-in downloads. Deployed with wrangler, never by Vercel.",
   "scripts": {
     "test": "vitest run",
     "check:bundle": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
     "dev": "wrangler dev",
     "admin": "node scripts/admin.mjs",
+    "release": "node scripts/release.mjs",
     "email:push": "node scripts/email-push.mjs",
     "build:throwaway": "node scripts/build-throwaway.mjs"
   },

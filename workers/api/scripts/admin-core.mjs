@@ -23,17 +23,20 @@ export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangle
   unsuspend <email>      back to approved
   ban <email> --yes      for the address: its shares are deleted at once, and it stays banned after a delete
   unban <email>          forget the ban; a banned account goes back to pending
-  delete <email> --yes   delete the account, its shares and its Supabase user
+  delete <email> --yes   delete the account, its shares, its download counts and its Supabase user
   quota <email> [--max-share-bytes N] [--shares-per-day N] [--max-total-bytes N]
                 [--uploads-per-minute N] [--can-keep yes|no]   (N or "default"; no option: show)
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
+  downloads [<email>]    the download counts: per version and per account, or one address's by file
   notice <approved|suspended|unsuspended|banned|deleted> <email> --yes
                          send that notice by hand; changes no account
 When two accounts hold one address, approve, suspend, unsuspend, delete and quota list them and
 take --id <account id>. ban and unban are for the address and take no --id.
 approve, suspend, unsuspend, ban and delete email the person a notice when the account's status really
 changes (RESEND_API_KEY in the environment). --no-email skips it; with --local none is sent unless --email.
+A reply to a notice goes to support@manualyst.com; NOTICE_REPLY_TO in the environment names another
+address, and an empty NOTICE_REPLY_TO sends no Reply-To (the notice then says replies are not read).
 An address or a share id that starts with "--" is still taken as the address or id; "--" ends the options.`;
 
 /** A SQL string literal. Values are validated before they get here; this is the second lock. */
@@ -95,6 +98,8 @@ function emailArg(parsed) {
 }
 
 const day = (seconds) => new Date(seconds * 1000).toISOString().slice(0, 10);
+/** A stored value on one line, with nothing that could drive the terminal. */
+const safe = (value) => String(value).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").slice(0, 80);
 
 /** The accounts holding this address (one, almost always), narrowed by --id. Ids are held to an id's shape. */
 async function accountsByEmail(io, email, parsed) {
@@ -276,6 +281,8 @@ const commands = {
     // Again, for a share made while Supabase was being asked.
     await io.sql(`UPDATE shares SET revoked_at = COALESCE(revoked_at, ${now}) WHERE account_id = ${quote(account.id)}`);
     await io.sql(`DELETE FROM accounts WHERE id = ${quote(account.id)}`);
+    // The download counts go with the account, as in the Worker's delete (#192).
+    await io.sql(`DELETE FROM downloads WHERE account_id = ${quote(account.id)}`);
     const n = await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
     io.print(`deleted ${account.email}; ${n} share${n === 1 ? "" : "s"} deleted`);
@@ -333,6 +340,36 @@ const commands = {
       if (r.details) io.print(`    ${String(r.details).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").slice(0, 500)}`);
     }
     io.print(`${rows.length} report${rows.length === 1 ? "" : "s"}`);
+  },
+
+  /**
+   * The download counts (#192): one row is one signed link that was fetched at least once. With no
+   * address, a line per version and a line per account; with one, that address's downloads by file.
+   */
+  async downloads(io, parsed) {
+    if (parsed.args.length > 1) throw usage("downloads takes at most one email address");
+    if (parsed.args.length === 1) {
+      const email = emailArg(parsed);
+      const rows = await io.sql(
+        `SELECT d.version, d.file, COUNT(*) AS n, MAX(d.at) AS last FROM downloads d JOIN accounts a ON a.id = d.account_id WHERE a.email = ${quote(email)} GROUP BY d.version, d.file ORDER BY last DESC, d.file`,
+      );
+      let total = 0;
+      for (const r of rows) {
+        total += r.n;
+        io.print(`${String(r.n).padStart(5)}  ${safe(r.file)}  last ${day(r.last)}`);
+      }
+      io.print(`${total} download${total === 1 ? "" : "s"} by ${email}`);
+      return;
+    }
+    const versions = await io.sql("SELECT version, COUNT(*) AS n, COUNT(DISTINCT account_id) AS accounts FROM downloads GROUP BY version ORDER BY MAX(at) DESC, version");
+    const accounts = await io.sql("SELECT a.email, COUNT(*) AS n, MAX(d.at) AS last FROM downloads d JOIN accounts a ON a.id = d.account_id GROUP BY d.account_id ORDER BY n DESC, a.email");
+    let total = 0;
+    for (const r of versions) {
+      total += r.n;
+      io.print(`${String(r.n).padStart(5)}  ${safe(r.version)}  ${r.accounts} account${r.accounts === 1 ? "" : "s"}`);
+    }
+    for (const r of accounts) io.print(`${String(r.n).padStart(5)}  ${safe(r.email)}  last ${day(r.last)}`);
+    io.print(`${total} download${total === 1 ? "" : "s"}`);
   },
 
   async takedown(io, parsed) {

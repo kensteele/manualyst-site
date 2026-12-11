@@ -1,14 +1,14 @@
 // notices.test.mjs: the admin script's account notices (#201), its own side (scripts/admin.mjs): the one
-// request to Resend for a real change (the address, the subject, both bodies, the sender, Reply-To only
-// when set), none on a repeat, with --no-email, on --local unless --email, or without --yes; a missing
+// request to Resend for a real change (the address, the subject, both bodies, the sender, a Reply-To of
+// the support mailbox unless NOTICE_REPLY_TO names another or, empty, none), none on a repeat, with --no-email, on --local unless --email, or without --yes; a missing
 // key stops before anything changes (but never a ban); a failed send is exit 4 with the change made;
 // and the key is never printed or put on a command line. Resend is a stand-in fetch: nothing is sent.
 // Which changes count as real is tested on the real tables in ../accounts.test.mjs.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { NOTICE_FAILED, RESEND_EMAILS, main, scrub } from "../../scripts/admin.mjs";
-import { parseArgs } from "../../scripts/admin-core.mjs";
+import { DEFAULT_REPLY_TO, NOTICE_FAILED, RESEND_EMAILS, main, replyToFor, scrub } from "../../scripts/admin.mjs";
+import { USAGE, parseArgs } from "../../scripts/admin-core.mjs";
 import { renderNotice } from "../../emails/notices.mjs";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -74,9 +74,10 @@ describe("an account notice", () => {
       expect(init.method, kind).toBe("POST");
       expect(init.headers, kind).toEqual({ authorization: `Bearer ${KEY}`, "content-type": "application/json", "user-agent": "manualyst-admin" });
       expect(init.signal, kind).toBeInstanceOf(AbortSignal);
-      const want = renderNotice(kind);
-      expect(body, kind).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject, html: want.html, text: want.text });
-      expect(body.html, kind).toContain("Replies to this email are not read.");
+      // NOTICE_REPLY_TO is unset here: a reply goes to the support mailbox, so neither body turns replies away.
+      const want = renderNotice(kind, { replies: true });
+      expect(body, kind).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject, html: want.html, text: want.text, reply_to: "support@manualyst.com" });
+      expect(body.html, kind).not.toContain("Replies to this email are not read.");
       expect(r.out.split("\n").at(-1), kind).toBe(`emailed person@example.com: ${subject}`);
       // The key goes in the one header and nowhere else: not to wrangler's command line, not to the terminal.
       expect(JSON.stringify(r.ran), kind).not.toContain(KEY);
@@ -142,13 +143,45 @@ describe("an account notice", () => {
     }
   });
 
-  it("Reply-To only when NOTICE_REPLY_TO is set, and then the bodies do not say replies are unread", async () => {
+  it("Reply-To, unset: the support mailbox, and the bodies do not say replies are unread", async () => {
+    expect(DEFAULT_REPLY_TO).toBe("support@manualyst.com");
+    expect("NOTICE_REPLY_TO" in ENV).toBe(false);
+    const r = await run(["approve", "person@example.com"], { status: "pending" });
+    expect(r.exit, r.errors).toBe(0);
+    expect(r.mail[0].body.reply_to).toBe("support@manualyst.com");
+    expect(r.mail[0].body.html).not.toContain("Replies to this email");
+    expect(r.mail[0].body.text).not.toContain("Replies to this email");
+    expect(replyToFor({})).toEqual({ address: "support@manualyst.com" });
+    // The usage text names the same address the code uses.
+    expect(USAGE).toContain(`A reply to a notice goes to ${DEFAULT_REPLY_TO};`);
+  });
+
+  it("Reply-To, set to an address: that address in place of the default", async () => {
     const r = await run(["approve", "person@example.com"], { status: "pending", env: { ...ENV, NOTICE_REPLY_TO: " Help@Example.com " } });
     expect(r.exit, r.errors).toBe(0);
     expect(r.mail[0].body.reply_to).toBe("help@example.com");
+    expect(JSON.stringify(r.mail[0].body)).not.toContain(DEFAULT_REPLY_TO);
     expect(r.mail[0].body.html).not.toContain("Replies to this email");
     expect(r.mail[0].body.text).not.toContain("Replies to this email");
-    expect("reply_to" in (await run(["approve", "person@example.com"], { status: "pending" })).mail[0].body).toBe(false);
+  });
+
+  it("Reply-To, set and empty: none at all, and both bodies say replies are not read", async () => {
+    for (const empty of ["", "   "]) {
+      const r = await run(["approve", "person@example.com"], { status: "pending", env: { ...ENV, NOTICE_REPLY_TO: empty } });
+      expect(r.exit, r.errors).toBe(0);
+      const want = renderNotice("approved");
+      expect(r.mail[0].body, JSON.stringify(empty)).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject: want.subject, html: want.html, text: want.text });
+      expect("reply_to" in r.mail[0].body).toBe(false);
+      expect(r.mail[0].body.html).toContain("Replies to this email are not read.");
+      expect(r.mail[0].body.text).toContain("Replies to this email are not read.");
+      expect(replyToFor({ NOTICE_REPLY_TO: empty })).toEqual({ address: null });
+    }
+    // A notice sent by hand follows the same three rules.
+    const byHand = await run(["notice", "banned", "person@example.com", "--yes"], { noAccount: true, env: { ...ENV, NOTICE_REPLY_TO: "" } });
+    expect("reply_to" in byHand.mail[0].body).toBe(false);
+  });
+
+  it("Reply-To, set to something that is not an address: nothing changes", async () => {
     // Not an address: nothing changes (but a ban goes through, and says the notice did not).
     const bad = await run(["approve", "person@example.com"], { status: "pending", env: { ...ENV, NOTICE_REPLY_TO: "help" } });
     expect(bad.exit).toBe(1);
@@ -257,8 +290,8 @@ describe("an account notice", () => {
         expect(r.ran, kind).toHaveLength(0);
         expect(r.other, kind).toHaveLength(0);
         expect(r.mail, kind).toHaveLength(1);
-        const want = renderNotice(kind);
-        expect(r.mail[0].body, kind).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject, html: want.html, text: want.text });
+        const want = renderNotice(kind, { replies: true });
+        expect(r.mail[0].body, kind).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject, html: want.html, text: want.text, reply_to: DEFAULT_REPLY_TO });
         expect(r.out, kind).toBe(`emailed person@example.com: ${subject}`);
       }
     }

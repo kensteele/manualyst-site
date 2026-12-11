@@ -3,7 +3,9 @@
 // to its first 6 characters, and an error is logged by its class name, never its message (a message from
 // D1 or from Supabase can repeat what was sent).
 
-const FIELDS = new Set(["id", "size", "once", "count", "where", "kind", "status"]);
+// version and file are a served release file's (a name of at most 40 characters): never its link, the
+// account's key or the signature.
+const FIELDS = new Set(["id", "size", "once", "count", "where", "kind", "status", "version", "file"]);
 
 /** The first 6 characters of an id: enough to find a share with the admin script, not enough to open it. */
 export const short = (id) => String(id).slice(0, 6);

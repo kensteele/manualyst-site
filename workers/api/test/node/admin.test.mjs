@@ -120,7 +120,7 @@ describe("main", () => {
     expect(seen[0].init).toMatchObject({ method: "DELETE", headers: { apikey: SECRET } });
     expect(JSON.stringify(r.ran)).not.toContain(SECRET);
     // The shares are revoked before Supabase is asked; the id is remembered as the row goes.
-    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "SELECT id, kept", "DELETE FROM shares"]);
+    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "DELETE FROM downloads", "SELECT id, kept", "DELETE FROM shares"]);
   });
 
   it("delete: without the Supabase settings nothing changes; when Supabase refuses, the shares are revoked and the account stays", async () => {

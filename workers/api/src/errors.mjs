@@ -19,7 +19,7 @@ export const ERRORS = Object.freeze({
   quota_exceeded: [429, "This account's sharing limit is reached."],
   upstream_error: [502, "Sign-in is unavailable. Try again later."],
   server_error: [500, "Something went wrong."],
-  // The #192 download routes are reserved and not built yet.
+  // Kept because the share fixture's table lists it; nothing answers it since the #192 routes were built.
   not_implemented: [501, "Not available yet."],
 });
 

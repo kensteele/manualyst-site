@@ -18,6 +18,23 @@ export const DATABASE = "manualyst-api";
 export const BUCKET = "manualyst-shares";
 /** Where an account notice is sent (#201). A constant: no flag or environment variable moves it. */
 export const RESEND_EMAILS = "https://api.resend.com/emails";
+/** Where a reply to a notice goes unless NOTICE_REPLY_TO says otherwise: the support mailbox, read by a person. */
+export const DEFAULT_REPLY_TO = "support@manualyst.com";
+
+/**
+ * A notice's Reply-To, from the environment: {address} or {error}. Unset: the support mailbox. Set to an
+ * address: that address. Set and empty (or only spaces): none, and the notice then says that replies are
+ * not read. Empty is the way to say none because the variable is the one place a Reply-To is chosen: a
+ * flag beside it would be a second.
+ */
+export function replyToFor(env) {
+  const set = env.NOTICE_REPLY_TO;
+  if (set === undefined) return { address: DEFAULT_REPLY_TO };
+  if (String(set).trim() === "") return { address: null };
+  const address = normalEmail(set);
+  return address ? { address } : { error: "NOTICE_REPLY_TO is not an email address." };
+}
+
 /** The exit code when the change was made and its notice was not sent. */
 export const NOTICE_FAILED = 4;
 const NOTICE_TIMEOUT_MS = 30_000;
@@ -89,8 +106,9 @@ export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env =
   const prepare = (kind) => {
     const key = env.RESEND_API_KEY;
     if (!key) return { error: `This emails the person a notice, and RESEND_API_KEY is not set: set it in the environment first${byHand ? "" : ", or pass --no-email to send none"}.` };
-    const replyTo = env.NOTICE_REPLY_TO ? normalEmail(env.NOTICE_REPLY_TO) : null;
-    if (env.NOTICE_REPLY_TO && !replyTo) return { error: "NOTICE_REPLY_TO is not an email address." };
+    const reply = replyToFor(env);
+    if (reply.error) return { error: reply.error };
+    const replyTo = reply.address;
     try {
       return { kind, key, replyTo, notice: render(kind, { replies: Boolean(replyTo) }) };
     } catch {

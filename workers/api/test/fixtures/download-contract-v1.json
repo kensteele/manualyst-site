@@ -1,0 +1,601 @@
+{
+  "comment": "download-contract-v1.json: the shared fixture for sign in to download (manualyst issue #192). The Worker, the app and the site each keep a byte-identical copy and pin its sha256 in a test. Every key, account key, hash and ETag here is a made-up test value, never a real secret. Change it only through the coordinator; share-contract-v1.json is the other fixture and is never edited for this.",
+  "contract": "download-contract-v1",
+  "version": 1,
+  "source": {
+    "plan": "the plan for #192, sign in to download (private R2, signed URLs, the update feed), 2026-12-10, with the owner approval of all of its section 7 recommendations",
+    "sections": [
+      "0",
+      "2.1",
+      "2.2",
+      "2.3",
+      "2.4",
+      "2.5",
+      "2.6",
+      "2.7",
+      "2.8",
+      "4"
+    ],
+    "shareContract": "share-contract-v1, sections 5 (statuses), 7 (errors) and 10 (downloads)"
+  },
+  "api": {
+    "base": "https://api.manualyst.com/v1",
+    "bucket": "manualyst-releases",
+    "binding": "RELEASES",
+    "secret": "DOWNLOAD_SIGNING_KEY",
+    "commonHeaders": {
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Robots-Tag": "noindex, nofollow, noarchive",
+      "X-Content-Type-Options": "nosniff"
+    },
+    "errorBody": "{\"error\":\"<code>\",\"message\":\"<one plain sentence>\"}, plus retryAfter (seconds) and a retry-after header when it applies; content-type application/json; charset=utf-8"
+  },
+  "patterns": {
+    "version": "^\\d{1,6}\\.\\d{1,6}\\.\\d{1,6}$",
+    "arch": "^(arm64|x64)$",
+    "file": "^Manualyst-(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})-(arm64|x64)\\.(dmg|zip)$",
+    "fileNote": "The version inside a file name must equal the version in the path; versionAndFile and signedUrl check that with a back reference.",
+    "versionAndFile": "^(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})/Manualyst-\\1-(arm64|x64)\\.(dmg|zip)$",
+    "signingKey": "^[A-Za-z0-9_-]{43}$",
+    "accountKey": "^[A-Za-z0-9_-]{22}$",
+    "expires": "^[0-9]{1,12}$",
+    "sig": "^[A-Za-z0-9_-]{43}$",
+    "sha256": "^[0-9a-f]{64}$",
+    "signedUrl": "^https://api\\.manualyst\\.com/v1/dl/(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})/Manualyst-\\1-(arm64|x64)\\.(dmg|zip)\\?e=[0-9]{1,12}&a=[A-Za-z0-9_-]{22}&s=[A-Za-z0-9_-]{43}$"
+  },
+  "signature": {
+    "algorithm": "HMAC-SHA256",
+    "key": "the 32 bytes that DOWNLOAD_SIGNING_KEY (base64url, 43 characters) decodes to, never the 43 characters themselves",
+    "message": "<version>/<file>/<e>/<a>",
+    "messageEncoding": "UTF-8, no trailing newline; e in decimal with no leading zeros",
+    "sig": "base64url of the 32-byte MAC, no padding, 43 characters",
+    "urlTemplate": "https://api.manualyst.com/v1/dl/<version>/<file>?e=<e>&a=<a>&s=<sig>",
+    "paramOrder": [
+      "e",
+      "a",
+      "s"
+    ],
+    "ttlSeconds": 600,
+    "vectors": [
+      {
+        "name": "arm64 dmg",
+        "valid": true,
+        "key": "GzT2VfnQSRct6DOtL-1mv8iVCCDt57F6KjXgwNqJdaQ",
+        "keyHex": "1b34f655f9d049172de833ad2fed66bfc8950820ede7b17a2a35e0c0da8975a4",
+        "version": "0.1.12",
+        "file": "Manualyst-0.1.12-arm64.dmg",
+        "e": 1797846000,
+        "a": "TTyGCauoeOI9P9drlBPCUw",
+        "message": "0.1.12/Manualyst-0.1.12-arm64.dmg/1797846000/TTyGCauoeOI9P9drlBPCUw",
+        "messageHex": "302e312e31322f4d616e75616c7973742d302e312e31322d61726d36342e646d672f313739373834363030302f545479474361756f654f4939503964726c4250435577",
+        "sig": "okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+        "sigHex": "a2439e50a9f30c0db1bbf08b96ab1ca268080d63088a24a2d4015d157e21f9f3",
+        "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM"
+      },
+      {
+        "name": "x64 zip, another key and account",
+        "valid": true,
+        "key": "qXvvRX1H--8w_uzhhoUL5QnMfYWGcjyOMOYnHw0zC4k",
+        "keyHex": "a97bef457d47fbef30feece186850be509cc7d8586723c8e30e6271f0d330b89",
+        "version": "0.1.12",
+        "file": "Manualyst-0.1.12-x64.zip",
+        "e": 1797932400,
+        "a": "9X29qyj_7e6TYXtfFRwaHQ",
+        "message": "0.1.12/Manualyst-0.1.12-x64.zip/1797932400/9X29qyj_7e6TYXtfFRwaHQ",
+        "messageHex": "302e312e31322f4d616e75616c7973742d302e312e31322d7836342e7a69702f313739373933323430302f3958323971796a5f3765365459587466465277614851",
+        "sig": "r1sOM7QBNmEMQEl3xMYpkmdlx-huvJB0WKSYYGnVCQw",
+        "sigHex": "af5b0e33b40136610c404977c4c629926765c7e86ebc907458a4986069d5090c",
+        "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-x64.zip?e=1797932400&a=9X29qyj_7e6TYXtfFRwaHQ&s=r1sOM7QBNmEMQEl3xMYpkmdlx-huvJB0WKSYYGnVCQw"
+      },
+      {
+        "name": "tampered: the sig of the first vector, with e one second later",
+        "valid": false,
+        "key": "GzT2VfnQSRct6DOtL-1mv8iVCCDt57F6KjXgwNqJdaQ",
+        "keyHex": "1b34f655f9d049172de833ad2fed66bfc8950820ede7b17a2a35e0c0da8975a4",
+        "version": "0.1.12",
+        "file": "Manualyst-0.1.12-arm64.dmg",
+        "e": 1797846001,
+        "a": "TTyGCauoeOI9P9drlBPCUw",
+        "message": "0.1.12/Manualyst-0.1.12-arm64.dmg/1797846001/TTyGCauoeOI9P9drlBPCUw",
+        "messageHex": "302e312e31322f4d616e75616c7973742d302e312e31322d61726d36342e646d672f313739373834363030312f545479474361756f654f4939503964726c4250435577",
+        "sig": "okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+        "sigHex": "a2439e50a9f30c0db1bbf08b96ab1ca268080d63088a24a2d4015d157e21f9f3",
+        "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846001&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM"
+      }
+    ]
+  },
+  "clock": {
+    "now": 1797845400,
+    "nowIso": "2026-12-21T09:30:00Z",
+    "e": 1797846000,
+    "expiresAt": "2026-12-21T09:40:00Z",
+    "note": "Every signed URL of the answers below was made at now under the first vector key for accounts.mayDownload. A link passes while the clock is at or before e and is refused from e + 1."
+  },
+  "accounts": {
+    "mayDownload": {
+      "downloadKey": "TTyGCauoeOI9P9drlBPCUw",
+      "note": "pending on purpose: a confirmed email is enough, approval is not needed",
+      "account": {
+        "id": "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f",
+        "email": "person@example.com",
+        "status": "pending",
+        "mode": "approved-only",
+        "canShare": false,
+        "canKeep": false,
+        "canDownload": true,
+        "quota": {
+          "maxShareBytes": 3145728,
+          "sharesPerDay": 100,
+          "maxTotalBytes": 500000000
+        },
+        "usage": {
+          "sharesToday": 0,
+          "liveShares": 0,
+          "totalBytes": 0
+        },
+        "createdAt": "2026-12-10T00:00:00Z"
+      }
+    },
+    "banned": {
+      "downloadKey": "6s6OJPTvGMztMZohW_GrQw",
+      "account": {
+        "id": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "email": "banned@example.com",
+        "status": "banned",
+        "mode": "approved-only",
+        "canShare": false,
+        "canKeep": false,
+        "canDownload": false,
+        "quota": {
+          "maxShareBytes": 3145728,
+          "sharesPerDay": 100,
+          "maxTotalBytes": 500000000
+        },
+        "usage": {
+          "sharesToday": 0,
+          "liveShares": 0,
+          "totalBytes": 0
+        },
+        "createdAt": "2026-12-10T00:00:00Z"
+      }
+    }
+  },
+  "statuses": {
+    "pending": {
+      "download": true
+    },
+    "approved": {
+      "download": true
+    },
+    "suspended": {
+      "download": true
+    },
+    "banned": {
+      "download": false
+    }
+  },
+  "limits": {
+    "linkSeconds": 600,
+    "latestAndFeedPerAccountPerHour": 60,
+    "notesMaxChars": 1500,
+    "feedMaxBytes": 65536
+  },
+  "bucket": {
+    "keys": [
+      "latest.json",
+      "releases/0.1.12/release.json",
+      "releases/0.1.12/Manualyst-0.1.12-arm64.dmg",
+      "releases/0.1.12/Manualyst-0.1.12-x64.dmg",
+      "releases/0.1.12/Manualyst-0.1.12-arm64.zip",
+      "releases/0.1.12/Manualyst-0.1.12-x64.zip",
+      "releases/0.1.12/update-mac-arm64.json",
+      "releases/0.1.12/update-mac-x64.json",
+      "releases/0.1.12/SHA256SUMS.txt"
+    ],
+    "latest.json": {
+      "v": 1,
+      "version": "0.1.12"
+    },
+    "release.json": {
+      "v": 1,
+      "version": "0.1.12",
+      "date": "2026-12-20T18:00:00Z",
+      "notes": "Downloads and updates now come through your Manualyst account.\n\n- Sign in once and the app checks for new versions as before.\n- Fixes for long recordings.",
+      "files": [
+        {
+          "name": "Manualyst-0.1.12-arm64.dmg",
+          "size": 121402184,
+          "sha256": "33e0820d33d75da88d156d8013ed0b67d1b62ee76044581e1b5d95a1bf4eb92f"
+        },
+        {
+          "name": "Manualyst-0.1.12-x64.dmg",
+          "size": 128701940,
+          "sha256": "148f211a95ee311ee1e706d4b71897d4e98c02dd74b6aa99c192048c715b2718"
+        },
+        {
+          "name": "Manualyst-0.1.12-arm64.zip",
+          "size": 117463012,
+          "sha256": "28d53d897fc51fedeb8fff516c70f503f3de4b33f5f5868aa989949e3474bd8b"
+        },
+        {
+          "name": "Manualyst-0.1.12-x64.zip",
+          "size": 124790556,
+          "sha256": "2dabf780c30acde55a3321e935450adfe2e770ed0e29d27e7245bf37128010b3"
+        }
+      ]
+    }
+  },
+  "feed": {
+    "arch": "arm64",
+    "key": "releases/0.1.12/update-mac-arm64.json",
+    "canonicalUrl": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip",
+    "signedUrl": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=jPRSVypCyWb5ntgv7-_QYzaJwAUe0f-q1clCJoLrpvY",
+    "stored": "{\n  \"currentRelease\": \"0.1.12\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.12\",\n      \"updateTo\": {\n        \"version\": \"0.1.12\",\n        \"name\": \"Manualyst 0.1.12\",\n        \"notes\": \"Downloads and updates now come through your Manualyst account.\\n\\n- Sign in once and the app checks for new versions as before.\\n- Fixes for long recordings.\",\n        \"pub_date\": \"2026-12-20T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip\",\n        \"sha256\": \"28d53d897fc51fedeb8fff516c70f503f3de4b33f5f5868aa989949e3474bd8b\",\n        \"size\": 117463012\n      }\n    }\n  ]\n}\n",
+    "signed": "{\n  \"currentRelease\": \"0.1.12\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.12\",\n      \"updateTo\": {\n        \"version\": \"0.1.12\",\n        \"name\": \"Manualyst 0.1.12\",\n        \"notes\": \"Downloads and updates now come through your Manualyst account.\\n\\n- Sign in once and the app checks for new versions as before.\\n- Fixes for long recordings.\",\n        \"pub_date\": \"2026-12-20T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=jPRSVypCyWb5ntgv7-_QYzaJwAUe0f-q1clCJoLrpvY\",\n        \"sha256\": \"28d53d897fc51fedeb8fff516c70f503f3de4b33f5f5868aa989949e3474bd8b\",\n        \"size\": 117463012\n      }\n    }\n  ]\n}\n"
+  },
+  "examples": [
+    {
+      "name": "releases.latest",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "auth": true,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "response": {
+        "version": "0.1.12",
+        "date": "2026-12-20T18:00:00Z",
+        "notes": "Downloads and updates now come through your Manualyst account.\n\n- Sign in once and the app checks for new versions as before.\n- Fixes for long recordings.",
+        "files": [
+          {
+            "name": "Manualyst-0.1.12-arm64.dmg",
+            "size": 121402184,
+            "sha256": "33e0820d33d75da88d156d8013ed0b67d1b62ee76044581e1b5d95a1bf4eb92f",
+            "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+            "expiresAt": "2026-12-21T09:40:00Z"
+          },
+          {
+            "name": "Manualyst-0.1.12-x64.dmg",
+            "size": 128701940,
+            "sha256": "148f211a95ee311ee1e706d4b71897d4e98c02dd74b6aa99c192048c715b2718",
+            "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-x64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=meJitpIFJT6wcNfCtzElGTjh2f19u12mxLXrI1CEPus",
+            "expiresAt": "2026-12-21T09:40:00Z"
+          },
+          {
+            "name": "Manualyst-0.1.12-arm64.zip",
+            "size": 117463012,
+            "sha256": "28d53d897fc51fedeb8fff516c70f503f3de4b33f5f5868aa989949e3474bd8b",
+            "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=jPRSVypCyWb5ntgv7-_QYzaJwAUe0f-q1clCJoLrpvY",
+            "expiresAt": "2026-12-21T09:40:00Z"
+          },
+          {
+            "name": "Manualyst-0.1.12-x64.zip",
+            "size": 124790556,
+            "sha256": "2dabf780c30acde55a3321e935450adfe2e770ed0e29d27e7245bf37128010b3",
+            "url": "https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-x64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=2QJnADuQkNSrbkY6YeuWXi3fzsb1i9E_jsIXe-wTMqc",
+            "expiresAt": "2026-12-21T09:40:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "releases.feed",
+      "method": "GET",
+      "path": "/v1/releases/0.1.12/feed/arm64",
+      "auth": true,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseText": "{\n  \"currentRelease\": \"0.1.12\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.12\",\n      \"updateTo\": {\n        \"version\": \"0.1.12\",\n        \"name\": \"Manualyst 0.1.12\",\n        \"notes\": \"Downloads and updates now come through your Manualyst account.\\n\\n- Sign in once and the app checks for new versions as before.\\n- Fixes for long recordings.\",\n        \"pub_date\": \"2026-12-20T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=jPRSVypCyWb5ntgv7-_QYzaJwAUe0f-q1clCJoLrpvY\",\n        \"sha256\": \"28d53d897fc51fedeb8fff516c70f503f3de4b33f5f5868aa989949e3474bd8b\",\n        \"size\": 117463012\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "dl.file",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+      "status": 200,
+      "responseHeaders": {
+        "Content-Type": "application/x-apple-diskimage",
+        "Content-Disposition": "attachment; filename=\"Manualyst-0.1.12-arm64.dmg\"",
+        "Content-Length": "121402184",
+        "ETag": "\"dd0597c848f40e712353c584aa5f9bd1\"",
+        "Accept-Ranges": "bytes"
+      },
+      "response": "<file bytes>"
+    },
+    {
+      "name": "dl.zip",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=jPRSVypCyWb5ntgv7-_QYzaJwAUe0f-q1clCJoLrpvY",
+      "status": 200,
+      "responseHeaders": {
+        "Content-Type": "application/zip",
+        "Content-Disposition": "attachment; filename=\"Manualyst-0.1.12-arm64.zip\"",
+        "Content-Length": "117463012",
+        "ETag": "\"09b52faa112ffe02af77c81eafc3dbb6\"",
+        "Accept-Ranges": "bytes"
+      },
+      "response": "<file bytes>"
+    },
+    {
+      "name": "dl.range",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+      "headers": {
+        "Range": "bytes=0-1048575"
+      },
+      "status": 206,
+      "responseHeaders": {
+        "Content-Type": "application/x-apple-diskimage",
+        "Content-Disposition": "attachment; filename=\"Manualyst-0.1.12-arm64.dmg\"",
+        "Content-Length": "1048576",
+        "ETag": "\"dd0597c848f40e712353c584aa5f9bd1\"",
+        "Accept-Ranges": "bytes",
+        "Content-Range": "bytes 0-1048575/121402184"
+      },
+      "response": "<the first 1048576 file bytes>"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "latest.signedOut",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "status": 401,
+      "response": {
+        "error": "unauthorized",
+        "message": "Sign in again."
+      },
+      "when": "no Authorization header, or a bad or expired token"
+    },
+    {
+      "name": "feed.signedOut",
+      "method": "GET",
+      "path": "/v1/releases/0.1.12/feed/arm64",
+      "status": 401,
+      "response": {
+        "error": "unauthorized",
+        "message": "Sign in again."
+      },
+      "when": "no Authorization header, or a bad or expired token"
+    },
+    {
+      "name": "latest.banned",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "auth": true,
+      "status": 403,
+      "response": {
+        "error": "banned",
+        "message": "This account cannot download Manualyst."
+      },
+      "when": "the token of accounts.banned"
+    },
+    {
+      "name": "feed.banned",
+      "method": "GET",
+      "path": "/v1/releases/0.1.12/feed/arm64",
+      "auth": true,
+      "status": 403,
+      "response": {
+        "error": "banned",
+        "message": "This account cannot download Manualyst."
+      },
+      "when": "the token of accounts.banned"
+    },
+    {
+      "name": "dl.banned",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=6s6OJPTvGMztMZohW_GrQw&s=RvQyE1vEmpFTjtJIDGTS-HoRh98fh2OlJxFVKsBgSRM",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "a link with a good signature and time whose a is the key of accounts.banned, or of no account (deleted)"
+    },
+    {
+      "name": "dl.expired",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+      "now": 1797846001,
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "the first vector link, with the clock at e + 1 or later"
+    },
+    {
+      "name": "dl.tampered",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg?e=1797846001&a=TTyGCauoeOI9P9drlBPCUw&s=okOeUKnzDA2xu_CLlqscomgIDWMIiiSi1AFdFX4h-fM",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "the tampered vector: any of version, file, e, a or s changed after signing"
+    },
+    {
+      "name": "dl.unsigned",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.dmg",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "no e, a and s, or one of them missing or of the wrong shape"
+    },
+    {
+      "name": "latest.unknownRelease",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "auth": true,
+      "status": 404,
+      "response": {
+        "error": "gone",
+        "message": "This link has expired or was removed."
+      },
+      "when": "the bucket holds no latest.json"
+    },
+    {
+      "name": "feed.unknownRelease",
+      "method": "GET",
+      "path": "/v1/releases/0.1.99/feed/arm64",
+      "auth": true,
+      "status": 404,
+      "response": {
+        "error": "gone",
+        "message": "This link has expired or was removed."
+      },
+      "when": "no such release, or the release has no feed for that arch"
+    },
+    {
+      "name": "dl.unknownRelease",
+      "method": "GET",
+      "path": "/v1/dl/0.1.99/Manualyst-0.1.99-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=Ta_UAxHh2NtgOxX9at5PXXq5qqDgkqqaGpmGHzKWyrM",
+      "status": 404,
+      "response": {
+        "error": "gone",
+        "message": "This link has expired or was removed."
+      },
+      "when": "a link with a good signature and time for a release the bucket does not hold"
+    },
+    {
+      "name": "dl.unknownFile",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-x64.zip?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=2QJnADuQkNSrbkY6YeuWXi3fzsb1i9E_jsIXe-wTMqc",
+      "missingObject": "releases/0.1.12/Manualyst-0.1.12-x64.zip",
+      "status": 404,
+      "response": {
+        "error": "gone",
+        "message": "This link has expired or was removed."
+      },
+      "when": "a link with a good signature and time for a well-formed name whose object is not in the bucket (the test removes this one)"
+    },
+    {
+      "name": "dl.unknownFile.badName",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.12-arm64.pkg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=_Y4uBHqz1YKZWIdd2Xrv-0SJzxgQYUDL_aZmfZDS2E0",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "a name outside the file pattern is refused on its shape before the signature is looked at, even though this s is the true HMAC of the path"
+    },
+    {
+      "name": "dl.unknownFile.otherVersion",
+      "method": "GET",
+      "path": "/v1/dl/0.1.12/Manualyst-0.1.11-arm64.dmg?e=1797846000&a=TTyGCauoeOI9P9drlBPCUw&s=zjhzXErC8MVjPI1cjtFJMBodCRH3m91gaY-cikFvFGk",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "a name whose version is not the version of the path, refused on its shape in the same way"
+    },
+    {
+      "name": "feed.badArch",
+      "method": "GET",
+      "path": "/v1/releases/0.1.12/feed/universal",
+      "auth": true,
+      "status": 400,
+      "response": {
+        "error": "bad_request",
+        "message": "That request is not valid."
+      },
+      "when": "arch is not arm64 or x64, or version is not x.y.z"
+    },
+    {
+      "name": "latest.rateLimited",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "auth": true,
+      "status": 429,
+      "responseHeaders": {
+        "retry-after": "1800"
+      },
+      "response": {
+        "error": "rate_limited",
+        "message": "Too many tries. Try again later.",
+        "retryAfter": 1800
+      },
+      "when": "the 61st latest or feed call of one account within an hour; retryAfter is the seconds until the oldest counted call leaves the window"
+    },
+    {
+      "name": "latest.badManifest",
+      "method": "GET",
+      "path": "/v1/releases/latest",
+      "auth": true,
+      "status": 500,
+      "response": {
+        "error": "server_error",
+        "message": "Something went wrong."
+      },
+      "when": "latest.json or release.json fails the checks of section 2.1, or (on the feed route) the stored feed url is not exactly feed.canonicalUrl"
+    }
+  ],
+  "errors": [
+    {
+      "code": "bad_request",
+      "status": 400,
+      "message": "That request is not valid."
+    },
+    {
+      "code": "unauthorized",
+      "status": 401,
+      "message": "Sign in again."
+    },
+    {
+      "code": "banned",
+      "status": 403,
+      "message": "This account can no longer share."
+    },
+    {
+      "code": "forbidden",
+      "status": 403,
+      "message": "Not allowed."
+    },
+    {
+      "code": "gone",
+      "status": 404,
+      "message": "This link has expired or was removed."
+    },
+    {
+      "code": "rate_limited",
+      "status": 429,
+      "message": "Too many tries. Try again later."
+    },
+    {
+      "code": "server_error",
+      "status": 500,
+      "message": "Something went wrong."
+    }
+  ],
+  "messages": {
+    "banned": "This account cannot download Manualyst."
+  },
+  "newCodes": [],
+  "choices": [
+    "HMAC key bytes: the 32 bytes the secret decodes to, not its 43 characters. The plan calls the secret 32 random bytes as base64url, and a raw 32-byte key is what WebCrypto importKey takes.",
+    "sha256, not sha512, for every file: section 2.1 and the app checkEntry both want 64 hex characters.",
+    "Times: e and expiresAt come from one clock (clock.now, in 2026); expiresAt is the Worker iso(e), seconds with a Z. The plan sample e=1765563000 is a 2025 date and is not used.",
+    "Expiry edge: a link passes while now <= e and is refused from e + 1 (the plan says not in the past, no leeway).",
+    "e is 1 to 12 digits on both sides: the Worker rule only says digits, the app rule says 1 to 12.",
+    "The signed feed is the stored text with the one JSON string of the canonical url replaced by the signed one, never parsed and written again, so every other byte (two-space indent, the final newline) stays as feed.mjs wrote it.",
+    "release.json date is the feed pub_date instant written with a Z (2026-12-20T18:00:00Z from 2026-12-20T18:00:00+00:00), as the plan samples show.",
+    "The feed answers as application/json; charset=utf-8, like every JSON answer of the Worker; the plan names no type.",
+    "A banned account is 403 banned with the download sentence on latest and feed, but 403 forbidden on /v1/dl, where a link never says why (section 2.5 step 4).",
+    "404 gone keeps the table default message for a missing release, feed or file; clients read the code, and the banned sentence is the only message this contract overrides.",
+    "Unknown file has two outcomes: a name outside the pattern (or of another version) is 403 forbidden on shape; a well-formed, well-signed name with no object is 404 gone.",
+    "The account that may download is pending, to pin that approval is not needed; its downloadKey sits beside the account object because no answer ever carries it.",
+    "A 206 example is included from section 2.5 step 6; the plan marks Range as unverified, so the lane pins it in Miniflare and may ask for a change.",
+    "ETag values are quoted 32-hex strings in the shape of R2 httpEtag; they are made up.",
+    "Refusals beyond the six asked for (bad arch, the hourly limit, a bad manifest) are listed because sections 2.1, 2.3 and 2.7 define them; none needs a new code."
+  ]
+}
