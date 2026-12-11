@@ -113,7 +113,7 @@ describe("main", () => {
       seen.push({ url, init });
       return new Response("{}", { status: 200 });
     };
-    const r = await run(["delete", "person@example.com", "--yes"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test/", SUPABASE_SECRET_KEY: SECRET }, fetch });
+    const r = await run(["delete", "person@example.com", "--yes", "--no-email"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test/", SUPABASE_SECRET_KEY: SECRET }, fetch });
     expect(r.exit).toBe(0);
     expect(seen).toHaveLength(1);
     expect(seen[0].url).toBe("https://project.supabase.test/auth/v1/admin/users/8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f");
@@ -129,7 +129,7 @@ describe("main", () => {
     expect(missing.errors.join("\n")).toContain("SUPABASE_SECRET_KEY");
     expect(missing.errors.join("\n")).toContain("Nothing was changed");
     expect(missing.ran).toHaveLength(1);
-    const refused = await run(["delete", "person@example.com", "--yes"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test", SUPABASE_SECRET_KEY: SECRET }, fetch: async () => new Response(`denied ${SECRET}`, { status: 500 }) });
+    const refused = await run(["delete", "person@example.com", "--yes", "--no-email"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test", SUPABASE_SECRET_KEY: SECRET }, fetch: async () => new Response(`denied ${SECRET}`, { status: 500 }) });
     expect(refused.exit).toBe(1);
     expect(refused.ran.map((a) => a.at(-1).split(" ")[0])).toEqual(["SELECT", "UPDATE"]);
     expect(refused.errors.join("\n")).toContain("the account is still there");

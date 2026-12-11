@@ -281,9 +281,20 @@ describe("DELETE /v1/account", () => {
 
 describe("the admin commands", () => {
   /** admin-core's io on the test's own D1 and R2, recording what was printed and deleted. */
-  function io({ failR2 = false } = {}) {
-    const out = { printed: [], ran: [], deletedUsers: [], r2: [] };
+  function io({ failR2 = false, failNotify = false } = {}) {
+    const out = { printed: [], ran: [], deletedUsers: [], r2: [], ready: [], notified: [] };
+    // What the accounts of an address are at this moment: a notice is recorded with it, to show that
+    // the check comes before the change and the notice after it.
+    const statuses = async (email) => (await env.DB.prepare("SELECT status FROM accounts WHERE email = ?1 ORDER BY id").bind(email).all()).results.map((r) => r.status).join(",");
     return Object.assign(out, {
+      // Records how many changing statements had run when the command asked whether a notice can go.
+      notifyReady: () => {
+        out.ready.push(out.ran.filter((sql) => !sql.startsWith("SELECT")).length);
+      },
+      notify: async (kind, email) => {
+        out.notified.push([kind, email, await statuses(email), out.printed.length]);
+        if (failNotify) throw new AdminError("the notice was not sent", 4);
+      },
       now: () => Math.floor(Date.now() / 1000),
       print: (line) => out.printed.push(line),
       sql: async (sql) => {
@@ -355,6 +366,75 @@ describe("the admin commands", () => {
     // A ban is final.
     await fails(1, "approve", EMAIL);
     await fails(1, "suspend", EMAIL);
+  });
+
+  it("a notice (#201): one for each real change of status, as the command's last step; none on a repeat, without --yes, or when no account changed", async () => {
+    await api("/v1/account", { auth: true });
+    // [kind, address, the account's status when the notice goes, lines printed by then]
+    let o = await admin("approve", EMAIL);
+    expect(o.notified).toEqual([["approved", EMAIL, "approved", 1]]);
+    // The check that a notice can be sent comes before any statement that changes something.
+    expect(o.ready).toEqual([0]);
+    o = await admin("approve", EMAIL);
+    expect(o.notified).toEqual([]);
+    expect(o.ready).toEqual([]);
+    expect(o.printed).toEqual([`approved ${EMAIL} (was approved)`]);
+
+    o = await admin("suspend", EMAIL);
+    expect(o.notified).toEqual([["suspended", EMAIL, "suspended", 1]]);
+    expect(o.ready).toEqual([0]);
+    expect((await fails(1, "suspend", EMAIL)).o.notified).toEqual([]);
+    o = await admin("unsuspend", EMAIL);
+    expect(o.notified).toEqual([["unsuspended", EMAIL, "approved", 1]]);
+    expect(o.ready).toEqual([0]);
+    expect((await fails(1, "unsuspend", EMAIL)).o.notified).toEqual([]);
+
+    const share = await upload();
+    expect((await fails(3, "ban", EMAIL)).o.notified).toEqual([]);
+    o = await admin("ban", EMAIL, "--yes");
+    // After the shares are deleted, and a ban never waits on whether mail can be sent.
+    expect(o.notified).toEqual([["banned", EMAIL, "banned", 1]]);
+    expect(o.r2).toEqual([`exp/${share.id}`]);
+    expect(o.ready).toEqual([]);
+    o = await admin("ban", EMAIL, "--yes");
+    expect(o.notified).toEqual([]);
+    // An address with no account: nobody to tell. An unban sends nothing either.
+    expect((await admin("ban", "nobody@example.com", "--yes")).notified).toEqual([]);
+    expect((await admin("unban", EMAIL)).notified).toEqual([]);
+    expect((await admin("quota", EMAIL, "--shares-per-day", "5")).notified).toEqual([]);
+
+    expect((await fails(3, "delete", EMAIL)).o.notified).toEqual([]);
+    o = await admin("delete", EMAIL, "--yes");
+    expect(o.notified).toEqual([["deleted", EMAIL, "", 1]]);
+    expect(o.ready).toEqual([0]);
+    expect(o.deletedUsers).toEqual([SUB]);
+  });
+
+  it("a notice (#201): a suspension lifted for an address with no account tells nobody, and two banned accounts get one notice", async () => {
+    await seedAccount();
+    await admin("suspend", EMAIL);
+    await admin("delete", EMAIL, "--yes");
+    const o = await admin("unsuspend", EMAIL);
+    expect(o.printed[0]).toContain("no account now");
+    expect(o.notified).toEqual([]);
+    expect(o.ready).toEqual([]);
+    await seedAccount({ id: "sub-a", email: "two@example.com" });
+    await seedAccount({ id: "sub-b", email: "two@example.com", status: "pending" });
+    expect((await admin("ban", "two@example.com", "--yes")).notified).toEqual([["banned", "two@example.com", "banned,banned", 1]]);
+  });
+
+  it("a notice (#201) that fails leaves the change made", async () => {
+    await api("/v1/account", { auth: true });
+    for (const [argv, after] of [[["approve", EMAIL], "approved"], [["suspend", EMAIL], "suspended"], [["unsuspend", EMAIL], "approved"], [["ban", EMAIL, "--yes"], "banned"], [["delete", EMAIL, "--yes"], undefined]]) {
+      const o = io({ failNotify: true });
+      const err = await runAdmin(parseArgs(argv), o).then(() => null, (e) => e);
+      expect(err, argv[0]).toBeInstanceOf(AdminError);
+      expect(err.exit, argv[0]).toBe(4);
+      expect(o.notified, argv[0]).toHaveLength(1);
+      expect(await status(), argv[0]).toBe(after);
+      // The command had said what it did before the notice was tried.
+      expect(o.printed, argv[0]).toHaveLength(1);
+    }
   });
 
   it("delete: needs --yes; deletes the Supabase user, the shares and the row", async () => {

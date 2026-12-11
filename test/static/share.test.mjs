@@ -664,7 +664,7 @@ describe("the built pages", () => {
     // Whole sentences, each checked against the Worker (its migrations and README at 16501ae) and this site's
     // code: a reworded claim has to be checked again, so the words are pinned, not patterns of them.
     const sentences = [
-      "The account row keeps: an id, your email address (to send the sign-in code and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
+      "The account row keeps: an id, your email address (to send the sign-in code and notices about the account, and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
       "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
       // The Worker sweeps counts older than an hour, once an hour: so within about two.
       "To count sign-in codes, code checks, sign-in renewals, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
@@ -677,7 +677,7 @@ describe("the built pages", () => {
       // Deleted ids older than two hours go in the hourly sweep; a report row keeps the sharing account's id.
       "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
       "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
-      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Vercel hosts this website, the viewer included.",
+      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Resend also sends the notice when we approve, pause, resume, ban or delete an account, so it handles that notice and your email address; deleting your own account sends none. Vercel hosts this website, the viewer included.",
     ];
     for (const s of sentences) assert.ok(text.includes(s), `the privacy page no longer says: ${s}`);
     // The three hosts the note names are the three the viewer's policy names, and no other.

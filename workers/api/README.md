@@ -22,6 +22,8 @@ Cloudflare, Supabase or Turnstile.
 | Shares: create, read, revoke, list; expiry; one-view shares; the hourly sweep | Built, tested on local D1 and R2 (Miniflare). |
 | Reports: `POST /v1/reports` | Built, tested. Mailing the owner is later. |
 | Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown | Built, tested with `--local`; never run with `--remote` yet. |
+| The sign-in code email (#200): `emails/code.html`, the logo, `npm run email:push` with `--check` and `--dry-run` | Built, tested against a stand-in for Supabase's API. Not pushed yet: the live templates are still the four-line ones. Live checks 21 and 22. BIMI, the DMARC policy and a mark certificate are left for later (Emails, below). |
+| Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
 | Downloads (#192): `/v1/releases/latest`, `/v1/releases/:version/feed/:arch`, `/v1/dl/:version/:file` | Reserved: each answers the contract's 501 `not_implemented`. The `downloads` table and `accounts.download_key` exist. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
@@ -38,6 +40,9 @@ Cloudflare, Supabase or Turnstile.
 | `src/log.mjs` | The only file that logs. |
 | `migrations/` | D1's schema. |
 | `scripts/admin.mjs`, `scripts/admin-core.mjs` | The owner's admin commands. |
+| `emails/code.html` | The sign-in code email as Supabase sends it: one file for both of its sign-in templates. |
+| `emails/notices.mjs` | The account notices: their words, their HTML (the shell of `code.html`) and their plain text. |
+| `scripts/email-push.mjs` | Puts `emails/code.html` into the Supabase project, or checks that it is there. |
 | `data/` | The pinned disposable-domain list, its upstream commit and licence. |
 | `test/` | Tests in workerd (Miniflare); `test/node/` runs in Node. |
 
@@ -49,6 +54,7 @@ npm test                # every test, hermetic (about 15 s)
 npm run check:bundle    # wrangler deploy --dry-run: bundles as a deploy would, uploads nothing, needs no login
 npm run dev             # wrangler dev, local D1 and R2 (needs a .dev.vars, below)
 npm run admin -- help   # the admin script
+npm run email:push -- --dry-run   # the sign-in email: what a push would send (Emails, below)
 ```
 
 Node 22.13 or later.
@@ -73,6 +79,16 @@ the command line):
 | `SUPABASE_SECRET_KEY` | Asking Supabase to send a code (this key is what passes Supabase's own CAPTCHA check), and deleting a user. |
 | `TURNSTILE_SECRET` | Turnstile siteverify. |
 | (later, #192) a download signing key | Signed download links. |
+
+The two scripts that send or set email read their own settings from the environment of the terminal
+that runs them. None is a Worker var or secret, none is ever an argument, and each secret is cut out of
+anything the scripts print:
+
+| Variable | Read by | Meaning |
+| --- | --- | --- |
+| `RESEND_API_KEY` | `npm run admin` | Resend's API key, for the account notices. Missing: a command that would send a notice stops before changing anything (a ban goes through and says the notice was not sent). |
+| `NOTICE_REPLY_TO` | `npm run admin` | Optional. An address a person can reply to; it becomes the notice's Reply-To. Unset: no Reply-To, and the notice says replies are not read. |
+| `SUPABASE_ACCESS_TOKEN` | `npm run email:push` | A Supabase access token (the dashboard's Account, Access Tokens), for `--check` and a push. `--dry-run` needs none. |
 
 For `npm run dev` only, a `.dev.vars` file (ignored by git) holds stand-in values for the two secrets
 (`SUPABASE_SECRET_KEY="dev-stand-in"` and the same for `TURNSTILE_SECRET`), and the local database needs
@@ -156,6 +172,9 @@ npm run admin -- takedown <share id> --yes
 - `approve` works on an account that exists: the person signs in once, then the owner approves. The
   owner's own address is approved the same way, first.
 - `ban`, `delete` and `takedown` do nothing without `--yes` (exit 3).
+- `approve`, `suspend`, `unsuspend`, `ban` and `delete` email the person a notice when the status
+  really changes, so they need `RESEND_API_KEY` in the environment, or `--no-email` (Account notices,
+  below).
 - `suspend` is for an approved account only (`unsuspend` puts it back to approved, so suspending a
   pending one would approve it by the back door: approve it first, then suspend). `suspend` and `ban`
   hold the address too, so they survive the account being deleted; `unsuspend` and `unban` lift that,
@@ -176,6 +195,109 @@ npm run admin -- takedown <share id> --yes
   trying a command.
 - `wrangler d1 execute` takes no bound parameters, so every value is held to a narrow shape (an address,
   a 22-character id, a whole number) and then quoted. Tests run hostile values through it.
+
+### Account notices (#201)
+
+`approve`, `suspend`, `unsuspend`, `ban` and `delete` email the person one notice when the account's
+status really changes, through Resend's HTTP API (`POST https://api.resend.com/emails`), from
+`Manualyst <no-reply@mail.manualyst.com>`, the sender the sign-in codes already come from.
+
+```bash
+npm run admin -- approve person@example.com --config wrangler.deploy.jsonc   # RESEND_API_KEY in the environment
+npm run admin -- approve person@example.com --no-email                       # the change, and no notice
+```
+
+| Command | Notice | Subject |
+| --- | --- | --- |
+| `approve` (from pending or suspended) | What the account may now do (private links from the app's Share link; downloads later) and where to see it | Your Manualyst account is approved |
+| `suspend` | Sharing is paused; existing links stay; sign-in still works | Your Manualyst account is paused |
+| `unsuspend` (an account goes back to approved) | It can share again | Your Manualyst account can share again |
+| `ban` (an account that was not banned already) | Banned, said plainly: its pages are deleted, no code is sent to the address again | Your Manualyst account is banned |
+| `delete` | Deleted, said plainly: the account, its pages, its sign-in record | Your Manualyst account was deleted |
+
+- **Never on a repeat.** `approve` of an approved account, `ban` of a banned one, a ban of an address
+  with no account and an `unsuspend` that only lifts a suspension held for an address send nothing.
+  `unban`, `quota`, `takedown` and the lists never send. A person who deletes their own account on the
+  site gets no notice: that is the Worker's delete, not this script's.
+- **`--no-email`** makes the change and sends nothing. **`--local`** sends nothing either, unless
+  `--email` asks for it (to try a notice against a test key). Without `--yes`, `ban` and `delete` only
+  say what they would do (exit 3) and send nothing: that is the script's dry run.
+- **The key is checked first.** Without `RESEND_API_KEY` (or with a `NOTICE_REPLY_TO` that is not an
+  address), `approve`, `suspend`, `unsuspend` and `delete` stop with "Nothing was changed", so a
+  forgotten key cannot quietly skip the notice. `ban` never waits on mail settings: it bans, deletes
+  the shares and then says the notice was not sent.
+- **The notice is the command's last step**, after the change and after the line that says what was
+  done. For a ban that is after the shares are deleted: taking pages down is the urgent part and must
+  not wait on a mail service, and the notice says the pages have been deleted, which is only then true.
+- **A failed send never undoes the change.** It is exit 4 with a line saying that the change stands,
+  that the person was not told, and that running the command again will not send the notice (a rerun
+  is a repeat). Exit 4 and not a warning with exit 0: the owner, or a script around the command, has
+  to see that something asked for did not happen. Only Resend's HTTP status is printed, never its words.
+- **Nothing of the account is in a notice's body**: the words are fixed (`emails/notices.mjs`), the
+  address is only the recipient. Each notice has an HTML body (the code email's shell) and a plain-text
+  body written from the same sentences. The request has a 30-second limit.
+
+## Emails
+
+Two kinds of email reach a person, both from `Manualyst <no-reply@mail.manualyst.com>` through Resend:
+the sign-in code, which Supabase Auth sends through its custom SMTP setting, and the account notices,
+which the admin script sends (above). They share one look, kept in `emails/`.
+
+**The template.** `emails/code.html` is a whole document: a table layout with inline styles for Gmail,
+Outlook and Apple Mail, a `color-scheme` meta and a dark `@media` block (every painted cell names its
+background as an attribute and as a style, with its own text colour, so no client leaves white text on
+a clear cell), the logo as the one image, the code in a large monospace face, one line on why it came,
+the 10-minute line, and a footer with the site and the privacy page. No script, no remote font, no
+tracking pixel, no link with a query string. Supabase runs the file as a Go template, so
+`{{ .Token }}` is the only `{{` in it; a test holds that. The marker comments (`content`, `replies`)
+are where `emails/notices.mjs` puts a notice's own words into the same shell.
+
+Supabase sends its magic-link template to an address it knows and its confirmation template to a new
+one, so both hold this one file, and both subjects are `{{ .Token }} is your Manualyst sign-in code`
+(the code stays in the subject: the owner's call). The plain-text part of the code email is made by
+Supabase from the HTML; its custom SMTP path takes no hand-written one and no Reply-To, so the code
+email says that replies are not read.
+
+**The logo.** `public/email/logo.png` in the site (served as `https://manualyst.com/email/logo.png`):
+the mark in its light colours on an opaque white tile, 96 x 96, shown at 48 x 48. A PNG because Gmail
+shows no SVG, and opaque so the dark ink never sits on a dark background. Made from the site's
+`public/favicon.svg` with ImageMagick, from the repository's root:
+
+```bash
+sed 's/@media[^}]*}[^}]*}[^}]*}}//' public/favicon.svg > "$TMPDIR/manualyst-mark.svg"   # the light colours only
+magick -background white -density 600 "$TMPDIR/manualyst-mark.svg" -resize 72x72 -gravity center -extent 96x96 \
+  -alpha remove -alpha off -strip -define png:exclude-chunks=date,time public/email/logo.png
+```
+
+The site has to be deployed with the file before an email shows it. Tests hold that every image a
+template names is a file under `public/`, a PNG of that size with no transparency.
+
+**Pushing it.** The owner's or the coordinator's command, never CI's:
+
+```bash
+npm run email:push -- --dry-run     # the request it would make: needs no token, reaches nothing
+npm run email:push -- --check       # reads the live templates; exit 1 when they are not the file
+npm run email:push -- --yes         # PATCH: both templates and both subjects, and no other setting
+```
+
+- It calls Supabase's Management API, `https://api.supabase.com/v1/projects/<ref>/config/auth`, with
+  `SUPABASE_ACCESS_TOKEN` from the environment. The body of a push is exactly four settings
+  (`mailer_subjects_magic_link`, `mailer_templates_magic_link_content`, `mailer_subjects_confirmation`,
+  `mailer_templates_confirmation_content`).
+- The project ref comes from `--ref <ref>`, or from `SUPABASE_URL` in `wrangler.deploy.jsonc`
+  (`--config` names another file). It must be 20 lower-case letters, so the committed placeholder is
+  refused.
+- Without `--yes` a push only says what it would do (exit 3): it changes the email every person
+  signing in receives. `--check` and `--dry-run` need no `--yes`.
+- After a push it compares Supabase's answer with the file, and `--check` does the same with a GET.
+  Line ends and space at the two ends of a stored template are not counted as a difference; anything
+  else is. Only an HTTP status is ever printed from Supabase's answers.
+
+**Not done here (#200's other items).** The sender's icon in the inbox needs BIMI: DMARC at
+`p=quarantine` or `p=reject` for `mail.manualyst.com` and the organizational domain, a `default._bimi`
+record pointing at an SVG Tiny PS logo, and for Gmail a mark certificate. None of that is set up, no
+DNS was touched, and there is no support mailbox yet, so `NOTICE_REPLY_TO` is unset until the owner
+names one.
 
 ## The throwaway list
 
@@ -295,3 +417,12 @@ None of these can be checked without the real services.
     `iat` is 3600.
 20. A suspension holds through a delete: suspend a test account, delete it, sign up again with the same
     address: the new account is suspended; `unsuspend` lifts it.
+21. After `npm run email:push -- --yes` and a site deploy with `public/email/logo.png`: the sign-in
+    code email in Gmail (web and phone), Outlook (desktop and web) and Apple Mail, light and dark, for
+    a new address (the confirmation template) and a known one (the magic link): the logo shows, the
+    code is readable and copies as six digits, and the generated plain-text part reads well.
+22. `npm run email:push -- --check` says the live templates match the files, and says they differ
+    after a template is edited in the dashboard.
+23. `approve` a test account with `RESEND_API_KEY` set: the notice arrives in the inbox, SPF, DKIM and
+    DMARC pass, and the request was accepted with the script's `User-Agent`. Then `suspend`,
+    `unsuspend`, `ban --yes` and `delete --yes` on a test account each send theirs.
