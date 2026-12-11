@@ -74,50 +74,79 @@ export function rowsOf(stdout) {
   return (first && first.results) || [];
 }
 
-/** The `io` admin-core needs, built on wrangler. `run`, `fetch` and `print` can be replaced in tests. */
-export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env = process.env, print = console.log } = {}) {
+/**
+ * The `io` admin-core needs, built on wrangler. `run`, `fetch`, `print`, `now` (the clock, in seconds)
+ * and `render` (a notice's bodies) can be replaced in tests; none of them is a flag or an env var.
+ */
+export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env = process.env, print = console.log, now = () => Math.floor(Date.now() / 1000), render = renderNotice } = {}) {
   const target = { local: parsed.local, persistTo: parsed.persistTo, config: parsed.config };
   // A notice goes out for a real (--remote) change unless --no-email; a --local run sends none unless
   // --email asks, so trying a command out never writes to a real person.
-  const wantsEmail = !parsed.noEmail && (!parsed.local || parsed.email);
+  // `notice` is the send itself, asked for by hand, so it goes whatever --local says.
+  const byHand = parsed.command === "notice";
+  const wantsEmail = byHand || (!parsed.noEmail && (!parsed.local || parsed.email));
+  /** Everything a send needs, or `error`: the sentence saying what is missing. Reaches no service. */
+  const prepare = (kind) => {
+    const key = env.RESEND_API_KEY;
+    if (!key) return { error: `This emails the person a notice, and RESEND_API_KEY is not set: set it in the environment first${byHand ? "" : ", or pass --no-email to send none"}.` };
+    const replyTo = env.NOTICE_REPLY_TO ? normalEmail(env.NOTICE_REPLY_TO) : null;
+    if (env.NOTICE_REPLY_TO && !replyTo) return { error: "NOTICE_REPLY_TO is not an email address." };
+    try {
+      return { kind, key, replyTo, notice: render(kind, { replies: Boolean(replyTo) }) };
+    } catch {
+      return { error: "The notice could not be built from emails/code.html and emails/notices.mjs." };
+    }
+  };
+  let prepared = null;
   return {
-    /** Before a status changes: stops, with nothing changed, when its notice could not be sent from here. */
-    notifyReady() {
+    /**
+     * Before a status changes: stops, with nothing changed, when its notice could not be sent from here.
+     * The notice is built here too, so a broken template is found before the change, not after it.
+     */
+    notifyReady(kind) {
       if (!wantsEmail) return;
-      if (!env.RESEND_API_KEY) throw new AdminError("This change emails the person a notice: set RESEND_API_KEY in the environment first, or pass --no-email to send none. Nothing was changed.");
-      if (env.NOTICE_REPLY_TO && !normalEmail(env.NOTICE_REPLY_TO)) throw new AdminError("NOTICE_REPLY_TO is not an email address. Nothing was changed.");
+      const p = prepare(kind);
+      if (p.error) throw new AdminError(`${p.error} ${byHand ? "Nothing was sent." : "Nothing was changed."}`);
+      prepared = p;
     },
     /**
      * The notice for a change that is already made. A failure is exit 4 and says the change stands: the
      * owner has to know the person was not told, and running the command again would be a repeat, which
-     * sends nothing. Only the HTTP status is reported, never the service's words.
+     * sends nothing, so the line names the command that sends it by hand. Only the HTTP status is
+     * reported, never the service's words.
      */
     async notify(kind, to) {
       if (!wantsEmail) return;
-      const stands = `The change above stands, but ${to} was not told: running the command again will not send the notice.`;
-      const key = env.RESEND_API_KEY;
-      // A ban does not check first (it must not wait on mail settings), so the key can be missing here.
-      if (!key) throw new AdminError(`No notice was sent: RESEND_API_KEY is not set. ${stands}`, NOTICE_FAILED);
-      const replyTo = env.NOTICE_REPLY_TO ? normalEmail(env.NOTICE_REPLY_TO) : null;
-      if (env.NOTICE_REPLY_TO && !replyTo) throw new AdminError(`No notice was sent: NOTICE_REPLY_TO is not an email address. ${stands}`, NOTICE_FAILED);
-      const { subject, html, text } = renderNotice(kind, { replies: Boolean(replyTo) });
+      const byHandLine = `npm run admin -- notice ${kind} ${to} --yes`;
+      /** What is left to do, for a send that failed (`told` false) or that may have gone anyway (null). */
+      const after = (told) => {
+        const whether = told === null ? "may not have been told" : "was not told";
+        if (byHand) return `No account was changed, and ${to} ${whether}.`;
+        return `The change above stands, but ${to} ${whether}. Running the command again will not send the notice: ${told === null ? "if it did not arrive" : "once the cause is fixed"}, send it with \`${byHandLine}\`.`;
+      };
+      // A ban does not check first (it must not wait on mail settings), so the notice is prepared here.
+      const p = prepared && prepared.kind === kind ? prepared : prepare(kind);
+      if (p.error) throw new AdminError(`No notice was sent. ${p.error} ${after(false)}`, NOTICE_FAILED);
+      const { subject, html, text } = p.notice;
       let r;
       try {
         r = await fetch(RESEND_EMAILS, {
           method: "POST",
           // The service refuses a request with no User-Agent (its 403, code 1010).
-          headers: { authorization: `Bearer ${key}`, "content-type": "application/json", "user-agent": "manualyst-admin" },
-          body: JSON.stringify({ from: FROM, to: [to], subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+          headers: { authorization: `Bearer ${p.key}`, "content-type": "application/json", "user-agent": "manualyst-admin" },
+          body: JSON.stringify({ from: FROM, to: [to], subject, html, text, ...(p.replyTo ? { reply_to: p.replyTo } : {}) }),
           // A send that hangs must not hold the terminal after the change is made.
           signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS),
         });
-      } catch {
-        throw new AdminError(`The notice could not be sent: the mail service did not answer. ${stands}`, NOTICE_FAILED);
+      } catch (err) {
+        // Cut off while waiting for the answer: the request may have been taken, so "not told" would be a guess.
+        if (err && (err.name === "TimeoutError" || err.name === "AbortError")) throw new AdminError(`The mail service did not answer in time, so the notice may or may not have been sent. ${after(null)}`, NOTICE_FAILED);
+        throw new AdminError(`The notice could not be sent: the mail service could not be reached. ${after(false)}`, NOTICE_FAILED);
       }
-      if (!r.ok) throw new AdminError(`The notice was not sent: the mail service answered HTTP ${r.status}. ${stands}`, NOTICE_FAILED);
+      if (!r.ok) throw new AdminError(`The notice was not sent: the mail service answered HTTP ${r.status}. ${after(false)}`, NOTICE_FAILED);
       print(scrub(`emailed ${to}: ${subject}`, env));
     },
-    now: () => Math.floor(Date.now() / 1000),
+    now,
     print: (line) => print(scrub(line, env)),
     sql: async (sql) => rowsOf(run(d1Args(sql, target))),
     r2Delete: async (key) => {

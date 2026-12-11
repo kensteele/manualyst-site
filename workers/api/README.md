@@ -163,6 +163,7 @@ npm run admin -- delete person@example.com --yes    # the account, its shares, i
 npm run admin -- quota person@example.com --shares-per-day 500 --can-keep yes
 npm run admin -- reports
 npm run admin -- takedown <share id> --yes
+npm run admin -- notice banned person@example.com --yes   # send one notice by hand; changes no account
 ```
 
 - It reaches D1 and R2 through the project's own wrangler (`d1 execute --remote`,
@@ -179,7 +180,9 @@ npm run admin -- takedown <share id> --yes
   pending one would approve it by the back door: approve it first, then suspend). `suspend` and `ban`
   hold the address too, so they survive the account being deleted; `unsuspend` and `unban` lift that,
   also when no account is left. `unban` puts a banned account back to pending, says so plainly when the
-  address was not banned, and never changes an account with another status.
+  address was not banned, and never changes an account with another status. `approve` refuses a
+  suspended account and points to `unsuspend`: that is the one way out of a suspension, because it also
+  forgets the suspension held for the address (an `approve` would leave it to come back after a delete).
 - `ban` and `unban` are for the address: they act on every account that holds it, work for an address
   with no account yet, and take no `--id`.
 - If two accounts hold one address, `approve`, `suspend`, `unsuspend`, `delete` and `quota` list them
@@ -209,7 +212,7 @@ npm run admin -- approve person@example.com --no-email                       # t
 
 | Command | Notice | Subject |
 | --- | --- | --- |
-| `approve` (from pending or suspended) | What the account may now do (private links from the app's Share link; downloads later) and where to see it | Your Manualyst account is approved |
+| `approve` (from pending) | What the account may now do (private links, "In Manualyst 0.1.11 or later, choose Share link beside Publish", so it holds for an app released before Share link; downloads later) and where to see it | Your Manualyst account is approved |
 | `suspend` | Sharing is paused; existing links stay; sign-in still works | Your Manualyst account is paused |
 | `unsuspend` (an account goes back to approved) | It can share again | Your Manualyst account can share again |
 | `ban` (an account that was not banned already) | Banned, said plainly: its pages are deleted, no code is sent to the address again | Your Manualyst account is banned |
@@ -229,10 +232,24 @@ npm run admin -- approve person@example.com --no-email                       # t
 - **The notice is the command's last step**, after the change and after the line that says what was
   done. For a ban that is after the shares are deleted: taking pages down is the urgent part and must
   not wait on a mail service, and the notice says the pages have been deleted, which is only then true.
+  The notice is built before the change (with the key check), so a broken template also stops with
+  nothing changed.
 - **A failed send never undoes the change.** It is exit 4 with a line saying that the change stands,
-  that the person was not told, and that running the command again will not send the notice (a rerun
-  is a repeat). Exit 4 and not a warning with exit 0: the owner, or a script around the command, has
-  to see that something asked for did not happen. Only Resend's HTTP status is printed, never its words.
+  that the person was not told, that running the command again will not send the notice (a rerun
+  is a repeat), and the `notice` command that does. A send cut off by its 30-second limit says the
+  person "may not have been told": the request may have been taken. Exit 4 and not a warning with
+  exit 0: the owner, or a script around the command, has to see that something asked for did not
+  happen. Only Resend's HTTP status is printed, never its words.
+- **`notice <approved|suspended|unsuspended|banned|deleted> <email> --yes` sends one notice by hand.**
+  The same template, no status change, no table read (a deleted account has no row); it needs `--yes`
+  and the key, and sends whatever `--local` says. It is for every case where a notice is owed and the
+  command will not send it again:
+  - after an exit 4 (the line names the exact command);
+  - after a `ban` that failed partway (the status was set, a share's bytes were not deleted): the
+    rerun finishes the deletes, finds the account banned already, and prints "no notice was sent: ...
+    use `npm run admin -- notice banned <email> --yes` if one is owed";
+  - after a `delete` that failed once the row was gone: the rerun finds no account, changes nothing
+    and says the same for `notice deleted`.
 - **Nothing of the account is in a notice's body**: the words are fixed (`emails/notices.mjs`), the
   address is only the recipient. Each notice has an HTML body (the code email's shell) and a plain-text
   body written from the same sentences. The request has a 30-second limit.
@@ -269,17 +286,28 @@ magick -background white -density 600 "$TMPDIR/manualyst-mark.svg" -resize 72x72
   -alpha remove -alpha off -strip -define png:exclude-chunks=date,time public/email/logo.png
 ```
 
-The site has to be deployed with the file before an email shows it. Tests hold that every image a
-template names is a file under `public/`, a PNG of that size with no transparency.
+Tests hold that every image a template names is a file under `public/`, a PNG of that size with no
+transparency.
 
-**Pushing it.** The owner's or the coordinator's command, never CI's:
+**Pushing it: the site first, then the template.** An email names the logo by its address on the
+site, so a template pushed before the site is deployed sends every code with a broken image. The order:
+
+1. Deploy the site with `public/email/logo.png`.
+2. `npm run email:push -- --dry-run`: it must say `served  https://manualyst.com/email/logo.png`.
+3. `npm run email:push -- --yes`, then `--check`.
+
+The owner's or the coordinator's commands, never CI's:
 
 ```bash
-npm run email:push -- --dry-run     # the request it would make: needs no token, reaches nothing
+npm run email:push -- --dry-run     # the request it would make, and whether the site serves the logo; needs no token
 npm run email:push -- --check       # reads the live templates; exit 1 when they are not the file
 npm run email:push -- --yes         # PATCH: both templates and both subjects, and no other setting
 ```
 
+- A push holds itself to that order: before the PATCH it sends one HEAD (no token) for each image the
+  template names and refuses, with nothing sent to Supabase, unless the answer is 200 with an image
+  content type (a not-found page served as 200 does not pass). `--dry-run` makes the same request and
+  reports what it found; it sends Supabase nothing. `--check` does not ask the site.
 - It calls Supabase's Management API, `https://api.supabase.com/v1/projects/<ref>/config/auth`, with
   `SUPABASE_ACCESS_TOKEN` from the environment. The body of a push is exactly four settings
   (`mailer_subjects_magic_link`, `mailer_templates_magic_link_content`, `mailer_subjects_confirmation`,
@@ -418,12 +446,15 @@ None of these can be checked without the real services.
     `iat` is 3600.
 20. A suspension holds through a delete: suspend a test account, delete it, sign up again with the same
     address: the new account is suspended; `unsuspend` lifts it.
-21. After `npm run email:push -- --yes` and a site deploy with `public/email/logo.png`: the sign-in
-    code email in Gmail (web and phone), Outlook (desktop and web) and Apple Mail, light and dark, for
-    a new address (the confirmation template) and a known one (the magic link): the logo shows, the
-    code is readable and copies as six digits, and the generated plain-text part reads well.
+21. In this order: deploy the site with `public/email/logo.png` first, then `npm run email:push --
+    --dry-run` says the logo is served, then `npm run email:push -- --yes` (before the deploy, the push
+    refuses and names the logo). Then the sign-in code email in Gmail (web and phone), Outlook (desktop
+    and web) and Apple Mail, light and dark, for a new address (the confirmation template) and a known
+    one (the magic link): the logo shows, the column is 560 px wide in Outlook on the desktop, the code
+    is centred, readable and copies as six digits, and the generated plain-text part reads well.
 22. `npm run email:push -- --check` says the live templates match the files, and says they differ
     after a template is edited in the dashboard.
 23. `approve` a test account with `RESEND_API_KEY` set: the notice arrives in the inbox, SPF, DKIM and
     DMARC pass, and the request was accepted with the script's `User-Agent`. Then `suspend`,
-    `unsuspend`, `ban --yes` and `delete --yes` on a test account each send theirs.
+    `unsuspend`, `ban --yes` and `delete --yes` on a test account each send theirs, and
+    `notice approved <a test address> --yes` sends one by hand with no account changed.

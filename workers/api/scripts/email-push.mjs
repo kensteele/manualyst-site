@@ -2,9 +2,11 @@
 // Supabase's Management API: `PATCH /v1/projects/<ref>/config/auth`. Supabase sends the magic-link
 // template to an address it knows and the confirmation template to a new one, so both get the same
 // file and the same subject. The owner's or the coordinator's command, never CI's.
-//   npm run email:push -- --dry-run   what would be sent; needs no token and reaches nothing
+//   npm run email:push -- --dry-run   what would be sent; needs no token and sends Supabase nothing
 //   npm run email:push -- --check     reads the live templates; exit 1 when they differ from the files
 //   npm run email:push -- --yes       pushes; without --yes it only says what it would do (exit 3)
+// The site is deployed first: a push asks the site for the template's logo (one HEAD, no token) and
+// refuses unless it is served as an image; a dry run makes the same request and says what it found.
 // SUPABASE_ACCESS_TOKEN comes from the environment only: never argv, never printed. The project ref is
 // --ref, or the SUPABASE_URL of wrangler.deploy.jsonc (the owner's file, ignored by git).
 import { createHash } from "node:crypto";
@@ -31,9 +33,10 @@ class PushError extends Error {
 }
 
 export const USAGE = `usage: node scripts/email-push.mjs [--dry-run | --check | --yes] [--ref <project ref>] [--config <wrangler config>]
-  --dry-run   print what would be sent (needs no token, reaches nothing)
+  --dry-run   print what would be sent, and whether the site serves the logo (needs no token)
   --check     compare the live templates with emails/code.html; exit 1 when they differ
-  --yes       push emails/code.html as the magic-link and the confirmation template
+  --yes       push emails/code.html as the magic-link and the confirmation template;
+              refused until the site serves the template's logo (deploy the site first)
 SUPABASE_ACCESS_TOKEN is read from the environment. The ref is --ref, or SUPABASE_URL in
 --config (default wrangler.deploy.jsonc).`;
 
@@ -87,6 +90,26 @@ function differing(live, want) {
   return SETTINGS.filter((name) => !same(live && live[name], want[name]));
 }
 
+/**
+ * Is every image the template names being served? One HEAD each, with no token: {url, ok, found}.
+ * Served means 200 with an image content type; a page that answers 200 with HTML (a not-found page) is not.
+ */
+export async function imagesServed(html, fetch) {
+  const urls = [...new Set([...html.matchAll(/<img\b[^>]*\ssrc="([^"]+)"/g)].map((m) => m[1]))];
+  const out = [];
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(TIMEOUT_MS) });
+      // The header is another server's text: only its media type, cut short, with nothing odd in it.
+      const type = (r.headers.get("content-type") || "").split(";")[0].trim().slice(0, 60).replace(/[^\w/+.-]/g, "?") || "no content type";
+      out.push({ url, ok: r.status === 200 && type.startsWith("image/"), found: `HTTP ${r.status}, ${type}` });
+    } catch {
+      out.push({ url, ok: false, found: "no answer" });
+    }
+  }
+  return out;
+}
+
 /** `fetch`, `base`, `readFile`, `print` and `printError` can be replaced in tests; none is a flag or an env var. */
 export async function main(argv, { fetch = globalThis.fetch, env = process.env, base = MANAGEMENT_API, print = console.log, printError = console.error, readFile = (name) => readFileSync(resolve(ROOT, name), "utf8") } = {}) {
   try {
@@ -107,12 +130,21 @@ export async function main(argv, { fetch = globalThis.fetch, env = process.env, 
     ];
     if (parsed.dryRun) {
       for (const line of plan) say(line);
-      say("dry run: nothing was sent");
+      // What a push would find: the one request a dry run makes is this HEAD to the site, never Supabase.
+      const images = await imagesServed(html, fetch);
+      for (const i of images) say(`  ${i.ok ? "served" : "NOT served"}  ${i.url} (${i.found})`);
+      if (images.some((i) => !i.ok)) say("a push would be refused: deploy the site with the image first");
+      say("dry run: nothing was sent to Supabase");
       return 0;
     }
     if (!parsed.check && !parsed.yes) throw new PushError(`${plan.join("\n")}\nThis changes the email every person signing in receives. Nothing was sent. Run it again with --yes to push, or with --check to compare.`, 3);
     const token = env.SUPABASE_ACCESS_TOKEN;
     if (!token) throw new PushError("Set SUPABASE_ACCESS_TOKEN in the environment first (a Supabase access token). Nothing was sent.");
+    if (!parsed.check) {
+      // The site first, then the template: a push before the deploy would send every code with a broken image.
+      const missing = (await imagesServed(html, fetch)).filter((i) => !i.ok);
+      if (missing.length) throw new PushError(`${missing.map((i) => `The email's image is not served yet: ${i.url} (${i.found}).`).join("\n")}\nDeploy the site with it first, then push. Nothing was sent to Supabase.`);
+    }
     const call = async (method, body) => {
       let r;
       try {

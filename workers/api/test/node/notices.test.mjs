@@ -15,13 +15,14 @@ const ROOT = join(import.meta.dirname, "..", "..");
 const KEY = "re_key-marker-0123456789abcdef";
 const SECRET = "sb-secret-marker-0123456789abcdef";
 const ID = "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f";
+const NOW = 1765400000;
 const ENV = { RESEND_API_KEY: KEY, SUPABASE_URL: "https://project.supabase.test", SUPABASE_SECRET_KEY: SECRET };
 
 /**
  * Runs main for an account with this status. Wrangler is a stand-in answering canned rows, and every
  * fetch is recorded: `mail` holds the requests to Resend, `other` anything else (Supabase's delete).
  */
-async function run(argv, { status = "approved", env = ENV, resend = () => new Response(JSON.stringify({ id: "email-1" }), { status: 200 }), noAccount = false } = {}) {
+async function run(argv, { status = "approved", env = ENV, resend = () => new Response(JSON.stringify({ id: "email-1" }), { status: 200 }), noAccount = false, render } = {}) {
   const ran = [];
   const out = [];
   const errors = [];
@@ -43,6 +44,9 @@ async function run(argv, { status = "approved", env = ENV, resend = () => new Re
       return new Response("{}", { status: 200 });
     },
     env,
+    // A fixed clock: the SQL holds the time, so two runs of one command are the same statements.
+    now: () => NOW,
+    ...(render ? { render } : {}),
     print: (l) => out.push(l),
     printError: (l) => errors.push(l),
   });
@@ -182,10 +186,12 @@ describe("an account notice", () => {
         const r = await run(argv, { status, resend });
         expect(r.exit, kind).toBe(4);
         expect(r.mail, kind).toHaveLength(1);
-        // Every statement of the command ran: the same ones as when the send works.
+        // Every statement of the command ran: the same ones as when the send works (one clock for both).
         expect(r.ran, kind).toEqual((await run(argv, { status })).ran);
         expect(r.errors, kind).toContain("The change above stands, but person@example.com was not told");
         expect(r.errors, kind).toContain("will not send the notice");
+        // The line names the command that sends this notice by hand.
+        expect(r.errors, kind).toContain(`\`npm run admin -- notice ${kind} person@example.com --yes\``);
         expect(r.out + r.errors, kind).not.toContain(KEY);
         expect(r.errors, kind).not.toContain("invalid");
         expect(r.out, kind).not.toContain("emailed");
@@ -194,12 +200,127 @@ describe("an account notice", () => {
     expect((await run(["approve", "person@example.com"], { status: "pending", resend: failures[0] })).errors).toContain("HTTP 403");
   });
 
+  it("the clock can be handed in (tests only): every time in the SQL is that clock's, so a run is the same statements twice", async () => {
+    for (const argv of [["suspend", "person@example.com"], ["ban", "person@example.com", "--yes"], ["delete", "person@example.com", "--yes"]]) {
+      const a = await run(argv);
+      const times = JSON.stringify(a.ran).match(/\b1[6-9]\d{8}\b/g);
+      expect(times.length, argv[0]).toBeGreaterThan(0);
+      expect([...new Set(times)], argv[0]).toEqual([String(NOW)]);
+      expect((await run(argv)).ran, argv[0]).toEqual(a.ran);
+    }
+    // No flag or environment variable sets it.
+    expect(readFileSync(join(ROOT, "scripts", "admin.mjs"), "utf8")).not.toMatch(/env\.\w*(NOW|CLOCK|TIME)|--now/);
+    expect(() => parseArgs(["accounts", "--now", "1"])).toThrow();
+  });
+
+  it("a notice that cannot be built stops before anything changes; a ban goes through and says so", async () => {
+    const render = () => {
+      throw new Error(`broken ${KEY}`);
+    };
+    for (const [argv, status, kind] of CHANGES.filter(([, , k]) => k !== "banned")) {
+      const r = await run(argv, { status, render });
+      expect(r.exit, kind).toBe(1);
+      expect(r.changed, kind).toBe(0);
+      expect(r.other, kind).toHaveLength(0);
+      expect(r.mail, kind).toHaveLength(0);
+      expect(r.errors, kind).toBe("The notice could not be built from emails/code.html and emails/notices.mjs. Nothing was changed.");
+    }
+    const ban = await run(["ban", "person@example.com", "--yes"], { render });
+    expect(ban.exit).toBe(NOTICE_FAILED);
+    expect(ban.changed).toBeGreaterThan(0);
+    expect(ban.errors).toContain("could not be built");
+    expect(ban.errors).toContain("`npm run admin -- notice banned person@example.com --yes`");
+    // The notice is built once, before the change, and that one is what is sent.
+    const built = [];
+    const ok = await run(["approve", "person@example.com"], { status: "pending", render: (kind, o) => (built.push(kind), renderNotice(kind, o)) });
+    expect(ok.exit).toBe(0);
+    expect(built).toEqual(["approved"]);
+  });
+
+  it("a send cut off by its time limit says the person may not have been told", async () => {
+    for (const name of ["TimeoutError", "AbortError"]) {
+      const r = await run(["approve", "person@example.com"], { status: "pending", resend: () => { throw new DOMException("The operation timed out", name); } });
+      expect(r.exit, name).toBe(NOTICE_FAILED);
+      expect(r.errors, name).toContain("did not answer in time");
+      expect(r.errors, name).toContain("The change above stands, but person@example.com may not have been told.");
+      expect(r.errors, name).toContain("if it did not arrive, send it with `npm run admin -- notice approved person@example.com --yes`");
+      expect(r.errors, name).not.toContain("was not told");
+    }
+  });
+
+  it("notice <kind> <email> --yes sends that notice by hand: the same template, no statement, no account read", async () => {
+    for (const [, , kind, subject] of CHANGES) {
+      // Whatever the account is, or with none at all, and also with --local: it is the send itself.
+      for (const extra of [[], ["--local"]]) {
+        const r = await run(["notice", kind, " Person@Example.com ", "--yes", ...extra], { noAccount: true });
+        expect(r.exit, `${kind} ${r.errors}`).toBe(0);
+        expect(r.ran, kind).toHaveLength(0);
+        expect(r.other, kind).toHaveLength(0);
+        expect(r.mail, kind).toHaveLength(1);
+        const want = renderNotice(kind);
+        expect(r.mail[0].body, kind).toEqual({ from: "Manualyst <no-reply@mail.manualyst.com>", to: ["person@example.com"], subject, html: want.html, text: want.text });
+        expect(r.out, kind).toBe(`emailed person@example.com: ${subject}`);
+      }
+    }
+    // It needs --yes, and says what it would do.
+    const asked = await run(["notice", "banned", "person@example.com"]);
+    expect(asked.exit).toBe(3);
+    expect(asked.mail).toHaveLength(0);
+    expect(asked.errors).toContain('This emails person@example.com the "banned" notice. It changes no account.');
+    expect(asked.errors).toContain("--yes");
+    // What it refuses: another kind, no address, two addresses, --no-email, --id.
+    for (const argv of [["notice", "unbanned", "person@example.com", "--yes"], ["notice", "banned", "--yes"], ["notice", "person@example.com", "--yes"], ["notice", "banned", "person@example.com", "other@example.com", "--yes"], ["notice", "banned", "not-an-address", "--yes"], ["notice", "banned", "person@example.com", "--yes", "--no-email"], ["notice", "banned", "person@example.com", "--yes", "--id", ID]]) {
+      const r = await run(argv);
+      expect(r.exit, argv.join(" ")).toBe(64);
+      expect(r.mail, argv.join(" ")).toHaveLength(0);
+    }
+    // Without the key nothing is sent; a refusal is exit 4 and says no account was changed.
+    const noKey = await run(["notice", "banned", "person@example.com", "--yes"], { env: {} });
+    expect(noKey.exit).toBe(1);
+    expect(noKey.errors).toContain("RESEND_API_KEY is not set");
+    expect(noKey.errors).toContain("Nothing was sent.");
+    expect(noKey.errors).not.toContain("--no-email");
+    const refused = await run(["notice", "banned", "person@example.com", "--yes"], { resend: () => new Response(`no ${KEY}`, { status: 422 }) });
+    expect(refused.exit).toBe(NOTICE_FAILED);
+    expect(refused.errors).toBe("The notice was not sent: the mail service answered HTTP 422. No account was changed, and person@example.com was not told.");
+    const usage = await run(["help"]);
+    expect(usage.out).toContain("notice <approved|suspended|unsuspended|banned|deleted> <email> --yes");
+  });
+
+  it("a rerun that finds nothing to change says no notice was sent and names the command that sends one", async () => {
+    // A ban that failed after the status was set: the rerun sees a banned account.
+    const ban = await run(["ban", "person@example.com", "--yes"], { status: "banned" });
+    expect(ban.exit).toBe(0);
+    expect(ban.mail).toHaveLength(0);
+    expect(ban.out.split("\n")).toEqual(["banned person@example.com; 0 shares deleted", "no notice was sent: person@example.com was banned already; use `npm run admin -- notice banned person@example.com --yes` if one is owed"]);
+    // A first ban, and a ban of an address with no account, do not say it.
+    expect((await run(["ban", "person@example.com", "--yes"])).out).not.toContain("no notice was sent");
+    expect((await run(["ban", "person@example.com", "--yes"], { noAccount: true })).out).not.toContain("no notice was sent");
+    // A delete that failed after the row went: the rerun finds no account.
+    const del = await run(["delete", "person@example.com", "--yes"], { noAccount: true });
+    expect(del.exit).toBe(1);
+    expect(del.mail).toHaveLength(0);
+    expect(del.changed).toBe(0);
+    expect(del.errors).toBe("No account for person@example.com. It appears once that person has signed in. Nothing was changed and no notice was sent; if this account was deleted by a run that failed partway, use `npm run admin -- notice deleted person@example.com --yes` if a notice is owed.");
+    // Only a delete says so: another command's "no account" is as it was.
+    expect((await run(["approve", "person@example.com"], { noAccount: true })).errors).toBe("No account for person@example.com. It appears once that person has signed in.");
+  });
+
+  it("approve refuses a suspended account and points to unsuspend: nothing changes, nothing is sent", async () => {
+    const r = await run(["approve", "person@example.com"], { status: "suspended" });
+    expect(r.exit).toBe(1);
+    expect(r.changed).toBe(0);
+    expect(r.mail).toHaveLength(0);
+    expect(r.errors).toContain("`unsuspend` it instead");
+    expect(r.errors).toContain("Nothing was changed");
+  });
+
   it("the key is one of the secrets cut out of anything printed, and is read only from the environment", () => {
     expect(scrub(`x ${KEY} y`, { RESEND_API_KEY: KEY })).toBe("x [hidden] y");
     expect(scrub("x sbp_0123456789 y", { SUPABASE_ACCESS_TOKEN: "sbp_0123456789" })).toBe("x [hidden] y");
     const text = readFileSync(join(ROOT, "scripts", "admin.mjs"), "utf8");
     // Named where it is masked, where its absence is checked, and where it is read to be sent.
-    expect(text.match(/env\.RESEND_API_KEY/g)).toHaveLength(2);
+    expect(text.match(/env\.RESEND_API_KEY/g)).toHaveLength(1);
     expect(text).not.toMatch(/--resend|--key|--reply-to/);
     // No flag or environment variable moves where the notice is sent.
     expect(text).toContain("fetch(RESEND_EMAILS, {");

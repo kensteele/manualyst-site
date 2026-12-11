@@ -19,7 +19,8 @@ export const NOTICES = Object.freeze({
     subject: "Your Manualyst account is approved",
     heading: "Your account is approved",
     paragraphs: [
-      "Your Manualyst account can now make private links to pages. In the Manualyst app, open a page the assistant made and choose Share link.",
+      // The version is named because an app older than 0.1.11 has no Share link to find.
+      "Your Manualyst account can now make private links to pages. In Manualyst 0.1.11 or later, choose Share link beside Publish.",
       "The page is encrypted on your computer before it is uploaded, and only someone with the link can open it. You choose when the link expires, and you can revoke it at any time.",
       "Downloads through the account are coming later. There is nothing to do until then.",
     ],

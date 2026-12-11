@@ -28,6 +28,8 @@ export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangle
                 [--uploads-per-minute N] [--can-keep yes|no]   (N or "default"; no option: show)
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
+  notice <approved|suspended|unsuspended|banned|deleted> <email> --yes
+                         send that notice by hand; changes no account
 When two accounts hold one address, approve, suspend, unsuspend, delete and quota list them and
 take --id <account id>. ban and unban are for the address and take no --id.
 approve, suspend, unsuspend, ban and delete email the person a notice when the account's status really
@@ -103,9 +105,9 @@ async function accountsByEmail(io, email, parsed) {
 }
 
 /** The one account a command acts on. Two rows for one address: the command says which, and asks for --id. */
-async function accountByEmail(io, email, parsed) {
+async function accountByEmail(io, email, parsed, whenNone = "") {
   const rows = await accountsByEmail(io, email, parsed);
-  if (rows.length === 0) throw new AdminError(parsed.id ? `No account ${parsed.id} for ${email}.` : `No account for ${email}. It appears once that person has signed in.`);
+  if (rows.length === 0) throw new AdminError((parsed.id ? `No account ${parsed.id} for ${email}.` : `No account for ${email}. It appears once that person has signed in.`) + whenNone);
   if (rows.length > 1) {
     const list = rows.map((r) => `  ${r.id}  ${r.status.padEnd(9)} since ${day(r.created_at)}`).join("\n");
     throw new AdminError(`${rows.length} accounts hold ${email}:\n${list}\nRun the command again with --id <one of these>.`);
@@ -137,13 +139,18 @@ const holdSql = async (email, status, now) =>
  * (admin.mjs stops with "Nothing was changed" when the mail key is missing.) A ban never asks: taking
  * pages down must not wait on mail settings.
  */
-const notifyReady = (io) => {
-  if (io.notifyReady) io.notifyReady();
+const notifyReady = (io, kind) => {
+  if (io.notifyReady) io.notifyReady(kind);
 };
 /** The notice, as a command's last step: by then the change is made, so a failed send undoes nothing. */
 const notify = async (io, kind, email) => {
   if (io.notify) await io.notify(kind, email);
 };
+
+/** The notices there are: emails/notices.mjs has their words (a test holds the two lists together). */
+export const NOTICE_KINDS = Object.freeze(["approved", "suspended", "unsuspended", "banned", "deleted"]);
+/** The command that sends one notice by hand, as a line the owner can run. */
+const byHand = (kind, email) => `npm run admin -- notice ${kind} ${email} --yes`;
 
 /** The commands that act on one account, and so can take --id when two accounts hold one address. */
 const TAKES_ID = Object.freeze(["approve", "suspend", "unsuspend", "delete", "quota"]);
@@ -160,9 +167,12 @@ const commands = {
   async approve(io, parsed) {
     const account = await accountByEmail(io, emailArg(parsed), parsed);
     if (account.status === "banned") throw new AdminError("That account is banned. `unban` it first if the ban was a mistake.");
+    // A suspension has one way out, `unsuspend`: it also forgets the suspension held for the address
+    // and sends the right notice. Approving here would leave that hold behind, to come back after a delete.
+    if (account.status === "suspended") throw new AdminError("That account is suspended: `unsuspend` it instead, which also lifts the suspension held for the address. Nothing was changed.");
     // A repeat (already approved) changes nothing for the person, so it sends nothing.
     const changes = account.status !== "approved";
-    if (changes) notifyReady(io);
+    if (changes) notifyReady(io, "approved");
     await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
     io.print(`approved ${account.email} (was ${account.status})`);
     if (changes) await notify(io, "approved", account.email);
@@ -174,7 +184,7 @@ const commands = {
     // one and lifting it again would approve it by the back door.
     if (account.status === "pending") throw new AdminError("That account is pending: approve it first, then suspend it. (A pending account cannot share yet.)");
     if (account.status !== "approved") throw new AdminError(`That account is ${account.status}; only an approved account can be suspended.`);
-    notifyReady(io);
+    notifyReady(io, "suspended");
     const now = io.now();
     // The address is held as suspended too, so deleting the account and signing up again does not lift it.
     await io.sql(await holdSql(account.email, "suspended", now));
@@ -194,7 +204,7 @@ const commands = {
     }
     // Only an account that goes back to approved gets a notice: a suspension held for an address with
     // no account left has nobody to tell.
-    if (suspended.length) notifyReady(io);
+    if (suspended.length) notifyReady(io, "unsuspended");
     await io.sql(`DELETE FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'suspended'`);
     for (const account of suspended) await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
     io.print(suspended.length ? `unsuspended ${email}: approved` : `unsuspended ${email}: the suspension held for the address is lifted (no account now)`);
@@ -226,6 +236,9 @@ const commands = {
     // After the shares are gone, never before: the takedown is the urgent part and must not wait on a
     // mail service, and the notice says the pages have been deleted, which is only then true.
     if (changes) await notify(io, "banned", email);
+    // A rerun of a ban that failed partway (the status was set, a share's bytes were not deleted) lands
+    // here: nothing is left to change, so no notice goes by itself, and the line says how to send one.
+    else if (rows.length) io.print(`no notice was sent: ${email} was banned already; use \`${byHand("banned", email)}\` if one is owed`);
   },
 
   async unban(io, parsed) {
@@ -244,11 +257,14 @@ const commands = {
   },
 
   async delete(io, parsed) {
-    const account = await accountByEmail(io, emailArg(parsed), parsed);
+    const email = emailArg(parsed);
+    // No account can also mean a delete that failed after the row went (its notice is the last step):
+    // the rerun has nothing to delete and sends nothing, so it says how to send the notice by hand.
+    const account = await accountByEmail(io, email, parsed, ` Nothing was changed and no notice was sent; if this account was deleted by a run that failed partway, use \`${byHand("deleted", email)}\` if a notice is owed.`);
     if (!parsed.yes) throw needsYes(`This deletes ${account.email}: the account, every share it made and its sign-in.`);
     // Stops here, with nothing changed, when the sign-in could not be deleted from this machine at all.
     if (io.canDeleteUser) io.canDeleteUser();
-    notifyReady(io);
+    notifyReady(io, "deleted");
     const now = io.now();
     // The same order as the Worker's own delete (src/accounts.mjs): shares stop opening, the sign-in
     // goes, the row goes and its id is remembered, then the bytes and the records.
@@ -264,6 +280,23 @@ const commands = {
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
     io.print(`deleted ${account.email}; ${n} share${n === 1 ? "" : "s"} deleted`);
     await notify(io, "deleted", account.email);
+  },
+
+  /**
+   * Sends one notice by hand and changes no account: for a change whose own notice failed (exit 4), or
+   * a ban or delete that failed partway and whose rerun found nothing left to change. No table is read:
+   * a deleted account has no row, and the owner is the one saying the notice is owed.
+   */
+  async notice(io, parsed) {
+    const [kind, address] = parsed.args;
+    if (parsed.args.length !== 2 || !NOTICE_KINDS.includes(kind)) throw usage(`notice takes one of ${NOTICE_KINDS.join(", ")} and then one email address`);
+    const email = normalEmail(address);
+    if (!email) throw usage("give one email address");
+    if (parsed.noEmail) throw usage("notice sends an email: it does not go with --no-email");
+    if (!io.notify) throw new AdminError("This run has no way to send email.");
+    if (!parsed.yes) throw needsYes(`This emails ${email} the "${kind}" notice. It changes no account.`);
+    notifyReady(io, kind);
+    await notify(io, kind, email);
   },
 
   async quota(io, parsed) {

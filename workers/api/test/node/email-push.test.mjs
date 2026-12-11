@@ -16,13 +16,20 @@ const REF = "abcdefghijklmnopqrst";
 const html = readFileSync(join(ROOT, "emails", "code.html"), "utf8");
 
 /** The stand-in: keeps a config, answers GET and PATCH on the one path, records every request whole. */
-const api = { requests: [], config: {}, status: null, answer: null, server: null, base: "" };
+const api = { requests: [], config: {}, status: null, answer: null, logo: null, server: null, base: "" };
+const LOGO = "https://manualyst.com/email/logo.png";
 beforeAll(async () => {
   api.server = createServer((req, res) => {
     let body = "";
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       api.requests.push({ method: req.method, url: req.url, headers: req.headers, body });
+      // The site's side of the stand-in: the logo, as the test says it is served.
+      if (req.url === "/email/logo.png") {
+        res.writeHead(api.logo.status, api.logo.type ? { "content-type": api.logo.type } : {});
+        res.end();
+        return;
+      }
       if (api.status) {
         res.writeHead(api.status, { "content-type": "application/json" });
         // A refusal that repeats the token, as a careless service might.
@@ -44,17 +51,30 @@ beforeAll(async () => {
 });
 afterAll(() => new Promise((done) => api.server.close(done)));
 
-/** Runs main against the stand-in, with the token in the environment only. */
-async function push(argv, { env = { SUPABASE_ACCESS_TOKEN: TOKEN }, config = {}, status = null, answer = null, files = {} } = {}) {
+/**
+ * Runs main against the stand-in, with the token in the environment only. A request for the site
+ * (the logo) goes to the stand-in too, and any other address fails the test: `requests` are the ones
+ * to Supabase's side, `site` the ones to the site's.
+ */
+async function push(argv, { env = { SUPABASE_ACCESS_TOKEN: TOKEN }, config = {}, status = null, answer = null, files = {}, logo = { status: 200, type: "image/png" } } = {}) {
   api.requests = [];
   api.config = { ...config };
   api.status = status;
   api.answer = answer;
+  api.logo = logo;
   const out = [];
   const errors = [];
+  const asked = [];
   const exit = await main(argv, {
     env,
     base: api.base,
+    fetch: async (url, init) => {
+      asked.push(url);
+      if (logo === "down" && url === LOGO) throw new TypeError("fetch failed");
+      if (url === LOGO) return fetch(`${api.base}/email/logo.png`, init);
+      if (!url.startsWith(api.base)) throw new Error(`a test reached for ${url}`);
+      return fetch(url, init);
+    },
     print: (l) => out.push(l),
     printError: (l) => errors.push(l),
     readFile: (name) => {
@@ -63,7 +83,8 @@ async function push(argv, { env = { SUPABASE_ACCESS_TOKEN: TOKEN }, config = {},
       throw new Error("ENOENT");
     },
   });
-  return { exit, out: out.join("\n"), errors: errors.join("\n"), requests: api.requests };
+  const site = api.requests.filter((q) => q.url === "/email/logo.png");
+  return { exit, out: out.join("\n"), errors: errors.join("\n"), requests: api.requests.filter((q) => !site.includes(q)), site, asked };
 }
 
 describe("email:push", () => {
@@ -96,15 +117,50 @@ describe("email:push", () => {
     expect(r.errors).toContain("Nothing was sent");
   });
 
-  it("--dry-run prints what would be sent, needs no token and reaches nothing, also with --yes", async () => {
+  it("a push asks the site for the logo first, with no token, and refuses until it is served as an image", async () => {
+    const good = await push(["--yes", "--ref", REF]);
+    expect(good.exit, good.errors).toBe(0);
+    // The site before Supabase, and the HEAD carries nothing of ours.
+    expect(good.asked).toEqual([LOGO, `${api.base}/v1/projects/${REF}/config/auth`]);
+    expect(good.site.map((q) => q.method)).toEqual(["HEAD"]);
+    expect(good.site[0].headers.authorization).toBeUndefined();
+    expect(JSON.stringify(good.site[0].headers)).not.toContain(TOKEN);
+    // Not there yet; a not-found page served as 200; no content type; a site that does not answer.
+    for (const [logo, found] of [[{ status: 404, type: "text/html" }, "HTTP 404, text/html"], [{ status: 200, type: "text/html; charset=utf-8" }, "HTTP 200, text/html"], [{ status: 200, type: null }, "HTTP 200, no content type"], ["down", "no answer"]]) {
+      const r = await push(["--yes", "--ref", REF], { logo });
+      expect(r.exit, found).toBe(1);
+      expect(r.requests, found).toHaveLength(0);
+      expect(r.errors, found).toContain(`The email's image is not served yet: ${LOGO} (${found}).`);
+      expect(r.errors, found).toContain("Deploy the site with it first, then push. Nothing was sent to Supabase.");
+      // A dry run says the same, and still exits 0: it is a report.
+      const dry = await push(["--dry-run", "--ref", REF], { logo, env: {} });
+      expect(dry.exit, found).toBe(0);
+      expect(dry.out, found).toContain(`NOT served  ${LOGO} (${found})`);
+      expect(dry.out, found).toContain("a push would be refused: deploy the site with the image first");
+      expect(dry.requests, found).toHaveLength(0);
+    }
+    // --check only reads Supabase: it does not need the site.
+    const check = await push(["--check", "--ref", REF], { config: settings(html), logo: { status: 404, type: "text/html" } });
+    expect(check.exit, check.errors).toBe(0);
+    expect(check.site).toHaveLength(0);
+    // Without --yes, and without the token, the site is not asked either.
+    expect((await push(["--ref", REF])).asked).toEqual([]);
+    expect((await push(["--yes", "--ref", REF], { env: {} })).asked).toEqual([]);
+  });
+
+  it("--dry-run prints what would be sent and whether the logo is served, needs no token and sends Supabase nothing, also with --yes", async () => {
     for (const argv of [["--dry-run", "--ref", REF], ["--dry-run", "--yes", "--ref", REF]]) {
       const r = await push(argv, { env: {} });
       expect(r.exit, r.errors).toBe(0);
       expect(r.requests).toHaveLength(0);
+      expect(r.asked).toEqual([LOGO]);
+      expect(r.site[0].headers.authorization).toBeUndefined();
       expect(r.out).toContain(`PATCH ${api.base}/v1/projects/${REF}/config/auth`);
       expect(r.out).toContain("{{ .Token }} is your Manualyst sign-in code");
       expect(r.out).toContain(`${Buffer.byteLength(html)} bytes`);
-      expect(r.out).toContain("dry run: nothing was sent");
+      expect(r.out).toContain(`served  ${LOGO} (HTTP 200, image/png)`);
+      expect(r.out).not.toContain("NOT served");
+      expect(r.out).toContain("dry run: nothing was sent to Supabase");
     }
     // The token is in the environment and still never shown.
     const withToken = await push(["--dry-run", "--ref", REF]);
@@ -198,15 +254,28 @@ describe("email:push", () => {
     expect(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["email:push"]).toBe("node scripts/email-push.mjs");
   });
 
-  it("the script itself: a dry run from the command line prints the plan and no token, and a bare run exits 3", () => {
+  it("the README gives the order: the site is deployed first, then the template is pushed", () => {
+    const readme = readFileSync(join(ROOT, "README.md"), "utf8");
+    expect(readme).toContain("**Pushing it: the site first, then the template.**");
+    const steps = ["1. Deploy the site with `public/email/logo.png`.", "2. `npm run email:push -- --dry-run`", "3. `npm run email:push -- --yes`"].map((s) => readme.indexOf(s));
+    expect(steps.every((at) => at > 0)).toBe(true);
+    expect([...steps].sort((a, b) => a - b)).toEqual(steps);
+    // The live check says the same.
+    const check = readme.slice(readme.indexOf("\n21. "), readme.indexOf("\n22. "));
+    expect(check).toMatch(/deploy the site with `public\/email\/logo\.png` first, then[\s\S]*--\s+--dry-run[\s\S]*then `npm run email:push -- --yes`/);
+  });
+
+  it("the script itself: a bare run from the command line prints the plan and no token, and exits 3", () => {
+    // Only the runs that reach nothing: a dry run asks the real site for the logo, so it is not run here.
     const env = { PATH: process.env.PATH, SUPABASE_ACCESS_TOKEN: TOKEN };
     const run = (...args) => spawnSync(process.execPath, [join(ROOT, "scripts", "email-push.mjs"), ...args], { cwd: ROOT, env, encoding: "utf8" });
-    const dry = run("--dry-run", "--ref", REF);
-    expect(dry.status, dry.stderr).toBe(0);
-    expect(dry.stdout).toContain(`PATCH https://api.supabase.com/v1/projects/${REF}/config/auth`);
-    expect(dry.stdout).toContain("dry run: nothing was sent");
     const bare = run("--ref", REF);
     expect(bare.status).toBe(3);
-    expect(dry.stdout + dry.stderr + bare.stdout + bare.stderr).not.toContain(TOKEN);
+    expect(bare.stderr).toContain(`PATCH https://api.supabase.com/v1/projects/${REF}/config/auth`);
+    expect(bare.stderr).toContain("Nothing was sent");
+    const help = run("--help");
+    expect(help.status).toBe(0);
+    expect(help.stdout).toContain("deploy the site first");
+    expect(bare.stdout + bare.stderr + help.stdout + help.stderr).not.toContain(TOKEN);
   });
 });

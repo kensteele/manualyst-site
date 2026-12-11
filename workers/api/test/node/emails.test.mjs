@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FROM, NOTICES, renderNotice } from "../../emails/notices.mjs";
+import { NOTICE_KINDS } from "../../scripts/admin-core.mjs";
 
 const ROOT = join(import.meta.dirname, "..", "..");
 const REPO = join(ROOT, "..", "..");
@@ -26,6 +27,11 @@ function checkDocument(html, name) {
   // A table layout with inline styles: no class carries the light look by itself.
   expect(html, name).toMatch(/<table role="presentation"/);
   expect(html, name).not.toMatch(/<div/);
+  // The column is 560 px by attribute and by style, with max-width for a phone: Outlook on the desktop
+  // ignores max-width and would stretch a width of 100%. No conditional comment (Supabase's Go template
+  // may strip comments), so nothing depends on one.
+  expect(html.match(/<table[^>]*width="560"[^>]*>/g), name).toEqual(['<table role="presentation" width="560" cellpadding="0" cellspacing="0" border="0" style="width:560px; max-width:100%;">']);
+  expect(html, name).not.toMatch(/<!--\[if|<!\[endif\]/);
   const style = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
   expect(style.replace(/@media \(prefers-color-scheme: dark\) \{[\s\S]*\n  \}/, "").match(/\.m-/g), name).toBeNull();
   // Nothing runs, nothing is fetched but the one logo, nothing is posted.
@@ -36,7 +42,8 @@ function checkDocument(html, name) {
   const imgs = html.match(/<img\b[^>]*>/g);
   expect(imgs, name).toHaveLength(1);
   for (const img of imgs) {
-    expect(img, name).toMatch(/\salt="[^"]+"/);
+    // The alt is the name alone: it is what an inbox preview reads out before the heading.
+    expect(img, name).toMatch(/\salt="Manualyst"/);
     expect(img, name).toMatch(/\swidth="48"/);
     expect(img, name).toMatch(/\sheight="48"/);
     const src = img.match(/\ssrc="([^"]*)"/)[1];
@@ -75,6 +82,12 @@ describe("the sign-in code email (emails/code.html)", () => {
     const cell = body.match(/<td[^>]*>\{\{ \.Token \}\}<\/td>/)[0];
     expect(cell).toMatch(/font-family:ui-monospace,[^;]*monospace;/);
     expect(Number(cell.match(/font-size:(\d+)px/)[1])).toBeGreaterThanOrEqual(28);
+    // Letter-spacing adds its space after the last digit too: the same amount of extra padding on the
+    // left puts the six digits in the middle of the box.
+    const spacing = Number(cell.match(/letter-spacing:(\d+)px/)[1]);
+    const [, , right, , left] = cell.match(/padding:(\d+)px (\d+)px (\d+)px (\d+)px;/).map(Number);
+    expect(spacing).toBeGreaterThan(0);
+    expect(left - right).toBe(spacing);
   });
 
   it("says why it came, how long the code works, and where the site and the privacy page are", () => {
@@ -96,6 +109,8 @@ describe("the sign-in code email (emails/code.html)", () => {
 describe("the account notices (emails/notices.mjs)", () => {
   it("there is one for each status change the admin script announces, sent from the address the codes come from", () => {
     expect(Object.keys(NOTICES)).toEqual(KINDS);
+    // The admin script's own list (what `notice` takes) is the same one.
+    expect([...NOTICE_KINDS]).toEqual(KINDS);
     expect(FROM).toBe("Manualyst <no-reply@mail.manualyst.com>");
     expect(() => renderNotice("unbanned")).toThrow();
     expect(() => renderNotice("constructor")).toThrow();
@@ -119,7 +134,10 @@ describe("the account notices (emails/notices.mjs)", () => {
     const said = (kind) => renderNotice(kind).html.slice(renderNotice(kind).html.indexOf("<body")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     expect(renderNotice("approved").subject).toBe("Your Manualyst account is approved");
     expect(said("approved")).toContain("can now make private links to pages");
-    expect(said("approved")).toContain("Share link");
+    // True for an app with Share link and for one released before it: the version is part of the sentence.
+    expect(said("approved")).toContain("In Manualyst 0.1.11 or later, choose Share link beside Publish.");
+    expect(said("approved")).not.toContain("In the Manualyst app");
+    expect(NOTICES.approved.paragraphs.join(" ").length).toBeLessThan(420);
     expect(said("approved")).toContain("Downloads through the account are coming later.");
     expect(renderNotice("approved").html).toContain('href="https://manualyst.com/signin"');
     expect(renderNotice("suspended").subject).toBe("Your Manualyst account is paused");
