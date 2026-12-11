@@ -19,7 +19,25 @@ export const RELEASE_REPO = repoSetting("PUBLIC_RELEASE_REPO", import.meta.env.P
 /** owner/name of the public source repository, or "" while it is private (#12). */
 export const GITHUB_REPO = repoSetting("PUBLIC_GITHUB_REPO", import.meta.env.PUBLIC_GITHUB_REPO);
 
-export const DOWNLOADS_ON = RELEASE_REPO !== "";
+/**
+ * How /download/mac hands out the app (#192). Unset: from the release repository's public GitHub release, as
+ * before. "signin": through the service, to a signed-in account, and then the page names no GitHub address.
+ * Any other value never half-switches the page: a production build (VERCEL_ENV=production) stops on it, since
+ * there a typo would quietly put the GitHub page back on the live site; any other build warns and treats it
+ * as unset.
+ */
+function downloadsSetting(value: string | undefined): "signin" | "" {
+  const v = (value ?? "").trim();
+  if (v === "" || v === "signin") return v;
+  // Read from the build's own environment: only PUBLIC_ settings reach import.meta.env.
+  const production = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VERCEL_ENV === "production";
+  if (production) throw new Error(`[site] PUBLIC_DOWNLOADS="${v}" is not "signin": a production build stops here. Set it to signin or remove it.`);
+  console.warn(`[site] PUBLIC_DOWNLOADS="${v}" is not "signin"; treating it as unset.`);
+  return "";
+}
+export const DOWNLOADS_SIGNIN = downloadsSetting(import.meta.env.PUBLIC_DOWNLOADS) === "signin";
+
+export const DOWNLOADS_ON = RELEASE_REPO !== "" || DOWNLOADS_SIGNIN;
 export const GITHUB_ON = GITHUB_REPO !== "";
 
 export const github = GITHUB_ON
@@ -37,6 +55,8 @@ export const SITE = {
   description:
     "Manualyst answers from the manuals and documents you import and cites the page for every answer. It runs on your Mac with your own Claude subscription.",
   owner: "Ken Steele",
+  /** The support mailbox: the footer, Privacy and /signin name it. scripts/check-content.mjs lets this one address through. */
+  support: "support@manualyst.com",
 };
 
 export const YEAR = new Date().getFullYear();

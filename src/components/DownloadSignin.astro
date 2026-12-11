@@ -1,0 +1,37 @@
+---
+// DownloadSignin.astro: the download page's first section when downloads need an account (#192; mac.astro
+// renders it for PUBLIC_DOWNLOADS=signin). The markup only: public/share/download.js fills it once the sign-in
+// parts (SignIn.astro) know the account. Until then, and without JavaScript, it holds no link to any file.
+// Its styles are a file of their own (public/share/download.css), linked by mac.astro's head, so that the
+// page built without the switch carries none of them and stays as it was.
+import SignIn from "./SignIn.astro";
+---
+<section aria-labelledby="dl-h" id="dl-signin" data-downloads="signin" data-dl-state="loading">
+  <h1 id="dl-h">Download Manualyst for Mac</h1>
+  <p class="lede" data-dl-status role="status" aria-live="polite">Checking your sign-in.</p>
+  <noscript>
+    <style>[data-dl-status], [data-dl-account] { display: none; }</style>
+    <p class="lede" data-dl-noscript>Downloading needs JavaScript, to sign in.</p>
+  </noscript>
+
+  <div data-dl-ready hidden>
+    <div class="choices">
+      <button type="button" class="btn btn-primary btn-lg" data-dl-primary>Download for Mac</button>
+      <button type="button" class="btn btn-quiet" data-dl-other>Download the other build</button>
+    </div>
+    <p class="small" data-dl-meta></p>
+    <ul class="small sums" data-dl-sums aria-label="Checksums"></ul>
+  </div>
+  <button type="button" class="btn btn-quiet" data-dl-retry hidden>Try again</button>
+
+  <div class="dl-account" data-dl-account>
+    <SignIn auto={false} />
+  </div>
+
+  <p class="small">Needs macOS 12 or later and Claude Code signed in with your own Claude subscription (a paid plan). A free Manualyst account with a confirmed email address is all a download needs; it does not wait for approval.</p>
+  <details class="which">
+    <summary>Which Mac do I have?</summary>
+    <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
+  </details>
+  <script type="module" src="/share/download.js" is:inline></script>
+</section>

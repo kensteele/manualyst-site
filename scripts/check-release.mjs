@@ -7,6 +7,13 @@
 // CI above 300 MB in all), that the site's own matching (src/lib/pick-dmg.js) picks arm64.dmg and x64.dmg,
 // and that https://manualyst.com/download/mac answers 200 and is built for this repository.
 // Exit 0 when every check passes, 1 otherwise. GITHUB_TOKEN, when set, only raises the API rate limit.
+//
+// Once the live page hands out downloads through sign-in (#192: it is built with PUBLIC_DOWNLOADS=signin and
+// says so with data-downloads="signin"), there is no public release to read, and this checks the gate
+// instead: the page answers 200, says sign-in and names no GitHub release address; the service refuses the newest
+// release without a token (401) and a file without a signature or with a made-up one (403). It sends no
+// token and downloads nothing; the files themselves are verified at release time by the Worker's release
+// script. Which of the two to run is read from the live page, so the flip needs no edit here.
 import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import { pickDmg } from "../src/lib/pick-dmg.js";
@@ -14,6 +21,55 @@ import { pickDmg } from "../src/lib/pick-dmg.js";
 export const REPO = "kensteele/manualyst-releases";
 export const SITE_DOWNLOAD = "https://manualyst.com/download/mac";
 export const CI_DOWNLOAD_LIMIT = 300 * 1024 * 1024;
+export const API = "https://api.manualyst.com/v1";
+// A file name of the contract's shape for a version that never existed, and signature parts of the right
+// shape that no key made: the service must refuse both before it looks anything up.
+export const PROBE_FILE = "0.0.0/Manualyst-0.0.0-arm64.dmg";
+export const PROBE_QUERY = `?e=9999999999&a=${"A".repeat(22)}&s=${"A".repeat(43)}`;
+const AGENT = { "User-Agent": "manualyst-site-release-check" };
+
+/** How the live page hands out downloads: "signin" when it says so, else "github" (a page that fails too). */
+export async function liveMode(fetchImpl, site) {
+  try {
+    const res = await fetchImpl(site, { redirect: "follow", headers: AGENT });
+    if (res.status === 200 && /data-downloads="signin"/.test(await res.text())) return "signin";
+  } catch {}
+  return "github";
+}
+
+/** The gate's checks (see the top of the file). Never sends a token; reads no more than an error's JSON. */
+export async function checkGate({ fetchImpl, site, api }) {
+  const results = [];
+  const add = (name, ok, detail = "") => results.push({ name, ok, detail });
+  try {
+    const res = await fetchImpl(site, { redirect: "follow", headers: AGENT });
+    add(`${site} answers 200`, res.status === 200, `HTTP ${res.status}`);
+    if (res.status === 200) {
+      const html = await res.text();
+      add(`${site} hands out downloads through sign-in`, /data-downloads="signin"/.test(html), /data-release="/.test(html) ? "it is built for a GitHub release" : "");
+      // A release address only: a link to the source repository, once that is public, is not a download.
+      const named = html.match(/api\.github\.com[^"' <]*|github\.com\/[^"' <]*\/releases[^"' <]*/i)?.[0];
+      add(`${site} names no GitHub release address`, !named, named ?? "");
+    }
+  } catch (e) {
+    add(`${site} answers 200`, false, e.message);
+  }
+  const refused = async (name, url, status, code) => {
+    try {
+      const res = await fetchImpl(url, { redirect: "manual", headers: AGENT });
+      // Only an error is read: were a file ever answered here, its bytes are left alone.
+      const body = res.status === status ? await res.json().catch(() => null) : null;
+      await res.body?.cancel?.().catch(() => {});
+      add(name, res.status === status && body?.error === code, `HTTP ${res.status}${body?.error ? ` ${body.error}` : ""}`);
+    } catch (e) {
+      add(name, false, e.message);
+    }
+  };
+  await refused("the newest release is refused without a token (401 unauthorized)", `${api}/releases/latest`, 401, "unauthorized");
+  await refused("a file is refused without a signature (403 forbidden)", `${api}/dl/${PROBE_FILE}`, 403, "forbidden");
+  await refused("a file is refused with a made-up signature (403 forbidden)", `${api}/dl/${PROBE_FILE}${PROBE_QUERY}`, 403, "forbidden");
+  return results;
+}
 
 /** SHA256SUMS.txt as a Map of file name to lower-case sha256 ("<hex>  name" or "<hex> *name" lines). */
 export function parseSums(text) {
@@ -42,12 +98,13 @@ async function sha256Of(fetchImpl, url) {
 
 /**
  * Runs every check; returns [{ name, ok, detail }] (ok: true, false, or "skip").
- * @param {{ fetch?: typeof fetch, repo?: string, site?: string, ci?: boolean, token?: string }} [opts]
+ * @param {{ fetch?: typeof fetch, repo?: string, site?: string, api?: string, ci?: boolean, token?: string }} [opts]
  */
 export async function checkRelease(opts = {}) {
   const fetchImpl = opts.fetch ?? fetch;
   const repo = opts.repo ?? REPO;
   const site = opts.site ?? SITE_DOWNLOAD;
+  if ((await liveMode(fetchImpl, site)) === "signin") return checkGate({ fetchImpl, site, api: opts.api ?? API });
   const ci = opts.ci ?? Boolean(process.env.CI);
   const results = [];
   const add = (name, ok, detail = "") => results.push({ name, ok, detail });

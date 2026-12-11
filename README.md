@@ -69,6 +69,17 @@ lists them.
 
 A value that is not `owner/name` is treated as unset (with a warning in the build log).
 
+A third switch takes one word, not a repository:
+
+| Variable | Effect when set to `signin` |
+| --- | --- |
+| `PUBLIC_DOWNLOADS` | `/download/mac` hands out the app through the service to a signed-in account and names no GitHub address; Privacy speaks of the service instead of GitHub ("Sign in to download", below). It wins over `PUBLIC_RELEASE_REPO` and works without it |
+
+Any other value never half-switches the page: a production build (`VERCEL_ENV=production`) stops on it, since
+there a typo would quietly put the GitHub page back on the live site; any other build warns and treats it as
+unset. With the switch on, the footer's Releases link of `PUBLIC_GITHUB_REPO` is left out (no release is on
+GitHub then), and `/signin` adds one line saying that a download needs no approval.
+
 ### Switching on downloads
 
 1. Publish a GitHub release in a **public** repository (the page reads GitHub's public API without a
@@ -123,6 +134,22 @@ table), `/docs` with seven pages in two groups (the app; from the source), `/dow
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
+
+**The header's account link.** Every page with the site's layout has a link to `/signin` at the right of the
+bar (from 64em; below that it is a row of the phone menu, under the pages). As built, and without JavaScript,
+it reads "Sign in". The layout's script turns it into "Account" when this tab holds a session: it looks only
+whether `public/share/session.js` has kept one under `manualyst-session` in `sessionStorage` (the same shape
+check), asks the service nothing, and never puts anything of the session in the page. It says "Account" and
+not the address because the session holds tokens, not the address, and reading it would take a request. The
+session is the tab's alone, so a second tab reads "Sign in" until someone signs in there. The link's box is as
+wide as the longer word, so the swap moves nothing, and between 64em and 76em the bar's gaps are drawn in so
+the row still fits at 1024 px (`test/browser/header.test.mjs`: the same boxes signed out
+and signed in, and no layout shift). The three pages of the sharing service have no site header and no link.
+
+**Support.** `support@manualyst.com` (`SITE.support` in `src/config.ts`) is a Support link in the footer of
+every page with the site's layout, one sentence on Privacy ("Questions and requests") and one line on
+`/signin` for someone who cannot sign in. It is the only email address `scripts/check-content.mjs` lets a
+build carry (`test/static/support.test.mjs`).
 
 Three more pages belong to private links (next section): `/s/<id>` (the viewer), `/report` and `/signin`. They
 are `noindex`, left out of the sitemap, and use `src/layouts/Bare.astro` instead of the site's layout.
@@ -242,6 +269,72 @@ Firefox and WebKit builds):
   tab is looked at;
 - in Safari and Firefox on a real device: after the page opens, the address bar shows no `#k=`, a reload
   opens the page again, and a link inside the page opens a new tab.
+
+## Sign in to download
+
+The site's half of app issue #192: release files leave public GitHub, and `/download/mac` hands them out
+through the service (`api.manualyst.com`, `workers/api`) to a signed-in account. A confirmed email address is
+enough: an account that waits for approval, or whose sharing is paused, downloads; only a banned one does not.
+The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identical in the app and the Worker;
+`test/static/download.test.mjs` pins its sha256).
+
+| Part | Status | What it is |
+| --- | --- | --- |
+| The switch | Built and tested; **off on the live site** until `PUBLIC_DOWNLOADS=signin` is set in Vercel | `src/config.ts`. The switch alone changes nothing: with only the switch's code in, the page built without it was byte for byte the page of the commit before (compared once by hand), and the tests pin that nothing of the new page is in it. What did change on it, as on every page, are the layout's additions of the same change: the header's account link with its script and styles, and the footer's Support link. `signin` builds the page below. |
+| `/download/mac` with the switch | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/components/DownloadSignin.astro`, `public/share/download.js` and `download.css`. It mounts the sign-in parts of `/signin` (`SignIn.astro`, `signin.js` with the page's own line under "Signed in as"). States: checking; signed out (one sentence and the sign-in step, no link to any file); the release (version, date, a button for this Mac's chip and one for the other with their sizes, each file's sha256 beside `shasum -a 256 <file>`, Sign out); a banned account ("This account cannot download Manualyst.", no button); no release yet; the service down or limited (its sentence and Try again); no JavaScript. |
+| The buttons | Same | Buttons, not links. A click reads the account (so a token that is nearly over is renewed), asks `/v1/releases/latest` again and sends the tab to that answer's link, which is good for ten minutes; a page left open never offers an expired one. It goes only to an address of the contract's signed shape on the service's host for the very file offered. A 401 on the click returns to the sign-in step. Nothing starts by itself (the GitHub page started the download on a Mac). The page puts no link and no token in its markup, an attribute, its own address or storage of its own; the session stays in the tab's `sessionStorage`. One limit: the download is the tab going to the link. A file answer leaves the page in place, but if the service answers the link with an error (it expired on the way, the account was banned), the tab shows that answer under the link's address and the link is in the tab's history until it expires. An answer that arrives after the account changed (someone signed out while it was on its way) is dropped: it draws nothing and starts nothing. Signing in or out here also updates the header's account link. |
+| Headers for `/download/mac` | Same; applies to the page as built today too, from the first deploy | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout (an analytics beacon, say) cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests. Until the GitHub page is deleted the policy also carries that page's own script hash and `https://api.github.com` in `connect-src`. `Referrer-Policy: strict-origin` is a **deliberate deviation from the plan for #192**, which said `no-referrer`: the page embeds Turnstile, whose documentation does not say its frame works without knowing the embedding site, and a sign-in that cannot pass the check would mean nobody downloads; it is what `/signin` does for the same reason. It costs nothing: the address holds nothing secret, and the file's request carries the origin alone. Whether `no-referrer` would also work is the same open live check as for `/signin`. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
+| `npm run check:release` | Built and tested; switches by itself | `scripts/check-release.mjs` reads the live page first. While it is the GitHub page it checks the GitHub release as before. Once it says `data-downloads="signin"` it checks the gate instead: the page answers 200, says sign-in and names no GitHub release address; `/v1/releases/latest` without a token is `401 unauthorized`; a `/v1/dl/` address without a signature, and one with a made-up signature, is `403 forbidden`. It sends no token and downloads nothing. |
+| Privacy | Written, behind the switch | With the switch: downloads need an account, what a download link holds, that each used link is counted once per account and that the counts go with the account; the app asks the service, not GitHub, for updates. Without it the sentences about GitHub stand as before. |
+
+**Not done here, on purpose.** The links to GitHub release pages in the posts (`src/content/blog/release-0-1-*.md`
+and two others), in `content/sources/` and in the blog skill's references stay until the old releases are
+deleted: they work until then. After the deletion they point at `/whats-new` or `/download/mac`, the GitHub
+branch of `mac.astro` and its script go, and with them `PUBLIC_RELEASE_REPO`, the fourth hash and
+`https://api.github.com` in the policy, and the GitHub half of the release check. Lighthouse does not run on
+the page with the switch: it would load Turnstile from Cloudflare, and the tests never reach the network.
+
+**The flip** (the owner's go, after the bridge release is out and the Worker's routes, the bucket and the
+signing key are live): set `PUBLIC_DOWNLOADS=signin` for Production in Vercel and deploy by the rules above.
+`PUBLIC_RELEASE_REPO` stays until the old releases are deleted. In the same change, add `PUBLIC_DOWNLOADS: "signin"`
+to `prodEnv` in `test/lib/build.mjs`: until then `dist/`, and with it `a11y.test.mjs`, `pages.test.mjs`, the
+screenshots and Lighthouse, test the GitHub page, which is then no longer the live one. The other pages that
+speak of updates from GitHub (How it works, the install doc, What's new, `llms.txt`) are not behind the
+switch: they are the app's text and change with the release that changes the app.
+
+**Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
+and open `/download/mac` there before production, since a build that emitted other bytes would stop the
+page's own script. And any inline script added to `Base.astro` later (analytics, for one) must be allowed in
+the `/download/mac` entry too; the static test fails until it is.
+
+**Live checks** (none can run before the deploys they name):
+
+- right after the first deploy of this change, with the switch still unset: `/download/mac` still shows the
+  version and starts the download on a Mac, the theme toggle and the phone menu work on it, and the browser's
+  console shows no Content-Security-Policy error; `curl -sI https://manualyst.com/download/mac` shows the
+  policy once, `Referrer-Policy: strict-origin` once and no `X-Robots-Tag`;
+- after the flip, signed out: the page shows the sign-in step and no file; the page source names no GitHub
+  address; Turnstile's widget appears and passes under `strict-origin`;
+- after the flip, signed in with an account that waits for approval: the version, both builds and their
+  sha256; a click downloads the file, the page stays, and `shasum -a 256` of the file prints the value shown;
+  the file opens and passes Gatekeeper; the same link ten minutes later answers 403;
+- the page left open for more than an hour, then a click: the download starts (the token was renewed) or the
+  page returns to the sign-in step, never an error;
+- a banned account: the sentence and no button;
+- in Safari and Firefox on a real device: the click downloads and the page stays in place;
+- `npm run check:release` after the flip: every line `ok`, and the Monday run of the Release check is green;
+- the header on a phone: the menu shows "Sign in" under the pages; after signing in on `/signin` and going to
+  another page in the same tab it shows "Account"; nothing in the bar moves as a page loads, at 320 and 390 px
+  and on a desktop;
+- the footer's Support link opens a message to the support mailbox, and so do the links on Privacy and `/signin`;
+- the `mailto:` links are not rewritten on the live site: `curl -s https://manualyst.com/privacy` holds
+  `mailto:support@manualyst.com` as written, with no `/cdn-cgi/l/email-protection` address and no
+  `email-decode` script (Cloudflare's Email Obfuscation would add both, and the `/signin` policy refuses that script);
+- after the old releases are deleted: `https://api.github.com` and the fourth hash (the GitHub page's own
+  script) are gone from the `/download/mac` entry of `vercel.json`, the static test's list has three hashes,
+  and `curl -sI https://manualyst.com/download/mac` shows the shorter policy;
+- at a window 1024 px wide (and with the GitHub icon, once `PUBLIC_GITHUB_REPO` is set): the bar holds the
+  pages, the theme button, the account link and the download button on one row, and nothing scrolls sideways.
 
 ## Blog and the draft switch
 
@@ -433,7 +526,16 @@ foreground process stopped by its PID) and stops it at the end.
   link, a missing anchor, image or srcset entry, a second canonical, broken or non-canonical JSON-LD, a
   sitemap missing a page or listing a noindex one, broken RSS);
 - the release check's logic on fixtures (`test/fixtures/release.mjs`, the 0.1.0 release's answer, kept as a
-  fixture for the matching and checksum logic) and the `.dmg` matching;
+  fixture for the matching and checksum logic) and the `.dmg` matching; and its gate checks for the page
+  with sign-in (an open gate, a refusal with another code and a page that still names a GitHub release fail);
+- sign in to download (`test/static/download.test.mjs`): the shared fixture's sha256; `public/share/download.js`
+  in Node (its patterns are the contract's, its pick is `pick-dmg.js`'s, the only link it follows, its wording,
+  the read of the release under the session's rules); the build without the switch has nothing of the new
+  page; three throwaway builds with the switch (`signin`, `signin` with no release repository, and an unknown
+  value, which must equal the build without it); the policy's hashes; Privacy's sentences with the switch;
+- the support address and the header's account link (`test/static/support.test.mjs`): in the footer and the
+  header of every page with the site's layout, the sentences on Privacy and `/signin`, and the content
+  check's one exception with its negatives;
 - claims (`test/static/claims.test.mjs`): a paragraph, list item or cell that names a source-only feature (a
   tunnel, a guest or phone link, the terminal client, `--no-web`) says "source", except on the docs pages about
   running from the source (whose first paragraph must say so) and What's new (whose lede must); Privacy and How it
@@ -470,7 +572,22 @@ foreground process stopped by its PID) and stops it at the end.
   mutated copy of the home page: a 1200 x 640 clip in the hero phone, a phone frame 3% narrower than its
   clip (the clip still covers it, so only the aspect check sees it), and a video that does not fill its frame;
 - the download page with the fixture release: on another computer it offers the arm64 and x64 builds and
-  starts nothing; on a Mac it starts the one it names; when the API fails both buttons go to the release page;
+  starts nothing; on a Mac it starts the one it names; when the API fails both buttons go to the release page.
+  It is served with `vercel.json`'s headers (`test/lib/vercel-serve.mjs`), so it runs under its policy;
+- **sign in to download** (`test/browser/download.test.mjs`, in Chromium, Firefox and WebKit): a second build
+  with `PUBLIC_DOWNLOADS=signin` in a throwaway copy (`buildSignin` in `test/lib/build.mjs`; `dist/` is never
+  touched), served with the headers, against a stand-in for the service that answers from
+  `test/fixtures/download-contract-v1.json`. Every state of the page; signed out, neither the page nor any
+  request names a file; signing in on the page as an account that waits for approval shows the release; a
+  click asks again and goes to exactly that answer's link, with no token and the origin alone as referrer; the
+  sha256 shown is the answer's; a 401 on the click returns to the sign-in step; a banned account gets no
+  button; a link that is not the service's signed link is never followed; nothing starts by itself; no link
+  and no token in the markup or the address; no JavaScript; and axe at 390 and 1440 px, light and dark
+  (`a11y.test.mjs` only sees the build without the switch);
+- **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out and "Account" in a tab
+  with a session, on four pages, with the same boxes, no layout shift, no request to the service and nothing
+  of the session in the page; a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
+  the phone menu;
 - full-page screenshots of home, compare, how-it-works, showcase and download at each width and theme, in
   `test-results/screenshots/`. They are for looking at, not compared with a baseline: there is nothing to
   update when a page changes on purpose.
@@ -521,7 +638,8 @@ Reports (HTML and JSON) and `summary.md` go to `test-results/lighthouse/`, never
 GitHub's digest, of a download, skipped in CI above 300 MB in all); the site's own matching
 (`src/lib/pick-dmg.js`, the module the download page imports) picks `arm64.dmg` and `x64.dmg`; and
 https://manualyst.com/download/mac answers 200 and is built for that repository. Run it after every
-`gh release create`.
+`gh release create`. Once the live page hands out downloads through sign-in, the same command checks the gate
+instead ("Sign in to download", above); `test/static/release.test.mjs` covers both on a stand-in fetch.
 
 **CI** (GitHub Actions, private repository, so mind the minutes): `.github/workflows/ci.yml` runs `npm test`
 (the build and the static checks) on every push, pull request and manual run (Run workflow), on ubuntu-latest

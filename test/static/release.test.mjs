@@ -1,13 +1,15 @@
 // release.test.mjs: the release check (scripts/check-release.mjs) and the site's .dmg matching
 // (src/lib/pick-dmg.js), on fixtures and a stand-in fetch, never the network. The live check runs in
-// .github/workflows/release-check.yml and with `npm run check:release`.
+// .github/workflows/release-check.yml and with `npm run check:release`. Once the live page hands out
+// downloads through sign-in (#192) the same script checks the gate instead; those tests are at the end.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pickDmg } from "../../src/lib/pick-dmg.js";
-import { checkRelease, parseSums, REPO, SITE_DOWNLOAD } from "../../scripts/check-release.mjs";
+import { API, checkRelease, parseSums, PROBE_FILE, PROBE_QUERY, REPO, SITE_DOWNLOAD } from "../../scripts/check-release.mjs";
+import { DOWNLOAD_FIXTURE, refusal } from "../lib/download.mjs";
 import { release, sums } from "../fixtures/release.mjs";
 import { ROOT } from "../lib/build.mjs";
 
@@ -121,4 +123,64 @@ test("the site's download page failing, or built without the release repository,
 
 test("an API error fails at once", async () => {
   assert.deepEqual(failed(await checkRelease({ fetch: fakeFetch({ apiStatus: 403 }), ci: true })), ["latest release found"]);
+});
+
+// The gate (#192): the live page says sign-in, so nothing public is left to read.
+const signinPage = `<section aria-labelledby="dl-h" id="dl-signin" data-downloads="signin" data-dl-state="loading">`;
+const answerOf = (name) => new Response(JSON.stringify(refusal(name).response), { status: refusal(name).status, headers: { "content-type": "application/json" } });
+/** A stand-in for the live site and the service as the contract has them; `over` replaces an answer by URL. */
+function gateFetch(over = {}) {
+  const seen = [];
+  const f = async (url, init = {}) => {
+    seen.push({ url, init });
+    if (url in over) return over[url]();
+    if (url === SITE_DOWNLOAD) return new Response(signinPage, { status: 200 });
+    if (url === `${API}/releases/latest`) return answerOf("latest.signedOut");
+    if (url.startsWith(`${API}/dl/`)) return answerOf("dl.unsigned");
+    return new Response("not found", { status: 404 });
+  };
+  f.seen = seen;
+  return f;
+}
+const GATE = {
+  latest: "the newest release is refused without a token (401 unauthorized)",
+  unsigned: "a file is refused without a signature (403 forbidden)",
+  madeUp: "a file is refused with a made-up signature (403 forbidden)",
+  noGithub: `${SITE_DOWNLOAD} names no GitHub release address`,
+};
+
+test("the gate's probes have the contract's shapes, so the service refuses them for the reason meant", () => {
+  assert.equal(API, DOWNLOAD_FIXTURE.api.base);
+  assert.match(PROBE_FILE, new RegExp(DOWNLOAD_FIXTURE.patterns.versionAndFile));
+  assert.match(`${API}/dl/${PROBE_FILE}${PROBE_QUERY}`, new RegExp(DOWNLOAD_FIXTURE.patterns.signedUrl));
+});
+
+test("when the live page hands out downloads through sign-in, the gate is checked and GitHub is never asked", async () => {
+  const fetch = gateFetch();
+  const results = await checkRelease({ fetch, ci: true });
+  assert.deepEqual(failed(results), []);
+  assert.deepEqual(results.map((r) => r.name), [`${SITE_DOWNLOAD} answers 200`, `${SITE_DOWNLOAD} hands out downloads through sign-in`, GATE.noGithub, GATE.latest, GATE.unsigned, GATE.madeUp]);
+  const urls = fetch.seen.map((s) => s.url);
+  assert.ok(!urls.some((u) => /github/.test(u)), urls.join(", "));
+  assert.deepEqual(urls.slice(2), [`${API}/releases/latest`, `${API}/dl/${PROBE_FILE}`, `${API}/dl/${PROBE_FILE}${PROBE_QUERY}`]);
+  // It never sends a token of any kind.
+  for (const s of fetch.seen) assert.deepEqual(Object.keys(s.init.headers ?? {}), ["User-Agent"], s.url);
+});
+
+test("an open gate fails: a release or a file answered without sign-in, or refused with another code", async () => {
+  const run = async (url, answer) => failed(await checkRelease({ fetch: gateFetch({ [url]: answer }), ci: true }));
+  const ok = (body) => () => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  assert.deepEqual(await run(`${API}/releases/latest`, ok({ version: "0.1.12", files: [] })), [GATE.latest]);
+  assert.deepEqual(await run(`${API}/dl/${PROBE_FILE}`, () => new Response("bytes", { status: 200 })), [GATE.unsigned]);
+  assert.deepEqual(await run(`${API}/dl/${PROBE_FILE}${PROBE_QUERY}`, () => answerOf("dl.unknownRelease")), [GATE.madeUp]);
+  // The right status with another code is not the refusal meant (403 banned is not 401 unauthorized).
+  assert.deepEqual(await run(`${API}/releases/latest`, () => answerOf("latest.banned")), [GATE.latest]);
+  assert.deepEqual(await run(`${API}/releases/latest`, () => Promise.reject(new Error("no route"))), [GATE.latest]);
+});
+
+test("a sign-in page that still names a GitHub release fails, and a link to a source repository does not", async () => {
+  const run = async (href) => failed(await checkRelease({ fetch: gateFetch({ [SITE_DOWNLOAD]: () => new Response(`${signinPage}<a href="${href}">x</a>`, { status: 200 }) }), ci: true }));
+  assert.deepEqual(await run("https://github.com/kensteele/manualyst-releases/releases/latest"), [GATE.noGithub]);
+  assert.deepEqual(await run("https://api.github.com/repos/x/y"), [GATE.noGithub]);
+  assert.deepEqual(await run("https://github.com/example/source"), []);
 });

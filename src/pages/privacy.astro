@@ -1,14 +1,16 @@
 ---
 // privacy.astro: what this website and the app do with data. Plain statements of fact, checked against
-// the site's own code and the app's README; marked as a draft until the owner has it reviewed.
+// the site's own code and the app's README; marked as a draft until the owner has it reviewed. Built with
+// PUBLIC_DOWNLOADS=signin (#192) the sentences about downloads and updates speak of the service and the
+// account instead of GitHub; without the switch they are as they were.
 import Base from "../layouts/Base.astro";
-import { DOWNLOADS_ON } from "../config";
+import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, SITE } from "../config";
 ---
 <Base title="Privacy" description="What manualyst.com and the Manualyst app do with your data.">
   <div class="wrap page">
     <p class="tag">Draft, not legal text</p>
     <h1>Privacy</h1>
-    <p class="lede">Short version: this website keeps nothing about you unless you sign in to share a page, and the app keeps your library on your own computer.</p>
+    <p class="lede">{DOWNLOADS_SIGNIN ? "Short version: this website keeps nothing about you unless you sign in, to download the app or to share a page, and the app keeps your library on your own computer." : "Short version: this website keeps nothing about you unless you sign in to share a page, and the app keeps your library on your own computer."}</p>
 
     <section aria-labelledby="site-h">
       <h2 id="site-h">This website</h2>
@@ -16,7 +18,9 @@ import { DOWNLOADS_ON } from "../config";
         <li>No cookies, no analytics, and no advertising or tracking scripts. The fonts, images and video are served from this site. The only forms are the sign-in and Report forms of the sharing service, described <a href="#sharing-h">below</a>.</li>
         <li>The theme toggle stores your choice, light or dark, in your browser on this device. It never leaves it.</li>
         <li>The site is hosted on Vercel, which, like any web host, handles each request and its address to deliver the page.</li>
-        {DOWNLOADS_ON ? (
+        {DOWNLOADS_SIGNIN ? (
+          <li>The Mac download page asks you to sign in, and the download comes from our own service, not from anyone else. What that keeps is described <a href="#sharing-h">below</a>.</li>
+        ) : DOWNLOADS_ON ? (
           <li>The Mac download page asks GitHub's public API, from your browser, which release is the newest, and the download itself comes from GitHub.</li>
         ) : (
           <li>When downloads open, the Mac download page will ask GitHub's public API, from your browser, which release is the newest, and the download will come from GitHub.</li>
@@ -36,7 +40,11 @@ import { DOWNLOADS_ON } from "../config";
         <li>Recordings are transcribed on your computer. A YouTube link you import downloads that video's audio from YouTube.</li>
         <li>When you speak a question, the microphone button's recording is turned into text on your Mac by the same Whisper: the sound never leaves the computer, no browser speech service is used, and nothing is sent until you send the message.</li>
         <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
-        <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks GitHub whether a newer release is out. The request carries nothing about you or your library. When you choose Download and Install, the app downloads the update from GitHub through macOS's own networking, which names the app and its version to GitHub, as any Mac app's download does. Check for Updates Automatically, in the Manualyst menu, turns the daily check off.</li>
+        {DOWNLOADS_SIGNIN ? (
+          <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing. When you choose Download and Install, the app downloads the update from our service through macOS's own networking, with a link that holds a random value of your account and never your email address. Check for Updates Automatically, in the Manualyst menu, turns the daily check off. Older versions of the app ask GitHub instead, with nothing about you.</li>
+        ) : (
+          <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks GitHub whether a newer release is out. The request carries nothing about you or your library. When you choose Download and Install, the app downloads the update from GitHub through macOS's own networking, which names the app and its version to GitHub, as any Mac app's download does. Check for Updates Automatically, in the Manualyst menu, turns the daily check off.</li>
+        )}
         <li>From the source only, not in the Mac app: if you share the web UI through a tunnel link, whoever has the link and its key can use the app on your computer, and a guest link can read and ask but not change anything.</li>
       </ul>
       <p><a href="/how-it-works#leaves-h">What stays and what leaves, in more detail</a></p>
@@ -44,20 +52,32 @@ import { DOWNLOADS_ON } from "../config";
 
     <section aria-labelledby="sharing-h">
       <h2 id="sharing-h">Private links and sign-in</h2>
-      <p>Sharing a page the assistant wrote through a private link is the one feature that uses a service of ours. It needs an account, so that a link can be traced to someone when it is abused.</p>
+      {DOWNLOADS_SIGNIN ? (
+        <p>Two things use a service of ours: downloading the app, and sharing a page the assistant wrote through a private link. Both need an account, so that a link can be traced to someone when it is abused.</p>
+      ) : (
+        <p>Sharing a page the assistant wrote through a private link is the one feature that uses a service of ours. It needs an account, so that a link can be traced to someone when it is abused.</p>
+      )}
       <ul>
         <li><strong>The account row keeps:</strong> an id, your email address (to send the sign-in code and notices about the account, and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.</li>
-        <li><strong>Signing in</strong> is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it. Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on those two pages.</li>
+        <li><strong>Signing in</strong> is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it. {DOWNLOADS_SIGNIN ? "Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the Mac download page." : "Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on those two pages."}</li>
         <li><strong>Limits.</strong> To count sign-in codes, code checks, sign-in renewals, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours. Its own logs hold no IP address, no email address and no full link id.</li>
         <li><strong>A shared page is encrypted before it leaves</strong> the computer of the person sharing it. The key is the part of the link after <code>#k=</code>, which a browser never sends to any server. We cannot read the page, its name or its title.</li>
         <li><strong>A share's record keeps:</strong> the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.</li>
         <li><strong>Opening a link</strong> decrypts the page in your browser. The viewer sets no cookies, keeps nothing in the browser's storage, loads no script from anyone else and sends no referrer. It takes the key out of the address bar and holds it in that tab's own history entry, where the shared page cannot read it. Like any web host, Vercel handles the request for the address, which holds the link's id and never its key.</li>
         <li><strong>What a shared page may load.</strong> A shared page can load code libraries, styles, images and fonts from three public hosts and from nowhere else: cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com. When it does, that host sees your IP address, as any website you visit does. A link in a shared page opens in a new tab.</li>
         <li><strong>Links expire.</strong> The person sharing chooses a day, a week or a month, can make a link that opens once, and can revoke a link at any time. Only an account we have allowed to can make a link that stays. An expired, revoked or used link's encrypted page is deleted.</li>
+        {DOWNLOADS_SIGNIN && (
+          <li><strong>Downloads.</strong> Downloading the app needs an account with a confirmed email address; it does not wait for approval. A download link is made for your account, is good for ten minutes, and holds a random value of the account, never your email address. Each link that is used is counted once: the account, the version, the file and the time. The counts are deleted with the account.</li>
+        )}
         <li><strong>Deleting your account.</strong> Sign in at <a href="/signin">manualyst.com/signin</a> and choose Delete my account. That deletes the account row, every page it shared with its record, and the sign-in record. Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.</li>
         <li><strong>Report.</strong> Every shared page shows a Report link. A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone. A reported page can be taken down and its account banned.</li>
         <li><strong>Who else handles this.</strong> Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Resend also sends the notice when we approve, pause, resume, ban or delete an account, so it handles that notice and your email address; deleting your own account sends none. Vercel hosts this website, the viewer included.</li>
       </ul>
+    </section>
+
+    <section aria-labelledby="contact-h">
+      <h2 id="contact-h">Questions and requests</h2>
+      <p>For a question about privacy, or a request about your data, write to <a href={`mailto:${SITE.support}`}>{SITE.support}</a>.</p>
     </section>
   </div>
 </Base>
