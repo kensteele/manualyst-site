@@ -367,7 +367,8 @@ npx wrangler secret put SUPABASE_SECRET_KEY --config wrangler.deploy.jsonc
 npx wrangler secret put TURNSTILE_SECRET --config wrangler.deploy.jsonc
 # 7. The owner signs in once (the app or manualyst.com/signin), then:
 npm run admin -- accounts pending --config wrangler.deploy.jsonc
-npm run admin -- approve <the owner's address> --config wrangler.deploy.jsonc
+#    (approve emails a notice: RESEND_API_KEY in the environment, or --no-email for the owner's own account)
+npm run admin -- approve <the owner's address> --config wrangler.deploy.jsonc --no-email
 ```
 
 Also at setup, outside this folder: the Turnstile widget for `manualyst.com` and `www.manualyst.com`
@@ -396,7 +397,7 @@ None of these can be checked without the real services.
 9. Workers Logs shows only the Worker's own JSON lines: no request URLs, no full id, no address.
 10. The R2 lifecycle rule is listed for `exp/` only, and the bucket has no public URL.
 11. The admin script with `--remote`: `accounts`, `approve`, then `ban --yes` on a test account deletes
-    its objects.
+    its objects (with `--no-email`, or with `RESEND_API_KEY` set as in check 23).
 12. `api.manualyst.com` answers only on the custom domain: no workers.dev host, no preview URL.
 13. Supabase's email-change confirmation ("Secure email change") is on, so a token's `email` is always
     an address the person proved: the Worker stores the token's address and applies bans by it.
