@@ -368,7 +368,7 @@ describe("the owner's page", () => {
     }
   });
 
-  test("axe finds nothing signed out, refused and with the stats and a lookup shown, at 390 and 1440 px, light and dark", async () => {
+  test("axe finds nothing signed out, refused and with the stats and a lookup shown, at 320, 390 and 1440 px, light and dark, and nothing scrolls sideways", async () => {
     const problems = [];
     const variants = [
       { name: "signed out", opts: {}, until: "signedout" },
@@ -376,7 +376,7 @@ describe("the owner's page", () => {
       { name: "ready", opts: { signedIn: true }, until: "ready", lookup: true },
     ];
     for (const colorScheme of ["light", "dark"])
-      for (const width of [390, 1440])
+      for (const width of [320, 390, 1440])
         for (const v of variants) {
           const { context, open } = await session({ ...v.opts, ...(v.opts.api ? { api: v.opts.api() } : {}), width, colorScheme });
           try {
