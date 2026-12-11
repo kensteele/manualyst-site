@@ -51,7 +51,9 @@ export async function accountFor(env, claims) {
       .run();
     row = await env.DB.prepare("SELECT * FROM accounts WHERE id = ?1").bind(claims.sub).first();
   } else if (row.email !== email) {
-    // The approval list shows the address the person signs in with now.
+    // The approval list shows the address the person signs in with now; a throwaway one is refused
+    // here as it would be for a new row.
+    if (isThrowaway(email)) throw new ApiError("throwaway_email");
     await env.DB.prepare("UPDATE accounts SET email = ?2 WHERE id = ?1").bind(claims.sub, email).run();
     row.email = email;
   }

@@ -15,13 +15,18 @@ export const BUCKET = "manualyst-shares";
 const ROOT = join(import.meta.dirname, "..");
 
 /** The argv (after `wrangler`) that runs one SQL statement and answers JSON. */
-export function d1Args(sql, { local = false, persistTo = null } = {}) {
-  return ["d1", "execute", DATABASE, local ? "--local" : "--remote", ...(local && persistTo ? ["--persist-to", persistTo] : []), "--json", "--yes", "--command", sql];
+export function d1Args(sql, { local = false, persistTo = null, config = null } = {}) {
+  return ["d1", "execute", DATABASE, ...where({ local, persistTo, config }), "--json", "--yes", "--command", sql];
 }
 
 /** The argv (after `wrangler`) that deletes one object. */
-export function r2Args(key, { local = false, persistTo = null } = {}) {
-  return ["r2", "object", "delete", `${BUCKET}/${key}`, local ? "--local" : "--remote", ...(local && persistTo ? ["--persist-to", persistTo] : [])];
+export function r2Args(key, { local = false, persistTo = null, config = null } = {}) {
+  return ["r2", "object", "delete", `${BUCKET}/${key}`, ...where({ local, persistTo, config })];
+}
+
+// --config names the wrangler file with the real database id (the committed one holds a placeholder).
+function where({ local, persistTo, config }) {
+  return [local ? "--local" : "--remote", ...(local && persistTo ? ["--persist-to", persistTo] : []), ...(config ? ["--config", config] : [])];
 }
 
 /** Text safe to print: every secret this process could know of is cut out of it. */
@@ -62,7 +67,7 @@ export function rowsOf(stdout) {
 
 /** The `io` admin-core needs, built on wrangler. `run`, `fetch` and `print` can be replaced in tests. */
 export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env = process.env, print = console.log } = {}) {
-  const target = { local: parsed.local, persistTo: parsed.persistTo };
+  const target = { local: parsed.local, persistTo: parsed.persistTo, config: parsed.config };
   return {
     now: () => Math.floor(Date.now() / 1000),
     print: (line) => print(scrub(line, env)),

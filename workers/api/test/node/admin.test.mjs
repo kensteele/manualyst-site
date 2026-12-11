@@ -31,6 +31,16 @@ describe("the wrangler commands it builds", () => {
     expect(r2Args("keep/abc", { local: true, persistTo: "/tmp/x" })).toEqual(["r2", "object", "delete", "manualyst-shares/keep/abc", "--local", "--persist-to", "/tmp/x"]);
   });
 
+  it("--config names the owner's wrangler file (the one with the real database id) on every wrangler call", async () => {
+    expect(d1Args("SELECT 1", { config: "wrangler.deploy.jsonc" })).toEqual(["d1", "execute", "manualyst-api", "--remote", "--config", "wrangler.deploy.jsonc", "--json", "--yes", "--command", "SELECT 1"]);
+    expect(r2Args("exp/abc", { config: "wrangler.deploy.jsonc" })).toEqual(["r2", "object", "delete", "manualyst-shares/exp/abc", "--remote", "--config", "wrangler.deploy.jsonc"]);
+    const ran = [];
+    const exit = await main(["accounts", "--config", "wrangler.deploy.jsonc"], { run: (args) => (ran.push(args), "[]"), print: () => {}, printError: () => {} });
+    expect(exit).toBe(0);
+    expect(ran[0].slice(3, 6)).toEqual(["--remote", "--config", "wrangler.deploy.jsonc"]);
+    expect(parseArgs(["accounts"]).config).toBeNull();
+  });
+
   it("the script starts wrangler by file with an argv array: no shell, no bare program name", () => {
     const text = readFileSync(join(ROOT, "scripts", "admin.mjs"), "utf8");
     expect(text).toContain("spawnSync(process.execPath, [bin, ...args]");

@@ -74,7 +74,11 @@ the command line):
 | `TURNSTILE_SECRET` | Turnstile siteverify. |
 | (later, #192) a download signing key | Signed download links. |
 
-For `npm run dev` only, a `.dev.vars` file (ignored by git) holds stand-in values for the two secrets.
+For `npm run dev` only, a `.dev.vars` file (ignored by git) holds stand-in values for the two secrets
+(`SUPABASE_SECRET_KEY="dev-stand-in"` and the same for `TURNSTILE_SECRET`), and the local database needs
+its tables once: `npx wrangler d1 migrations apply manualyst-api --local`. Checked on 2026-12-10: the
+dev server answers gone, forbidden for `Origin: null` and unauthorized as the tests expect. Sign-in
+cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger does not fire by itself.
 
 ## What it enforces
 
@@ -136,6 +140,8 @@ npm run admin -- takedown <share id> --yes
 - `ban`, `delete` and `takedown` do nothing without `--yes` (exit 3).
 - `delete` also deletes the Supabase user, so it needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the
   environment. Without them it stops before changing anything.
+- `--config wrangler.deploy.jsonc` names the owner's wrangler file with the real database id (Setup,
+  below); the committed `wrangler.jsonc` holds a placeholder there.
 - `--local` (with `--persist-to <dir>`) works on wrangler's local state instead: for the tests, and for
   trying a command.
 - `wrangler d1 execute` takes no bound parameters, so every value is held to a narrow shape (an address,
@@ -172,7 +178,8 @@ These are decisions made here that the contract does not settle. Each is small t
 | The reserved #192 routes | 501 `{"error":"not_implemented","message":"Downloads are not available yet."}`: a code outside the table. |
 | The report limit | 5 an hour per IP (the contract names the limit, not the number). |
 | Code checks | 10 an hour per address at `/v1/auth/verify`, on top of Supabase's own limit. |
-| `GET /v1/shares` and a read one-view share | Listed, with `burned: true`, until it expires. |
+| `GET /v1/shares` and a read one-view share | Listed, with `burned: true`, for the rest of the UTC day it was made (the sweep then removes its record) or until it expires, whichever is first. |
+| `DELETE /v1/account` from the site | The route needs the header `X-Confirm`, but the contract's allowed request headers are `authorization`, `content-type` and `x-delete-token`, and the Worker allows exactly those. A browser's preflight for `X-Confirm` therefore fails: today only the app can delete an account. Adding `x-confirm` to the list is a change to the contract and the fixture. |
 | Sign-out | `scope=local`: this session only, so signing out of the app leaves the site signed in. |
 | A Turnstile token's `action` | A widget that names `signin` (code requests) or `report` passes; one that names another action is refused; one that names none passes. |
 | The upload's content type | Must be `application/octet-stream`. |
@@ -181,28 +188,36 @@ These are decisions made here that the contract does not settle. Each is small t
 
 ## Setup (each step needs the owner's go; nothing here has been run)
 
-From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment (never on a command line). Print the
-Worker's name first: `grep '"name"' wrangler.jsonc`.
+From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment (never on a command line).
+
+The committed `wrangler.jsonc` keeps placeholders for the database id, the Supabase URL and the
+publishable key, and a test pins them, so no real project name is in the repository. The real values go
+in a copy, `wrangler.deploy.jsonc`, which git ignores; every command that touches the real resources
+names it with `--config`. (None of the three values is a secret. If the owner would rather commit them,
+that is a change to `wrangler.jsonc` and to the test that pins the placeholders.)
 
 ```bash
+npm test && npm run check:bundle                     # green before anything is created
+cp wrangler.jsonc wrangler.deploy.jsonc              # ignored by git
+grep '"name"' wrangler.deploy.jsonc                  # must print manualyst-api
+
 # 1. The bucket for ciphertext: private, no r2.dev URL, no custom domain.
 npx wrangler r2 bucket create manualyst-shares
-npx wrangler r2 bucket dev-url get manualyst-shares          # must say disabled
+npx wrangler r2 bucket dev-url get manualyst-shares  # must say it is disabled
 # 2. The backstop: objects under exp/ deleted after 31 days. keep/ is not covered.
 npx wrangler r2 bucket lifecycle add manualyst-shares expire-shares exp/ --expire-days 31
-# 3. The database. Copy the id it prints into wrangler.jsonc (d1_databases[0].database_id).
+# 3. The database. Put the id it prints into wrangler.deploy.jsonc (d1_databases[0].database_id).
 npx wrangler d1 create manualyst-api
-npx wrangler d1 migrations apply manualyst-api --remote
-# 4. Fill in SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY in wrangler.jsonc (both public), then:
-npm test && npm run check:bundle
+npx wrangler d1 migrations apply manualyst-api --remote --config wrangler.deploy.jsonc
+# 4. Put the Supabase URL and publishable key into wrangler.deploy.jsonc (vars).
 # 5. The first deploy. It adds the custom domain api.manualyst.com (a DNS record on the zone).
-npx wrangler deploy
+npx wrangler deploy --config wrangler.deploy.jsonc
 # 6. The secrets. Each command asks for the value; each one deploys a new version.
-npx wrangler secret put SUPABASE_SECRET_KEY
-npx wrangler secret put TURNSTILE_SECRET
+npx wrangler secret put SUPABASE_SECRET_KEY --config wrangler.deploy.jsonc
+npx wrangler secret put TURNSTILE_SECRET --config wrangler.deploy.jsonc
 # 7. The owner signs in once (the app or manualyst.com/signin), then:
-npm run admin -- accounts pending
-npm run admin -- approve <the owner's address>
+npm run admin -- accounts pending --config wrangler.deploy.jsonc
+npm run admin -- approve <the owner's address> --config wrangler.deploy.jsonc
 ```
 
 Also at setup, outside this folder: the Turnstile widget for `manualyst.com` and `www.manualyst.com`

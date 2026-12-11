@@ -109,7 +109,7 @@ describe("the package and the repo around it", () => {
 
   it("local secrets and wrangler's state are ignored by git, and Vercel never uploads workers/", () => {
     const ignore = read(".gitignore").split("\n");
-    for (const line of [".dev.vars", ".wrangler/", "node_modules/", ".env"]) expect(ignore, line).toContain(line);
+    for (const line of [".dev.vars", ".wrangler/", "node_modules/", ".env", "wrangler.deploy.jsonc"]) expect(ignore, line).toContain(line);
     expect(readFileSync(join(REPO, ".vercelignore"), "utf8").split("\n")).toContain("workers");
   });
 

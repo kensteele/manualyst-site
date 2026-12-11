@@ -185,6 +185,8 @@ export default {
   },
 
   async scheduled(controller, env, ctx) {
-    ctx.waitUntil(sweep(env));
+    // Caught here so a failed sweep is logged by our own line: an uncaught one would be logged by the
+    // platform with the error's message. The next hour's run picks up what this one left.
+    ctx.waitUntil(sweep(env).catch((err) => logError("sweep", err)));
   },
 };

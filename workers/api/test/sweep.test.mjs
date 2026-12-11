@@ -216,6 +216,20 @@ describe("logs", () => {
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM shares").first()).n).toBe(1);
   });
 
+  it("a sweep that fails is logged by its own line, never by an uncaught error's message", async () => {
+    const marker = `sweep failure detail ${EMAIL}`;
+    const worker = (await import("../src/index.mjs")).default;
+    const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
+    const text = await captureLogs(async () => {
+      const ctx = createExecutionContext();
+      await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: { prepare: () => { throw new Error(marker); } } }, ctx);
+      // Resolves: the failure was caught, so nothing is left for the platform to log.
+      await waitOnExecutionContext(ctx);
+    });
+    expect(text.split("\n")).toEqual(['{"event":"error","where":"sweep","kind":"Error"}']);
+    expect(text).not.toContain("detail");
+  });
+
   it("a 500 answers the contract's server_error and nothing of the cause", async () => {
     const r = await api("/v1/account", { auth: true, vars: { DB: { prepare: () => { throw new Error("no such table: secret_name"); } } } });
     expect(r.status).toBe(500);

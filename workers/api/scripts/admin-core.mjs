@@ -14,7 +14,7 @@ export class AdminError extends Error {
 const needsYes = (what) => new AdminError(`${what}\nNothing was changed. Run it again with --yes to do it.`, 3);
 const usage = (message) => new AdminError(message, 64);
 
-export const USAGE = `usage: node scripts/admin.mjs <command> [--local [--persist-to <dir>]] [--yes]
+export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangler config>] [--local [--persist-to <dir>]] [--yes]
   accounts [pending|approved|suspended|banned]   list accounts (the approval list)
   approve <email>        let the account share (it must have signed in once)
   suspend <email>        pause sharing; its shares stay
@@ -39,8 +39,8 @@ const STATUSES = Object.freeze(["pending", "approved", "suspended", "banned"]);
 
 /** Splits argv into the command, its positional arguments and its options. */
 export function parseArgs(argv) {
-  const out = { command: null, args: [], yes: false, local: false, persistTo: null, options: {} };
-  const valued = new Set([...Object.keys(QUOTA_OPTIONS), "--can-keep", "--limit", "--persist-to"]);
+  const out = { command: null, args: [], yes: false, local: false, persistTo: null, config: null, options: {} };
+  const valued = new Set([...Object.keys(QUOTA_OPTIONS), "--can-keep", "--limit", "--persist-to", "--config"]);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === "--yes") out.yes = true;
@@ -49,6 +49,7 @@ export function parseArgs(argv) {
       if (i + 1 >= argv.length) throw usage(`${a} needs a value`);
       const v = argv[++i];
       if (a === "--persist-to") out.persistTo = v;
+      else if (a === "--config") out.config = v;
       else out.options[a] = v;
     } else if (a.startsWith("--")) throw usage(`unknown option ${a}`);
     else if (out.command === null) out.command = a;

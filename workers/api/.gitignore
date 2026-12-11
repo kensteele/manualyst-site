@@ -2,6 +2,8 @@
 node_modules/
 .wrangler/
 .dev.vars
+# The owner's copy of wrangler.jsonc with the real database id and Supabase project (README.md, "Setup").
+wrangler.deploy.jsonc
 .dev.vars.*
 .env
 .env.*

@@ -143,7 +143,8 @@ export async function revokeShare(request, env, id) {
 
 /**
  * GET /v1/shares: the account's shares that are neither revoked nor expired, newest first. A one-view
- * share that was read stays listed, with burned true, until it expires. Delete tokens are never listed.
+ * share that was read stays listed, with burned true, for the rest of the UTC day it was made (the sweep
+ * then removes its record) or until it expires, whichever is first. Delete tokens are never listed.
  */
 export async function listShares(request, env) {
   const account = await requireAccount(request, env);

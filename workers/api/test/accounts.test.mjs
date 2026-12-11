@@ -56,6 +56,16 @@ describe("GET /v1/account", () => {
     expect((await account()).usage).toEqual({ sharesToday: 0, liveShares: 1, totalBytes: 200 });
   });
 
+  it("a changed address replaces the kept one, unless the new one is a throwaway", async () => {
+    await seedAccount();
+    expect((await account({ auth: await token({ email: "New.Name@example.com" }) })).email).toBe("new.name@example.com");
+    expect((await env.DB.prepare("SELECT email FROM accounts").first()).email).toBe("new.name@example.com");
+    const r = await api("/v1/account", { auth: await token({ email: "x@mailinator.com" }) });
+    expect(r.status).toBe(400);
+    expect((await r.json()).error).toBe("throwaway_email");
+    expect((await env.DB.prepare("SELECT email FROM accounts").first()).email).toBe("new.name@example.com");
+  });
+
   it("needs a token", async () => {
     const r = await api("/v1/account");
     expect(r.status).toBe(401);

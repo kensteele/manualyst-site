@@ -7,7 +7,9 @@ import { log } from "./log.mjs";
 import { dayStart, nowSeconds } from "./util.mjs";
 
 const BATCH = 500;
-const MAX_BATCHES = 40; // 20,000 shares an hour; what is left waits for the next run
+// 5,000 shares an hour; what is left waits for the next run. Each round is three D1 queries (a batch
+// counts as one), so a full run stays under the 50 queries an invocation gets on the free plan.
+const MAX_BATCHES = 10;
 
 export async function sweep(env) {
   const now = nowSeconds();
