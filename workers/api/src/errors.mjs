@@ -19,8 +19,8 @@ export const ERRORS = Object.freeze({
   quota_exceeded: [429, "This account's sharing limit is reached."],
   upstream_error: [502, "Sign-in is unavailable. Try again later."],
   server_error: [500, "Something went wrong."],
-  // Outside the contract's table: the #192 download routes are reserved and not built yet.
-  not_implemented: [501, "Downloads are not available yet."],
+  // The #192 download routes are reserved and not built yet.
+  not_implemented: [501, "Not available yet."],
 });
 
 /** Thrown anywhere in a handler; the outermost wrapper turns it into the JSON answer. */

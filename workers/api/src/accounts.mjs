@@ -5,7 +5,7 @@ import { ApiError } from "./errors.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { deleteUser } from "./supabase.mjs";
 import { isThrowaway } from "./throwaway.mjs";
-import { bearer, dayStart, iso, nowSeconds, randomToken } from "./util.mjs";
+import { bearer, dayStart, iso, normalEmail, nowSeconds, randomToken, sha256Hex } from "./util.mjs";
 
 /** The quotas an account has unless its row overrides one (the admin script's `quota`). */
 export const DEFAULTS = Object.freeze({ maxShareBytes: 3145728, sharesPerDay: 100, maxTotalBytes: 500000000, uploadsPerMinute: 10 });
@@ -14,7 +14,8 @@ export const shareMode = (env) => (env.SHARE_MODE === "open" ? "open" : "approve
 
 export function quota(row) {
   return {
-    maxShareBytes: row.max_share_bytes ?? DEFAULTS.maxShareBytes,
+    // An override can lower the size cap, never raise it: 3 MiB is the envelope's limit in the contract.
+    maxShareBytes: Math.min(row.max_share_bytes ?? DEFAULTS.maxShareBytes, DEFAULTS.maxShareBytes),
     sharesPerDay: row.shares_per_day ?? DEFAULTS.sharesPerDay,
     maxTotalBytes: row.max_total_bytes ?? DEFAULTS.maxTotalBytes,
     uploadsPerMinute: row.uploads_per_minute ?? DEFAULTS.uploadsPerMinute,
@@ -41,21 +42,35 @@ export async function requireAccount(request, env) {
   return accountFor(env, claims);
 }
 
+/** True when this address (lower case, trimmed) was banned: only its hash is kept. */
+export async function isBannedEmail(db, email) {
+  return (await db.prepare("SELECT 1 AS found FROM banned_emails WHERE hash = ?1").bind(await sha256Hex(email)).first()) !== null;
+}
+
 export async function accountFor(env, claims) {
-  const email = claims.email.trim().toLowerCase();
+  // The token is Supabase's, but what is stored and compared is held to an address's shape here.
+  const email = normalEmail(claims.email);
+  if (!email) throw new ApiError("unauthorized");
   let row = await env.DB.prepare("SELECT * FROM accounts WHERE id = ?1").bind(claims.sub).first();
   if (!row) {
+    // A deleted account's token still verifies for up to an hour: it must not make the row again.
+    const deleted = await env.DB.prepare("SELECT 1 AS found FROM deleted_accounts WHERE id = ?1").bind(claims.sub).first();
+    if (deleted) throw new ApiError("unauthorized");
     if (isThrowaway(email)) throw new ApiError("throwaway_email");
-    await env.DB.prepare("INSERT OR IGNORE INTO accounts (id, email, status, download_key, created_at) VALUES (?1, ?2, 'pending', ?3, ?4)")
-      .bind(claims.sub, email, randomToken(16), nowSeconds())
+    // A banned address that signs up again starts banned.
+    const status = (await isBannedEmail(env.DB, email)) ? "banned" : "pending";
+    await env.DB.prepare("INSERT OR IGNORE INTO accounts (id, email, status, download_key, created_at) VALUES (?1, ?2, ?3, ?4, ?5)")
+      .bind(claims.sub, email, status, randomToken(16), nowSeconds())
       .run();
     row = await env.DB.prepare("SELECT * FROM accounts WHERE id = ?1").bind(claims.sub).first();
   } else if (row.email !== email) {
-    // The approval list shows the address the person signs in with now; a throwaway one is refused
-    // here as it would be for a new row.
+    // The approval list shows the address the person signs in with now. A throwaway one is refused
+    // as it would be for a new row, and moving to a banned address brings its ban along.
     if (isThrowaway(email)) throw new ApiError("throwaway_email");
-    await env.DB.prepare("UPDATE accounts SET email = ?2 WHERE id = ?1").bind(claims.sub, email).run();
+    const banned = await isBannedEmail(env.DB, email);
+    await env.DB.prepare("UPDATE accounts SET email = ?2, status = CASE WHEN ?3 = 1 THEN 'banned' ELSE status END WHERE id = ?1").bind(claims.sub, email, banned ? 1 : 0).run();
     row.email = email;
+    if (banned) row.status = "banned";
   }
   return row;
 }
@@ -97,16 +112,25 @@ export async function deleteObjects(env, keys) {
   for (let i = 0; i < keys.length; i += 1000) await env.SHARES.delete(keys.slice(i, i + 1000));
 }
 
-/**
- * Deletes an account: the Supabase user first (if that fails nothing has changed and the person can
- * try again), then its shares' bytes, then its shares' records and its row.
- */
+/** Deletes an account: its shares, its sign-in at Supabase, its row. The order is what makes a failure safe. */
 export async function deleteAccount(env, row) {
+  const now = nowSeconds();
+  // 1. The shares stop opening, whatever fails after this: the sweep deletes a revoked share's bytes.
+  //    A banned account's address is remembered, so deleting the account does not lift the ban.
+  const first = [env.DB.prepare("UPDATE shares SET revoked_at = COALESCE(revoked_at, ?2) WHERE account_id = ?1").bind(row.id, now)];
+  if (row.status === "banned") first.push(env.DB.prepare("INSERT OR IGNORE INTO banned_emails (hash, banned_at) VALUES (?1, ?2)").bind(await sha256Hex(row.email), now));
+  await env.DB.batch(first);
+  // 2. The sign-in. If Supabase fails here the account is still there and the person can try again.
   await deleteUser(env, row.id);
-  const shares = await env.DB.prepare("SELECT id, kept FROM shares WHERE account_id = ?1 AND bytes_deleted_at IS NULL").bind(row.id).all();
-  await deleteObjects(env, shares.results.map(objectKey));
+  // 3. The row goes and its id is remembered: a token issued before now cannot make it again, and an
+  //    upload still in flight finds no account (shares.mjs checks after its put).
   await env.DB.batch([
-    env.DB.prepare("DELETE FROM shares WHERE account_id = ?1").bind(row.id),
+    env.DB.prepare("INSERT OR REPLACE INTO deleted_accounts (id, deleted_at) VALUES (?1, ?2)").bind(row.id, now),
     env.DB.prepare("DELETE FROM accounts WHERE id = ?1").bind(row.id),
   ]);
+  // 4. The bytes, then the records. If R2 fails the records stay, revoked and without an account, and
+  //    the sweep finishes the job.
+  const shares = await env.DB.prepare("SELECT id, kept FROM shares WHERE account_id = ?1 AND bytes_deleted_at IS NULL").bind(row.id).all();
+  await deleteObjects(env, shares.results.map(objectKey));
+  await env.DB.prepare("DELETE FROM shares WHERE account_id = ?1").bind(row.id).run();
 }

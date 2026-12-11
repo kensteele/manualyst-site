@@ -31,9 +31,9 @@ function sameShape(actual, expected, at = "$") {
 const example = (name) => fixture.api.examples.find((e) => e.name === name);
 
 describe("the error table", () => {
-  it("has the fixture's codes, statuses and messages, and only not_implemented besides", () => {
+  it("has exactly the fixture's codes, statuses and messages", () => {
     for (const e of fixture.errors) expect(ERRORS[e.code], e.code).toEqual([e.status, e.message]);
-    expect(Object.keys(ERRORS).filter((c) => !fixture.errors.some((e) => e.code === c))).toEqual(["not_implemented"]);
+    expect(Object.keys(ERRORS).sort()).toEqual(fixture.errors.map((e) => e.code).sort());
   });
 
   it("the Worker's constants match the fixture's quotas, origins and patterns", () => {
@@ -197,6 +197,8 @@ describe("headers on every class of answer", () => {
     expect(all.preflight.status).toBe(204);
     expect(all.preflight.headers.get("access-control-allow-headers").split(", ")).toEqual(fixture.api.allowedRequestHeaders);
     expect(all.preflight.headers.get("access-control-allow-methods")).toContain("DELETE");
+    // X-Confirm is what lets the site delete an account: without it the browser's preflight fails.
+    expect(all.preflight.headers.get("access-control-allow-headers")).toContain("x-confirm");
     expect(all.foreign.headers.get("access-control-allow-origin")).toBeNull();
     const www = await api("/v1/account", { auth: true, origin: "https://www.manualyst.com" });
     expect(www.headers.get("access-control-allow-origin")).toBe("https://www.manualyst.com");
@@ -239,7 +241,7 @@ describe("headers on every class of answer", () => {
     for (const path of ["/v1/releases/latest", "/v1/releases/0.1.11/feed/arm64", "/v1/dl/0.1.11/Manualyst.zip?e=1&a=x&s=y"]) {
       const r = await api(path, { auth: true });
       expect(r.status, path).toBe(501);
-      expect(await r.json()).toEqual({ error: "not_implemented", message: "Downloads are not available yet." });
+      expect(await r.json()).toEqual({ error: "not_implemented", message: "Not available yet." });
     }
   });
 });

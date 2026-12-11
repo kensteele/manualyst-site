@@ -37,7 +37,7 @@ function jsonc(text) {
 
 describe("pinned files", () => {
   it("the shared fixture is the coordinator's file, byte for byte", () => {
-    expect(sha256("test/fixtures/share-contract-v1.json")).toBe("0086e64171707e9f09763215d273ac505b00b4138f1c4d4b5f4bac9a6fe6c6b5");
+    expect(sha256("test/fixtures/share-contract-v1.json")).toBe("c9a23ab13a54d6505c23f62c59936a4132d3911e9380691b53d7663a7ef4528b");
   });
 
   it("the throwaway list is the upstream file at the noted commit, with its licence", () => {
@@ -98,10 +98,27 @@ describe("wrangler.jsonc", () => {
 });
 
 describe("the package and the repo around it", () => {
-  it("has exact-version dev dependencies only: wrangler, vitest and the Workers pool", () => {
+  it("the suite needs no .dev.vars: every var and secret a test uses is a stand-in set in vitest.config.mjs", () => {
+    // (CI and a fresh clone have no .dev.vars, so the suite running there is the proof; this pins
+    // that the stand-ins stay in the config.)
+    const config = read("vitest.config.mjs");
+    for (const name of ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_SECRET_KEY", "TURNSTILE_SECRET"]) expect(config, name).toMatch(new RegExp(`${name}: "test-|${name}: "https://project\\.supabase\\.test"`));
+  });
+
+  it("has exact-version dev dependencies only: wrangler, vitest and Cloudflare's vitest plugin, on one workerd", () => {
     const pkg = JSON.parse(read("package.json"));
     expect(pkg.dependencies).toBeUndefined();
-    expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@cloudflare/vitest-pool-workers", "vitest", "wrangler"]);
+    expect(Object.keys(pkg.devDependencies).sort()).toEqual(["@cloudflare/vitest-plugin", "vitest", "wrangler"]);
+    expect(pkg.devDependencies.vitest).toMatch(/^4\./);
+    const packages = JSON.parse(read("package-lock.json")).packages;
+    // One workerd for the tests and for wrangler: what the tests run on is what wrangler bundles for.
+    const workerds = [...new Set(Object.keys(packages).filter((p) => p.endsWith("node_modules/workerd")).map((p) => packages[p].version))];
+    expect(workerds).toHaveLength(1);
+    // The compatibility date is one that workerd knows: its version carries its build date.
+    const built = workerds[0].match(/^1\.(\d{4})(\d{2})(\d{2})\./).slice(1).join("-");
+    const date = jsonc(read("wrangler.jsonc")).compatibility_date;
+    expect(date <= built, `${date} <= ${built}`).toBe(true);
+    expect(date >= "2026-12-01").toBe(true);
     for (const [name, version] of Object.entries(pkg.devDependencies)) expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
     const lock = JSON.parse(read("package-lock.json"));
     for (const [name, version] of Object.entries(pkg.devDependencies)) expect(lock.packages[`node_modules/${name}`].version, name).toBe(version);

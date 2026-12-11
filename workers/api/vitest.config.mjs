@@ -4,7 +4,7 @@
 // and the checks on files (the fixture's hash, the config, the throwaway list).
 import path from "node:path";
 import { readFileSync } from "node:fs";
-import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-pool-workers";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { defineConfig } from "vitest/config";
 
 const here = import.meta.dirname;

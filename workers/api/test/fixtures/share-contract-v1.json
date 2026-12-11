@@ -76,7 +76,8 @@
     "allowedRequestHeaders": [
       "authorization",
       "content-type",
-      "x-delete-token"
+      "x-delete-token",
+      "x-confirm"
     ],
     "commonHeaders": {
       "Cache-Control": "no-store",
@@ -439,6 +440,11 @@
       "code": "server_error",
       "status": 500,
       "message": "Something went wrong."
+    },
+    {
+      "code": "not_implemented",
+      "status": 501,
+      "message": "Not available yet."
     }
   ],
   "quotas": {

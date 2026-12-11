@@ -75,6 +75,11 @@ export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env =
     r2Delete: async (key) => {
       run(r2Args(key, target));
     },
+    /** Before a delete changes anything: can the Supabase user be deleted from here at all? */
+    canDeleteUser() {
+      if (parsed.local) return;
+      if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) throw new AdminError("Deleting an account also deletes its Supabase user: set SUPABASE_URL and SUPABASE_SECRET_KEY in the environment first. Nothing was changed.");
+    },
     async deleteUser(sub) {
       if (parsed.local) {
         print("local: the Supabase user is not touched");
@@ -82,14 +87,15 @@ export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env =
       }
       const url = env.SUPABASE_URL;
       const secret = env.SUPABASE_SECRET_KEY;
-      if (!url || !secret) throw new AdminError("Deleting an account also deletes its Supabase user: set SUPABASE_URL and SUPABASE_SECRET_KEY in the environment first. Nothing was changed.");
+      // By now the account's shares are revoked (they stop opening first); the account itself is intact.
+      const left = "The account's shares are revoked and the account is still there: run the command again.";
       let r;
       try {
         r = await fetch(`${url.replace(/\/+$/, "")}/auth/v1/admin/users/${encodeURIComponent(sub)}`, { method: "DELETE", headers: { apikey: secret, authorization: `Bearer ${secret}` } });
       } catch {
-        throw new AdminError("Supabase could not be reached. Nothing was changed.");
+        throw new AdminError(`Supabase could not be reached. ${left}`);
       }
-      if (!r.ok && r.status !== 404) throw new AdminError(`Supabase refused to delete the user (HTTP ${r.status}). Nothing was changed.`);
+      if (!r.ok && r.status !== 404) throw new AdminError(`Supabase refused to delete the user (HTTP ${r.status}). ${left}`);
     },
   };
 }

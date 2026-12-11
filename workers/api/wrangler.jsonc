@@ -5,9 +5,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "manualyst-api",
   "main": "src/index.mjs",
-  // The newest date the test pool's workerd knows (@cloudflare/vitest-pool-workers 0.23.0); a later one
-  // stops the tests from starting. Move it forward with the pool (README.md, "The test pool").
-  "compatibility_date": "2026-08-22",
+  // No later than the newest date the pinned workerd knows (wrangler and the test plugin share one):
+  // a later date stops the tests from starting. Move it forward when those two are upgraded.
+  "compatibility_date": "2026-12-08",
   // Only the custom domain serves it: no workers.dev host and no preview URLs, so CORS and the app's
   // allowed hosts have one name to know.
   "workers_dev": false,

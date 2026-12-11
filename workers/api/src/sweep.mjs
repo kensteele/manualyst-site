@@ -37,6 +37,8 @@ export async function sweep(env) {
   // A record stays until its day is over, so the daily count holds after a revoke; then it goes.
   await env.DB.prepare("DELETE FROM shares WHERE bytes_deleted_at IS NOT NULL AND created_at < ?1").bind(dayStart(now)).run();
   await sweepEvents(env.DB, now);
+  // A deleted account's id is kept two hours: an access token lives one, with room to spare.
+  await env.DB.prepare("DELETE FROM deleted_accounts WHERE deleted_at <= ?1").bind(now - 7200).run();
   log("sweep", { count: deleted });
   return deleted;
 }

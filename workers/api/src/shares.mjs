@@ -23,7 +23,8 @@ export async function createShare(request, env, url) {
 
   const expires = url.searchParams.get("expires") ?? DEFAULT_EXPIRES;
   const onceParam = url.searchParams.get("once") ?? "0";
-  if (!(expires in EXPIRES) || (onceParam !== "0" && onceParam !== "1")) throw new ApiError("bad_request");
+  // hasOwn, not `in`: "toString" or "constructor" is on every object, and would become the expiry.
+  if (!Object.hasOwn(EXPIRES, expires) || (onceParam !== "0" && onceParam !== "1")) throw new ApiError("bad_request");
   if (expires === "never" && account.can_keep !== 1) throw new ApiError("keep_not_allowed");
   if (!(request.headers.get("content-type") || "").toLowerCase().startsWith("application/octet-stream")) throw new ApiError("bad_request");
 
@@ -45,15 +46,20 @@ export async function createShare(request, env, url) {
   };
   const deleteToken = randomToken(32);
   // The quota check and the insert are one statement: parallel uploads cannot pass a quota together.
+  // The account must still be there in that statement: it may have been deleted since it was read.
   const made = await env.DB.prepare(
     `INSERT INTO shares (id, account_id, size, kept, once, created_at, expires_at, delete_token_hash)
      SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8
-     WHERE (SELECT COUNT(*) FROM shares WHERE account_id = ?2 AND created_at >= ?9) < ?10
+     WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?2)
+       AND (SELECT COUNT(*) FROM shares WHERE account_id = ?2 AND created_at >= ?9) < ?10
        AND (SELECT COALESCE(SUM(size), 0) FROM shares WHERE account_id = ?2 AND ${live("?6")}) + ?3 <= ?11`,
   )
     .bind(share.id, account.id, share.size, share.kept, share.once, now, share.expiresAt, await sha256Hex(deleteToken), dayStart(now), q.sharesPerDay, q.maxTotalBytes)
     .run();
-  if (made.meta.changes === 0) throw new ApiError("quota_exceeded");
+  if (made.meta.changes === 0) {
+    const still = await env.DB.prepare("SELECT 1 AS found FROM accounts WHERE id = ?1").bind(account.id).first();
+    throw new ApiError(still ? "quota_exceeded" : "unauthorized");
+  }
 
   try {
     await env.SHARES.put(objectKey(share), bytes);
@@ -62,6 +68,14 @@ export async function createShare(request, env, url) {
     await env.DB.prepare("DELETE FROM shares WHERE id = ?1").bind(share.id).run();
     logError("share.put", err);
     throw new ApiError("server_error");
+  }
+  // An account deleted while the bytes were on their way has lost its row, and its delete may already
+  // have listed its shares: this object would belong to no one, so it goes now.
+  const kept = await env.DB.prepare("SELECT 1 AS found FROM shares s JOIN accounts a ON a.id = s.account_id WHERE s.id = ?1").bind(share.id).first();
+  if (!kept) {
+    await env.SHARES.delete(objectKey(share));
+    await env.DB.prepare("DELETE FROM shares WHERE id = ?1").bind(share.id).run();
+    throw new ApiError("unauthorized");
   }
   log("share.create", { id: share.id, size: share.size, once: share.once === 1 });
   return json(
@@ -87,7 +101,11 @@ export async function burn(db, id, now) {
 }
 
 /** GET /v1/shares/:id: the envelope, for anyone holding the id. */
-export async function readShare(env, ctx, id) {
+export async function readShare(request, env, ctx, id) {
+  // A sandboxed shared page cannot read the answer (CORS), but a no-cors fetch from it would still be
+  // served, and would use up a one-view share. Browsers mark such a request cross-site; the viewer on
+  // manualyst.com is same-site, and the app sends no such header.
+  if (request.headers.get("sec-fetch-site") === "cross-site") throw new ApiError("forbidden");
   if (!ID_PATTERN.test(id)) throw new ApiError("gone");
   const now = nowSeconds();
   let share = await env.DB.prepare(
@@ -131,7 +149,10 @@ async function removeBytes(env, share, now) {
 export async function revokeShare(request, env, id) {
   if (!ID_PATTERN.test(id)) throw new ApiError("gone");
   const now = nowSeconds();
-  const share = await env.DB.prepare(`SELECT id, kept, delete_token_hash FROM shares WHERE id = ?1 AND ${live("?2")}`).bind(id, now).first();
+  // A banned account's share is gone for everyone, its delete token's holder included.
+  const share = await env.DB.prepare(`SELECT id, kept, delete_token_hash FROM shares WHERE id = ?1 AND ${live("?2")} AND account_id NOT IN (SELECT id FROM accounts WHERE status = 'banned')`)
+    .bind(id, now)
+    .first();
   if (!share) throw new ApiError("gone");
   const token = request.headers.get("x-delete-token") || "";
   if (!TOKEN_PATTERN.test(token) || !sameSecret(await sha256Hex(token), share.delete_token_hash)) throw new ApiError("forbidden");

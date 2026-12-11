@@ -3,6 +3,7 @@
 // run of the script against wrangler's local D1 and R2 in a temporary folder. What each command does to
 // the data is tested in ../accounts.test.mjs.
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -77,7 +78,7 @@ describe("main", () => {
     });
     return { exit, ran, out, errors };
   }
-  const account = { "SELECT id, email, status FROM accounts": [{ id: "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f", email: "person@example.com", status: "approved" }] };
+  const account = { "SELECT id, email, status, created_at FROM accounts": [{ id: "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f", email: "person@example.com", status: "approved", created_at: 1765324800 }] };
 
   it("no command prints the usage and exits 64; an unknown one too", async () => {
     const none = await run([]);
@@ -118,17 +119,20 @@ describe("main", () => {
     expect(seen[0].url).toBe("https://project.supabase.test/auth/v1/admin/users/8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f");
     expect(seen[0].init).toMatchObject({ method: "DELETE", headers: { apikey: SECRET } });
     expect(JSON.stringify(r.ran)).not.toContain(SECRET);
-    expect(r.ran.map((a) => a.at(-1).split(" ")[0])).toEqual(["SELECT", "SELECT", "DELETE", "DELETE"]);
+    // The shares are revoked before Supabase is asked; the id is remembered as the row goes.
+    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "DELETE FROM accounts", "SELECT id, kept", "DELETE FROM shares"]);
   });
 
-  it("delete: without the Supabase settings, or when Supabase refuses, nothing is deleted", async () => {
+  it("delete: without the Supabase settings nothing changes; when Supabase refuses, the shares are revoked and the account stays", async () => {
     const missing = await run(["delete", "person@example.com", "--yes"], { rows: account });
     expect(missing.exit).toBe(1);
     expect(missing.errors.join("\n")).toContain("SUPABASE_SECRET_KEY");
+    expect(missing.errors.join("\n")).toContain("Nothing was changed");
     expect(missing.ran).toHaveLength(1);
     const refused = await run(["delete", "person@example.com", "--yes"], { rows: account, env: { SUPABASE_URL: "https://project.supabase.test", SUPABASE_SECRET_KEY: SECRET }, fetch: async () => new Response(`denied ${SECRET}`, { status: 500 }) });
     expect(refused.exit).toBe(1);
-    expect(refused.ran).toHaveLength(1);
+    expect(refused.ran.map((a) => a.at(-1).split(" ")[0])).toEqual(["SELECT", "UPDATE"]);
+    expect(refused.errors.join("\n")).toContain("the account is still there");
     expect(refused.errors.join("\n")).not.toContain(SECRET);
     // --local never touches Supabase.
     let called = 0;
@@ -198,7 +202,12 @@ describe("a real run against wrangler's local D1 and R2", () => {
     expect(wrangler("r2", "object", "get", `${BUCKET}/exp/${ID}`, "--pipe", "--local", "--persist-to", dir).status).not.toBe(0);
     const row = rowsOf(wrangler(...d1Args("SELECT a.status, s.revoked_at IS NOT NULL AS revoked, s.bytes_deleted_at IS NOT NULL AS deleted FROM accounts a JOIN shares s ON s.account_id = a.id", { local: true, persistTo: dir })).stdout);
     expect(row).toEqual([{ status: "banned", revoked: 1, deleted: 1 }]);
+    // The address is remembered by its SHA-256 only (the second migration's table).
+    expect(rowsOf(wrangler(...d1Args("SELECT hash FROM banned_emails", { local: true, persistTo: dir })).stdout)).toEqual([{ hash: createHash("sha256").update("person@example.com").digest("hex") }]);
+    expect(run("unban", "person@example.com").stdout.trim()).toBe("unbanned person@example.com; 1 account back to pending");
     expect(run("reports").stdout.trim()).toBe("0 reports");
     expect(outputs.join("\n")).not.toContain(TOKEN);
-  });
+    // About 30 wrangler processes, a second each on a quiet machine and several on a busy one (it
+    // took 50 s, and once passed the old 60 s limit, while other suites were running): hence 5 minutes.
+  }, 300_000);
 });

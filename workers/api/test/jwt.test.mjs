@@ -2,7 +2,7 @@
 // section 5), with a key pair made here. Each case goes through GET /v1/account, so it is the check a
 // real request meets.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { CONFIRMING_METHODS } from "../src/jwt.mjs";
+import { CONFIRMING_METHODS, resetJwks } from "../src/jwt.mjs";
 import { base64url } from "../src/util.mjs";
 import { advance, api, done, env, fresh, makeKey, seedAccount, state, stubUpstream, token } from "./helpers.mjs";
 
@@ -76,6 +76,30 @@ describe("the JWKS cache", () => {
     advance(61);
     expect(await status(await token({}, { key: stranger }))).toBe(401);
     expect(calls.named("jwks")).toHaveLength(3);
+  });
+
+  it("only an EC key on P-256 with a kid is taken from the JWKS: a key of another type or curve is left out", async () => {
+    const good = state.key.jwk;
+    const variants = {
+      "kty RSA": { ...good, kty: "RSA" },
+      "kty OKP": { ...good, kty: "OKP", crv: "Ed25519" },
+      "crv P-384": { ...good, crv: "P-384" },
+      "no kid": { ...good, kid: undefined },
+      "alg ES384": { ...good, alg: "ES384" },
+      "a broken point": { ...good, x: "AAAA" },
+    };
+    for (const [name, jwk] of Object.entries(variants)) {
+      resetJwks();
+      state.jwks = [jwk];
+      expect(await status(await token()), name).toBe(401);
+    }
+    // A JWKS that mixes them still yields the good key, and one with no alg at all is fine.
+    resetJwks();
+    state.jwks = [variants["kty RSA"], variants["crv P-384"], { ...good, alg: undefined }];
+    expect(await status(await token())).toBe(200);
+    resetJwks();
+    state.jwks = "not a list";
+    expect(await status(await token())).toBe(401);
   });
 
   it("a key that is not ES256 on P-256 is never used; an unreachable JWKS is upstream_error", async () => {

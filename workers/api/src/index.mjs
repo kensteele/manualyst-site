@@ -4,9 +4,9 @@
 // contract's {error, message}. It serves JSON and ciphertext only, never HTML. The hourly Cron Trigger
 // runs the sweep.
 import { ApiError, errorResponse } from "./errors.mjs";
-import { accountFor, accountJson, deleteAccount, requireAccount } from "./accounts.mjs";
+import { accountFor, accountJson, deleteAccount, isBannedEmail, requireAccount } from "./accounts.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
-import { hit } from "./limits.mjs";
+import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
 import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
 import * as supabase from "./supabase.mjs";
@@ -22,15 +22,17 @@ const COMMON_HEADERS = Object.freeze({
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "X-Content-Type-Options": "nosniff",
 });
-const ALLOW_HEADERS = "authorization, content-type, x-delete-token";
+const ALLOW_HEADERS = "authorization, content-type, x-delete-token, x-confirm";
 const EXPOSE_HEADERS = "x-share-expires-at, x-share-once, retry-after";
 const ALLOW_METHODS = "GET, POST, DELETE, OPTIONS";
 
-// The limits the contract fixes (codes), and two it leaves open (verify tries, reports).
+// The limits the contract fixes (codes), and those it leaves open (verify, refresh, reports).
 const HOUR = 3600;
 const CODES_PER_ADDRESS = 3;
 const CODES_PER_IP = 10;
-const VERIFIES_PER_ADDRESS = 10;
+const WRONG_CODES_PER_ADDRESS = 10;
+const VERIFIES_PER_IP = 20;
+const REFRESHES_PER_IP = 60;
 const REPORTS_PER_IP = 5;
 const REPORT_REASONS = Object.freeze(["illegal", "abuse", "malware", "personal", "other"]);
 
@@ -57,6 +59,9 @@ async function authCode(request, env, origin) {
   const now = nowSeconds();
   await hit(env.DB, "code-ip", ip, CODES_PER_IP, HOUR, now);
   await hit(env.DB, "code-address", email, CODES_PER_ADDRESS, HOUR, now);
+  // A banned address gets no code: the ban outlives the account it was given to. Said only after
+  // the captcha and the limits, so asking which addresses are banned is as limited as asking for codes.
+  if (await isBannedEmail(env.DB, email)) throw new ApiError("banned");
   await supabase.requestCode(env, email);
   return json({ sent: true }, 202);
 }
@@ -66,9 +71,21 @@ async function authVerify(request, env) {
   const body = await readJson(request);
   const email = normalEmail(body.email);
   if (!email || typeof body.code !== "string" || !/^\d{6}$/.test(body.code)) throw new ApiError("bad_request");
-  // Six digits can be guessed; the tries per address are capped here as well as at Supabase.
-  await hit(env.DB, "verify-address", email, VERIFIES_PER_ADDRESS, HOUR, nowSeconds());
-  const session = await supabase.verifyCode(env, email, body.code);
+  // Six digits can be guessed, so tries are capped here as well as at Supabase. Every try counts
+  // against the caller's IP. Against the address only a wrong code counts in the end, but its slot is
+  // taken before Supabase is asked, so a burst of parallel guesses cannot pass the cap together; a try
+  // that turns out right, or fails for another reason, gives the slot back.
+  const now = nowSeconds();
+  await hit(env.DB, "verify-ip", clientIp(request), VERIFIES_PER_IP, HOUR, now);
+  await hit(env.DB, "wrong-code", email, WRONG_CODES_PER_ADDRESS, HOUR, now);
+  let session;
+  try {
+    session = await supabase.verifyCode(env, email, body.code);
+  } catch (err) {
+    if (!(err instanceof ApiError && err.code === "code_invalid")) await release(env.DB, "wrong-code", email, now);
+    throw err;
+  }
+  await release(env.DB, "wrong-code", email, now);
   const claims = await verifyAccessToken(session.accessToken, env);
   const account = await accountFor(env, claims);
   return json({ session, account: await accountJson(env, account) });
@@ -78,6 +95,7 @@ async function authVerify(request, env) {
 async function authRefresh(request, env) {
   const body = await readJson(request);
   if (typeof body.refreshToken !== "string" || !/^[A-Za-z0-9._-]{1,1024}$/.test(body.refreshToken)) throw new ApiError("bad_request");
+  await hit(env.DB, "refresh-ip", clientIp(request), REFRESHES_PER_IP, HOUR, nowSeconds());
   return json({ session: await supabase.refreshSession(env, body.refreshToken) });
 }
 
@@ -131,7 +149,7 @@ async function route(request, env, ctx, url, origin) {
   if (is("POST", "/v1/shares")) return createShare(request, env, url);
   if (is("GET", "/v1/shares")) return listShares(request, env);
   const share = /^\/v1\/shares\/([^/]+)$/.exec(pathname);
-  if (share && method === "GET") return readShare(env, ctx, share[1]);
+  if (share && method === "GET") return readShare(request, env, ctx, share[1]);
   if (share && method === "DELETE") return revokeShare(request, env, share[1]);
 
   if (is("POST", "/v1/reports")) return createReport(request, env);

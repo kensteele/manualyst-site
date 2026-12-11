@@ -3,7 +3,8 @@
 // race), and that every unavailable share answers the same gone.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { burn } from "../src/shares.mjs";
-import { sha256Hex } from "../src/util.mjs";
+import { deleteObjects } from "../src/accounts.mjs";
+import { readCapped, sha256Hex } from "../src/util.mjs";
 import { SUB, advance, api, done, env, envelope, fixture, fresh, seedAccount, token, upload } from "./helpers.mjs";
 
 beforeEach(async () => {
@@ -74,6 +75,91 @@ describe("upload, read, delete", () => {
       expect(r.status, q).toBe(400);
       expect(await error(r)).toBe("bad_request");
     }
+  });
+
+  it("a name every object has (toString, constructor, __proto__) is not an expiry", async () => {
+    await seedAccount({ canKeep: 1 });
+    for (const name of ["toString", "constructor", "__proto__", "hasOwnProperty", "valueOf"]) {
+      const r = await post({}, `?expires=${name}`);
+      expect(r.status, name).toBe(400);
+      expect(await error(r)).toBe("bad_request");
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM shares").first()).n).toBe(0);
+    expect(await objects()).toEqual([]);
+    // Every stored expiry is a number or NULL, so the list and the sweep can read it.
+    await upload();
+    await upload({ query: "?expires=never" });
+    expect((await env.DB.prepare("SELECT DISTINCT typeof(expires_at) AS t FROM shares ORDER BY t").all()).results).toEqual([{ t: "integer" }, { t: "null" }]);
+    expect((await api("/v1/shares", { auth: true })).status).toBe(200);
+  });
+
+  it("a revoked share leaves the account's list at once", async () => {
+    await seedAccount();
+    const a = await upload();
+    const b = await upload();
+    await api(`/v1/shares/${a.id}`, { method: "DELETE", headers: { "x-delete-token": a.deleteToken } });
+    expect((await (await api("/v1/shares", { auth: true })).json()).shares.map((s) => s.id)).toEqual([b.id]);
+  });
+
+  it("revoking a banned account's share answers gone, even with the right token", async () => {
+    await seedAccount();
+    const share = await upload();
+    await env.DB.prepare("UPDATE accounts SET status = 'banned'").run();
+    const r = await api(`/v1/shares/${share.id}`, { method: "DELETE", headers: { "x-delete-token": share.deleteToken } });
+    expect(r.status).toBe(404);
+    expect(await r.json()).toEqual(GONE);
+  });
+
+  it("a cross-site read (what a sandboxed page's no-cors fetch is) is refused, and does not use up a one-view share", async () => {
+    await seedAccount();
+    const once = await upload({ query: "?once=1" });
+    const r = await api(`/v1/shares/${once.id}`, { headers: { "sec-fetch-site": "cross-site" } });
+    expect(r.status).toBe(403);
+    expect(await r.json()).toEqual({ error: "forbidden", message: "Not allowed." });
+    expect(await objects()).toEqual([`exp/${once.id}`]);
+    // The viewer on manualyst.com is same-site; the app and old browsers send no such header.
+    expect((await api(`/v1/shares/${once.id}`, { headers: { "sec-fetch-site": "same-site" }, origin: "https://manualyst.com" })).status).toBe(200);
+    const plain = await upload();
+    for (const site of ["same-origin", "none"]) expect((await api(`/v1/shares/${plain.id}`, { headers: { "sec-fetch-site": site } })).status, site).toBe(200);
+    expect((await api(`/v1/shares/${plain.id}`)).status).toBe(200);
+  });
+
+  it("an upload that races its account's delete leaves nothing behind: no record, no object", async () => {
+    await seedAccount();
+    // The account goes after the request has read it and before the share's record is made.
+    const dbThatLosesTheAccount = new Proxy(env.DB, {
+      get(target, prop) {
+        if (prop !== "prepare") return typeof target[prop] === "function" ? target[prop].bind(target) : target[prop];
+        return (sql) => {
+          const statement = target.prepare(sql);
+          if (!sql.trimStart().startsWith("INSERT INTO shares")) return statement;
+          return { bind: (...args) => ({ run: async () => (await target.prepare("DELETE FROM accounts").run(), statement.bind(...args).run()) }) };
+        };
+      },
+    });
+    let puts = 0;
+    const countingBucket = { put: (key, value) => (puts++, env.SHARES.put(key, value)), delete: (key) => env.SHARES.delete(key) };
+    const early = await post({ vars: { DB: dbThatLosesTheAccount, SHARES: countingBucket } });
+    expect(early.status).toBe(401);
+    // Refused by the insert itself: the bytes never reach the bucket.
+    expect(puts).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM shares").first()).n).toBe(0);
+    expect(await objects()).toEqual([]);
+
+    // The account goes while the bytes are being stored: its delete has already listed its shares.
+    await seedAccount();
+    const bucketThatLosesTheAccount = {
+      put: async (key, value) => {
+        await env.SHARES.put(key, value);
+        await env.DB.prepare("DELETE FROM accounts").run();
+      },
+      delete: (key) => env.SHARES.delete(key),
+    };
+    const late = await post({ vars: { SHARES: bucketThatLosesTheAccount } });
+    expect(late.status).toBe(401);
+    expect(await error(late)).toBe("unauthorized");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM shares").first()).n).toBe(0);
+    expect(await objects()).toEqual([]);
   });
 
   it("an expired share is gone, for reading, revoking and listing, a second after its time and not before", async () => {
@@ -303,6 +389,40 @@ describe("limits and quotas", () => {
     advance(86400);
     expect((await api(`/v1/shares/${a.id}`)).status).toBe(404);
     expect((await post({ body: envelope(64) })).status).toBe(201);
+  });
+
+  it("readCapped stops at the cap: the rest of the body is never pulled, and the stream is cancelled", async () => {
+    let pulled = 0;
+    let cancelled = false;
+    const body = new ReadableStream(
+      {
+        pull(c) {
+          pulled++;
+          c.enqueue(new Uint8Array(1000));
+        },
+        cancel() {
+          cancelled = true;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    expect(await readCapped(body, 2500)).toBeNull();
+    expect(pulled).toBe(3);
+    expect(cancelled).toBe(true);
+    const exact = new ReadableStream({ start(c) { c.enqueue(new Uint8Array(2500)); c.close(); } });
+    expect((await readCapped(exact, 2500)).byteLength).toBe(2500);
+    expect((await readCapped(null, 10)).byteLength).toBe(0);
+  });
+
+  it("deleteObjects asks R2 for at most 1,000 keys at a time and misses none", async () => {
+    const batches = [];
+    const keys = Array.from({ length: 2500 }, (_, i) => `exp/key-${i}`);
+    await deleteObjects({ SHARES: { delete: async (batch) => batches.push(batch) } }, keys);
+    expect(batches.map((b) => b.length)).toEqual([1000, 1000, 500]);
+    expect(batches.flat()).toEqual(keys);
+    batches.length = 0;
+    await deleteObjects({ SHARES: { delete: async (batch) => batches.push(batch) } }, []);
+    expect(batches).toEqual([]);
   });
 
   it("parallel uploads cannot pass a quota together", async () => {

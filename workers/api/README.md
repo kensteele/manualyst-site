@@ -21,8 +21,8 @@ Cloudflare, Supabase or Turnstile.
 | Accounts: `GET` and `DELETE /v1/account`, statuses, `SHARE_MODE`, quotas with per-account overrides | Built, tested. |
 | Shares: create, read, revoke, list; expiry; one-view shares; the hourly sweep | Built, tested on local D1 and R2 (Miniflare). |
 | Reports: `POST /v1/reports` | Built, tested. Mailing the owner is later. |
-| Admin script: accounts, approve, suspend, unsuspend, ban, delete, quota, reports, takedown | Built, tested with `--local`; never run with `--remote` yet. |
-| Downloads (#192): `/v1/releases/latest`, `/v1/releases/:version/feed/:arch`, `/v1/dl/:version/:file` | Reserved: each answers 501 `not_implemented`. The `downloads` table and `accounts.download_key` exist. |
+| Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown | Built, tested with `--local`; never run with `--remote` yet. |
+| Downloads (#192): `/v1/releases/latest`, `/v1/releases/:version/feed/:arch`, `/v1/dl/:version/:file` | Reserved: each answers the contract's 501 `not_implemented`. The `downloads` table and `accounts.download_key` exist. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
 ## Layout
@@ -44,7 +44,7 @@ Cloudflare, Supabase or Turnstile.
 ## Commands
 
 ```bash
-npm ci                  # the three exact dev dependencies: wrangler, vitest, the Workers test pool
+npm ci                  # the three exact dev dependencies: wrangler, vitest, Cloudflare's vitest plugin
 npm test                # every test, hermetic (about 15 s)
 npm run check:bundle    # wrangler deploy --dry-run: bundles as a deploy would, uploads nothing, needs no login
 npm run dev             # wrangler dev, local D1 and R2 (needs a .dev.vars, below)
@@ -95,8 +95,20 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   is not trusted: a signed-in person can rewrite their own `user_metadata` at Supabase.
 - **The account's status is read from D1 on every request**, so a suspension or a ban holds at once.
 - **Limits** are exact counters in D1 (`src/limits.mjs`), keyed by a SHA-256 of what is counted, never
-  the address or the IP itself: 3 codes an hour per address, 10 an hour per IP, 10 code checks an hour
-  per address, 10 uploads a minute per account, 5 reports an hour per IP.
+  the address or the IP itself. Per hour: 3 codes per address and 10 per IP; 10 wrong codes per
+  address (only a code Supabase refused counts in the end; the slot is taken before Supabase is asked,
+  so a parallel burst cannot pass the cap. Ten wrong codes from anyone do still lock that address's
+  sign-in for the hour: that is the price of capping guesses at all) and 20
+  code checks per IP; 60 refreshes per IP; 5 reports per IP. Per minute: 10 uploads per account.
+- **A ban outlives the account.** The SHA-256 of a banned address is kept (never the address): no
+  code is sent to it, and an account made for it later starts banned, so deleting the account does
+  not lift the ban. The admin script's `unban` forgets the hash.
+- **A deleted account stays deleted.** Its id is kept for two hours, so an access token issued before
+  the delete (valid for up to an hour) cannot make the row again. Deleting revokes the shares first,
+  then the Supabase user, then the row, then the bytes: wherever it fails, the hourly sweep finishes.
+- **A cross-site read is refused.** `GET /v1/shares/:id` with `Sec-Fetch-Site: cross-site` answers 403:
+  a sandboxed shared page cannot read the API's answers, but its no-cors fetch would otherwise still be
+  served and use up a one-view share. The viewer is same-site and the app sends no such header.
 - **Quotas**, each with a per-account override: 3 MiB a share, 100 shares a UTC day, 500 MB of live
   shares, and "never" only with `canKeep`. The quota check and the insert are one SQL statement.
 - **One-view shares** are marked read by `UPDATE ... WHERE burned_at IS NULL ... RETURNING`, so of two
@@ -124,7 +136,8 @@ npm run admin -- accounts pending          # the approval list
 npm run admin -- approve person@example.com
 npm run admin -- suspend person@example.com
 npm run admin -- unsuspend person@example.com
-npm run admin -- ban person@example.com --yes       # final; its shares are deleted at once
+npm run admin -- ban person@example.com --yes       # its shares are deleted at once; the address stays banned
+npm run admin -- unban person@example.com           # forget the ban; its account goes back to pending
 npm run admin -- delete person@example.com --yes    # the account, its shares, its Supabase user
 npm run admin -- quota person@example.com --shares-per-day 500 --can-keep yes
 npm run admin -- reports
@@ -138,6 +151,12 @@ npm run admin -- takedown <share id> --yes
 - `approve` works on an account that exists: the person signs in once, then the owner approves. The
   owner's own address is approved the same way, first.
 - `ban`, `delete` and `takedown` do nothing without `--yes` (exit 3).
+- `suspend` is for an approved account only (`unsuspend` puts it back to approved, so suspending a
+  pending one would approve it by the back door). `ban` also works for an address with no account yet.
+- If two accounts hold one address, a command lists them and takes `--id <account id>`.
+- A share id or an address that starts with `--` is still taken as the id or the address, and `--` ends
+  the options.
+- `quota --max-share-bytes` cannot pass 3 MiB; the Worker holds every account to that cap as well.
 - `delete` also deletes the Supabase user, so it needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in the
   environment. Without them it stops before changing anything.
 - `--config wrangler.deploy.jsonc` names the owner's wrangler file with the real database id (Setup,
@@ -153,20 +172,17 @@ npm run admin -- takedown <share id> --yes
 commit; `data/README.md` has the commit, the sha256 and how to update it. `npm run build:throwaway`
 writes `src/throwaway-domains.mjs` from it, and a test fails when they disagree.
 
-## The test pool
+## The test plugin
 
-`@cloudflare/vitest-pool-workers` 0.23.0 is the package the contract names, pinned exactly. Two things
-to know about it:
+The tests run in workerd through `@cloudflare/vitest-plugin` 1.11.3 (the successor of
+`@cloudflare/vitest-pool-workers`, which the contract named and which is deprecated), with vitest 4.1.12.
+The plugin and wrangler 4.173.1 share one Miniflare and one workerd, so what the tests run on is what
+wrangler bundles for. `compatibility_date` must be a date that workerd knows (2026-12-08 here): a later
+one stops the tests from starting, and a test checks it. Upgrade the plugin and wrangler together, then
+move the date.
 
-- It is deprecated: it has been renamed `@cloudflare/vitest-plugin` and gets no more updates. It works
-  and the suite is green on it. Moving is one codemod (`npx @cloudflare/codemods
-  vitest:pool-workers-to-vitest-plugin`) and a dependency change, which needs the owner's go because it
-  changes the dependency list the contract fixed.
-- Its workerd knows compatibility dates up to 2026-08-22, so `compatibility_date` is that date. A newer
-  one stops the tests from starting. It also needs vitest 4 (4.1.12 here), not 5.
-
-It brings its own older wrangler (4.124.0) to read `wrangler.jsonc`; the project's wrangler (4.173.1) is
-the one that bundles and deploys. Both accept every key the file uses.
+The suite needs no `.dev.vars`: every var and secret a test uses is a stand-in set in
+`vitest.config.mjs`.
 
 ## Where the contract left a choice
 
@@ -175,16 +191,15 @@ These are decisions made here that the contract does not settle. Each is small t
 | Question | What the Worker does |
 | --- | --- |
 | An unknown route or method | 400 `bad_request` (the table has no 404 or 405 code). |
-| The reserved #192 routes | 501 `{"error":"not_implemented","message":"Downloads are not available yet."}`: a code outside the table. |
 | The report limit | 5 an hour per IP (the contract names the limit, not the number). |
-| Code checks | 10 an hour per address at `/v1/auth/verify`, on top of Supabase's own limit. |
+| Code checks and refreshes | 10 wrong codes an hour per address and 20 checks an hour per IP at `/v1/auth/verify`; 60 an hour per IP at `/v1/auth/refresh`. The numbers are this Worker's choice. Many people behind one IP (an office) share the per-IP ones. |
+| A code request for a banned address | 403 `banned`, which tells the asker the address is banned. It is said only after the captcha and the code limits, so it can be asked no more often than a code. The other answers of `/v1/auth/code` do not depend on whether an account exists. |
+| A banned person and their own account | No code is sent to a banned address, so once signed out a banned person cannot sign in again, even to delete the account; the owner deletes it with the admin script. |
 | `GET /v1/shares` and a read one-view share | Listed, with `burned: true`, for the rest of the UTC day it was made (the sweep then removes its record) or until it expires, whichever is first. |
-| `DELETE /v1/account` from the site | The route needs the header `X-Confirm`, but the contract's allowed request headers are `authorization`, `content-type` and `x-delete-token`, and the Worker allows exactly those. A browser's preflight for `X-Confirm` therefore fails: today only the app can delete an account. Adding `x-confirm` to the list is a change to the contract and the fixture. |
 | Sign-out | `scope=local`: this session only, so signing out of the app leaves the site signed in. |
 | A Turnstile token's `action` | A widget that names `signin` (code requests) or `report` passes; one that names another action is refused; one that names none passes. |
 | The upload's content type | Must be `application/octet-stream`. |
-| A ban and a returning address | A ban is kept on the account row, keyed by the Supabase user. If that person deletes their account, the row and the user go, and the same address can sign up again as a new, pending account. Harmless while `SHARE_MODE` is `approved-only`; to be settled before `open`. |
-| Deleting an account and a live token | The Supabase user is deleted first, but an access token already issued verifies for up to an hour, and a request with it would make a new pending row. |
+| A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
 
 ## Setup (each step needs the owner's go; nothing here has been run)
 
@@ -248,3 +263,17 @@ None of these can be checked without the real services.
 11. The admin script with `--remote`: `accounts`, `approve`, then `ban --yes` on a test account deletes
     its objects.
 12. `api.manualyst.com` answers only on the custom domain: no workers.dev host, no preview URL.
+13. Supabase's email-change confirmation ("Secure email change") is on, so a token's `email` is always
+    an address the person proved: the Worker stores the token's address and applies bans by it.
+14. In a real browser, a no-cors `fetch` of `/v1/shares/<id>` from a sandboxed shared page arrives with
+    `Sec-Fetch-Site: cross-site` and gets 403, and a one-view share is still there afterwards; the
+    viewer's own read on manualyst.com arrives as `same-site` and works.
+15. A sweep larger than one run: with more shares to delete than a run takes (5,000), the run ends
+    cleanly inside the plan's D1 queries-per-invocation limit (50 on the free plan, 1,000 on paid) and
+    the next hour continues.
+16. A ban holds through a delete: ban a test address, delete its account, sign up again with it: no
+    code is sent; `unban` lets it back in as pending.
+17. From the site, deleting an account works: the browser's preflight for `X-Confirm` passes.
+18. Supabase's own per-IP limits see the Worker's outgoing addresses, not each person's. Check that
+    ordinary use from several people is not throttled together, and whether Supabase accepts the
+    person's address from a server-side caller (if so, pass `CF-Connecting-IP` on).

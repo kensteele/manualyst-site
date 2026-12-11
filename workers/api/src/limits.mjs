@@ -22,6 +22,16 @@ export async function hit(db, kind, value, limit, windowSeconds, now) {
   throw new ApiError("rate_limited", { retryAfter: Math.max(1, retryAfter) });
 }
 
+/**
+ * Gives back one event that `hit` counted at `now`, for a limit that counts only some outcomes (wrong
+ * sign-in codes): the slot is taken before the outcome is known, so parallel tries cannot pass the
+ * limit together, and returned when the outcome turns out not to count.
+ */
+export async function release(db, kind, value, now) {
+  const key = await sha256Hex(`${kind}:${value}`);
+  await db.prepare("DELETE FROM rate_events WHERE rowid = (SELECT rowid FROM rate_events WHERE key = ?1 AND at = ?2 LIMIT 1)").bind(key, now).run();
+}
+
 /** The hourly sweep's part: events older than the longest window (an hour) no longer count anywhere. */
 export async function sweepEvents(db, now) {
   await db.prepare("DELETE FROM rate_events WHERE at <= ?1").bind(now - 3600).run();

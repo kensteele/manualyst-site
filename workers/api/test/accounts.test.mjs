@@ -2,8 +2,9 @@
 // account, and the admin commands (scripts/admin-core.mjs) run against the same local D1 and R2 the
 // Worker uses, so a ban or a takedown is checked through the Worker's own answers.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { AdminError, parseArgs, quote, runAdmin } from "../scripts/admin-core.mjs";
-import { EMAIL, SUB, advance, api, done, env, fixture, fresh, seedAccount, stubUpstream, token, upload } from "./helpers.mjs";
+import { AdminError, MAX_SHARE_BYTES, parseArgs, quote, runAdmin } from "../scripts/admin-core.mjs";
+import { sha256Hex } from "../src/util.mjs";
+import { EMAIL, SUB, advance, api, cron, done, env, fixture, fresh, seedAccount, stubUpstream, token, upload } from "./helpers.mjs";
 
 let calls;
 beforeEach(async () => {
@@ -103,28 +104,104 @@ describe("DELETE /v1/account", () => {
     expect((await api(`/v1/shares/${theirs.id}`)).status).toBe(200);
   });
 
-  it("when Supabase cannot delete the user nothing is deleted, and a user already gone there is fine", async () => {
+  const remove = (init = {}) => api("/v1/account", { method: "DELETE", auth: true, headers: { "x-confirm": "delete" }, ...init });
+  const count = async (table) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first()).n;
+
+  it("when Supabase cannot delete the user the account stays, its shares already revoked; a user already gone there is fine", async () => {
     await seedAccount();
-    await upload();
+    const share = await upload();
     stubUpstream({ adminDelete: () => new Response("{}", { status: 500 }) });
-    const r = await api("/v1/account", { method: "DELETE", auth: true, headers: { "x-confirm": "delete" } });
-    expect(r.status).toBe(502);
+    expect((await remove()).status).toBe(502);
+    expect(await count("accounts")).toBe(1);
+    expect(await count("deleted_accounts")).toBe(0);
+    // The shares stopped opening before Supabase was asked, and the sweep deletes their bytes.
+    expect((await api(`/v1/shares/${share.id}`)).status).toBe(404);
     expect(await objects()).toHaveLength(1);
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM accounts").first()).n).toBe(1);
+    await cron();
+    expect(await objects()).toEqual([]);
     stubUpstream({ adminDelete: () => new Response("{}", { status: 404 }) });
-    expect((await api("/v1/account", { method: "DELETE", auth: true, headers: { "x-confirm": "delete" } })).status).toBe(204);
+    expect((await remove()).status).toBe(204);
+    expect(await count("accounts")).toBe(0);
+  });
+
+  it("when R2 fails after the sign-in is gone, the records stay revoked with no account, and the sweep finishes the job", async () => {
+    await seedAccount();
+    const share = await upload();
+    const broken = { delete: () => { throw new Error("r2 down"); } };
+    expect((await remove({ vars: { SHARES: broken } })).status).toBe(500);
+    expect(await count("accounts")).toBe(0);
+    expect(calls.named("adminDelete")).toHaveLength(1);
+    const row = await env.DB.prepare("SELECT revoked_at, bytes_deleted_at FROM shares").first();
+    expect(row.revoked_at).not.toBeNull();
+    expect(row.bytes_deleted_at).toBeNull();
+    expect((await api(`/v1/shares/${share.id}`)).status).toBe(404);
+    expect(await objects()).toHaveLength(1);
+    await cron();
     expect(await objects()).toEqual([]);
   });
 
-  it("a banned account can still delete itself", async () => {
+  it("a deleted account's token cannot make the row again; its id is forgotten after two hours", async () => {
+    await seedAccount();
+    const auth = await token({ exp: Math.floor(Date.now() / 1000) + 4 * 3600 });
+    expect((await remove({ auth })).status).toBe(204);
+    for (const [path, init] of [["/v1/account", {}], ["/v1/shares", {}], ["/v1/shares", { method: "POST", headers: { "content-type": "application/octet-stream" }, body: new Uint8Array(64) }], ["/v1/account", { method: "DELETE", headers: { "x-confirm": "delete" } }]]) {
+      const r = await api(path, { auth, ...init });
+      expect(r.status, `${init.method || "GET"} ${path}`).toBe(401);
+      expect((await r.json()).error).toBe("unauthorized");
+    }
+    expect(await count("accounts")).toBe(0);
+    expect(await count("deleted_accounts")).toBe(1);
+    // Another person is not affected.
+    expect((await api("/v1/account", { auth: await token({ sub: "someone-else", email: "else@example.com" }) })).status).toBe(200);
+    advance(7199);
+    await cron();
+    expect(await count("deleted_accounts")).toBe(1);
+    advance(1);
+    await cron();
+    expect(await count("deleted_accounts")).toBe(0);
+  });
+
+  it("a ban outlives a self-delete: the address is kept only as a hash, a new account for it starts banned, and it gets no code", async () => {
     await seedAccount({ status: "banned" });
-    expect((await api("/v1/account", { method: "DELETE", auth: true, headers: { "x-confirm": "delete" } })).status).toBe(204);
+    expect((await remove()).status).toBe(204);
+    const kept = (await env.DB.prepare("SELECT hash FROM banned_emails").all()).results;
+    expect(kept).toEqual([{ hash: await sha256Hex(EMAIL) }]);
+    // Signing up again gives a new Supabase user, so a new sub: it starts banned.
+    const again = await token({ sub: "new-sub-after-delete", email: " Person@Example.com" });
+    expect(await (await api("/v1/account", { auth: again })).json()).toMatchObject({ status: "banned", canShare: false, canDownload: false });
+    expect((await api("/v1/shares", { method: "POST", auth: again, vars: { SHARE_MODE: "open" }, headers: { "content-type": "application/octet-stream" }, body: new Uint8Array(64) })).status).toBe(403);
+    const code = await api("/v1/auth/code", { method: "POST", json: { email: "PERSON@example.com" } });
+    expect(code.status).toBe(403);
+    expect(await code.json()).toEqual({ error: "banned", message: "This account can no longer share." });
+    expect(calls.named("otp")).toHaveLength(0);
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: "other@example.com" } })).status).toBe(202);
+  });
+
+  it("deleting an account that is not banned remembers no address", async () => {
+    await seedAccount();
+    expect((await remove()).status).toBe(204);
+    expect(await count("banned_emails")).toBe(0);
+    expect(await (await api("/v1/account", { auth: await token({ sub: "new-sub" }) })).json()).toMatchObject({ status: "pending" });
+  });
+
+  it("an account that moves to a banned address is banned", async () => {
+    await seedAccount();
+    await env.DB.prepare("INSERT INTO banned_emails (hash, banned_at) VALUES (?1, 1)").bind(await sha256Hex("bad@example.com")).run();
+    expect(await (await api("/v1/account", { auth: await token({ email: "bad@example.com" }) })).json()).toMatchObject({ email: "bad@example.com", status: "banned" });
+  });
+
+  it("a token whose email is not an address's shape is refused, and nothing is stored", async () => {
+    for (const email of ["not an address", "a@b", "<script>@example.com", `${"a".repeat(70)}@example.com`]) {
+      const r = await api("/v1/account", { auth: await token({ email, sub: "odd-sub" }) });
+      expect(r.status, email).toBe(401);
+    }
+    expect(await count("accounts")).toBe(0);
   });
 });
 
 describe("the admin commands", () => {
   /** admin-core's io on the test's own D1 and R2, recording what was printed and deleted. */
-  function io() {
+  function io({ failR2 = false } = {}) {
     const out = { printed: [], ran: [], deletedUsers: [], r2: [] };
     return Object.assign(out, {
       now: () => Math.floor(Date.now() / 1000),
@@ -135,6 +212,7 @@ describe("the admin commands", () => {
       },
       r2Delete: async (key) => {
         out.r2.push(key);
+        if (failR2) throw new AdminError("wrangler r2 object delete failed");
         await env.SHARES.delete(key);
       },
       deleteUser: async (sub) => {
@@ -288,12 +366,115 @@ describe("the admin commands", () => {
     await seedAccount();
     await env.DB.prepare("INSERT INTO accounts (id, email, status, download_key, created_at) VALUES ('q', ?1, 'pending', 'dk-q', 1)").bind("o'brien@example.com").run();
     const o = await admin("approve", "o'brien@example.com");
-    expect(o.ran[0]).toBe("SELECT id, email, status FROM accounts WHERE email = 'o''brien@example.com'");
+    expect(o.ran[0]).toBe("SELECT id, email, status, created_at FROM accounts WHERE email = 'o''brien@example.com' ORDER BY created_at, id");
     expect((await env.DB.prepare("SELECT status FROM accounts WHERE id = 'q'").first()).status).toBe("approved");
     // A legal address shaped like an injection finds no account and changes nothing.
-    const { o: hostile } = await fails(1, "ban", "x'--@example.com", "--yes");
-    expect(hostile.ran).toEqual(["SELECT id, email, status FROM accounts WHERE email = 'x''--@example.com'"]);
+    const { o: hostile } = await fails(1, "approve", "x'--@example.com");
+    expect(hostile.ran).toEqual(["SELECT id, email, status, created_at FROM accounts WHERE email = 'x''--@example.com' ORDER BY created_at, id"]);
     expect(await status()).toBe("approved");
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM accounts").first()).n).toBe(2);
+  });
+
+  it("an id or an address that starts with -- is still the id or the address, and -- ends the options", async () => {
+    const id = "--Xb2LmN9pRtVw3yZa1cEf";
+    expect(parseArgs(["takedown", id, "--yes"])).toMatchObject({ command: "takedown", args: [id], yes: true });
+    expect(parseArgs(["approve", "--dash@example.com"])).toMatchObject({ command: "approve", args: ["--dash@example.com"] });
+    expect(parseArgs(["takedown", "--yes", "--", "--yes"])).toMatchObject({ args: ["--yes"], yes: true });
+    expect(parseArgs(["approve", "--", "--local"])).toMatchObject({ args: ["--local"], local: false });
+    // What is neither an option, an id nor an address is still refused.
+    expect(() => parseArgs(["approve", "--force"])).toThrow(AdminError);
+    expect(() => parseArgs(["takedown", `${id}x`])).toThrow(AdminError);
+    // And the command works with such an id, end to end.
+    await seedAccount();
+    await env.DB.prepare("INSERT INTO shares (id, account_id, size, created_at, expires_at, delete_token_hash) VALUES (?1, ?2, 40, ?3, ?4, 'x')").bind(id, SUB, 1, 4102444800).run();
+    await env.SHARES.put(`exp/${id}`, new Uint8Array(40));
+    const o = await admin("takedown", id, "--yes");
+    expect(o.r2).toEqual([`exp/${id}`]);
+    expect(await objects()).toEqual([]);
+    expect((await api(`/v1/shares/${id}`)).status).toBe(404);
+  });
+
+  it("two accounts with one address: the command lists them and takes --id, never refusing everything", async () => {
+    await seedAccount({ status: "pending" });
+    await seedAccount({ id: "second-sub", status: "pending" });
+    const { err, o } = await fails(1, "approve", EMAIL);
+    expect(err.message).toContain(`2 accounts hold ${EMAIL}`);
+    expect(err.message).toContain(SUB);
+    expect(err.message).toContain("second-sub");
+    expect(err.message).toContain("--id");
+    expect(o.ran).toHaveLength(1);
+    await admin("approve", EMAIL, "--id", "second-sub");
+    expect((await env.DB.prepare("SELECT id, status FROM accounts ORDER BY id").all()).results).toEqual([{ id: SUB, status: "pending" }, { id: "second-sub", status: "approved" }]);
+    await fails(1, "approve", EMAIL, "--id", "no-such-sub");
+    await fails(64, "approve", EMAIL, "--id", "x' OR '1'='1");
+    // A ban is for the address: it takes every account that holds it.
+    await admin("ban", EMAIL, "--yes");
+    expect((await env.DB.prepare("SELECT DISTINCT status FROM accounts").all()).results).toEqual([{ status: "banned" }]);
+  });
+
+  it("ban remembers the address by its hash, so a delete and a new sign-up do not lift it; unban forgets it", async () => {
+    await seedAccount();
+    await admin("ban", EMAIL, "--yes");
+    expect((await env.DB.prepare("SELECT hash FROM banned_emails").all()).results).toEqual([{ hash: await sha256Hex(EMAIL) }]);
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: EMAIL } })).status).toBe(403);
+    await admin("delete", EMAIL, "--yes");
+    expect(await (await api("/v1/account", { auth: await token({ sub: "came-back" }) })).json()).toMatchObject({ status: "banned" });
+    await fails(1, "approve", EMAIL);
+
+    const o = await admin("unban", EMAIL);
+    expect(o.printed).toEqual([`unbanned ${EMAIL}; 1 account back to pending`]);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM banned_emails").first()).n).toBe(0);
+    expect(await (await api("/v1/account", { auth: await token({ sub: "came-back" }) })).json()).toMatchObject({ status: "pending", canShare: false });
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: EMAIL } })).status).toBe(202);
+
+    // An address with no account yet can be banned ahead of time.
+    const ahead = await admin("ban", "spammer@example.com", "--yes");
+    expect(ahead.printed[0]).toContain("no account yet");
+    expect(await (await api("/v1/account", { auth: await token({ sub: "spammer-sub", email: "spammer@example.com" }) })).json()).toMatchObject({ status: "banned" });
+  });
+
+  it("an account deleted by the admin cannot be made again by its old token", async () => {
+    await seedAccount();
+    const auth = await token();
+    await admin("delete", EMAIL, "--yes");
+    expect((await api("/v1/account", { auth })).status).toBe(401);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM accounts").first()).n).toBe(0);
+  });
+
+  it("suspend is for an approved account only: a pending one could otherwise be approved by suspend then unsuspend", async () => {
+    await seedAccount({ status: "pending" });
+    const { err } = await fails(1, "suspend", EMAIL);
+    expect(err.message).toContain("only an approved account");
+    expect(await status()).toBe("pending");
+    await fails(1, "unsuspend", EMAIL);
+    expect(await status()).toBe("pending");
+  });
+
+  it("takedown marks the bytes gone only after R2 deleted them; a failed delete is left revoked for the sweep", async () => {
+    await seedAccount();
+    const share = await upload();
+    const o = io({ failR2: true });
+    await expect(runAdmin(parseArgs(["takedown", share.id, "--yes"]), o)).rejects.toBeInstanceOf(AdminError);
+    const row = await env.DB.prepare("SELECT revoked_at, bytes_deleted_at FROM shares").first();
+    expect(row.revoked_at).not.toBeNull();
+    expect(row.bytes_deleted_at).toBeNull();
+    expect((await api(`/v1/shares/${share.id}`)).status).toBe(404);
+    expect(await objects()).toHaveLength(1);
+    await cron();
+    expect(await objects()).toEqual([]);
+    const sql = (await admin("takedown", share.id, "--yes")).ran.map((s) => s.split(" ").slice(0, 4).join(" "));
+    expect(sql).toEqual(["SELECT id, kept FROM", "UPDATE shares SET revoked_at", "UPDATE shares SET bytes_deleted_at"]);
+  });
+
+  it("the size cap can be lowered for an account, never raised past the contract's 3 MiB", async () => {
+    await seedAccount();
+    expect(MAX_SHARE_BYTES).toBe(fixture.envelope.maxBytes);
+    await fails(64, "quota", EMAIL, "--max-share-bytes", String(MAX_SHARE_BYTES + 1));
+    await admin("quota", EMAIL, "--max-share-bytes", String(MAX_SHARE_BYTES));
+    // A row that holds more anyway (set by hand) is still held to the cap by the Worker.
+    await env.DB.prepare("UPDATE accounts SET max_share_bytes = 9000000").run();
+    expect((await account()).quota.maxShareBytes).toBe(MAX_SHARE_BYTES);
+    const big = new Uint8Array(MAX_SHARE_BYTES + 1).fill(1);
+    expect((await api("/v1/shares", { method: "POST", auth: true, headers: { "content-type": "application/octet-stream" }, body: big })).status).toBe(413);
   });
 });

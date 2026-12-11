@@ -3,6 +3,7 @@
 // addresses), verifying it (the account row made on the first sign-in), refresh and sign-out. Supabase
 // and Turnstile are stand-ins.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { sha256Hex } from "../src/util.mjs";
 import { EMAIL, SITE, SUB, advance, api, done, env, fixture, fresh, stubUpstream, token } from "./helpers.mjs";
 
 let calls;
@@ -67,6 +68,19 @@ describe("POST /v1/auth/code", () => {
     expect((await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "tok" } })).status).toBe(202);
   });
 
+  it("with TURNSTILE_HOSTNAMES unset or empty every token fails closed, and siteverify is never asked", async () => {
+    for (const TURNSTILE_HOSTNAMES of [undefined, "", " , ,"]) {
+      const c = stubUpstream();
+      const r = await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: EMAIL, captchaToken: "tok" }, vars: { TURNSTILE_HOSTNAMES } });
+      expect(r.status, String(TURNSTILE_HOSTNAMES)).toBe(403);
+      expect(await error(r)).toBe("captcha_failed");
+      expect(c).toHaveLength(0);
+      const report = await api("/v1/reports", { method: "POST", origin: SITE, json: { id: "q7Xb2LmN9pRtVw3yZa1cEf", reason: "abuse", captchaToken: "tok" }, vars: { TURNSTILE_HOSTNAMES } });
+      expect(report.status).toBe(403);
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM reports").first()).n).toBe(0);
+  });
+
   it("APP_CODE_REQUESTS=off: the app needs a token too (the browser step); on is the default", async () => {
     const off = await code({ vars: { APP_CODE_REQUESTS: "off" } });
     expect(off.status).toBe(403);
@@ -112,6 +126,26 @@ describe("POST /v1/auth/code", () => {
     const rows = (await env.DB.prepare("SELECT key FROM rate_events").all()).results;
     expect(rows).toHaveLength(2);
     for (const r of rows) expect(r.key).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("asking which addresses are banned is as limited as asking for codes: per IP, per address, and behind the captcha", async () => {
+    const addresses = Array.from({ length: 12 }, (_, i) => `banned${i}@example.com`);
+    await env.DB.batch(await Promise.all(addresses.map(async (a) => env.DB.prepare("INSERT INTO banned_emails (hash, banned_at) VALUES (?1, 1)").bind(await sha256Hex(a)))));
+    for (let i = 0; i < 10; i++) {
+      const r = await api("/v1/auth/code", { method: "POST", json: { email: addresses[i] } });
+      expect(r.status, String(i)).toBe(403);
+      expect(await error(r)).toBe("banned");
+    }
+    const eleventh = await api("/v1/auth/code", { method: "POST", json: { email: addresses[10] } });
+    expect(eleventh.status).toBe(429);
+    expect(await error(eleventh)).toBe("rate_limited");
+    // One address, many IPs: the fourth ask in an hour is limited too.
+    for (let i = 0; i < 3; i++) expect((await api("/v1/auth/code", { method: "POST", json: { email: addresses[11] }, ip: `198.51.100.${i}` })).status).toBe(403);
+    expect((await api("/v1/auth/code", { method: "POST", json: { email: addresses[11] }, ip: "198.51.100.9" })).status).toBe(429);
+    // From the site without a Turnstile pass, nothing is said about the address.
+    const site = await api("/v1/auth/code", { method: "POST", origin: SITE, json: { email: addresses[0] }, ip: "198.51.100.50" });
+    expect(await error(site)).toBe("captcha_failed");
+    expect(calls.named("otp")).toHaveLength(0);
   });
 
   it("a throwaway address is refused before anything is sent, subdomains included", async () => {
@@ -188,12 +222,61 @@ describe("POST /v1/auth/verify", () => {
     expect(c).toHaveLength(0);
   });
 
-  it("10 tries an hour per address, so six digits cannot be guessed through the Worker", async () => {
+  it("10 wrong codes an hour per address, from any IP, so six digits cannot be guessed through the Worker", async () => {
+    const c = stubUpstream({ verify: () => res({}, 403) });
+    for (let i = 0; i < 10; i++) expect((await verify(undefined, { ip: `198.51.100.${i}` })).status).toBe(400);
+    const r = await verify(undefined, { ip: "198.51.100.200" });
+    expect(r.status).toBe(429);
+    expect(await r.json()).toMatchObject({ error: "rate_limited", retryAfter: 3600 });
+    // Once the limit is reached Supabase is not asked again, and the right code would not help.
+    expect(c.named("verify")).toHaveLength(10);
+    expect((await verify({ email: "other@example.com", code: "123456" }, { ip: "198.51.100.201" })).status).toBe(400);
+    advance(3601);
+    stubUpstream();
+    expect((await verify()).status).toBe(200);
+  });
+
+  it("a burst of parallel wrong codes cannot pass the cap together: at most 10 reach Supabase", async () => {
+    const c = stubUpstream({ verify: () => res({}, 403) });
+    const answers = await Promise.all(Array.from({ length: 25 }, (_, i) => verify(undefined, { ip: `198.51.100.${i}` })));
+    expect(c.named("verify")).toHaveLength(10);
+    expect(answers.map((r) => r.status).sort()).toEqual([...Array(10).fill(400), ...Array(15).fill(429)]);
+    // A burst of right codes takes no slot in the end.
+    stubUpstream();
+    const right = await Promise.all(Array.from({ length: 8 }, (_, i) => verify({ email: "burst@example.com", code: "123456" }, { ip: `198.51.103.${i}` })));
+    expect(right.map((r) => r.status)).toEqual(Array(8).fill(200));
     stubUpstream({ verify: () => res({}, 403) });
-    for (let i = 0; i < 10; i++) expect((await verify()).status).toBe(400);
-    const r = await verify();
+    for (let i = 0; i < 10; i++) expect((await verify({ email: "burst@example.com", code: "000000" }, { ip: `198.51.104.${i}` })).status).toBe(400);
+  });
+
+  it("a right code gives back its own slot only: wrong codes in the same second stay counted", async () => {
+    stubUpstream({ verify: () => res({}, 403) });
+    for (let i = 0; i < 9; i++) expect((await verify(undefined, { ip: `198.51.100.${i}` })).status).toBe(400);
+    stubUpstream();
+    expect((await verify(undefined, { ip: "198.51.100.20" })).status).toBe(200);
+    stubUpstream({ verify: () => res({}, 403) });
+    expect((await verify(undefined, { ip: "198.51.100.21" })).status).toBe(400);
+    expect((await verify(undefined, { ip: "198.51.100.22" })).status).toBe(429);
+  });
+
+  it("only codes Supabase refused count against the address: right codes and other failures cannot lock it out", async () => {
+    for (let i = 0; i < 12; i++) expect((await verify(undefined, { ip: `198.51.100.${i}` })).status, String(i)).toBe(200);
+    stubUpstream({ verify: () => res({}, 503) });
+    for (let i = 0; i < 12; i++) expect((await verify(undefined, { ip: `198.51.101.${i}` })).status).toBe(502);
+    stubUpstream();
+    expect((await verify(undefined, { ip: "198.51.102.1" })).status).toBe(200);
+    const kept = (await env.DB.prepare("SELECT COUNT(*) AS n FROM rate_events").first()).n;
+    expect(kept).toBe(25); // one per try, each for its IP; none for the address
+  });
+
+  it("20 tries an hour per IP, whatever the address or the outcome", async () => {
+    for (let i = 0; i < 20; i++) expect((await verify({ email: `p${i}@example.com`, code: "123456" })).status, String(i)).toBe(200);
+    const c = stubUpstream();
+    const r = await verify({ email: "p20@example.com", code: "123456" });
     expect(r.status).toBe(429);
     expect(await error(r)).toBe("rate_limited");
+    expect(c.named("verify")).toHaveLength(0);
+    expect((await verify({ email: "p20@example.com", code: "123456" }, { ip: "198.51.100.77" })).status).toBe(200);
   });
 
   it("a throwaway address that signed up straight at Supabase gets no account row", async () => {
@@ -225,6 +308,19 @@ describe("POST /v1/auth/refresh and /v1/auth/logout", () => {
     const [call] = calls.named("token");
     expect(call.path).toBe("/auth/v1/token?grant_type=refresh_token");
     expect(JSON.parse(call.body)).toEqual({ refresh_token: "refresh-token-1" });
+  });
+
+  it("60 refreshes an hour per IP", async () => {
+    for (let i = 0; i < 60; i++) expect((await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: `r${i}` } })).status, String(i)).toBe(200);
+    const c = stubUpstream();
+    const r = await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "r60" } });
+    expect(r.status).toBe(429);
+    expect(await error(r)).toBe("rate_limited");
+    expect(r.headers.get("retry-after")).toBe("3600");
+    expect(c.named("token")).toHaveLength(0);
+    expect((await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "r60" }, ip: "198.51.100.3" })).status).toBe(200);
+    advance(3601);
+    expect((await api("/v1/auth/refresh", { method: "POST", json: { refreshToken: "r61" } })).status).toBe(200);
   });
 
   it("a refresh token Supabase refuses is unauthorized; a wrong shape is bad_request", async () => {
