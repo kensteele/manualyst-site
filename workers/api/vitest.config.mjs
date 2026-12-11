@@ -24,12 +24,16 @@ export default defineConfig(async () => {
                   // cannot read from disk.
                   TEST_MIGRATIONS: migrations,
                   TEST_FIXTURE: readFileSync(path.join(here, "test/fixtures/share-contract-v1.json"), "utf8"),
+                  TEST_DOWNLOAD_FIXTURE: readFileSync(path.join(here, "test/fixtures/download-contract-v1.json"), "utf8"),
                   TEST_THROWAWAY_LIST: readFileSync(path.join(here, "data/disposable_email_blocklist.conf"), "utf8"),
                   TEST_WRANGLER_CONFIG: readFileSync(path.join(here, "wrangler.jsonc"), "utf8"),
                   SUPABASE_URL: "https://project.supabase.test",
                   SUPABASE_PUBLISHABLE_KEY: "test-publishable-key",
                   SUPABASE_SECRET_KEY: "test-secret-key-never-logged",
                   TURNSTILE_SECRET: "test-turnstile-secret-never-logged",
+                  // The download fixture's first vector key (a made-up test value), so its signed
+                  // links come out byte for byte.
+                  DOWNLOAD_SIGNING_KEY: "GzT2VfnQSRct6DOtL-1mv8iVCCDt57F6KjXgwNqJdaQ",
                 },
               },
             }),

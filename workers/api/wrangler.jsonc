@@ -1,6 +1,7 @@
-// wrangler.jsonc: the one Worker behind https://api.manualyst.com (sign-in, accounts, encrypted shares;
-// downloads later). Nothing here is a secret: SUPABASE_SECRET_KEY and TURNSTILE_SECRET are Worker secrets
-// (README.md says how they are set), and the values in <angle brackets> are placeholders filled in at setup.
+// wrangler.jsonc: the one Worker behind https://api.manualyst.com (sign-in, accounts, encrypted shares,
+// downloads). Nothing here is a secret: SUPABASE_SECRET_KEY, TURNSTILE_SECRET and DOWNLOAD_SIGNING_KEY
+// (32 random bytes as base64url, the key of the signed download links) are Worker secrets (README.md
+// says how they are set), and the values in <angle brackets> are placeholders filled in at setup.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "manualyst-api",
@@ -24,7 +25,12 @@
     }
   ],
   // Ciphertext only. Keys are exp/<id> (covered by the bucket's 31-day lifecycle rule) and keep/<id>.
-  "r2_buckets": [{ "binding": "SHARES", "bucket_name": "manualyst-shares" }],
+  // The second bucket holds the release files (#192): private too, read only by /v1/dl after a
+  // signed link passes. Keys are latest.json and releases/<version>/<file>.
+  "r2_buckets": [
+    { "binding": "SHARES", "bucket_name": "manualyst-shares" },
+    { "binding": "RELEASES", "bucket_name": "manualyst-releases" }
+  ],
   "vars": {
     // approved-only (the start) or open. Opening up is the owner's decision: change it and deploy.
     "SHARE_MODE": "approved-only",
@@ -36,8 +42,8 @@
     "SUPABASE_URL": "https://<project>.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "<supabase publishable key>"
   },
-  // Our own log lines only. Invocation logs record each request's URL, and a share's URL holds its id;
-  // traces record the same URLs, so they stay off too.
+  // Our own log lines only. Invocation logs record each request's URL, and a share's URL holds its id
+  // and a download's URL its signature; traces record the same URLs, so they stay off too.
   "observability": {
     "enabled": true,
     "logs": { "enabled": true, "invocation_logs": false },

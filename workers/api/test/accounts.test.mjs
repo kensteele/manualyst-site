@@ -488,6 +488,47 @@ describe("the admin commands", () => {
     expect((await api(`/v1/shares/${share.id}`)).status).toBe(404);
   });
 
+  /** Download rows as the Worker writes them (#192): one per signed link that was fetched. */
+  const countDownload = (accountId, version, file, at, exp) =>
+    env.DB.prepare("INSERT INTO downloads (account_id, version, file, at, exp) VALUES (?1, ?2, ?3, ?4, ?5)").bind(accountId, version, file, at, exp).run();
+  const DAY1 = Math.floor(Date.parse("2026-12-10T12:00:00Z") / 1000);
+
+  it("downloads: the counts per version and per account, or one address's by file", async () => {
+    await seedAccount();
+    await seedAccount({ id: "sub-2", email: "other@example.com", status: "pending" });
+    expect((await admin("downloads")).printed).toEqual(["0 downloads"]);
+    await countDownload(SUB, "0.1.11", "Manualyst-0.1.11-arm64.dmg", DAY1, 1);
+    await countDownload(SUB, "0.1.12", "Manualyst-0.1.12-arm64.zip", DAY1 + 86400, 2);
+    await countDownload(SUB, "0.1.12", "Manualyst-0.1.12-arm64.zip", DAY1 + 2 * 86400, 3);
+    await countDownload("sub-2", "0.1.12", "Manualyst-0.1.12-x64.dmg", DAY1 + 86400, 4);
+    expect((await admin("downloads")).printed).toEqual([
+      "    3  0.1.12  2 accounts",
+      "    1  0.1.11  1 account",
+      `    3  ${EMAIL}  last 2026-12-12`,
+      "    1  other@example.com  last 2026-12-11",
+      "4 downloads",
+    ]);
+    expect((await admin("downloads", EMAIL)).printed).toEqual(["    2  Manualyst-0.1.12-arm64.zip  last 2026-12-12", "    1  Manualyst-0.1.11-arm64.dmg  last 2026-12-10", `3 downloads by ${EMAIL}`]);
+    expect((await admin("downloads", "other@example.com")).printed).toEqual(["    1  Manualyst-0.1.12-x64.dmg  last 2026-12-11", "1 download by other@example.com"]);
+    expect((await admin("downloads", "nobody@example.com")).printed).toEqual(["0 downloads by nobody@example.com"]);
+    // It only reads, and a hostile address is refused before any SQL.
+    const o = await admin("downloads", EMAIL);
+    for (const sql of o.ran) expect(sql).toMatch(/^SELECT /);
+    const { o: refused } = await fails(64, "downloads", "x' OR '1'='1");
+    expect(refused.ran).toEqual([]);
+    await fails(64, "downloads", EMAIL, "other@example.com");
+    await fails(64, "downloads", EMAIL, "--id", SUB);
+  });
+
+  it("delete: the account's download counts go with it, and only its own", async () => {
+    await seedAccount();
+    await seedAccount({ id: "sub-2", email: "other@example.com" });
+    await countDownload(SUB, "0.1.12", "Manualyst-0.1.12-arm64.dmg", DAY1, 1);
+    await countDownload("sub-2", "0.1.12", "Manualyst-0.1.12-arm64.dmg", DAY1, 1);
+    await admin("delete", EMAIL, "--yes");
+    expect((await env.DB.prepare("SELECT account_id FROM downloads").all()).results).toEqual([{ account_id: "sub-2" }]);
+  });
+
   it("quota: sets and resets each override and canKeep, and the Worker follows", async () => {
     await seedAccount();
     let o = await admin("quota", EMAIL);

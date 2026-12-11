@@ -40,6 +40,10 @@ describe("pinned files", () => {
     expect(sha256("test/fixtures/share-contract-v1.json")).toBe("c9a23ab13a54d6505c23f62c59936a4132d3911e9380691b53d7663a7ef4528b");
   });
 
+  it("the download fixture (#192) is the coordinator's file, byte for byte", () => {
+    expect(sha256("test/fixtures/download-contract-v1.json")).toBe("26388c1d573a41edf7299a48ed112908bfd429f9b82c404b23992ae38de758e6");
+  });
+
   it("the throwaway list is the upstream file at the noted commit, with its licence", () => {
     expect(sha256("data/disposable_email_blocklist.conf")).toBe("24c56d590a66d26d31210c65c1ba91a0fcde04834a0e3c067fe2d8aac869a5df");
     const notes = read("data/README.md");
@@ -81,7 +85,25 @@ describe("wrangler.jsonc", () => {
   it("binds the D1 database and the R2 bucket by the contract's names", () => {
     expect(config.d1_databases).toHaveLength(1);
     expect(config.d1_databases[0]).toMatchObject({ binding: "DB", database_name: "manualyst-api", migrations_dir: "migrations" });
-    expect(config.r2_buckets).toEqual([{ binding: "SHARES", bucket_name: "manualyst-shares" }]);
+    // Two private buckets: ciphertext, and (#192) the release files only /v1/dl reads.
+    expect(config.r2_buckets).toEqual([{ binding: "SHARES", bucket_name: "manualyst-shares" }, { binding: "RELEASES", bucket_name: "manualyst-releases" }]);
+  });
+
+  it("names the download signing key only in a comment: it is a Worker secret, never a var", () => {
+    const text = read("wrangler.jsonc");
+    expect(text).toContain("DOWNLOAD_SIGNING_KEY");
+    expect(JSON.stringify(config)).not.toContain("DOWNLOAD_SIGNING_KEY");
+    // The stand-in the tests sign with is the download fixture's first vector key, a made-up value.
+    const fixture = JSON.parse(read("test/fixtures/download-contract-v1.json"));
+    expect(read("vitest.config.mjs")).toContain(`DOWNLOAD_SIGNING_KEY: "${fixture.signature.vectors[0].key}"`);
+  });
+
+  it("every migration starts with a comment saying what it is for, and they are numbered in order", () => {
+    const names = readdirSync(join(ROOT, "migrations")).sort();
+    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql"]);
+    for (const f of names) expect(read("migrations", f).startsWith(`-- ${f}: `), f).toBe(true);
+    // One signed link counts once (#192): the link's own columns, uniquely.
+    expect(read("migrations", "0003_downloads.sql")).toContain("CREATE UNIQUE INDEX downloads_link ON downloads (account_id, version, file, exp);");
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {
