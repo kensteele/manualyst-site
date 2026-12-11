@@ -340,6 +340,22 @@ describe("the signed link", () => {
     await good.arrayBuffer();
   });
 
+  it("e is 1 to 12 digits even when the signature is true: a longer one is refused on its shape", async () => {
+    const v = F.signature.vectors[0];
+    const key = await crypto.subtle.importKey("raw", Uint8Array.from(v.keyHex.match(/../g), (h) => parseInt(h, 16)), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const signed = async (e) => {
+      const mac = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`${v.version}/${v.file}/${e}/${v.a}`)));
+      return `/v1/dl/${v.version}/${v.file}?e=${e}&a=${v.a}&s=${btoa(String.fromCharCode(...mac)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}`;
+    };
+    // The test's own signing is the Worker's: it makes the fixture's link.
+    expect(await signed(v.e)).toBe(GOOD);
+    const twelve = await api(await signed("9".repeat(12)));
+    expect(twelve.status).toBe(200);
+    await twelve.arrayBuffer();
+    expect(await refused(await api(await signed("9".repeat(13))))).toEqual([403, "forbidden"]);
+    expect("9".repeat(13)).not.toMatch(new RegExp(F.patterns.expires));
+  });
+
   it("a bad link costs no read: with D1 and R2 taken away, a bad shape, a bad signature and an expired link are still 403", async () => {
     const v = F.signature.vectors[0];
     const none = { DB: null, RELEASES: null };
@@ -482,10 +498,15 @@ describe("counting", () => {
     expect(await fetchAll(GOOD)).toBe(200);
     expect(await downloads()).toEqual([{ account_id: SUB, version: V, file: NAME, at: NOW, exp: F.clock.e }]);
     advance(30);
-    expect(await fetchAll(GOOD)).toBe(200);
-    expect(await fetchAll(GOOD, { Range: "bytes=0-9" })).toBe(206);
-    expect(await fetchAll(GOOD, { Range: "bytes=10-" })).toBe(206);
-    await Promise.all([fetchAll(GOOD, { Range: "bytes=0-99" }), fetchAll(GOOD, { Range: "bytes=100-" })]);
+    // A repeat is not a failed count: nothing but the served files is logged.
+    const logs = await captureLogs(async () => {
+      expect(await fetchAll(GOOD)).toBe(200);
+      expect(await fetchAll(GOOD, { Range: "bytes=0-9" })).toBe(206);
+      expect(await fetchAll(GOOD, { Range: "bytes=10-" })).toBe(206);
+      await Promise.all([fetchAll(GOOD, { Range: "bytes=0-99" }), fetchAll(GOOD, { Range: "bytes=100-" })]);
+    });
+    expect(logs).not.toContain('"event":"error"');
+    expect(logs.split("\n")).toHaveLength(5);
     expect(await downloads()).toEqual([{ account_id: SUB, version: V, file: NAME, at: NOW, exp: F.clock.e }]);
   });
 
@@ -587,6 +608,25 @@ describe("what the bucket holds", () => {
     }
     await stock();
     expect((await latest()).status).toBe(200);
+  });
+
+  it("an object over the cap is never read, however valid it is: its stream is cancelled and the answer is 500", async () => {
+    const big = F.limits.feedMaxBytes + 1;
+    // Valid JSON that is only too large: read, it would be served.
+    const padded = (text) => `${text}${" ".repeat(big)}`;
+    await stock({ "latest.json": padded(JSON.stringify(F.bucket["latest.json"])) });
+    expect(await refused(await latest())).toEqual([500, "server_error"]);
+    await stock({ [`releases/${V}/release.json`]: padded(JSON.stringify(manifest)) });
+    expect(await refused(await latest())).toEqual([500, "server_error"]);
+    await stock();
+    // And the bytes are not pulled into memory first: a stand-in object says whether it was read.
+    for (const [path, key] of [["/v1/releases/latest", "latest.json"], [`/v1/releases/${V}/feed/arm64`, `releases/${V}/update-mac-arm64.json`]]) {
+      const seen = { cancelled: 0, read: 0 };
+      const object = { size: big, body: { cancel: async () => { seen.cancelled++; } }, text: async () => { seen.read++; return F.feed.stored; } };
+      const spy = { get: async (k) => (k === key ? object : env.RELEASES.get(k)) };
+      expect(await refused(await api(path, { auth: true, vars: { RELEASES: spy } })), path).toEqual([500, "server_error"]);
+      expect(seen, path).toEqual({ cancelled: 1, read: 0 });
+    }
   });
 
   it("the answer is the manifest's own fields and nothing else it happened to hold", async () => {

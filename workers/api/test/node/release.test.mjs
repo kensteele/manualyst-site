@@ -321,6 +321,16 @@ describe("verify, latest and list", () => {
     const other = await run(["verify", "--version", V, "--remote", "--dist", makeDist(V, { notes: "Rebuilt." })], bucket);
     expect(other.exit).toBe(1);
     expect(other.errors).toContain("in the folder is not the object in the bucket");
+    // Each file is compared by its own bytes, not through the sums: a folder with the bucket's sums and
+    // another dmg is caught by the dmg, and one that differs only in its sums by the sums.
+    const sums = bucket.objects.get(`releases/${V}/${SUMS}`);
+    const dmg = `Manualyst-${V}-arm64.dmg`;
+    const swapped = await run(["verify", "--version", V, "--remote", "--dist", makeDist(V, { change: (f) => { f[dmg] = Buffer.from("another build"); f[SUMS] = sums; } })], bucket);
+    expect(swapped.exit).toBe(1);
+    expect(swapped.errors).toBe(`${dmg} in the folder is not the object in the bucket.`);
+    const resummed = await run(["verify", "--version", V, "--remote", "--dist", makeDist(V, { change: (f) => { f[SUMS] = Buffer.concat([sums, Buffer.from("\n")]); } })], bucket);
+    expect(resummed.exit).toBe(1);
+    expect(resummed.errors).toBe(`${SUMS} in the folder is not the object in the bucket.`);
   });
 
   it("latest points latest.json at a release that is there (a rollback), with --yes, and --dry-run uploads nothing", async () => {

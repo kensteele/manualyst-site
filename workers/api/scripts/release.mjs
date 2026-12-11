@@ -71,7 +71,8 @@ export function makeIo(parsed, { run = wrangler, env = process.env, print = cons
     if (temp === null) temp = mkdtempSync(join(tmpdir(), "manualyst-release-"));
     return join(temp, `object-${++n}`);
   };
-  const failed = (what, said) => new ReleaseError(`wrangler ${what} failed:\n${scrub(said, env).trim().split("\n").slice(-12).join("\n")}`);
+  // Wrangler's last words, as they are: main cuts every secret out of an error before it prints one.
+  const failed = (what, said) => new ReleaseError(`wrangler ${what} failed:\n${said.trim().split("\n").slice(-12).join("\n")}`);
   /** Fetches one object into a temporary file: its path, or null when the bucket has no such object. */
   const fetchObject = (key) => {
     const file = tempFile();
