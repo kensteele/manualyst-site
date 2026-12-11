@@ -8,12 +8,15 @@
 // never sends the session anywhere.
 import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { b64, errorAnswer, example, FIXTURE, SAMPLE_ID, STAND_IN_TOKEN, standIn, TURNSTILE_HOST } from "../lib/share.mjs";
 
 // A deadline per test, so a page that never reaches its state fails instead of waiting for ever.
 const test = (name, a, b) => nodeTest(name, { timeout: 90_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
+const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const EMAIL = example("auth.verify").body.email;
 const CODE = example("auth.verify").body.code;
 const SESSION = { accessToken: "access-1", refreshToken: "refresh-1", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
@@ -92,11 +95,13 @@ describe("the Report form", () => {
       const { page } = await open(`/report#${SAMPLE_ID}`);
       await page.waitForSelector("[data-stand-in-check]");
       await page.check("#reason-other");
+      let tokens = 1;
       const send = async (want) => {
         await page.click('button[type="submit"]');
         await page.waitForFunction((w) => document.querySelector("[data-report-status]").textContent === w, want);
         await page.waitForFunction(() => !document.querySelector('button[type="submit"]').disabled);
-        await page.waitForTimeout(50);
+        // The form reset the widget; the next try needs the token that reset hands out, so wait for that token.
+        await page.waitForFunction((n) => window.__turnstile.tokens === n, ++tokens);
       };
       await send("The check did not pass. Try again.");
       assert.ok(await page.isVisible("[data-report-form]"));
@@ -131,10 +136,13 @@ describe("the Report form", () => {
     try {
       const { page } = await open(`/report#${SAMPLE_ID}`);
       await page.waitForFunction(() => /could not load/.test(document.querySelector("[data-report-status]").textContent), null, { timeout: 20000 });
+      // A submit with no reason changes the message, so the next submit's answer is seen arriving: the form
+      // ran, said the check is missing again, and only then is "nothing was sent" worth asserting.
+      await page.click('button[type="submit"]');
+      await page.waitForFunction(() => document.querySelector("[data-report-status]").textContent === "Choose a reason.");
       await page.check("#reason-malware");
       await page.click('button[type="submit"]');
-      await page.waitForTimeout(200);
-      assert.match(await status(page, "[data-report-status]"), /^The check that you are a person could not load\./);
+      await page.waitForFunction(() => /^The check that you are a person could not load\./.test(document.querySelector("[data-report-status]").textContent));
       assert.equal(net.calls.length, 0);
     } finally {
       await context.close();
@@ -144,8 +152,8 @@ describe("the Report form", () => {
 
 describe("sign-in", () => {
   /** A stand-in for the service's sign-in side: one address, one code, a session and an account. */
-  function service({ account = ACCOUNT, code = () => undefined, accountAnswers = [] } = {}) {
-    const state = { live: new Set(), revoked: [] };
+  function service({ account = ACCOUNT, code = () => undefined, accountAnswers = [], deleteAnswers = [] } = {}) {
+    const state = { live: new Set(), revoked: [], deleted: [] };
     const api = (c) => {
       const body = c.body ? JSON.parse(c.body) : null;
       const bearer = c.headers.authorization?.replace(/^Bearer /, "");
@@ -163,6 +171,15 @@ describe("sign-in", () => {
       if (c.method === "GET" && c.path === "/account") {
         if (accountAnswers.length) return accountAnswers.shift();
         return state.live.has(bearer) ? answer(200, account) : errorAnswer("unauthorized");
+      }
+      if (c.method === "DELETE" && c.path === "/account") {
+        if (deleteAnswers.length) return deleteAnswers.shift();
+        if (!state.live.has(bearer)) return errorAnswer("unauthorized");
+        // As the Worker: without the confirmation it deletes nothing.
+        if (c.headers["x-confirm"] !== "delete") return errorAnswer("bad_request");
+        state.deleted.push(bearer);
+        state.live.clear();
+        return { status: 204, body: "" };
       }
       if (c.method === "POST" && c.path === "/auth/logout") {
         state.revoked.push(bearer);
@@ -271,11 +288,13 @@ describe("sign-in", () => {
       const { page } = await open("/signin");
       await page.waitForSelector("[data-stand-in-check]");
       await page.fill("#signin-email", EMAIL);
+      let tokens = 1;
       for (const want of ["Use an address you keep.", "The check did not pass. Try again.", "Too many tries. Try again in 30 minutes.", "Sign-in is unavailable. Try again later.", "The service could not be reached. Check your connection and try again.", "This account can no longer share."]) {
         await page.click('[data-step="email"] button[type="submit"]');
         await page.waitForFunction((w) => document.querySelector("[data-signin-status]").textContent === w, want);
         await page.waitForFunction(() => !document.querySelector('[data-step="email"] button').disabled);
-        await page.waitForTimeout(50);
+        // The widget was reset after the request: wait for the token the reset hands out.
+        await page.waitForFunction((n) => window.__turnstile.tokens === n, ++tokens);
         assert.ok(await page.isVisible('[data-step="email"]'));
       }
       // Each try carried a fresh token.
@@ -334,9 +353,13 @@ describe("sign-in", () => {
     try {
       const { page } = await open("/signin");
       await page.waitForFunction(() => /could not load/.test(document.querySelector("[data-signin-status]").textContent), null, { timeout: 20000 });
+      // First a submit that changes the message, so the next one's answer is seen arriving before the absence.
+      await page.fill("#signin-email", "not an address");
+      await page.click('[data-step="email"] button[type="submit"]');
+      await page.waitForFunction(() => document.querySelector("[data-signin-status]").textContent === "Enter your email address.");
       await page.fill("#signin-email", EMAIL);
       await page.click('[data-step="email"] button[type="submit"]');
-      await page.waitForTimeout(200);
+      await page.waitForFunction(() => /^The check that you are a person could not load\./.test(document.querySelector("[data-signin-status]").textContent));
       assert.equal(net.calls.length, 0);
     } finally {
       await context.close();
@@ -362,6 +385,142 @@ describe("sign-in", () => {
       // And the frame cannot reach it.
       const frame = await (await page.$("#page")).contentFrame();
       assert.equal(await frame.evaluate(() => { try { return sessionStorage.getItem("manualyst-session"); } catch (e) { return e.name; } }), "SecurityError");
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("while Turnstile has no token yet both forms say they are waiting, send nothing, and stop saying so when it arrives", async () => {
+    const { context, net, open } = await session({ api: service().api });
+    await context.addInitScript(() => {
+      window.__holdTurnstile = true;
+    });
+    try {
+      for (const [path, sel, submit, fill] of [
+        ["/signin", "[data-signin-status]", '[data-step="email"] button[type="submit"]', (page) => page.fill("#signin-email", EMAIL)],
+        [`/report#${SAMPLE_ID}`, "[data-report-status]", 'button[type="submit"]', (page) => page.check("#reason-abuse")],
+      ]) {
+        const { page } = await open(path);
+        await page.waitForSelector("[data-stand-in-check]");
+        assert.equal(await status(page, sel), "Waiting for the check that you are a person...", path);
+        await fill(page);
+        await page.click(submit);
+        await page.waitForFunction((s) => document.querySelector(s).textContent === "Wait for the check to finish, then try again.", sel);
+        assert.equal(net.calls.length, 0, path);
+        // The token arrives: a waiting message goes, and the form then sends.
+        await page.reload();
+        await page.waitForSelector("[data-stand-in-check]");
+        await page.waitForFunction((s) => document.querySelector(s).textContent === "Waiting for the check that you are a person...", sel);
+        await page.evaluate(() => window.__turnstile.release());
+        await page.waitForFunction((s) => document.querySelector(s).textContent === "", sel);
+        await page.close();
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("Delete my account: asked twice, sent with X-Confirm, then signed out with the account and its shares gone", async () => {
+    const svc = service();
+    const { context, net, open } = await session({ api: svc.api });
+    try {
+      const { page, errors } = await open("/signin");
+      await signIn(page);
+      assert.equal(await page.isVisible("[data-delete-confirm]"), false);
+      await page.click("[data-delete]");
+      await page.waitForSelector("[data-delete-confirm]:not([hidden])");
+      // The confirmation names what goes with the account.
+      assert.match(await page.textContent("[data-delete-confirm]"), /This deletes the account, your sign-in and every page you shared: their links stop working at once\. It cannot be undone\./);
+      assert.equal(await page.isVisible("[data-delete]"), false);
+      // The sign-in widget named its action, as the Worker expects of this form.
+      assert.deepEqual(await page.evaluate(() => window.__turnstile.renders), [{ sitekey: "1x00000000000000000000AA", action: "signin" }]);
+      // The signed-in state with the confirmation open is a view the every-page accessibility pass never
+      // reaches. (The page's policy refuses an inline script tag, so axe is evaluated, not added.)
+      await page.evaluate(`${AXE}; void 0`);
+      const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`));
+      assert.deepEqual(found, []);
+      // Keep my account: nothing is sent, and the account is as it was.
+      const before = net.calls.length;
+      await page.click("[data-delete-no]");
+      await page.waitForSelector("[data-delete]:not([hidden])");
+      assert.equal(await page.isVisible("[data-delete-confirm]"), false);
+      assert.equal(net.calls.length, before);
+      assert.deepEqual(await stored(page), SESSION);
+      // Asked again and confirmed.
+      await page.click("[data-delete]");
+      await page.click("[data-delete-yes]");
+      await page.waitForSelector('[data-step="email"]:not([hidden])');
+      assert.equal(await status(page, "[data-signin-status]"), "Your account, the pages it shared and its sign-in are deleted.");
+      const sent = net.calls.slice(before);
+      assert.deepEqual(sent.map((c) => [c.method, c.path, c.headers["x-confirm"], c.headers.authorization, c.origin]), [["DELETE", "/account", "delete", `Bearer ${SESSION.accessToken}`, site.url]]);
+      assert.equal(sent[0].body, null);
+      assert.deepEqual(svc.state.deleted, [SESSION.accessToken]);
+      assert.equal(await stored(page), null);
+      assert.equal(await page.getAttribute("[data-signin]", "data-account"), null);
+      assert.equal(await page.isVisible('[data-step="account"]'), false);
+      // A reload is signed out too, with no request for an account.
+      const after = net.calls.length;
+      await page.reload();
+      await page.waitForSelector('[data-step="email"]:not([hidden])');
+      assert.equal(net.calls.length, after);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a delete the service does not make is said in its words and changes nothing; a session that is over goes back to sign-in", async () => {
+    const svc = service({ deleteAnswers: [errorAnswer("upstream_error"), errorAnswer("rate_limited", { retryAfter: 120 }), { abort: true }] });
+    const { context, net, open } = await session({ api: svc.api });
+    try {
+      const { page } = await open("/signin");
+      await signIn(page);
+      await page.click("[data-delete]");
+      for (const want of ["Sign-in is unavailable. Try again later.", "Too many tries. Try again in 2 minutes.", "The service could not be reached. Check your connection and try again."]) {
+        await page.click("[data-delete-yes]");
+        await page.waitForFunction((w) => document.querySelector("[data-signin-status]").textContent === w, want);
+        await page.waitForFunction(() => !document.querySelector("[data-delete-yes]").disabled);
+        // Not deleted: still signed in, the confirmation still open to try again.
+        assert.ok(await page.isVisible("[data-delete-confirm]"), want);
+        assert.ok(await page.isVisible('[data-step="account"]'), want);
+        assert.deepEqual(await stored(page), SESSION);
+      }
+      assert.deepEqual(svc.state.deleted, []);
+      // The fourth try goes through.
+      await page.click("[data-delete-yes]");
+      await page.waitForSelector('[data-step="email"]:not([hidden])');
+      assert.deepEqual(svc.state.deleted, [SESSION.accessToken]);
+      assert.equal(net.calls.filter((c) => c.method === "DELETE").length, 4);
+
+      // A session the service no longer takes (the account was deleted elsewhere): refreshed once, then signed out.
+      await signIn(page);
+      await page.evaluate(() => sessionStorage.setItem("manualyst-session", JSON.stringify({ accessToken: "old", refreshToken: "dead", expiresAt: Math.floor(Date.now() / 1000) + 3600 })));
+      const before = net.calls.length;
+      await page.click("[data-delete]");
+      await page.click("[data-delete-yes]");
+      await page.waitForSelector('[data-step="email"]:not([hidden])');
+      assert.equal(await status(page, "[data-signin-status]"), "You were signed out before the account could be deleted. Sign in again to delete it.");
+      assert.deepEqual(net.calls.slice(before).map((c) => `${c.method} ${c.path}`), ["DELETE /account", "POST /auth/refresh"]);
+      assert.equal(await stored(page), null);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("signing out a tab whose token is over refreshes first, so the service can revoke it", async () => {
+    const svc = service();
+    const { context, net, open } = await session({ api: svc.api });
+    try {
+      const { page } = await open("/signin");
+      await signIn(page);
+      // The same session, but its access token has two minutes left: under the five that ask for a refresh.
+      await page.evaluate((s) => sessionStorage.setItem("manualyst-session", JSON.stringify({ ...s, expiresAt: Math.floor(Date.now() / 1000) + 120 })), SESSION);
+      const before = net.calls.length;
+      await page.click("[data-signout]");
+      await page.waitForFunction(() => document.querySelector("[data-signin-status]").textContent === "You are signed out.");
+      assert.deepEqual(net.calls.slice(before).map((c) => [c.method, c.path, c.headers.authorization]), [["POST", "/auth/refresh", undefined], ["POST", "/auth/logout", "Bearer access-2"]]);
+      assert.deepEqual(svc.state.revoked, ["access-2"]);
+      assert.equal(await stored(page), null);
     } finally {
       await context.close();
     }

@@ -26,7 +26,9 @@ permissions:
 jobs:
   site:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # 25 before the two engines were added: their download and the viewer's checks in three engines add a
+    # few minutes to a run that already took about 25.
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,6 +51,11 @@ jobs:
         run: node .github/ci-scope.mjs
       - name: Build and static checks (npm test)
         run: npm test
+      # The private-link viewer's checks run in Firefox and WebKit too (test/browser/share.test.mjs). The
+      # runner has only Chrome, and with CI set a missing engine fails that suite instead of skipping it.
+      - name: Install Firefox and WebKit for the viewer's checks
+        if: ${{ steps.scope.outputs.full == 'true' }}
+        run: npx playwright install --with-deps firefox webkit
       - name: Browser checks (320, 390 and 1440 px, light and dark)
         if: ${{ steps.scope.outputs.full == 'true' }}
         run: npm run test:browser -- --no-build

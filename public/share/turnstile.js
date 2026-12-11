@@ -9,7 +9,8 @@ export const TURNSTILE_SITEKEY = "1x00000000000000000000AA";
 export const TURNSTILE_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
 export const CHECK_MISSING = "The check that you are a person could not load. Turn off content blocking for this page and reload it.";
-export const CHECK_WAIT = "Wait for the check to finish, then try again.";
+export const CHECK_PENDING = "Waiting for the check that you are a person...";
+export const CHECK_WAIT ="Wait for the check to finish, then try again.";
 
 /** Waits for Turnstile's script (a deferred tag may run after this module); null when it never arrives. */
 export async function whenTurnstile({ win = window, tries = 100, wait = 100 } = {}) {

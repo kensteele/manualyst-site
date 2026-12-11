@@ -40,19 +40,20 @@ async function refresh(store, session, fetchImpl) {
   return store.load();
 }
 
+// `unauthorized` is the one answer that means the session is over; anything else may pass, so it is kept.
+const over = (e) => e instanceof ApiError && e.code === "unauthorized";
+
 /**
- * The signed-in account, or null when nobody is signed in (no session, or one the service no longer takes:
- * then the local copy is deleted). Refreshes first when the token is nearly over, and once after a 401.
- * Throws ApiError for anything else (the service down, the limit reached): the session is kept then.
+ * Runs one request that needs the access token: refreshed first when it is nearly over, and once more after
+ * a 401. Returns { value } or { signedOut: true } (no session, or one the service no longer takes: then the
+ * local copy is deleted). Throws ApiError for anything else, and the session is kept.
  */
-export async function currentAccount({ store = sessionStore(), fetchImpl, now } = {}) {
+async function withToken({ store, fetchImpl, now }, request) {
   let session = store.load();
-  if (!session) return null;
-  // `unauthorized` is the one answer that means the session is over; anything else may pass, so it is kept.
-  const signedOut = (e) => {
-    if (!(e instanceof ApiError) || e.code !== "unauthorized") return false;
+  if (!session) return { signedOut: true };
+  const out = () => {
     store.clear();
-    return true;
+    return { signedOut: true };
   };
   let refreshed = false;
   if (needsRefresh(session, now)) {
@@ -60,34 +61,56 @@ export async function currentAccount({ store = sessionStore(), fetchImpl, now } 
       session = await refresh(store, session, fetchImpl);
       refreshed = true;
     } catch (e) {
-      if (signedOut(e)) return null;
+      if (over(e)) return out();
       throw e;
     }
   }
   try {
-    return await call("GET", "/account", { token: session.accessToken, fetchImpl });
+    return { value: await request(session.accessToken) };
   } catch (e) {
-    if (!(e instanceof ApiError) || e.code !== "unauthorized") throw e;
-    if (refreshed) {
-      store.clear();
-      return null;
-    }
+    if (!over(e)) throw e;
+    if (refreshed) return out();
   }
   try {
     session = await refresh(store, session, fetchImpl);
-    return await call("GET", "/account", { token: session.accessToken, fetchImpl });
+    return { value: await request(session.accessToken) };
   } catch (e) {
-    if (signedOut(e)) return null;
+    if (over(e)) return out();
     throw e;
   }
 }
 
-/** Signs out: the service revokes the refresh token, and the local copy goes whatever it answered. */
-export async function signOut({ store = sessionStore(), fetchImpl } = {}) {
-  const session = store.load();
+/** The signed-in account, or null when nobody is signed in. Throws ApiError when the service cannot say. */
+export async function currentAccount({ store = sessionStore(), fetchImpl, now } = {}) {
+  const r = await withToken({ store, fetchImpl, now }, (token) => call("GET", "/account", { token, fetchImpl }));
+  return r.signedOut ? null : r.value;
+}
+
+/**
+ * Deletes the signed-in account at the service: its row, every page it shared and its sign-in. True when it
+ * is deleted (the local session goes with it), false when nobody was signed in any more. Throws ApiError when
+ * the service did not delete it; the session is kept then, so the person can try again.
+ */
+export async function deleteAccount({ store = sessionStore(), fetchImpl, now } = {}) {
+  const r = await withToken({ store, fetchImpl, now }, (token) => call("DELETE", "/account", { token, confirm: "delete", fetchImpl }));
+  if (r.signedOut) return false;
   store.clear();
+  return true;
+}
+
+/**
+ * Signs out: the service revokes the refresh token, and the local copy goes whatever it answered. The logout
+ * needs a token the service still takes, so one that is over or nearly over is refreshed first; without that
+ * the service would refuse the logout and the refresh token would stay good until it ran out by itself.
+ */
+export async function signOut({ store = sessionStore(), fetchImpl, now } = {}) {
+  let session = store.load();
   if (!session) return;
   try {
+    if (needsRefresh(session, now)) session = await refresh(store, session, fetchImpl);
     await call("POST", "/auth/logout", { token: session.accessToken, fetchImpl });
-  } catch {}
+  } catch {
+  } finally {
+    store.clear();
+  }
 }

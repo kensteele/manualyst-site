@@ -34,7 +34,17 @@ const { auto = true } = Astro.props;
   <div data-step="account" hidden>
     <p data-account-line></p>
     <p data-account-detail></p>
-    <button class="go" type="button" data-signout>Sign out</button>
+    <div class="row">
+      <button class="go" type="button" data-signout>Sign out</button>
+      <button class="plain" type="button" data-delete>Delete my account</button>
+    </div>
+    <div class="danger" data-delete-confirm hidden>
+      <p><strong>Delete your account?</strong> This deletes the account, your sign-in and every page you shared: their links stop working at once. It cannot be undone.</p>
+      <div class="row">
+        <button class="go warn" type="button" data-delete-yes>Delete the account and its shared pages</button>
+        <button class="plain" type="button" data-delete-no>Keep my account</button>
+      </div>
+    </div>
   </div>
 
   <noscript><p>Signing in needs JavaScript.</p></noscript>

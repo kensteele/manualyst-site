@@ -67,10 +67,12 @@ export async function errorFrom(res) {
 /**
  * One JSON call to the service. Returns the parsed body (null for 204); throws ApiError otherwise.
  * No cookies and no referrer ever go with it.
- * @param {{ body?: object, token?: string, fetchImpl?: typeof fetch }} [opts]
+ * `confirm` is the word the service wants repeated before it destroys something (`X-Confirm: delete`).
+ * @param {{ body?: object, token?: string, confirm?: string, fetchImpl?: typeof fetch }} [opts]
  */
-export async function call(method, path, { body, token, fetchImpl = fetch } = {}) {
+export async function call(method, path, { body, token, confirm, fetchImpl = fetch } = {}) {
   const headers = {};
+  if (confirm) headers["x-confirm"] = confirm;
   if (body !== undefined) headers["content-type"] = "application/json";
   if (token) headers.authorization = `Bearer ${token}`;
   let res;

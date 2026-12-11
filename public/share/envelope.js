@@ -12,6 +12,15 @@ const TAG_BYTES = 16;
 // stays far below this. The cap is there so a crafted envelope cannot unpack until the tab runs out of memory.
 export const MAX_UNPACKED = 32 * 1024 * 1024;
 
+/**
+ * Whether this browser has what opening an envelope takes (WebCrypto and DecompressionStream; Safari before
+ * 16.4 and Firefox before 113 lack the second). Asked before the share is read: a one-view share read by a
+ * browser that then cannot open it would be spent for nothing.
+ */
+export function canOpen(env = globalThis) {
+  return typeof env.DecompressionStream === "function" && typeof env.crypto?.subtle?.decrypt === "function";
+}
+
 /** Why an envelope did not open: `state` is "incomplete" (no or wrong key, a changed byte) or "newer". */
 export class EnvelopeError extends Error {
   constructor(state, why) {

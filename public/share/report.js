@@ -3,7 +3,7 @@
 // with a reason, optional details and a Turnstile token, to /v1/reports (the contract on #190, section 6).
 import { call, errorText } from "./api.js";
 import { ID_RE } from "./envelope.js";
-import { CHECK_MISSING, CHECK_WAIT, mountTurnstile } from "./turnstile.js";
+import { CHECK_MISSING, CHECK_PENDING, CHECK_WAIT, mountTurnstile } from "./turnstile.js";
 
 export const REASONS = ["illegal", "abuse", "malware", "personal", "other"];
 export const MAX_DETAILS = 500;
@@ -29,7 +29,9 @@ export async function mountReport(root, { hash = location.hash } = {}) {
   if (!id) return show("bad");
   show("form");
   // Not awaited before the form works: a blocked script takes seconds to give up, and the form says so then.
-  const mounting = mountTurnstile(q("[data-turnstile]"), { action: "report" });
+  // Until the widget has a token the form says it is waiting, and stops saying so when the token arrives.
+  say(CHECK_PENDING);
+  const mounting = mountTurnstile(q("[data-turnstile]"), { action: "report", onChange: (token) => token && status.textContent === CHECK_PENDING && say("") });
   mounting.then((c) => !c.ok && say(CHECK_MISSING));
 
   form.addEventListener("submit", async (e) => {

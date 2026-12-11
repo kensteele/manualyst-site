@@ -21,6 +21,11 @@ export function kitPage() {
       <details class="mk-acc"><summary>Why it matters</summary><p>Grip and wear.</p></details>
       <p class="mk-src">Source: p. 251</p>
       <button id="inline-handler" onclick="document.body.dataset.clicked = '1'">Tap</button>
+      <div class="mk-layout"><nav data-mk-toc></nav><div>
+        <section id="front-axle" data-mk-section><h2>Front axle</h2><p>35 psi cold.</p></section>
+        <div style="height:2500px"></div>
+        <section id="rear-axle" data-mk-section><h2>Rear axle</h2><p>38 psi cold.</p></section>
+      </div></div>
     </main>
     <script>${js}</script>
     <script>document.body.dataset.ran = "1"; document.body.dataset.kit = typeof MK; document.body.dataset.evaled = String(eval("6 * 7"));</script>`,
@@ -77,6 +82,23 @@ export function recorderPage() {
   );
 }
 
+/** Links as a written page has them: to another site, to a file beside it, and to a heading further down. */
+export function linksPage() {
+  return page(
+    "Links",
+    `<h1>Service notes</h1>
+     <p><a id="out" href="https://evil.example/link">The maker's page</a> <a id="beside" href="other.html">Another page</a> <a id="jump" href="#torque">Torque values</a> <a id="top" href="#">Top</a> <a id="named" href="#old%20name">Old anchor</a></p>
+     <div style="height:3000px"></div><h2 id="torque">Torque values</h2><div style="height:1500px"></div><a name="old name">Named the old way</a><div style="height:1500px"></div>
+     <script>
+       document.addEventListener("securitypolicyviolation", (e) => (document.body.dataset.violation = e.effectiveDirective + " " + e.blockedURI));
+       document.body.dataset.mode = document.compatMode;
+       document.body.dataset.baseTarget = document.querySelector("base") ? document.querySelector("base").target : "none";
+       document.body.dataset.scripts = String(document.scripts.length);
+       document.body.dataset.alive = "1";
+     </script>`,
+  );
+}
+
 /**
  * The negative. On load it tries what a shared page must not reach and records each outcome in window.results;
  * window.attempt(name) runs the ones that need a moment of their own (a navigation, a popup, a request).
@@ -105,6 +127,9 @@ export function probePage(apiBase) {
        results.parentDocument = attempt(() => String(parent.document.title));
        results.topNavigate = attempt(() => { top.location = "https://evil.example/top"; });
        results.frameElement = attempt(() => String(window.frameElement));
+       results.parentHistory = attempt(() => "state " + JSON.stringify(parent.history.state));
+       // Every address the page can read or work out: none may hold the link's key.
+       results.readable = attempt(() => [document.baseURI, document.URL, document.documentURI, location.href, document.referrer, new URL("x", document.baseURI).href, Object.assign(document.createElement("a"), { href: "" }).href, String(location.ancestorOrigins ? Array.from(location.ancestorOrigins) : ""), String(self.name), String(document.querySelector("base") && document.querySelector("base").href)].join(" | "));
        window.attempt = {
          fetchOther: () => fetch("https://evil.example/data").then(() => "fetched", (e) => "rejected " + e.name),
          fetchApi: () => fetch(${JSON.stringify(apiBase)} + "/shares/q7Xb2LmN9pRtVw3yZa1cEf").then((r) => "answered " + r.status, (e) => "rejected " + e.name),

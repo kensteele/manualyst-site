@@ -62,8 +62,14 @@ const CDN_LIBRARY = "window.StandInLib = { version: '1.2.3', double: function (n
 // Turnstile's api.js, as far as the pages use it: render() draws a marker and hands the form a token at once;
 // reset() hands out a fresh one. `window.__turnstile` records the calls for the tests.
 const TURNSTILE_STUB = `(() => {
-  const log = (window.__turnstile = { renders: [], resets: 0 });
+  const log = (window.__turnstile = { renders: [], resets: 0, tokens: 0 });
   let n = 0;
+  // A page that set window.__holdTurnstile gets no token until the test calls __turnstile.release().
+  const give = (opts) => {
+    const go = () => { opts.callback("${STAND_IN_TOKEN}-" + ++n); log.tokens = n; };
+    if (window.__holdTurnstile) log.release = go;
+    else setTimeout(go, 0);
+  };
   window.turnstile = {
     render(el, opts) {
       const node = typeof el === "string" ? document.querySelector(el) : el;
@@ -74,12 +80,12 @@ const TURNSTILE_STUB = `(() => {
       node.append(mark);
       log.renders.push({ sitekey: opts.sitekey, action: opts.action });
       log.opts = opts;
-      setTimeout(() => opts.callback("${STAND_IN_TOKEN}-" + ++n), 0);
+      give(opts);
       return "widget-" + log.renders.length;
     },
     reset() {
       log.resets++;
-      setTimeout(() => log.opts.callback("${STAND_IN_TOKEN}-" + ++n), 0);
+      give(log.opts);
     },
   };
 })();`;
@@ -94,6 +100,27 @@ export function engines() {
   ];
   for (const e of list) if (e.path !== undefined && !existsSync(e.path)) e.missing = `Playwright's ${e.name} build is not installed (npx playwright install ${e.name})`;
   return list;
+}
+
+/**
+ * What to do about an engine whose build is missing: skip its suite by name on a developer's machine, fail
+ * in CI (where the workflow installs every build, so a missing one is a broken run, not a quiet pass).
+ * Returns null when the engine can run.
+ */
+export function missingEngine(engine, env = process.env) {
+  if (!engine.missing) return null;
+  return env.CI ? { fail: `${engine.missing}: CI installs every engine, so this run is broken` } : { skip: engine.missing };
+}
+
+/** Waits until `check()` is truthy (polled), and returns its value; throws with `what` at the deadline. */
+export async function eventually(check, what, { timeout = 10000, every = 50 } = {}) {
+  const end = Date.now() + timeout;
+  for (;;) {
+    const v = await check();
+    if (v) return v;
+    if (Date.now() > end) throw new Error(`never happened: ${what}`);
+    await new Promise((r) => setTimeout(r, every));
+  }
 }
 
 const json = (status, body, extra = {}) => ({ status, contentType: "application/json", body: JSON.stringify(body), headers: extra });

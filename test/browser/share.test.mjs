@@ -15,14 +15,14 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { startSite } from "../lib/vercel-serve.mjs";
-import { API, b64, CDN_LIBRARY_URL, engines, errorAnswer, FIXTURE, SAMPLE_ID, seal, sharedFrame, sharesApi, standIn, VIEWER_CSP } from "../lib/share.mjs";
-import { cdnPage, confirmPage, formPage, kitPage, probePage, recorderPage } from "../fixtures/share-pages.mjs";
+import { API, b64, CDN_LIBRARY_URL, engines, errorAnswer, eventually, FIXTURE, missingEngine, SAMPLE_ID, seal, sharedFrame, sharesApi, standIn, VIEWER_CSP } from "../lib/share.mjs";
+import { cdnPage, confirmPage, formPage, kitPage, linksPage, probePage, recorderPage } from "../fixtures/share-pages.mjs";
 
 // Every test has a deadline: with the policy or the sandbox gone a frame can wander off and a check on it
 // would wait for ever (seen in a revert check), and a hang must read as a failure.
 const test = (name, a, b) => nodeTest(name, { timeout: 90_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
 const id = (n) => `test${String(n).padStart(18, "0")}`;
-const PAGES = { kit: kitPage(), cdn: cdnPage(CDN_LIBRARY_URL), form: formPage(), confirm: confirmPage(), recorder: recorderPage(), probe: probePage(API) };
+const PAGES = { kit: kitPage(), cdn: cdnPage(CDN_LIBRARY_URL), form: formPage(), confirm: confirmPage(), recorder: recorderPage(), probe: probePage(API), links: linksPage() };
 const small = FIXTURE.envelope.vectors[0];
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 
@@ -68,7 +68,13 @@ const statusOf = (page) =>
   }));
 
 for (const engine of engines()) {
-  describe(`the viewer in ${engine.name}`, { skip: engine.missing ?? false }, () => {
+  const missing = missingEngine(engine);
+  describe(`the viewer in ${engine.name}`, { skip: missing?.skip ?? false }, () => {
+    if (missing?.fail) {
+      // In CI a missing build fails here, by name, instead of passing as a skip.
+      test("its browser build is installed", () => assert.fail(missing.fail));
+      return;
+    }
     let browser;
     let context;
     let net;
@@ -96,8 +102,21 @@ for (const engine of engines()) {
       page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
       page.on("pageerror", (e) => errors.push(`exception: ${e.message}`));
       const res = await page.goto(address, { waitUntil: "load" });
-      await page.waitForFunction(() => document.body.dataset.state && document.body.dataset.state !== "loading", null, { timeout: 15000 });
+      await page.waitForFunction(() => !["", "waiting", "loading"].includes(document.body.dataset.state ?? ""), null, { timeout: 15000 });
       return { page, res, errors };
+    }
+    /** Listens for policy violations in the viewer's own document and in the frame; `count()` is how many so far. */
+    async function violations(page, frame) {
+      const listen = () => {
+        window.__violations = window.__violations ?? [];
+        if (!window.__listening) document.addEventListener("securitypolicyviolation", (e) => window.__violations.push(`${e.effectiveDirective} ${e.blockedURI}`));
+        window.__listening = true;
+      };
+      await page.evaluate(listen);
+      await frame.evaluate(listen);
+      // The frame may by then be the browser's error page (Chromium, after a refused navigation): no list there.
+      const read = async () => [...((await page.evaluate(() => window.__violations)) ?? []), ...((await frame.evaluate(() => window.__violations).catch(() => [])) ?? [])];
+      return { read };
     }
     const openShared = async (name) => {
       const v = await open(url(name));
@@ -140,6 +159,110 @@ for (const engine of engines()) {
         assert.deepEqual(errors, []);
         await page.close();
       });
+
+    test("the shared page cannot read the link's key: it is out of the address before the frame exists, and a reload still opens", async () => {
+      const key = links.probe.key;
+      const { page, frame } = await openShared("probe");
+      const r = await frame.evaluate(() => window.results);
+      // The frame's base URL is the viewer's address: without its fragment, in every engine.
+      assert.equal(r.baseURI, `${site.url}/s/${links.probe.id}`);
+      assert.ok(!r.readable.includes(key) && !r.readable.includes("#k=") && !r.readable.includes("k="), r.readable);
+      assert.ok(r.readable.startsWith(`${site.url}/s/${links.probe.id} | about:srcdoc | `), r.readable);
+      // Still so when read later (Firefox follows the parent's address live), and after the frame's load.
+      const later = await frame.evaluate(() => [document.baseURI, new URL("x", document.baseURI).href, document.referrer].join(" "));
+      assert.ok(!later.includes(key) && !later.includes("#"), later);
+      assert.equal(r.parentHistory, "threw SecurityError", "the frame reached the viewer's history entry");
+      // The viewer's own address shows no key; the key is in this tab's history entry.
+      assert.equal(page.url(), `${site.url}/s/${links.probe.id}`);
+      assert.deepEqual(await page.evaluate(() => [location.hash, history.state, history.length > 0]), ["", { k: key }, true]);
+      // A reload finds the key in the entry: the page opens again, and the address still has no key.
+      const reads = net.calls.length;
+      await page.reload({ waitUntil: "load" });
+      const again = await sharedFrame(page);
+      assert.equal(await again.evaluate(() => document.getElementById("probe-heading").textContent), "Probe");
+      assert.equal(net.calls.length - reads, 1);
+      assert.equal(page.url(), `${site.url}/s/${links.probe.id}`);
+      assert.ok(!(await again.evaluate(() => window.results.readable)).includes(key));
+      assert.ok(!site.requests.some((p) => p.includes(key)), "the key was sent to the site");
+      await page.close();
+    });
+
+    test("a link in a shared page opens a new tab, and an in-page link scrolls: the page stays", async () => {
+      const { page, frame, errors } = await openShared("links");
+      const d = await frame.evaluate(() => ({ ...document.body.dataset }));
+      // The prelude's base passed base-uri 'none' (no violation), the page is not in quirks mode, and the
+      // prelude's own script is gone from the page.
+      assert.deepEqual(d, { mode: "CSS1Compat", baseTarget: "_blank", scripts: "1", alive: "1" });
+      // To another site: a new tab asks for it, and the frame is as it was.
+      const [tab] = await Promise.all([context.waitForEvent("page", { timeout: 15000 }), frame.click("#out")]);
+      await eventually(() => net.external.includes("https://evil.example/link"), "the new tab asking for the link");
+      await tab.close();
+      assert.deepEqual(await frame.evaluate(() => [location.href, document.body.dataset.alive, document.title]), ["about:srcdoc", "1", "Links"]);
+      // To a heading further down: no tab, no navigation, the frame scrolls there.
+      const tabs = context.pages().length;
+      const asked = site.requests.length;
+      await frame.click("#jump");
+      await frame.waitForFunction(() => scrollY > 2500, null, { timeout: 10000 });
+      const at = await frame.evaluate(() => Math.round(document.getElementById("torque").getBoundingClientRect().top));
+      assert.ok(Math.abs(at) < 5, `the heading is ${at} px from the top`);
+      // An anchor named the old way, with an escaped name, then "#" for the top.
+      await frame.evaluate(() => document.getElementById("named").click());
+      await frame.waitForFunction(() => scrollY > 4000, null, { timeout: 10000 });
+      await frame.evaluate(() => document.getElementById("top").click());
+      await frame.waitForFunction(() => scrollY === 0, null, { timeout: 10000 });
+      assert.deepEqual(await frame.evaluate(() => [location.href, document.body.dataset.alive, document.body.dataset.violation ?? null]), ["about:srcdoc", "1", null]);
+      assert.equal(context.pages().length, tabs, "an in-page link opened a tab");
+      assert.deepEqual(site.requests.slice(asked), [], "an in-page link asked the site for a page");
+      assert.equal(new URL(page.url()).pathname, `/s/${links.links.id}`);
+      assert.deepEqual(errors, []);
+      await page.close();
+    });
+
+    test("an old browser, a hidden tab and a prerendered page do not read the share, so none spends a one-view link", async () => {
+      const fresh = async (init) => {
+        const c = await browser.newContext();
+        await c.addInitScript(init);
+        const served = sharesApi(shares);
+        const n = await standIn(c, site.url, { api: served.api });
+        const p = await c.newPage();
+        await p.goto(url("once"), { waitUntil: "load" });
+        return { c, n, p, served };
+      };
+      // No DecompressionStream (Safari before 16.4, Firefox before 113): told so, nothing read.
+      const old = await fresh(() => {
+        delete window.DecompressionStream;
+      });
+      await old.p.waitForFunction(() => document.body.dataset.state === "old");
+      assert.deepEqual(await old.p.evaluate(() => [document.getElementById("status-title").textContent, document.getElementById("status-text").textContent]), ["This browser is too old to open the page.", "Update it, or open the link in another browser. The link has not been used."]);
+      assert.equal(old.n.calls.length, 0);
+      await old.c.close();
+      // A tab that is not being looked at waits (state "waiting" is the viewer saying so), then reads once shown.
+      for (const [what, init] of [
+        ["hidden", () => {
+          let v = "hidden";
+          Object.defineProperty(Document.prototype, "visibilityState", { get: () => v, configurable: true });
+          window.__show = () => { v = "visible"; document.dispatchEvent(new Event("visibilitychange")); };
+        }],
+        ["prerendered", () => {
+          let pre = true;
+          Object.defineProperty(Document.prototype, "prerendering", { get: () => pre, configurable: true });
+          window.__show = () => { pre = false; document.dispatchEvent(new Event("prerenderingchange")); };
+        }],
+      ]) {
+        const v = await fresh(init);
+        await v.p.waitForFunction(() => document.body.dataset.state === "waiting");
+        assert.equal(await v.p.textContent("#status-title"), "Opening the shared page...", what);
+        assert.equal(v.n.calls.length, 0, `a ${what} page read the share`);
+        assert.equal(v.served.reads[links.once.id], undefined, what);
+        // The key is already out of the address while it waits.
+        assert.equal(new URL(v.p.url()).hash, "", what);
+        await v.p.evaluate(() => window.__show());
+        const frame = await sharedFrame(v.p);
+        assert.equal(await frame.evaluate(() => document.querySelector("h1").textContent), "Hello", what);
+        assert.equal(v.n.calls.length, 1, what);
+        await v.c.close();
+      }
+    });
 
     test("the shared page is only ever in the frame: the viewer's own document holds none of its markup", async () => {
       const { page, frame } = await openShared("probe");
@@ -194,10 +317,11 @@ for (const engine of engines()) {
       // connect-src has no 'self': the shared page cannot read this site either.
       assert.equal(await run("fetchSite"), "rejected TypeError");
       assert.equal(await run("worker"), "worker said hi");
-      await page.waitForTimeout(300);
-      const violations = await frame.evaluate(() => window.results.violations);
-      for (const want of ["script-src-elem https://evil.example/x.js", "img-src https://evil.example/pixel.png", "connect-src https://evil.example/data"]) assert.ok(violations.includes(want), `no violation "${want}" in ${JSON.stringify(violations)}`);
-      assert.ok(violations.some((v) => v.startsWith("connect-src ") && v.endsWith("/robots.txt")), JSON.stringify(violations));
+      // The four refusals above each report a violation; wait for the reports themselves, not for a while.
+      await frame.waitForFunction(() => window.results.violations.length >= 4, null, { timeout: 10000 });
+      const seen = await frame.evaluate(() => window.results.violations);
+      for (const want of ["script-src-elem https://evil.example/x.js", "img-src https://evil.example/pixel.png", "connect-src https://evil.example/data"]) assert.ok(seen.includes(want), `no violation "${want}" in ${JSON.stringify(seen)}`);
+      assert.ok(seen.some((v) => v.startsWith("connect-src ") && v.endsWith("/robots.txt")), JSON.stringify(seen));
       // Refused by the policy in the browser: none of them ever became a request.
       assert.deepEqual(net.external.slice(externalBefore), []);
       // The service is in connect-src, so the request is made; it carries the sandbox's origin, "null", which
@@ -208,18 +332,25 @@ for (const engine of engines()) {
       // The frame navigating itself: frame-src falls back to child-src (blob: only), so neither another site
       // nor a page of this one loads in the frame under the banner. Firefox and WebKit keep the shared page;
       // Chromium replaces it with its error page.
-      for (const target of ["navigateSelf", "navigateSite"]) {
+      // The refusal is reported to the viewer's own document (the policy is the embedder's): that report is
+      // the sign the navigation was tried and stopped, and only then is "nothing was loaded" worth asserting.
+      // Each try on a page of its own: in Chromium the first leaves no shared page to try the second from.
+      await page.close();
+      for (const [target, blocked] of [["navigateSelf", "https://evil.example"], ["navigateSite", site.url]]) {
+        const v = await openShared("probe");
+        const watch = await violations(v.page, v.frame);
         const sitePaths = site.requests.length;
-        await frame.evaluate((k) => window.attempt[k](), target).catch(() => {});
-        await page.waitForTimeout(700);
+        await v.frame.evaluate((k) => window.attempt[k](), target).catch(() => {});
+        const reported = await eventually(async () => (await watch.read()).find((x) => /^(frame-src|child-src) /.test(x)), `a frame-src violation for ${target}`);
+        assert.ok(reported.includes(blocked), reported);
         assert.ok(!net.external.some((u) => u.startsWith("https://evil.example/self")), "the frame loaded another site");
         assert.ok(!site.requests.slice(sitePaths).includes("/privacy"), "the frame loaded a page of this site");
-        const now = await (await page.$("#page")).contentFrame();
+        const now = await (await v.page.$("#page")).contentFrame();
         const where = await now.evaluate(() => location.href).catch(() => "gone");
         assert.ok(where === "about:srcdoc" || where.startsWith("chrome-error://"), where);
+        assert.equal(new URL(v.page.url()).pathname, `/s/${links.probe.id}`);
+        await v.page.close();
       }
-      assert.equal(new URL(page.url()).pathname, `/s/${links.probe.id}`);
-      await page.close();
     });
 
     for (const v of FIXTURE.envelope.failing)
@@ -287,7 +418,7 @@ for (const engine of engines()) {
         const v = await open(`${site.url}/s/${id(n)}#k=${small.key}`);
         const s = await statusOf(v.page);
         assert.deepEqual([s.state, s.title, s.text, s.frameShown], ["error", "The page could not be opened.", detail, false]);
-        await v.page.waitForTimeout(300);
+        // The error state is the viewer's last word (its code has no second read): one request was made.
         assert.equal(net.calls.length - before, 1);
         await v.page.close();
       }
@@ -305,7 +436,20 @@ for (const engine of engines()) {
       assert.equal(await frame.isVisible("#front"), false);
       await frame.click("#inline-handler");
       await frame.waitForFunction(() => document.body.dataset.clicked === "1", null, { timeout: 10000 });
+      // The kit's contents list is in-page links: the last one scrolls to its section and the page stays.
+      assert.deepEqual(await frame.evaluate(() => [...document.querySelectorAll("[data-mk-toc] a")].map((a) => a.getAttribute("href").charAt(0) + a.textContent)), ["#Front axle", "#Rear axle"]);
+      await frame.evaluate(() => [...document.querySelectorAll("[data-mk-toc] a")].at(-1).click());
+      await frame.waitForFunction(() => scrollY > 1500, null, { timeout: 10000 });
+      assert.deepEqual(await frame.evaluate(() => [location.href, typeof MK]), ["about:srcdoc", "object"]);
       assert.deepEqual(errors, []);
+      await page.close();
+    });
+
+    test("the frame can open a popup to any address (allow-popups, as in the app): the known way out", async () => {
+      const { page, frame } = await openShared("probe");
+      const before = net.external.filter((u) => u === "https://evil.example/popup").length;
+      await frame.evaluate(() => window.attempt.popup());
+      await eventually(() => net.external.filter((u) => u === "https://evil.example/popup").length > before, "the popup's request");
       await page.close();
     });
 
@@ -337,8 +481,11 @@ for (const engine of engines()) {
       await frame.waitForFunction(() => document.body.dataset.submitted === "1");
       assert.equal(await frame.textContent("#answer"), "300");
       assert.equal(await frame.evaluate(() => location.href), "about:srcdoc");
+      // The refusal's own report first (form-action in the frame, or frame-src in the viewer), then the absence.
+      const watch = await violations(page, frame);
       await frame.click("#leave");
-      await page.waitForTimeout(700);
+      const reported = await eventually(async () => (await watch.read()).find((v) => /^(form-action|frame-src|child-src) /.test(v)), "a violation for the form that posts elsewhere");
+      assert.ok(reported.includes("https://evil.example"), reported);
       assert.ok(!net.external.some((u) => u.startsWith("https://evil.example/collect")), "the form posted to another site");
       assert.equal(new URL(page.url()).pathname, `/s/${links.form.id}`);
       await page.close();
@@ -385,9 +532,9 @@ for (const engine of engines()) {
     });
 
     test("the viewer asked no other host for anything", () => {
-      // What the tests themselves sent to evil.example from inside the frame is the only traffic refused;
-      // the popup is the one the sandbox allows (allow-popups), recorded in the README as a known way out.
-      const others = net.external.filter((u) => !u.startsWith("https://evil.example/popup"));
+      // The only requests to another host are the two the sandbox allows and their own tests ask for: the
+      // popup (allow-popups) and the link opened in a new tab.
+      const others = net.external.filter((u) => !["https://evil.example/popup", "https://evil.example/link"].includes(u));
       assert.deepEqual(others, []);
       assert.equal(net.count.turnstile, 0, "the viewer loaded Turnstile");
     });

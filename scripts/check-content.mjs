@@ -70,6 +70,15 @@ if (process.env.VERCEL_ENV === "production") {
   scan(root);
   for (const slug of drafts) if (existsSync(join(root, "blog", slug))) problems.push(`dist/blog/${slug}: a draft post built for production`);
 }
+// Turnstile's placeholder: public/share/turnstile.js ships Cloudflare's documented test site key until the
+// site's own widget exists. It passes every check in the browser and the Worker's real secret refuses its
+// token, so a live site carrying it has a sign-in and a Report form that never work. A production build on
+// Vercel itself (VERCEL=1, which the local and CI builds of the tests do not set) therefore fails on it.
+if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
+  const file = join(root, "share", "turnstile.js");
+  if (existsSync(file) && /["'][123]x0{20}[A-F]{2}["']/.test(readFileSync(file, "utf8")))
+    problems.push(`${file}: Cloudflare's Turnstile test site key in a production build on Vercel: set TURNSTILE_SITEKEY to the site widget's key`);
+}
 if (problems.length) {
   console.error(`check-content: ${problems.length} problem(s)\n` + problems.join("\n"));
   process.exit(1);

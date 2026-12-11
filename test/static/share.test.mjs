@@ -10,16 +10,17 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
-import { ROOT } from "../lib/build.mjs";
-import { b64, FIXTURE, FIXTURE_PATH, FIXTURE_SHA256, SAMPLE_ID, sealGzip, VIEWER_CSP } from "../lib/share.mjs";
+import { ROOT, prodEnv, runNode } from "../lib/build.mjs";
+import { b64, engines, FIXTURE, FIXTURE_PATH, FIXTURE_SHA256, missingEngine, SAMPLE_ID, sealGzip, VIEWER_CSP } from "../lib/share.mjs";
 import { headersFor, rewriteFor, sourceToRegExp, startSite } from "../lib/vercel-serve.mjs";
 import { API_BASE, ApiError, call, errorFrom, errorText, MESSAGES, UNREACHABLE } from "../../public/share/api.js";
-import { EnvelopeError, fromBase64Url, ID_RE, KEY_RE, openEnvelope } from "../../public/share/envelope.js";
-import { BANNER, expiryText, linkParts, loadShare, STATES } from "../../public/share/view.js";
-import { currentAccount, needsRefresh, SESSION_KEY, sessionStore, signOut } from "../../public/share/session.js";
+import { canOpen, EnvelopeError, fromBase64Url, ID_RE, KEY_RE, MAX_UNPACKED, openEnvelope } from "../../public/share/envelope.js";
+import { BANNER, expiryText, hideKey, linkParts, loadShare, PRELUDE, STATES, whenShown, withPrelude } from "../../public/share/view.js";
+import { currentAccount, deleteAccount, needsRefresh, SESSION_KEY, sessionStore, signOut } from "../../public/share/session.js";
 import { mountTurnstile, TURNSTILE_SITEKEY, TURNSTILE_SRC } from "../../public/share/turnstile.js";
 import { accountText, looksLikeEmail } from "../../public/share/signin.js";
 import { MAX_DETAILS, REASONS, reportId } from "../../public/share/report.js";
@@ -80,6 +81,22 @@ describe("the envelope, version 1", () => {
       await assert.rejects(openEnvelope(b64(v.envelopeBase64), v.key), (e) => e instanceof EnvelopeError && e.state === v.expect);
     });
 
+  test("contents that unpack past the cap are refused, and contents just under it open", async () => {
+    const { gzipSync } = await import("node:zlib");
+    const iv = Buffer.from(small.ivHex, "hex");
+    const page = (bytes) => {
+      const shell = JSON.stringify({ v: 1, type: "text/html", name: "big.html", html: "" });
+      return shell.replace('"html":""', `"html":"${"a".repeat(bytes - Buffer.byteLength(shell))}"`);
+    };
+    // Tens of megabytes of one letter are a few kilobytes of gzip: the size on the wire says nothing.
+    const over = gzipSync(page(MAX_UNPACKED + 1));
+    assert.ok(over.length < 100_000, `the packed test page is ${over.length} bytes`);
+    await assert.rejects(openEnvelope(await sealGzip(over, small.key, iv), small.key), (e) => e instanceof EnvelopeError && e.state === "incomplete");
+    const under = await openEnvelope(await sealGzip(gzipSync(page(MAX_UNPACKED)), small.key, iv), small.key);
+    assert.equal(under.html.length, MAX_UNPACKED - Buffer.byteLength(JSON.stringify({ v: 1, type: "text/html", name: "big.html", html: "" })));
+    assert.equal(MAX_UNPACKED, 32 * 1024 * 1024);
+  });
+
   test("no key, a short key, an empty body and contents of another version are refused", async () => {
     const env = b64(small.envelopeBase64);
     for (const key of [null, "", small.key.slice(1), small.key + "A", small.key.replace(/.$/, "+")]) await assert.rejects(openEnvelope(env, key), (e) => e.state === "incomplete");
@@ -106,19 +123,97 @@ describe("what the viewer decides", () => {
   const envelopeResponse = (headers = {}) => new Response(b64(small.envelopeBase64), { status: 200, headers: { "x-share-expires-at": "2026-12-17T00:00:00Z", "x-share-once": "0", ...headers } });
 
   test("the id comes from the path and the key from the fragment's k", () => {
-    assert.deepEqual(linkParts(link), { id: SAMPLE_ID, key: small.key });
-    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}/`, hash: `#x=1&k=${small.key}` }), { id: SAMPLE_ID, key: small.key });
-    assert.deepEqual(linkParts({ pathname: "/s", hash: "" }), { id: null, key: null });
-    assert.deepEqual(linkParts({ pathname: "/s/short", hash: `#k=${small.key}` }), { id: null, key: small.key });
-    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}/more`, hash: "" }), { id: null, key: null });
-    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}`, hash: `#${small.key}` }), { id: SAMPLE_ID, key: null });
+    assert.deepEqual(linkParts(link), { id: SAMPLE_ID, key: small.key, fromAddress: true });
+    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}/`, hash: `#x=1&k=${small.key}` }), { id: SAMPLE_ID, key: small.key, fromAddress: true });
+    assert.deepEqual(linkParts({ pathname: "/s", hash: "" }), { id: null, key: null, fromAddress: false });
+    assert.deepEqual(linkParts({ pathname: "/s/short", hash: `#k=${small.key}` }), { id: null, key: small.key, fromAddress: true });
+    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}/more`, hash: "" }), { id: null, key: null, fromAddress: false });
+    assert.deepEqual(linkParts({ pathname: `/s/${SAMPLE_ID}`, hash: `#${small.key}` }), { id: SAMPLE_ID, key: null, fromAddress: false });
+  });
+
+  test("the key is moved out of the address into the tab's history entry, and found there after a reload", () => {
+    const seen = [];
+    const win = { location: { pathname: `/s/${SAMPLE_ID}`, search: "?x=1" }, history: { replaceState: (...a) => seen.push(a) } };
+    hideKey(small.key, win);
+    // One replaceState: the key as the entry's state, and an address with no fragment at all.
+    assert.deepEqual(seen, [[{ k: small.key }, "", `/s/${SAMPLE_ID}?x=1`]]);
+    const bare = { pathname: `/s/${SAMPLE_ID}`, hash: "" };
+    assert.deepEqual(linkParts(bare, { k: small.key }), { id: SAMPLE_ID, key: small.key, fromAddress: false });
+    // Only a key's shape is taken from the entry; anything else there is no key.
+    for (const state of [null, undefined, "k", { k: 5 }, { k: "short" }, { key: small.key }]) assert.equal(linkParts(bare, state).key, null);
+    // A key in the address wins over an older entry's.
+    assert.equal(linkParts({ ...bare, hash: `#k=${small.key}` }, { k: "x".repeat(43) }).key, small.key);
+  });
+
+  test("the page gets the prelude after its doctype: links open a new tab and in-page links scroll", () => {
+    // Pinned: a change to what is added to every shared page is a change to read twice.
+    assert.equal(
+      PRELUDE,
+      '<base target="_blank"><script>document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");if(!a||e.defaultPrevented)return;var h=a.getAttribute("href");if(h.charAt(0)!=="#")return;e.preventDefault();var id=h.slice(1);try{id=decodeURIComponent(id)}catch(x){}var t=id?document.getElementById(id)||document.getElementsByName(id)[0]:document.documentElement;if(t)t.scrollIntoView()});document.currentScript.remove()</script>',
+    );
+    // No href on the base: base-uri 'none' would refuse one, and the browsers' tests show this one passes.
+    assert.doesNotMatch(PRELUDE, /<base[^>]*href/);
+    assert.equal(withPrelude("<!DOCTYPE html><html><p>x</p></html>"), `<!DOCTYPE html>${PRELUDE}<html><p>x</p></html>`);
+    assert.equal(withPrelude("﻿ \n<!-- made by x -->\n<!doctype html>\n<p>x</p>"), `﻿ \n<!-- made by x -->\n<!doctype html>${PRELUDE}\n<p>x</p>`);
+    // No doctype: the page is in quirks mode either way, so the prelude goes first.
+    assert.equal(withPrelude("<p>x</p><!doctype html>"), `${PRELUDE}<p>x</p><!doctype html>`);
+    assert.equal(withPrelude(""), PRELUDE);
+  });
+
+  test("a browser that cannot open a page is told so before anything is read", async () => {
+    assert.equal(canOpen(), true, "this Node has WebCrypto and DecompressionStream");
+    const full = { DecompressionStream: function () {}, crypto: { subtle: { decrypt() {} } } };
+    assert.equal(canOpen(full), true);
+    for (const env of [{}, { ...full, DecompressionStream: undefined }, { ...full, crypto: undefined }, { ...full, crypto: {} }, { ...full, crypto: { subtle: {} } }]) {
+      assert.equal(canOpen(env), false);
+      const f = fakeFetch(() => envelopeResponse({ "x-share-once": "1" }));
+      assert.deepEqual(await loadShare({ id: SAMPLE_ID, key: small.key, fetchImpl: f, env }), { state: "old" });
+      assert.equal(f.calls.length, 0, "an old browser spent the share");
+    }
+    assert.equal(`${STATES.old.title} ${STATES.old.text}`, "This browser is too old to open the page. Update it, or open the link in another browser. The link has not been used.");
+  });
+
+  test("the share is not read until the page is shown: not while prerendered, not while hidden", async () => {
+    const doc = (over) => {
+      const listeners = new Map();
+      return {
+        prerendering: false,
+        visibilityState: "visible",
+        ...over,
+        addEventListener: (type, fn) => listeners.set(type, fn),
+        removeEventListener: (type, fn) => listeners.get(type) === fn && listeners.delete(type),
+        fire: (type) => listeners.get(type)?.(),
+        listeners,
+      };
+    };
+    const settled = async (p) => Promise.race([p.then(() => true), new Promise((r) => setTimeout(() => r(false), 20))]);
+    const shown = doc({});
+    assert.equal(await settled(whenShown(shown)), true);
+    assert.equal(shown.listeners.size, 0, "a shown page needs no listener");
+    const hidden = doc({ visibilityState: "hidden" });
+    const waitHidden = whenShown(hidden);
+    assert.equal(await settled(waitHidden), false);
+    hidden.fire("visibilitychange");
+    assert.equal(await settled(waitHidden), false, "an event while still hidden is not being shown");
+    hidden.visibilityState = "visible";
+    hidden.fire("visibilitychange");
+    assert.equal(await settled(waitHidden), true);
+    assert.equal(hidden.listeners.size, 0, "the listeners are removed once shown");
+    // A prerendered page reports "hidden" too in browsers; both are checked so neither alone can let it through.
+    const pre = doc({ prerendering: true, visibilityState: "visible" });
+    const waitPre = whenShown(pre);
+    assert.equal(await settled(waitPre), false);
+    pre.prerendering = false;
+    pre.fire("prerenderingchange");
+    assert.equal(await settled(waitPre), true);
   });
 
   test("a share is read once, from the service's address, with no cookies and no referrer", async () => {
     const f = fakeFetch(() => envelopeResponse());
     const r = await loadShare({ id: SAMPLE_ID, key: small.key, fetchImpl: f });
     assert.equal(r.state, "ok");
-    assert.equal(r.html, JSON.parse(small.plaintextJson).html);
+    assert.equal(r.html, withPrelude(JSON.parse(small.plaintextJson).html));
+    assert.ok(r.html.startsWith(`<!DOCTYPE html>${PRELUDE}<html>`));
     assert.equal(r.expires, "2026-12-17T00:00:00Z");
     assert.equal(r.once, false);
     assert.equal(f.calls.length, 1);
@@ -163,8 +258,10 @@ describe("what the viewer decides", () => {
     assert.equal(`${STATES.incomplete.title} ${STATES.incomplete.text}`, "This link is incomplete. Ask for the whole link.");
     assert.equal(STATES.newer.title, "This link was made by a newer Manualyst.");
     assert.equal(BANNER, "Shared from Manualyst. Made by AI from the owner's documents; check the cited pages.");
-    // The reader's own date; midday UTC is the 17th in every zone a test machine is likely to be in.
-    assert.equal(expiryText("2026-12-17T12:00:00Z", "en-US"), "This link expires on December 17, 2026.");
+    // The zone is named, so the date is the same on every machine; without one it is the reader's own date.
+    assert.equal(expiryText("2026-12-17T00:00:00Z", "en-US", "UTC"), "This link expires on December 17, 2026.");
+    assert.equal(expiryText("2026-12-17T00:00:00Z", "en-US", "America/Los_Angeles"), "This link expires on December 16, 2026.");
+    assert.equal(expiryText("2026-12-17T00:00:00Z", "en-US"), `This link expires on ${new Date("2026-12-17T00:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}.`);
     assert.equal(expiryText("never"), "This link does not expire.");
     assert.equal(expiryText(null), "");
     assert.equal(expiryText("soon"), "");
@@ -286,9 +383,60 @@ describe("the session", () => {
     assert.equal(store.load(), null);
     assert.equal(f.calls.length, 1);
     store.save(session());
-    await signOut({ store, fetchImpl: routes({ "POST /auth/logout": errorResponse("server_error") }) });
+    await signOut({ store, fetchImpl: routes({ "POST /auth/logout": errorResponse("server_error") }), now: 1_000 });
     assert.equal(store.load(), null);
     await signOut({ store, fetchImpl: routes({}) });
+  });
+
+  test("signing out with a token that is over refreshes first, then revokes with the new token", async () => {
+    const store = sessionStore(fakeStorage());
+    store.save(session());
+    const f = routes({
+      "POST /auth/refresh": (init) => (assert.deepEqual(JSON.parse(init.body), { refreshToken: "r1" }), jsonResponse(200, fresh)),
+      "POST /auth/logout": (init) => (assert.equal(init.headers.authorization, "Bearer a2"), new Response(null, { status: 204 })),
+    });
+    // Past the token's end: the service would answer the old token's logout with 401 and revoke nothing.
+    await signOut({ store, fetchImpl: f, now: 2_000_000_000 + 10 });
+    assert.deepEqual(f.calls.map((c) => c.url.slice(FIXTURE.api.base.length)), ["/auth/refresh", "/auth/logout"]);
+    assert.equal(store.load(), null);
+    // A token with time left is not refreshed.
+    store.save(session());
+    const plain = routes({ "POST /auth/logout": new Response(null, { status: 204 }) });
+    await signOut({ store, fetchImpl: plain, now: 1_000 });
+    assert.deepEqual(plain.calls.map((c) => c.url.slice(FIXTURE.api.base.length)), ["/auth/logout"]);
+    // A refresh that fails still signs the tab out, and nothing more is asked.
+    store.save(session());
+    const dead = routes({ "POST /auth/refresh": errorResponse("unauthorized") });
+    await signOut({ store, fetchImpl: dead, now: 2_000_000_000 + 10 });
+    assert.equal(dead.calls.length, 1);
+    assert.equal(store.load(), null);
+  });
+
+  test("deleting the account sends DELETE with X-Confirm: delete, and the session goes only when the service deleted it", async () => {
+    const want = example("account.delete");
+    assert.deepEqual([want.method, want.path, want.headers], ["DELETE", "/v1/account", { "X-Confirm": "delete" }]);
+    const store = sessionStore(fakeStorage());
+    store.save(session());
+    const ok = routes({ "DELETE /account": (init) => (assert.deepEqual(init.headers, { "x-confirm": "delete", authorization: "Bearer a1" }), new Response(null, { status: want.status })) });
+    assert.equal(await deleteAccount({ store, fetchImpl: ok, now: 1_000 }), true);
+    assert.equal(store.load(), null);
+    assert.equal(ok.calls[0].init.body, undefined);
+    // Not deleted: the error reaches the page and the session stays, so the person can try again.
+    for (const code of ["upstream_error", "server_error", "rate_limited"]) {
+      store.save(session());
+      await assert.rejects(deleteAccount({ store, fetchImpl: routes({ "DELETE /account": errorResponse(code) }), now: 1_000 }), (e) => e.code === code);
+      assert.deepEqual(store.load(), session());
+    }
+    // A token that is over is refreshed first; a session the service no longer takes is no account to delete.
+    store.save(session());
+    const late = routes({ "POST /auth/refresh": jsonResponse(200, fresh), "DELETE /account": (init) => (assert.equal(init.headers.authorization, "Bearer a2"), new Response(null, { status: 204 })) });
+    assert.equal(await deleteAccount({ store, fetchImpl: late, now: 2_000_000_000 + 10 }), true);
+    assert.deepEqual(late.calls.map((c) => `${c.init.method} ${c.url.slice(FIXTURE.api.base.length)}`), ["POST /auth/refresh", "DELETE /account"]);
+    store.save(session());
+    const gone = routes({ "DELETE /account": errorResponse("unauthorized"), "POST /auth/refresh": errorResponse("unauthorized") });
+    assert.equal(await deleteAccount({ store, fetchImpl: gone, now: 1_000 }), false);
+    assert.equal(store.load(), null);
+    assert.equal(await deleteAccount({ store, fetchImpl: routes({}) }), false);
   });
 });
 
@@ -353,7 +501,8 @@ describe("vercel.json", () => {
   });
 
   test("the Report and sign-in pages allow their own scripts, Turnstile and the service, and nothing inline", () => {
-    for (const path of ["/report", "/signin"]) {
+    // The built files' own paths too: a static host serves /report/index.html as well as /report.
+    for (const path of ["/report", "/signin", "/report/index.html", "/signin/index.html"]) {
       const csp = Object.fromEntries(header(path, "Content-Security-Policy").split("; ").map((d) => [d.split(" ")[0], d.split(" ").slice(1).join(" ")]));
       assert.deepEqual(csp, {
         "default-src": "'none'",
@@ -376,7 +525,7 @@ describe("vercel.json", () => {
   });
 
   test("no path gets one header from two entries with different values, so the order of entries cannot matter", () => {
-    const paths = ["/", "/s", "/s/", `/s/${SAMPLE_ID}`, "/s/a/b", "/report", "/signin", "/privacy", "/share/viewer.js", "/showcase", "/sitemap.xml", "/signing", "/reports", "/_astro/x.css", "/media/a.mp4"];
+    const paths = ["/", "/s", "/s/", `/s/${SAMPLE_ID}`, "/s/a/b", "/s/index.html", "/report", "/signin", "/report/index.html", "/signin/index.html", "/report/other", "/index.html", "/privacy", "/share/viewer.js", "/showcase", "/sitemap.xml", "/signing", "/reports", "/_astro/x.css", "/media/a.mp4"];
     for (const path of paths) {
       const seen = new Map();
       for (const entry of VERCEL.headers) {
@@ -473,8 +622,92 @@ describe("the built pages", () => {
 
   test("the privacy page says what the sharing service keeps", () => {
     const text = parse(built("privacy/index.html")).querySelector('section[aria-labelledby="sharing-h"]').text.replace(/\s+/g, " ");
-    for (const want of [/your email address/, /when you signed up/, /status/, /counts/, /encrypted before it leaves/, /never sends to any server/, /Links expire/, /Deleting your account deletes/, /Report/, /Turnstile/]) assert.match(text, want);
-    assert.doesNotMatch(built("privacy/index.html"), /no forms|There is no Manualyst account/);
+    // Whole sentences, each checked against the Worker (its migrations and README at 16501ae) and this site's
+    // code: a reworded claim has to be checked again, so the words are pinned, not patterns of them.
+    const sentences = [
+      "The account row keeps: an id, your email address (to send the sign-in code and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
+      "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
+      "To count sign-in codes, code checks, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself, for up to an hour.",
+      "Its own logs hold no IP address, no email address and no full link id.",
+      "A shared page is encrypted before it leaves the computer of the person sharing it. The key is the part of the link after #k=, which a browser never sends to any server. We cannot read the page, its name or its title.",
+      "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
+      "The viewer sets no cookies, keeps nothing in the browser's storage, loads no script from anyone else and sends no referrer. It takes the key out of the address bar and holds it in that tab's own history entry, where the shared page cannot read it.",
+      "A shared page can load code libraries, styles, images and fonts from three public hosts and from nowhere else: cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com. When it does, that host sees your IP address, as any website you visit does.",
+      "Sign in at manualyst.com/signin and choose Delete my account. That deletes the account row, every page it shared with its record, and the sign-in record.",
+      "Three things outlive it: the account's id, for about two hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
+      "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
+      "Cloudflare runs the service, stores the account, share and report records and the encrypted pages, and provides Turnstile. Supabase holds the sign-in record, which is your email address, and sends the code. Vercel hosts this website, the viewer included.",
+    ];
+    for (const s of sentences) assert.ok(text.includes(s), `the privacy page no longer says: ${s}`);
+    // The three hosts the note names are the three the viewer's policy names, and no other.
+    const hosts = [...new Set(VIEWER_CSP.match(/https:\/\/[a-z.]+/g))].filter((h) => h !== "https://api.manualyst.com").map((h) => h.slice(8)).sort();
+    assert.deepEqual(hosts, ["cdn.jsdelivr.net", "cdnjs.cloudflare.com", "unpkg.com"]);
+    for (const h of hosts) assert.ok(text.includes(h), h);
+    // The delete the note promises is on the page it names.
+    assert.ok(parse(built("signin/index.html")).querySelector("[data-delete]").text.includes("Delete my account"));
+  });
+
+  test("no page still says there is no Manualyst account or server", () => {
+    // The old sentences, as each page had them. ("The app needs no Manualyst account" is still true and stays.)
+    const said = /There is no Manualyst|[Nn]o Manualyst (?:server|account) (?:or|and) |no Manualyst server/;
+    for (const old of ["There is no Manualyst server and no account.", "there is no Manualyst account or subscription", "No Manualyst account or server.", "no Manualyst server or account"]) assert.match(old, said);
+    for (const file of ["index.html", "how-it-works/index.html", "privacy/index.html", "compare/notebooklm/index.html", "llms.txt"]) {
+      assert.doesNotMatch(built(file), said, file);
+    }
+    assert.doesNotMatch(built("privacy/index.html"), /no forms/);
+    // What they say instead, in the same words everywhere.
+    const now = "an optional Manualyst account exists only for private links and downloads";
+    for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "llms.txt"]) assert.ok(built(file).includes(now), file);
+    assert.equal(built("index.html").split(now).length - 1 >= 2, true, "the home page says it in the answer about cost and beside the library");
+    assert.ok(built("privacy/index.html").includes("An optional account exists only for private links and downloads"));
+  });
+
+  test("a production build on Vercel fails while it carries Turnstile's test site key, and no other build does", () => {
+    const dir = mkdtempSync(join(tmpdir(), "manualyst-site-key-"));
+    try {
+      mkdirSync(join(dir, "dist", "share"), { recursive: true });
+      const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
+      const withKey = (key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);
+      withKey(TURNSTILE_SITEKEY);
+      const onVercel = check({ VERCEL: "1" });
+      assert.equal(onVercel.status, 1, onVercel.out);
+      assert.match(onVercel.out, /turnstile\.js: Cloudflare's Turnstile test site key in a production build on Vercel/);
+      // The tests' own builds, CI's and a preview on Vercel are not stopped: only the live site is.
+      assert.equal(check({}).status, 0);
+      assert.equal(check({ VERCEL: "1", VERCEL_ENV: "preview" }).status, 0);
+      // Every one of Cloudflare's documented test keys is caught, and a real key passes.
+      for (const key of ["2x00000000000000000000AB", "1x00000000000000000000BB", "3x00000000000000000000FF"]) {
+        withKey(key);
+        assert.equal(check({ VERCEL: "1" }).status, 1, key);
+      }
+      withKey("0x4AAAAAAAstandInForARealKey");
+      assert.equal(check({ VERCEL: "1" }).status, 0);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    // And the built site carries the same file the check reads.
+    assert.ok(built("share/turnstile.js").includes(`"${TURNSTILE_SITEKEY}"`));
+  });
+});
+
+describe("the browser tests' engines", () => {
+  test("an engine whose build is missing is skipped by name on a developer's machine and fails in CI", () => {
+    assert.equal(missingEngine({ name: "chromium", missing: null }, { CI: "true" }), null);
+    assert.equal(missingEngine({ name: "chromium", missing: null }, {}), null);
+    const gone = { name: "webkit", missing: "Playwright's webkit build is not installed (npx playwright install webkit)" };
+    assert.deepEqual(missingEngine(gone, {}), { skip: gone.missing });
+    assert.deepEqual(missingEngine(gone, { CI: "true" }), { fail: `${gone.missing}: CI installs every engine, so this run is broken` });
+    assert.deepEqual(engines().map((e) => e.name), ["chromium", "firefox", "webkit"]);
+  });
+
+  test("CI installs Firefox and WebKit before the browser checks, under the same gate", () => {
+    const yml = readFileSync(join(ROOT, ".github", "workflows", "ci.yml"), "utf8");
+    const install = yml.indexOf("npx playwright install --with-deps firefox webkit");
+    const browser = yml.indexOf("npm run test:browser -- --no-build");
+    assert.ok(install > 0, "the workflow does not install Firefox and WebKit");
+    assert.ok(install < browser, "the engines are installed after the browser checks run");
+    const step = yml.slice(yml.lastIndexOf("- name:", install), install);
+    assert.match(step, /if: \$\{\{ steps\.scope\.outputs\.full == 'true' \}\}/, "the install runs when the browser checks are skipped");
   });
 });
 
