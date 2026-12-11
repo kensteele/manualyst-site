@@ -166,8 +166,9 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   `Content-Length`, `ETag` and `Accept-Ranges: bytes`. One range is served as 206 with `Content-Range`;
   a range that cannot be served (past the end, several at once) gets the whole file as 200. R2 does not
   read `If-Range` (measured in Miniflare), so the Worker does: a resume that names another ETag gets
-  the whole file. The other conditions (`If-None-Match`, `If-Match` and the two dates) are R2's own:
-  304 or 412 with no body, and no count.
+  the whole file. For the other conditions (`If-None-Match`, `If-Match` and the two dates) R2 withholds the bytes
+  and the Worker says which answer it is, 304 or 412, with no body and no count. `HEAD` answers a
+  file's headers alone, under the same checks.
 - **What the releases bucket holds is checked on every read.** `latest.json` names a version,
   `releases/<version>/release.json` describes its files (names of the release's own pattern, 64-hex
   sha256, a positive size, notes of at most 1500 characters), and a stored feed must name exactly its
@@ -256,7 +257,7 @@ npm run admin -- approve person@example.com --no-email                       # t
 
 | Command | Notice | Subject |
 | --- | --- | --- |
-| `approve` (from pending) | What the account may now do (private links, "In Manualyst 0.1.11 or later, choose Share link beside Publish", so it holds for an app released before Share link; downloads later) and where to see it | Your Manualyst account is approved |
+| `approve` (from pending) | What the account may now do (private links, "In Manualyst 0.1.11 or later, choose Share link beside Publish", so it holds for an app released before Share link; and that the same account downloads Manualyst at manualyst.com/download/mac, which a signed-in account may do pending or approved) and where to see it | Your Manualyst account is approved |
 | `suspend` | Sharing is paused; existing links stay; sign-in still works | Your Manualyst account is paused |
 | `unsuspend` (an account goes back to approved) | It can share again | Your Manualyst account can share again |
 | `ban` (an account that was not banned already) | Banned, said plainly: its pages are deleted, no code is sent to the address again | Your Manualyst account is banned |
@@ -482,7 +483,9 @@ These are decisions made here that the contract does not settle. Each is small t
 | A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
 | Downloads: a signed link's query | Exactly `?e=&a=&s=` in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
 | Downloads: a range that cannot be served | The whole file as 200, never 416: R2's binding answered it so when measured in Miniflare (the real bucket is live check 28), and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
-| Downloads: a condition that does not hold | A bare 412 when the request carried `If-Match` or `If-Unmodified-Since`, else a bare 304 (`If-None-Match`, `If-Modified-Since`), with the ETag and no body: R2's own answer, outside the error table. |
+| Downloads: `HEAD` on a file | Answered under the same checks as `GET`, from the object's record (`RELEASES.head()`): the whole file's headers, no body, no count, no log line. A `Range` on a `HEAD` is not read. |
+| Downloads: the shape of a served range | R2's `range` may be an offset with or without a length, a length alone, or a suffix; Miniflare only ever gave an offset and a length. All are read, and a bucket that throws for a range it cannot serve is asked again without one (the whole file, 200, logged as `download.range`). |
+| Downloads: a condition that does not hold | Decided by comparing the conditions with the object's ETag and upload time, in HTTP's order: a bare 412 when `If-Match` (else `If-Unmodified-Since`) does not hold, else a bare 304 (`If-None-Match`, else `If-Modified-Since`); so `If-Match` that holds beside `If-None-Match` that fails is 304. With the ETag and no body: R2's own answer, outside the error table. |
 | Downloads: the order of checks on a feed | The token and the ban first, then the shape of the version and arch (400), then the limit: a signed-out caller learns nothing, and a malformed request uses up none of the count. |
 | Downloads: a manifest with fewer than four files | Served as it is (the routes ask only that each file be one of the release's own names, once). The release script always writes four. |
 | Downloads: an account's first request | `/v1/releases/latest` makes the account row, pending, as `/v1/account` does: signing in on the download page is enough. |

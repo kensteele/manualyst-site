@@ -200,8 +200,58 @@ export async function releaseFeed(request, env, version, arch) {
   return new Response(body, { headers: { "content-type": JSON_TYPE } });
 }
 
+/** Whether a condition's list of entity tags names this one ("*" names any). The comparison is weak: W/ is set aside. */
+function namesEtag(value, etag) {
+  const bare = (t) => t.trim().replace(/^W\//, "");
+  return value.split(",").some((t) => bare(t) === "*" || bare(t) === etag);
+}
+
 /**
- * GET /v1/dl/:version/:file?e=&a=&s=: the file, streamed from the bucket. The order is the point: the
+ * The status a request's conditions come to for this object, in the order HTTP gives them: 412 when a
+ * guard (If-Match, else If-Unmodified-Since) does not hold, 304 when a cache's question (If-None-Match,
+ * else If-Modified-Since) says nothing changed, null when the file is to be sent. Dates count in whole
+ * seconds, as the headers can say no finer.
+ */
+export function precondition(headers, object) {
+  const uploaded = Math.floor(new Date(object.uploaded).getTime() / 1000);
+  const seconds = (name) => {
+    const at = Date.parse(headers.get(name));
+    return Number.isNaN(at) ? null : Math.floor(at / 1000);
+  };
+  const ifMatch = headers.get("if-match");
+  if (ifMatch !== null) {
+    if (!namesEtag(ifMatch, object.httpEtag)) return 412;
+  } else if (headers.has("if-unmodified-since")) {
+    const at = seconds("if-unmodified-since");
+    if (at !== null && uploaded > at) return 412;
+  }
+  const ifNoneMatch = headers.get("if-none-match");
+  if (ifNoneMatch !== null) {
+    if (namesEtag(ifNoneMatch, object.httpEtag)) return 304;
+  } else if (headers.has("if-modified-since")) {
+    const at = seconds("if-modified-since");
+    if (at !== null && uploaded <= at) return 304;
+  }
+  return null;
+}
+
+/**
+ * The bytes R2 served, as {offset, length}, from any shape its `range` may take: an offset with or
+ * without a length, a length alone (from the start), or a suffix (the last n bytes). None is the whole object.
+ */
+export function servedRange(range, size) {
+  if (!range) return { offset: 0, length: size };
+  if (range.suffix !== undefined) {
+    const length = Math.min(range.suffix, size);
+    return { offset: size - length, length };
+  }
+  const offset = Math.min(range.offset ?? 0, size);
+  return { offset, length: Math.min(range.length ?? size - offset, size - offset) };
+}
+
+/**
+ * GET or HEAD /v1/dl/:version/:file?e=&a=&s=: the file, streamed from the bucket (HEAD: its headers
+ * only, under the same checks, and never counted). The order is the point: the
  * shapes, then the signature, then the time, and only then a read of D1 or R2, so a bad link costs one
  * HMAC. Every refusal a link can cause is the same 403: a link never says why.
  */
@@ -225,14 +275,37 @@ export async function download(request, env, ctx, url) {
   if (!account || account.status === "banned") throw new ApiError("forbidden");
 
   const objectAt = releaseKey(version, file);
-  let object = await env.RELEASES.get(objectAt, { range: request.headers, onlyIf: request.headers });
+  const fileHeaders = (object, length) => ({
+    "Content-Type": file.endsWith(".dmg") ? "application/x-apple-diskimage" : "application/zip",
+    "Content-Disposition": `attachment; filename="${file}"`,
+    "Content-Length": String(length),
+    ETag: object.httpEtag,
+    "Accept-Ranges": "bytes",
+  });
+  if (request.method === "HEAD") {
+    // The same checks and the whole file's headers, from the object's record alone: no bytes, no count.
+    const meta = await env.RELEASES.head(objectAt);
+    if (!meta) throw new ApiError("gone");
+    const unmet = precondition(request.headers, meta);
+    if (unmet) return new Response(null, { status: unmet, headers: { ETag: meta.httpEtag } });
+    return new Response(null, { headers: fileHeaders(meta, meta.size) });
+  }
+  let object;
+  try {
+    object = await env.RELEASES.get(objectAt, { range: request.headers, onlyIf: request.headers });
+  } catch (err) {
+    // Miniflare answers a range it cannot serve with the whole object. Should the real bucket throw
+    // for one instead, the answer is the same whole file, never a 500. Without a Range the failure is real.
+    if (!request.headers.has("range")) throw err;
+    logError("download.range", err);
+    object = await env.RELEASES.get(objectAt, { onlyIf: request.headers });
+  }
   if (!object) throw new ApiError("gone");
   if (!object.body) {
     // A condition of the request did not hold (R2 answers the object without its bytes): nothing is
-    // sent and nothing is counted. A condition that guards a change of the object is 412; the ones a
-    // cache asks with are 304.
-    const guarded = request.headers.has("if-match") || request.headers.has("if-unmodified-since");
-    return new Response(null, { status: guarded ? 412 : 304, headers: { ETag: object.httpEtag } });
+    // sent and nothing is counted. Which answer it is comes from comparing the conditions with the
+    // object, not from which headers came: If-Match that holds beside If-None-Match that fails is 304.
+    return new Response(null, { status: precondition(request.headers, object) ?? 412, headers: { ETag: object.httpEtag } });
   }
   // R2 does not read If-Range (measured in Miniflare), so a resume against a replaced object would
   // join two files. A range that names another object than this one gets the whole file instead.
@@ -243,16 +316,9 @@ export async function download(request, env, ctx, url) {
     if (!object) throw new ApiError("gone");
   }
   // R2 answers the range it served; one it could not serve (past the end, several at once) is the whole file.
-  const offset = object.range?.offset ?? 0;
-  const length = object.range?.length ?? object.size - offset;
+  const { offset, length } = servedRange(object.range, object.size);
   const partial = length < object.size;
-  const headers = {
-    "Content-Type": file.endsWith(".dmg") ? "application/x-apple-diskimage" : "application/zip",
-    "Content-Disposition": `attachment; filename="${file}"`,
-    "Content-Length": String(length),
-    ETag: object.httpEtag,
-    "Accept-Ranges": "bytes",
-  };
+  const headers = fileHeaders(object, length);
   if (partial) headers["Content-Range"] = `bytes ${offset}-${offset + length - 1}/${object.size}`;
   // One download is one link fetched at least once: the unique index on the link (account, version,
   // file, expiry) makes a retry, a resume or a parallel range count nothing more. An account deleted

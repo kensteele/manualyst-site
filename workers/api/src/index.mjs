@@ -166,7 +166,7 @@ async function route(request, env, ctx, url, origin) {
   if (is("GET", "/v1/releases/latest")) return latestRelease(request, env);
   const feed = /^\/v1\/releases\/([^/]+)\/feed\/([^/]+)$/.exec(pathname);
   if (feed && method === "GET") return releaseFeed(request, env, feed[1], feed[2]);
-  if (method === "GET" && pathname.startsWith("/v1/dl/")) return download(request, env, ctx, url);
+  if ((method === "GET" || method === "HEAD") && pathname.startsWith("/v1/dl/")) return download(request, env, ctx, url);
   throw new ApiError("bad_request");
 }
 

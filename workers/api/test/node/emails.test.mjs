@@ -141,7 +141,10 @@ describe("the account notices (emails/notices.mjs)", () => {
     expect(said("approved")).toContain("In Manualyst 0.1.11 or later, choose Share link beside Publish.");
     expect(said("approved")).not.toContain("In the Manualyst app");
     expect(NOTICES.approved.paragraphs.join(" ").length).toBeLessThan(420);
-    expect(said("approved")).toContain("Downloads through the account are coming later.");
+    // Downloads are built (#192) and never needed approval: the notice says where, and no longer "later".
+    expect(said("approved")).toContain("The same account downloads Manualyst itself: sign in at https://manualyst.com/download/mac.");
+    expect(said("approved")).not.toMatch(/coming later|until then/);
+    expect(renderNotice("approved").text).toContain("sign in at https://manualyst.com/download/mac.");
     expect(renderNotice("approved").html).toContain('href="https://manualyst.com/signin"');
     expect(renderNotice("suspended").subject).toBe("Your Manualyst account is paused");
     expect(said("suspended")).toContain("cannot make new private links for now");

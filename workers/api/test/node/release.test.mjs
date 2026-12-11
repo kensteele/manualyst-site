@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { getArgs, main, putArgs } from "../../scripts/release.mjs";
-import { BUCKET, MAX_UPLOAD_BYTES, ReleaseError, SUMS, isNewer, parseArgs, parseSums, runRelease } from "../../scripts/release-core.mjs";
+import { BUCKET, MAX_UPLOAD_BYTES, ReleaseError, SUMS, isNewer, isPlainVersion, parseArgs, parseSums, runRelease } from "../../scripts/release-core.mjs";
 import { canonicalUrl, checkManifest, fileNames } from "../../src/releases.mjs";
 
 const ROOT = join(import.meta.dirname, "..", "..");
@@ -109,6 +109,21 @@ describe("where a command works", () => {
       }
     }
     expect((await run(["list", "--remote", "--persist-to", "/tmp/x"])).exit).toBe(64);
+  });
+
+  it("a version has one spelling: leading zeros are refused by every command, before anything is reached", async () => {
+    for (const v of ["0.1.012", "00.1.12", "0.01.12", "0.1.00"]) {
+      const dist = makeDist("0.1.12");
+      for (const argv of [["publish", "--dist", dist, "--version", v, "--remote", "--yes"], ["verify", "--version", v, "--remote"], ["latest", v, "--remote", "--yes"]]) {
+        const r = await run(argv);
+        expect(r.exit, `${argv[0]} ${v}`).toBe(64);
+        expect(r.errors, `${argv[0]} ${v}`).toContain("no leading zeros");
+        expect(r.bucket.ran, `${argv[0]} ${v}`).toEqual([]);
+      }
+      expect(isPlainVersion(v), v).toBe(false);
+    }
+    for (const v of ["0.1.12", "0.0.0", "10.20.30", "0.1.10"]) expect(isPlainVersion(v), v).toBe(true);
+    for (const v of [null, undefined, 12, "0.1", "v0.1.12", "0.1.12 "]) expect(isPlainVersion(v), String(v)).toBe(false);
   });
 
   it("no command, help and an unknown one print the usage; an unknown option is refused", async () => {

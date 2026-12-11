@@ -518,6 +518,11 @@ describe("the admin commands", () => {
     expect(refused.ran).toEqual([]);
     await fails(64, "downloads", EMAIL, "other@example.com");
     await fails(64, "downloads", EMAIL, "--id", SUB);
+    // An address is a stored value like the rest: one that somehow holds control characters cannot drive the terminal.
+    await env.DB.prepare("UPDATE accounts SET email = ?1 WHERE id = 'sub-2'").bind("o\u001b[2Jther@example.com\u0007").run();
+    const listed = (await admin("downloads")).printed;
+    expect(listed[3]).toBe("    1  o [2Jther@example.com   last 2026-12-11");
+    expect(listed.join("\n")).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
   });
 
   it("delete: the account's download counts go with it, and only its own", async () => {

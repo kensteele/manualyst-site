@@ -125,8 +125,14 @@ function checkFeeds(feeds, digests, version) {
   return { date: new Date(date).toISOString().replace(/\.\d{3}Z$/, "Z"), notes };
 }
 
+/**
+ * A version in its one spelling: x.y.z with no leading zeros. "0.1.012" passes the pattern and is the
+ * same release as "0.1.12" to every comparison, so it would be a second set of keys for one release.
+ */
+export const isPlainVersion = (v) => typeof v === "string" && VERSION_PATTERN.test(v) && v.split(".").every((part) => String(Number(part)) === part);
+
 function versionOption(parsed) {
-  if (parsed.version === null || !VERSION_PATTERN.test(parsed.version)) throw usage("give --version x.y.z");
+  if (!isPlainVersion(parsed.version)) throw usage("give --version x.y.z (numbers with no leading zeros)");
   return parsed.version;
 }
 
@@ -269,7 +275,7 @@ const commands = {
 
   async latest(io, parsed) {
     const version = parsed.args[0];
-    if (parsed.args.length !== 1 || !VERSION_PATTERN.test(version)) throw usage("latest takes one version, x.y.z");
+    if (parsed.args.length !== 1 || !isPlainVersion(version)) throw usage("latest takes one version, x.y.z (numbers with no leading zeros)");
     // Only a release that is there, with a manifest the Worker accepts: latest.json never names a hole.
     if ((await storedManifest(io, version)) === null) throw new ReleaseError(`The bucket holds no release ${version}, so latest.json cannot name it.`);
     const current = await currentLatest(io);

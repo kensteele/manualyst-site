@@ -6,7 +6,7 @@
 // release's, so a served file's Content-Length and ETag are checked by their shape, not its values.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ReleaseError, parseArgs, runRelease } from "../scripts/release-core.mjs";
-import { BANNED_MESSAGE, FEED_MAX_BYTES, LINK_SECONDS, NOTES_MAX_CHARS, RELEASE_CALLS_PER_HOUR, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, signFeedText } from "../src/releases.mjs";
+import { BANNED_MESSAGE, FEED_MAX_BYTES, LINK_SECONDS, NOTES_MAX_CHARS, RELEASE_CALLS_PER_HOUR, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, precondition, servedRange, signFeedText } from "../src/releases.mjs";
 import { SITE, SUB, advance, api, captureLogs, done, downloadFixture as F, env, fresh, makeKey, seedAccount, token } from "./helpers.mjs";
 
 const V = F.bucket["release.json"].version;
@@ -457,11 +457,151 @@ describe("the file", () => {
     const changedSince = await api(GOOD, { headers: { "If-Unmodified-Since": "Thu, 01 Jan 2004 00:00:00 GMT" } });
     expect(changedSince.status).toBe(412);
     await changedSince.arrayBuffer();
+    // Which one it is comes from the comparison, not from which headers came: a guard that holds beside
+    // a cache's question that says "unchanged" is 304, and a guard that fails wins over it.
+    const other = '"0123456789abcdef0123456789abcdef"';
+    const both = await api(GOOD, { headers: { "If-Match": stored.httpEtag, "If-None-Match": stored.httpEtag } });
+    expect(both.status).toBe(304);
+    await both.arrayBuffer();
+    const guardFails = await api(GOOD, { headers: { "If-Match": other, "If-None-Match": stored.httpEtag } });
+    expect(guardFails.status).toBe(412);
+    await guardFails.arrayBuffer();
+    const dateHolds = await api(GOOD, { headers: { "If-Unmodified-Since": "Fri, 01 Jan 2100 00:00:00 GMT", "If-None-Match": stored.httpEtag } });
+    expect(dateHolds.status).toBe(304);
+    await dateHolds.arrayBuffer();
     expect(await downloads()).toEqual([]);
+    // No bytes, and still every common header: nothing here may be kept by a cache.
+    for (const r of [unchanged, failed, notSince, changedSince, both, guardFails]) {
+      for (const [k, v] of Object.entries(F.api.commonHeaders)) expect(r.headers.get(k), `${r.status}: ${k}`).toBe(v);
+    }
     // One that holds is served as usual.
     const held = await api(GOOD, { headers: { "If-Match": stored.httpEtag } });
     expect(held.status).toBe(200);
     expect(await bytesOf(held)).toEqual(whole);
+  });
+
+  it("the conditions by themselves: guards before a cache's questions, entity tags before dates, whole seconds", () => {
+    const object = { httpEtag: '"abc"', uploaded: new Date("2026-12-20T18:00:00.900Z") };
+    const status = (h) => precondition(new Headers(h), object);
+    expect(status({})).toBeNull();
+    expect(status({ "if-match": '"abc"' })).toBeNull();
+    expect(status({ "if-match": "*" })).toBeNull();
+    expect(status({ "if-match": '"x", "abc"' })).toBeNull();
+    expect(status({ "if-match": '"x"' })).toBe(412);
+    // If-Match decides alone: a date beside it is not read.
+    expect(status({ "if-match": '"abc"', "if-unmodified-since": "Thu, 01 Jan 2004 00:00:00 GMT" })).toBeNull();
+    expect(status({ "if-unmodified-since": "Sun, 20 Dec 2026 17:59:59 GMT" })).toBe(412);
+    expect(status({ "if-unmodified-since": "Sun, 20 Dec 2026 18:00:00 GMT" })).toBeNull();
+    expect(status({ "if-unmodified-since": "not a date" })).toBeNull();
+    expect(status({ "if-none-match": '"abc"' })).toBe(304);
+    expect(status({ "if-none-match": 'W/"abc"' })).toBe(304);
+    expect(status({ "if-none-match": "*" })).toBe(304);
+    expect(status({ "if-none-match": '"x"' })).toBeNull();
+    // If-None-Match decides alone too.
+    expect(status({ "if-none-match": '"x"', "if-modified-since": "Fri, 01 Jan 2100 00:00:00 GMT" })).toBeNull();
+    expect(status({ "if-modified-since": "Sun, 20 Dec 2026 18:00:00 GMT" })).toBe(304);
+    expect(status({ "if-modified-since": "Sun, 20 Dec 2026 17:59:59 GMT" })).toBeNull();
+    expect(status({ "if-match": '"abc"', "if-none-match": '"abc"' })).toBe(304);
+    expect(status({ "if-match": '"x"', "if-none-match": '"abc"' })).toBe(412);
+  });
+
+  it("206 carries the common headers too", async () => {
+    const r = await api(GOOD, { headers: { Range: "bytes=0-9" } });
+    expect(r.status).toBe(206);
+    await r.arrayBuffer();
+    for (const [k, v] of Object.entries(F.api.commonHeaders)) expect(r.headers.get(k), k).toBe(v);
+  });
+
+  /** A stand-in for the bucket whose one object answers as `make(options)` says. */
+  const standIn = (make) => {
+    const seen = [];
+    return { seen, get: async (key, options) => (seen.push(options), make(options)) };
+  };
+  const objectWith = (range, size = 100) => ({ size, httpEtag: '"0123456789abcdef0123456789abcdef"', uploaded: new Date(), range, body: new Response(new Uint8Array(8)).body });
+
+  it("every shape R2 may give a served range: offset and length, either alone, a suffix, or none", async () => {
+    const cases = [
+      [{ offset: 0, length: 100 }, 200, 100, null],
+      [undefined, 200, 100, null],
+      [{ offset: 10, length: 20 }, 206, 20, "bytes 10-29/100"],
+      [{ offset: 95 }, 206, 5, "bytes 95-99/100"],
+      [{ length: 10 }, 206, 10, "bytes 0-9/100"],
+      [{ suffix: 10 }, 206, 10, "bytes 90-99/100"],
+      [{ suffix: 100 }, 200, 100, null],
+      // A suffix longer than the file is the whole file, never a negative offset.
+      [{ suffix: 500 }, 200, 100, null],
+      [{ offset: 90, length: 500 }, 206, 10, "bytes 90-99/100"],
+    ];
+    for (const [range, status, length, contentRange] of cases) {
+      const r = await api(GOOD, { headers: { Range: "bytes=1-2" }, vars: { RELEASES: standIn(() => objectWith(range)) } });
+      await r.arrayBuffer();
+      expect(r.status, JSON.stringify(range)).toBe(status);
+      expect(r.headers.get("Content-Length"), JSON.stringify(range)).toBe(String(length));
+      expect(r.headers.get("Content-Range"), JSON.stringify(range)).toBe(contentRange);
+    }
+    expect(servedRange({ suffix: 10 }, 100)).toEqual({ offset: 90, length: 10 });
+    expect(servedRange({ suffix: 500 }, 100)).toEqual({ offset: 0, length: 100 });
+    expect(servedRange({ offset: 500 }, 100)).toEqual({ offset: 100, length: 0 });
+  });
+
+  it("a bucket that throws for a range it cannot serve: the whole file as 200, never a 500; without a Range the failure is real", async () => {
+    const throwing = standIn((options) => {
+      if (options.range) throw new RangeError("The requested range is not satisfiable (10039)");
+      return env.RELEASES.get(`releases/${V}/${NAME}`, options);
+    });
+    const logs = await captureLogs(async () => {
+      const r = await api(GOOD, { headers: { Range: `bytes=${size + 10}-` }, vars: { RELEASES: throwing } });
+      expect(r.status).toBe(200);
+      expect(r.headers.get("Content-Length")).toBe(String(size));
+      expect(r.headers.get("Content-Range")).toBeNull();
+      expect(await bytesOf(r)).toEqual(whole);
+    });
+    expect(logs).toContain(JSON.stringify({ event: "error", where: "download.range", kind: "RangeError" }));
+    // The second read asks for no range, and still carries the request's conditions.
+    expect(throwing.seen.map((o) => Object.keys(o).sort())).toEqual([["onlyIf", "range"], ["onlyIf"]]);
+    expect(await downloads()).toHaveLength(1);
+    const broken = standIn(() => { throw new Error("bucket down"); });
+    expect(await refused(await api(GOOD, { vars: { RELEASES: broken } }))).toEqual([500, "server_error"]);
+    expect(broken.seen).toHaveLength(1);
+    // With a Range and a bucket that is simply down, the fallback fails too: 500, after two tries.
+    expect(await refused(await api(GOOD, { headers: { Range: "bytes=0-1" }, vars: { RELEASES: broken } }))).toEqual([500, "server_error"]);
+    expect(broken.seen).toHaveLength(3);
+  });
+
+  it("HEAD: the same checks and the whole file's headers, no body, no count, no log line", async () => {
+    const logs = await captureLogs(async () => {
+      const r = await api(GOOD, { method: "HEAD", headers: { Range: "bytes=0-9" } });
+      expect(r.status).toBe(200);
+      const e = example("dl.file");
+      for (const k of ["Content-Type", "Content-Disposition", "Accept-Ranges"]) expect(r.headers.get(k), k).toBe(e.responseHeaders[k]);
+      expect(r.headers.get("Content-Length")).toBe(String(size));
+      expect(r.headers.get("Content-Range")).toBeNull();
+      expect(r.headers.get("ETag")).toBe((await env.RELEASES.head(`releases/${V}/${NAME}`)).httpEtag);
+      expect((await r.arrayBuffer()).byteLength).toBe(0);
+      for (const [k, v] of Object.entries(F.api.commonHeaders)) expect(r.headers.get(k), k).toBe(v);
+    });
+    expect(logs).toBe("");
+    expect(await downloads()).toEqual([]);
+    // It reads the object's record only, never its bytes.
+    const used = [];
+    const spy = { head: (key) => (used.push(key), env.RELEASES.head(key)), get: () => { throw new Error("HEAD must not get"); } };
+    expect((await api(GOOD, { method: "HEAD", vars: { RELEASES: spy } })).status).toBe(200);
+    expect(used).toEqual([`releases/${V}/${NAME}`]);
+    // Every refusal a GET has, in the same order, and before any read.
+    const v = F.signature.vectors[0];
+    const none = { DB: null, RELEASES: null };
+    expect((await api(`/v1/dl/${V}/${NAME}`, { method: "HEAD", vars: none })).status).toBe(403);
+    expect((await api(GOOD.replace(v.sig, `A${v.sig.slice(1)}`), { method: "HEAD", vars: none })).status).toBe(403);
+    expect((await api(refusal("dl.unknownRelease").path, { method: "HEAD" })).status).toBe(404);
+    const etag = (await env.RELEASES.head(`releases/${V}/${NAME}`)).httpEtag;
+    expect((await api(GOOD, { method: "HEAD", headers: { "If-None-Match": etag } })).status).toBe(304);
+    expect((await api(GOOD, { method: "HEAD", headers: { "If-Match": '"nope"' } })).status).toBe(412);
+    await env.DB.prepare("UPDATE accounts SET status = 'banned' WHERE id = ?1").bind(SUB).run();
+    expect((await api(GOOD, { method: "HEAD" })).status).toBe(403);
+    vi.setSystemTime((v.e + 1) * 1000);
+    expect((await api(GOOD, { method: "HEAD", vars: none })).status).toBe(403);
+    // HEAD is for files only: the release routes stay GET.
+    expect((await api("/v1/releases/latest", { method: "HEAD", auth: true })).status).toBe(400);
   });
 
   it("only a release's four files are ever read: the manifest, a feed and the sums are not downloads", async () => {

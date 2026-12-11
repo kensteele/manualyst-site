@@ -22,7 +22,9 @@ export const NOTICES = Object.freeze({
       // The version is named because an app older than 0.1.11 has no Share link to find.
       "Your Manualyst account can now make private links to pages. In Manualyst 0.1.11 or later, choose Share link beside Publish.",
       "The page is encrypted on your computer before it is uploaded, and only someone with the link can open it. You choose when the link expires, and you can revoke it at any time.",
-      "Downloads through the account are coming later. There is nothing to do until then.",
+      // Downloading never waited for approval (a signed-in account may, pending or approved), so this
+      // says where, not that it is new.
+      "The same account downloads Manualyst itself: sign in at https://manualyst.com/download/mac.",
     ],
     action: { label: "See your account", url: SIGNIN },
   },

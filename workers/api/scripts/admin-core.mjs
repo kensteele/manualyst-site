@@ -368,7 +368,7 @@ const commands = {
       total += r.n;
       io.print(`${String(r.n).padStart(5)}  ${safe(r.version)}  ${r.accounts} account${r.accounts === 1 ? "" : "s"}`);
     }
-    for (const r of accounts) io.print(`${String(r.n).padStart(5)}  ${r.email}  last ${day(r.last)}`);
+    for (const r of accounts) io.print(`${String(r.n).padStart(5)}  ${safe(r.email)}  last ${day(r.last)}`);
     io.print(`${total} download${total === 1 ? "" : "s"}`);
   },
 
