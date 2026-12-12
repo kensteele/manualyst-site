@@ -11,8 +11,7 @@ as 12:47, and the viewer plays the recording from there.
 ## What you need
 
 - A Mac with Apple silicon and macOS 14 or later. The app itself also runs on Intel Macs and on
-  macOS 12 and 13, but recordings do not; on those Macs the app says so before anything is
-  downloaded.
+  macOS 13, but recordings do not; on those Macs the app says so before anything is downloaded.
 - The recording tools. In the app, open **Setup and Checks...** from the menu: ffmpeg, yt-dlp and
   Whisper are listed under Optional, each with a Fix button. ffmpeg reads the files (about
   100 MB), yt-dlp fetches YouTube audio (about 55 MB), and Whisper transcribes (with its model,
