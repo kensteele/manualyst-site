@@ -30,6 +30,7 @@ Cloudflare, Supabase or Turnstile.
 | Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
 | Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
 | The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Not live: migration `0004` and the real `ADMIN_EMAILS` are the coordinator's to apply and set ("Setting up the stats", below). Live checks 34 to 38. |
+| The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Not live: the secret `RESEND_API_KEY` is the coordinator's to set ("Setting up the accounts list", below). Live checks 39 to 43. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
 ## Layout
@@ -39,18 +40,20 @@ Cloudflare, Supabase or Turnstile.
 | `wrangler.jsonc` | The Worker's name, custom domain, bindings, vars and Cron Trigger. No secrets. |
 | `src/index.mjs` | Routing, the Origin check, CORS, the common headers, errors. |
 | `src/jwt.mjs` | The access token check: ES256 against the cached JWKS, with WebCrypto (no JWT library). |
-| `src/supabase.mjs`, `src/turnstile.mjs` | The only calls out: Supabase Auth's REST endpoints, Turnstile siteverify. |
+| `src/supabase.mjs`, `src/turnstile.mjs`, `src/notice-mail.mjs` | The only calls out: Supabase Auth's REST endpoints, Turnstile siteverify, and the one request to Resend for an account notice (the admin script makes the same one). |
 | `src/accounts.mjs`, `src/shares.mjs`, `src/sweep.mjs`, `src/limits.mjs` | Accounts and quotas, shares, the hourly sweep, the D1 limit counters. |
 | `src/releases.mjs` | Downloads (#192): the three routes, the signed link, the checks on what the releases bucket holds, the count. |
 | `src/stats.mjs` | The owner's stats (#203): what a sign-in and a download keep, which client each came from, the 12-month sweep, and the two reads the admin routes and the admin script share. |
-| `src/admin.mjs` | The two admin routes and who is an admin. |
+| `src/admin.mjs` | Who is an admin, and the two admin routes that answer the stats. |
+| `src/admin-accounts.mjs` | The accounts list and the three admin routes that change an account (#208). |
+| `src/status.mjs` | Approve, suspend, unsuspend: which status each starts from, and its SQL. The admin routes and the admin script both use it. |
 | `src/throwaway.mjs`, `src/throwaway-domains.mjs` | The disposable-domain check and its generated list. |
 | `src/log.mjs` | The only file that logs. |
 | `migrations/` | D1's schema. |
 | `scripts/admin.mjs`, `scripts/admin-core.mjs` | The owner's admin commands. |
 | `scripts/release.mjs`, `scripts/release-core.mjs` | The owner's release commands: upload a release to the private bucket, verify it, roll back. |
 | `emails/code.html` | The sign-in code email as Supabase sends it: one file for both of its sign-in templates. |
-| `emails/notices.mjs` | The account notices: their words, their HTML (the shell of `code.html`) and their plain text. |
+| `emails/notices.mjs` | The account notices: their words, their HTML (the shell of `code.html`) and their plain text. The script reads `code.html` from the disk; the Worker has it in its bundle. |
 | `scripts/email-push.mjs` | Puts `emails/code.html` into the Supabase project, or checks that it is there. |
 | `data/` | The pinned disposable-domain list, its upstream commit and licence. |
 | `test/` | Tests in workerd (Miniflare); `test/node/` runs in Node. |
@@ -78,7 +81,7 @@ Vars, in `wrangler.jsonc` (public, changed by editing the file and deploying):
 | `SHARE_MODE` | `approved-only` (the start) or `open` | Who may share: approved accounts only, or any confirmed address. Opening up is the owner's decision. |
 | `APP_CODE_REQUESTS` | `on` (default) or `off` | `on`: the app and the command line may ask for a sign-in code without a Turnstile token, under the limits. `off`: every code request needs a token, which sends them to the browser step on manualyst.com/signin. |
 | `TURNSTILE_HOSTNAMES` | `manualyst.com,www.manualyst.com` | The host names a Turnstile token may come from. |
-| `ADMIN_EMAILS` | `owner@example.com` (a placeholder: nobody) | Who may call the two admin routes (#203): addresses, comma separated. The real address goes in `wrangler.deploy.jsonc`. Unset, empty or not an address: nobody is an admin. |
+| `ADMIN_EMAILS` | `owner@example.com` (a placeholder: nobody) | Who may call the admin routes (#203, #208): addresses, comma separated. The real address goes in `wrangler.deploy.jsonc`. Unset, empty or not an address: nobody is an admin. |
 | `SUPABASE_URL` | `https://<project>.supabase.co` | The Supabase project, filled in at setup. The token's `iss` and the JWKS come from it. |
 | `SUPABASE_PUBLISHABLE_KEY` | `<supabase publishable key>` | Public by design; filled in at setup. |
 
@@ -90,10 +93,11 @@ the command line):
 | `SUPABASE_SECRET_KEY` | Asking Supabase to send a code (this key is what passes Supabase's own CAPTCHA check), and deleting a user. |
 | `TURNSTILE_SECRET` | Turnstile siteverify. |
 | `DOWNLOAD_SIGNING_KEY` | The HMAC key of the signed download links (#192): 32 random bytes as base64url, 43 characters, made at setup and piped to `wrangler secret put`, so it is never on a command line, in a file or on the screen ("Setting up downloads"). Without it the three download routes answer 500. Changing it ends every outstanding link at once (none lives longer than 10 minutes anyway); there is no second key. |
+| `RESEND_API_KEY` | The notice that approving, pausing or resuming an account on the owner's page sends (#208). Missing, or not something a header can carry: those three routes answer 503 `mail_not_set` and change nothing; everything else works. The notice's Reply-To is always `support@manualyst.com` here. |
 
 The two scripts that send or set email read their own settings from the environment of the terminal
-that runs them. None is a Worker var or secret, none is ever an argument, and each secret is cut out of
-anything the scripts print:
+that runs them. None is a Worker var, none is ever an argument, and each secret is cut out of anything the
+scripts print (the Worker's own `RESEND_API_KEY`, above, is set apart from the terminal's):
 
 | Variable | Read by | Meaning |
 | --- | --- | --- |
@@ -205,8 +209,40 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   caller whose token's confirmed address is in `ADMIN_EMAILS` **and** whose account row is
   `approved`, read from D1 on the request. Everyone else gets 403 `forbidden`, the same answer as any
   other refusal, before the query is read, so a non-admin never learns whether a request was well
-  formed. The two share a limit of 120 calls an hour per admin account, counted only for an admin.
-  Like every answer they are `no-store`, with CORS for the site's origins alone.
+  formed. All the admin routes share a limit of 120 calls an hour per admin account, counted only for an
+  admin. Like every answer they are `no-store`, with CORS for the site's origins alone.
+- **The accounts list (#208).** `GET /v1/admin/accounts` answers
+  `{ accounts: [{ id, email, status, createdAt, lastSignin, downloads, liveLinks, change }], more }`: the
+  accounts waiting for approval first, then the newest, at most 200 (`more` says that there are others,
+  which the admin script shows). `lastSignin` is null when none is kept; `downloads` counts the 12 months
+  kept; `change` is the one change the account can have, or null. It is one SQL statement whatever the number.
+- **Changing an account (#208).** `POST /v1/admin/accounts/<id>/approve`, `/suspend` and `/unsuspend`,
+  with no body, are the only admin routes that change anything.
+  - **The rules and the SQL are the admin script's**, in `src/status.mjs` for both: `approve` starts from
+    pending, `suspend` from approved and `unsuspend` from suspended, and nothing else. A banned account has
+    none of them. A suspension holds the address, and lifting it lets go.
+  - **A fresh code.** The newest `otp` entry of the token's `amr` must be at most ten minutes old
+    (`freshCode` in `src/jwt.mjs`), or the answer is 403 `code_too_old`, with nothing changed. Supabase stamps
+    that entry at the sign-in and a refresh copies it, so a session kept alive in a browser, or taken
+    from one, can read these routes and change nothing without a new code from the mailbox. An entry with no
+    time, with a time that is not a whole number, or with one later than the Worker's clock is not fresh.
+    (From Supabase Auth's source: a checked code writes the `otp` entry's time through `IssueRefreshToken`;
+    `RefreshTokenGrant` only reads the stored entries. Live check 39 is the proof.) Every kind of code Supabase checks is stamped `otp`, a
+    phone's too, so phone sign-in must stay off in the project.
+  - **Conditional.** Each statement asks for the id, the address and the status the change was decided
+    on, in one transaction. When a second tab, the script or the person got there first, nothing is changed
+    or sent and the answer is `changed: false` with the account as it is now. So is a repeat.
+  - **The owner's own account** and every address in `ADMIN_EMAILS` cannot be paused: 403
+    `protected_account`.
+  - **The notice** is the script's (Account notices, below), built before the change and sent after it. The
+    answer's `notice` is `sent`; `failed` when the mail service refused it or could not be reached;
+    `unknown` when it did not answer within 30 seconds. The change stands in each case, and a failed one
+    is a log line (`admin.notice`) with the HTTP status, never the address. Closing the page does not stop it.
+  - **The answer** is `{ changed, notice, account }`. The other refusals are 400 `bad_request` (an id or a
+    word that is none, or a query), 404 `gone` (no such account) and 429 `rate_limited`. The codes
+    `code_too_old`, `protected_account` and `mail_not_set` are in a table of their own (`ADMIN_ERRORS` in
+    `src/errors.mjs`): the contract's is pinned to the shared fixture.
+  - **Nothing new is kept**: no table, no column, and no log line for a change that worked.
 
 ## Logs
 
@@ -255,6 +291,10 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   address was not banned, and never changes an account with another status. `approve` refuses a
   suspended account and points to `unsuspend`: that is the one way out of a suspension, because it also
   forgets the suspension held for the address (an `approve` would leave it to come back after a delete).
+- `approve`, `suspend` and `unsuspend` follow the rules of the owner's page and run the same SQL
+  (`src/status.mjs`, #208), which changes an account only while it still has the status the command read.
+  The command then reads the status once more: when the page got there first and the account is something
+  else, it says so, exits 1 and sends no notice.
 - `ban` and `unban` are for the address: they act on every account that holds it, work for an address
   with no account yet, and take no `--id`.
 - If two accounts hold one address, `approve`, `suspend`, `unsuspend`, `delete` and `quota` list them
@@ -289,7 +329,9 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
 
 `approve`, `suspend`, `unsuspend`, `ban` and `delete` email the person one notice when the account's
 status really changes, through Resend's HTTP API (`POST https://api.resend.com/emails`), from
-`Manualyst <no-reply@mail.manualyst.com>`, the sender the sign-in codes already come from.
+`Manualyst <no-reply@mail.manualyst.com>`, the sender the sign-in codes already come from. Approving,
+pausing and resuming on the owner's page sends the same three notices through the same code
+(`emails/notices.mjs`, `src/notice-mail.mjs`; #208), with the Worker's own key.
 
 ```bash
 npm run admin -- approve person@example.com --config wrangler.deploy.jsonc   # RESEND_API_KEY in the environment
@@ -645,6 +687,28 @@ npx wrangler deploy --config wrangler.deploy.jsonc
 - **The app's part** is one field: the app's `verifyCode` sends `"client": "app"` with the email and
   the code. Without it the app's sign-ins are counted as `other`; nothing else changes.
 
+## Setting up the accounts list (#208; each step needs the owner's go; nothing here has been run)
+
+No migration, no new var. From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment:
+
+```bash
+npm test && npm run check:bundle
+# 1. The mail service's key, a sending-only one. wrangler asks for the value: never put it on the command line.
+npx wrangler secret put RESEND_API_KEY --config wrangler.deploy.jsonc
+# 2. The deploy.
+npx wrangler deploy --config wrangler.deploy.jsonc
+# 3. The site, with the list on /admin.
+```
+
+- **The Worker before the site.** The page asks for the list as soon as the stats are there. Against the
+  older Worker it would say that the list could not be read; the rest of the page works.
+- **The secret before the deploy** only adds an unused secret to the code that is live. Deployed without
+  it, the list works and each button answers that the service has no mail key, with nothing changed.
+- **A key of its own**, made in Resend with sending access only and for `mail.manualyst.com` alone, can be
+  revoked without touching the key Supabase sends the codes with, or the one in the owner's terminal.
+- **In the Supabase project, phone sign-in must be off** (it is by default): a fresh code is meant to prove
+  the mailbox, and Supabase marks a phone's code the same way.
+
 ## Live checks (for kensteele/manualyst#19)
 
 None of these can be checked without the real services.
@@ -747,3 +811,14 @@ None of these can be checked without the real services.
 38. Deleting a test account (on the site, and with the admin script) leaves no row of it in
     `signins` or `downloads`; `ban --yes` leaves none in `signins`. The 12-month deletion cannot be
     watched live: the tests move the clock.
+39. A real token's `amr` after an emailed-code sign-in is `[{"method":"otp","timestamp":<that moment>}]`,
+    and after `/v1/auth/refresh` the timestamp is the same while `iat` has moved. (If a refresh moved it, the
+    ten-minute rule would hold nothing: take the three buttons away until it does.)
+40. On manualyst.com/admin: the list shows every account, the waiting ones first. Approve a test account
+    within ten minutes of signing in: the notice arrives from `no-reply@mail.manualyst.com` with the Reply-To
+    `support@manualyst.com`, and it is the one the script sends. Pause it, then resume it: one notice each.
+41. More than ten minutes after signing in, the same button asks for a new code, the code arrives, and the
+    change asked for is shown again and made. Meanwhile the list and the stats still read.
+42. With the page open in two tabs, approve the same account in both: the second says that nothing was
+    changed, and one notice arrives.
+43. Workers Logs shows no line for a change that worked, and no address anywhere.

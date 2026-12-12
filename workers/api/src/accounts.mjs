@@ -4,9 +4,12 @@
 import { ApiError } from "./errors.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { logError } from "./log.mjs";
+import { HOLD_SQL } from "./status.mjs";
 import { deleteUser } from "./supabase.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { bearer, dayStart, iso, normalEmail, nowSeconds, randomToken, sha256Hex } from "./util.mjs";
+
+export { HOLD_SQL };
 
 /** The quotas an account has unless its row overrides one (the admin script's `quota`). */
 export const DEFAULTS = Object.freeze({ maxShareBytes: 3145728, sharesPerDay: 100, maxTotalBytes: 500000000, uploadsPerMinute: 10 });
@@ -42,13 +45,6 @@ export async function requireAccount(request, env) {
   const claims = await verifyAccessToken(bearer(request), env);
   return accountFor(env, claims);
 }
-
-/**
- * Keeps a status ("banned" or "suspended") for an address, by its hash. A ban is never weakened to a
- * suspension. The admin script (scripts/admin-core.mjs) writes the same row with the same rule.
- */
-export const HOLD_SQL =
-  "INSERT INTO held_addresses (hash, status, held_at) VALUES (?1, ?2, ?3) ON CONFLICT(hash) DO UPDATE SET status = CASE WHEN held_addresses.status = 'banned' THEN 'banned' ELSE excluded.status END";
 
 /** The status held for this address (lower case, trimmed), "banned" or "suspended", or null. Only its hash is kept. */
 export async function heldStatus(db, email) {

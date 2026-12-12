@@ -56,6 +56,31 @@ describe("the wrangler commands it builds", () => {
     expect(rowsOf('a banner line\n[{"results":[],"success":true}]')).toEqual([]);
     expect(() => rowsOf("no json here")).toThrow();
   });
+
+  it("a change that the owner's page overtook (#208) is said, exits 1 and sends no notice", async () => {
+    const account = { id: "sub-1", email: "person@example.com", status: "pending", created_at: 1765324800 };
+    const fetched = [];
+    // `after` is the account's status once the script's own statement has run, as wrangler would read it.
+    const go = async (after) => {
+      const errors = [];
+      const out = [];
+      const exit = await main(["approve", "person@example.com"], {
+        run: (args) => JSON.stringify([{ results: args.at(-1).startsWith("SELECT id, email") ? [account] : args.at(-1).startsWith("SELECT status FROM accounts") ? [{ status: after }] : [] }]),
+        fetch: async (url) => (fetched.push(url), new Response("{}")),
+        env: { RESEND_API_KEY: "re_test-key-0123456789" },
+        print: (l) => out.push(l),
+        printError: (l) => errors.push(l),
+      });
+      return { exit, errors: errors.join("\n"), out: out.join("\n") };
+    };
+    const lost = await go("suspended");
+    expect(lost.exit).toBe(1);
+    expect(lost.errors).toContain("person@example.com was not changed: the account was pending and is suspended now.");
+    expect(lost.out).toBe("");
+    expect(fetched).toEqual([]);
+    expect((await go("approved")).exit).toBe(0);
+    expect(fetched).toHaveLength(1);
+  });
 });
 
 describe("main", () => {

@@ -1,10 +1,10 @@
-// notices.mjs: the account notices the admin script sends (approved, suspended, unsuspended, banned,
-// deleted): each one's subject and words, and its HTML and plain-text bodies. The HTML is code.html's
-// own shell with the part between its content markers replaced, so a notice and the sign-in code email
-// cannot drift apart in look. Nothing of the account goes into a body: the words are fixed, so there is
-// nothing to escape and nothing a stranger's address could inject. Node only (it reads code.html).
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+// notices.mjs: the account notices the admin script and the owner's page send (approved, suspended,
+// unsuspended, banned, deleted): each one's subject and words, and its HTML and plain-text bodies. The HTML
+// is code.html's own shell with the part between its content markers replaced, so a notice and the sign-in
+// code email cannot drift apart in look. Nothing of the account goes into a body: the words are fixed, so
+// there is nothing to escape and nothing a stranger's address could inject. The script reads code.html from
+// the disk; the Worker has no disk, so it imports the same file into its bundle and passes it as `html`
+// (src/admin-accounts.mjs), and this file imports nothing of Node's.
 
 export const FROM = "Manualyst <no-reply@mail.manualyst.com>";
 
@@ -79,14 +79,18 @@ function swap(html, name, replacement) {
   return html.slice(0, from) + replacement + html.slice(to + close.length);
 }
 
-/** code.html as it is on disk. Read on each call: the admin script sends one notice and ends. */
-export const shell = () => readFileSync(join(import.meta.dirname, "code.html"), "utf8");
+/**
+ * code.html as it is on disk, in Node only. Read on each call: the admin script sends one notice and ends.
+ * Node's fs is asked for here and not imported, because an import would stop the Worker from loading.
+ */
+export const shell = () => process.getBuiltinModule("node:fs").readFileSync(new URL("code.html", import.meta.url), "utf8");
 
 /**
  * One notice, ready for the mail service: {subject, html, text}. `replies` says whether a reply reaches
- * a person (a Reply-To is set); without one both bodies say that replies are not read.
+ * a person (a Reply-To is set); without one both bodies say that replies are not read. `html` is the text
+ * of code.html, for a caller that cannot read it.
  */
-export function renderNotice(kind, { replies = false } = {}) {
+export function renderNotice(kind, { replies = false, html = shell() } = {}) {
   if (!Object.hasOwn(NOTICES, kind)) throw new Error(`no notice called ${kind}`);
   const n = NOTICES[kind];
   const unread = "Replies to this email are not read.";
@@ -96,7 +100,6 @@ export function renderNotice(kind, { replies = false } = {}) {
     ...(n.action ? [`            <p style="margin:20px 0 0 0; font-family:${SANS}; font-size:16px; line-height:24px;"><a class="m-link" href="${escapeHtml(n.action.url)}" style="color:#1f6b5a; font-weight:bold; text-decoration:underline;">${escapeHtml(n.action.label)}</a></p>`] : []),
     `            <p class="m-soft" style="margin:20px 0 0 0; font-family:${SANS}; font-size:14px; line-height:21px; color:#3e4d58;">This is a notice about the Manualyst account for this email address.</p>`,
   ].join("\n");
-  let html = shell();
   // The shell's own first comment names the sign-in code email: a notice does not carry it.
   html = html.replace(/^(<!DOCTYPE html>\n)<!--[^>]*-->\n/, "$1");
   html = html.replace(/<title>[^<]*<\/title>/, `<title>${escapeHtml(n.subject)}</title>`);

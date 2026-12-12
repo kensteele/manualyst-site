@@ -1,6 +1,6 @@
 // helpers.mjs: what every Worker test shares: a clean local D1 and R2, a clock that can be moved, a test
 // ES256 key pair and tokens signed with it, a stand-in for every outside service the Worker calls
-// (Supabase Auth and Turnstile siteverify, through a stubbed global fetch), and a way to call the Worker.
+// (Supabase Auth, Turnstile siteverify and Resend, through a stubbed global fetch), and a way to call the Worker.
 // Nothing here reaches a real service.
 import { createExecutionContext, createScheduledController, env, waitOnExecutionContext } from "cloudflare:test";
 import { vi } from "vitest";
@@ -60,9 +60,9 @@ export async function token(over = {}, { key = state.key, header = {} } = {}) {
 const jsonResponse = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json" } });
 
 /**
- * Replaces global fetch with stand-ins for Supabase Auth and Turnstile, and returns the list of calls
- * made (url, method, path, headers, body). `handlers` overrides one by name: jwks, otp, verify, token,
- * logout, adminDelete, turnstile. Any other URL throws, so a test can never reach the network.
+ * Replaces global fetch with stand-ins for Supabase Auth, Turnstile and Resend, and returns the list of
+ * calls made (url, method, path, headers, body). `handlers` overrides one by name: jwks, otp, verify, token,
+ * logout, adminDelete, turnstile, resend. Any other URL throws, so a test can never reach the network.
  */
 export function stubUpstream(handlers = {}) {
   const calls = [];
@@ -74,9 +74,11 @@ export function stubUpstream(handlers = {}) {
     logout: () => new Response(null, { status: 204 }),
     adminDelete: () => jsonResponse({}),
     turnstile: () => jsonResponse({ success: true, hostname: "manualyst.com", action: "" }),
+    resend: () => jsonResponse({ id: "email-1" }),
   };
   const pick = (url, method) => {
     if (url.origin === "https://challenges.cloudflare.com" && url.pathname === "/turnstile/v0/siteverify") return "turnstile";
+    if (url.href === "https://api.resend.com/emails" && method === "POST") return "resend";
     if (url.origin !== env.SUPABASE_URL) return null;
     const p = url.pathname;
     if (p === "/auth/v1/.well-known/jwks.json") return "jwks";

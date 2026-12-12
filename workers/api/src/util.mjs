@@ -4,6 +4,8 @@ import { ApiError } from "./errors.mjs";
 
 export const ID_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+/** An account's id: the token's sub, which Supabase makes as a UUID. */
+export const ACCOUNT_ID = /^[A-Za-z0-9-]{1,64}$/;
 /** The site's own origins: the only ones CORS answers, and what "the site" means where a client is noted (#203). */
 export const SITE_ORIGINS = Object.freeze(["https://manualyst.com", "https://www.manualyst.com"]);
 

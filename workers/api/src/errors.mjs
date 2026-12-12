@@ -1,5 +1,6 @@
 // errors.mjs: the one table of error codes the API answers with (the contract's section 7; the shared
-// fixture's "errors" list pins it in a test), and the error type handlers throw to answer with one.
+// fixture's "errors" list pins it in a test), the few codes of the owner's own routes beside it, and the
+// error type handlers throw to answer with one.
 
 /** code -> [HTTP status, the default one-sentence message]. */
 export const ERRORS = Object.freeze({
@@ -23,11 +24,24 @@ export const ERRORS = Object.freeze({
   not_implemented: [501, "Not available yet."],
 });
 
+/**
+ * The codes only the owner's own routes answer (#208, admin-accounts.mjs), and only to an admin. Apart from
+ * the table above because that one is the contract the app and the site's public pages are built on, pinned
+ * to the shared fixture.
+ */
+export const ADMIN_ERRORS = Object.freeze({
+  code_too_old: [403, "Enter a new code to change an account."],
+  protected_account: [403, "The owner's account cannot be paused here."],
+  mail_not_set: [503, "Nothing was changed: the service has no mail key, so the person could not be told."],
+});
+
+const known = (code) => Object.hasOwn(ERRORS, code) || Object.hasOwn(ADMIN_ERRORS, code);
+
 /** Thrown anywhere in a handler; the outermost wrapper turns it into the JSON answer. */
 export class ApiError extends Error {
   constructor(code, { message, retryAfter } = {}) {
     super(code);
-    this.code = code in ERRORS ? code : "server_error";
+    this.code = known(code) ? code : "server_error";
     this.publicMessage = message;
     this.retryAfter = Number.isFinite(retryAfter) ? Math.max(1, Math.ceil(retryAfter)) : undefined;
   }
@@ -35,8 +49,9 @@ export class ApiError extends Error {
 
 /** The JSON answer for a code: {error, message}, plus retryAfter and its header when given. */
 export function errorResponse(code, { message, retryAfter } = {}) {
-  const [status, fallback] = ERRORS[code] || ERRORS.server_error;
-  const body = { error: code in ERRORS ? code : "server_error", message: message || fallback };
+  const error = known(code) ? code : "server_error";
+  const [status, fallback] = ERRORS[error] || ADMIN_ERRORS[error];
+  const body = { error, message: message || fallback };
   const headers = { "content-type": "application/json; charset=utf-8" };
   if (retryAfter !== undefined) {
     body.retryAfter = retryAfter;

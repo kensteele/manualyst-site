@@ -11,15 +11,14 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { AdminError, USAGE, parseArgs, runAdmin } from "./admin-core.mjs";
-import { FROM, renderNotice } from "../emails/notices.mjs";
+import { renderNotice } from "../emails/notices.mjs";
+import { DEFAULT_REPLY_TO, RESEND_EMAILS, noticeRequest, outcomeOf } from "../src/notice-mail.mjs";
 import { normalEmail } from "../src/util.mjs";
+
+export { DEFAULT_REPLY_TO, RESEND_EMAILS };
 
 export const DATABASE = "manualyst-api";
 export const BUCKET = "manualyst-shares";
-/** Where an account notice is sent (#201). A constant: no flag or environment variable moves it. */
-export const RESEND_EMAILS = "https://api.resend.com/emails";
-/** Where a reply to a notice goes unless NOTICE_REPLY_TO says otherwise: the support mailbox, read by a person. */
-export const DEFAULT_REPLY_TO = "support@manualyst.com";
 
 /**
  * A notice's Reply-To, from the environment: {address} or {error}. Unset: the support mailbox. Set to an
@@ -37,7 +36,6 @@ export function replyToFor(env) {
 
 /** The exit code when the change was made and its notice was not sent. */
 export const NOTICE_FAILED = 4;
-const NOTICE_TIMEOUT_MS = 30_000;
 const ROOT = join(import.meta.dirname, "..");
 
 /** The argv (after `wrangler`) that runs one SQL statement and answers JSON. */
@@ -145,24 +143,11 @@ export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env =
       // A ban does not check first (it must not wait on mail settings), so the notice is prepared here.
       const p = prepared && prepared.kind === kind ? prepared : prepare(kind);
       if (p.error) throw new AdminError(`No notice was sent. ${p.error} ${after(false)}`, NOTICE_FAILED);
-      const { subject, html, text } = p.notice;
-      let r;
-      try {
-        r = await fetch(RESEND_EMAILS, {
-          method: "POST",
-          // The service refuses a request with no User-Agent (its 403, code 1010).
-          headers: { authorization: `Bearer ${p.key}`, "content-type": "application/json", "user-agent": "manualyst-admin" },
-          body: JSON.stringify({ from: FROM, to: [to], subject, html, text, ...(p.replyTo ? { reply_to: p.replyTo } : {}) }),
-          // A send that hangs must not hold the terminal after the change is made.
-          signal: AbortSignal.timeout(NOTICE_TIMEOUT_MS),
-        });
-      } catch (err) {
-        // Cut off while waiting for the answer: the request may have been taken, so "not told" would be a guess.
-        if (err && (err.name === "TimeoutError" || err.name === "AbortError")) throw new AdminError(`The mail service did not answer in time, so the notice may or may not have been sent. ${after(null)}`, NOTICE_FAILED);
-        throw new AdminError(`The notice could not be sent: the mail service could not be reached. ${after(false)}`, NOTICE_FAILED);
-      }
-      if (!r.ok) throw new AdminError(`The notice was not sent: the mail service answered HTTP ${r.status}. ${after(false)}`, NOTICE_FAILED);
-      print(scrub(`emailed ${to}: ${subject}`, env));
+      const r = await outcomeOf(() => fetch(RESEND_EMAILS, { method: "POST", ...noticeRequest({ key: p.key, to, notice: p.notice, replyTo: p.replyTo }) }));
+      if (r.outcome === "timeout") throw new AdminError(`The mail service did not answer in time, so the notice may or may not have been sent. ${after(null)}`, NOTICE_FAILED);
+      if (r.outcome === "unreachable") throw new AdminError(`The notice could not be sent: the mail service could not be reached. ${after(false)}`, NOTICE_FAILED);
+      if (r.outcome !== "sent") throw new AdminError(`The notice was not sent: the mail service answered HTTP ${r.status}. ${after(false)}`, NOTICE_FAILED);
+      print(scrub(`emailed ${to}: ${p.notice.subject}`, env));
     },
     now,
     print: (line) => print(scrub(line, env)),

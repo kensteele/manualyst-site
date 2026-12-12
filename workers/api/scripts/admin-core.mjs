@@ -5,9 +5,11 @@
 // account's status ends by handing `io.notify` the kind of notice and the address (#201): whether an
 // email is then sent, and how, is admin.mjs's side. This file reads no disk and no environment.
 // `stats` and `activity` (#203) only read, through the same functions as the Worker's admin routes
-// (src/stats.mjs), so the terminal and the owner's page show the same numbers.
+// (src/stats.mjs), so the terminal and the owner's page show the same numbers. `approve`, `suspend` and
+// `unsuspend` take their rules and their SQL from src/status.mjs, as the owner's page does (#208).
 import { readActivity, readStats } from "../src/stats.mjs";
-import { ID_PATTERN, normalEmail, sha256Hex } from "../src/util.mjs";
+import { CHANGES, HOLD_SQL, LIFT_SQL, changeStatements, mayChange } from "../src/status.mjs";
+import { ACCOUNT_ID, ID_PATTERN, normalEmail, sha256Hex } from "../src/util.mjs";
 
 export class AdminError extends Error {
   constructor(message, exit = 1) {
@@ -57,7 +59,6 @@ const QUOTA_OPTIONS = Object.freeze({
 /** The envelope's limit in the contract: an override can lower an account's size cap, never raise it. */
 export const MAX_SHARE_BYTES = 3145728;
 const STATUSES = Object.freeze(["pending", "approved", "suspended", "banned"]);
-const ACCOUNT_ID = /^[A-Za-z0-9-]{1,64}$/;
 
 /** Splits argv into the command, its positional arguments and its options. */
 export function parseArgs(argv) {
@@ -141,9 +142,33 @@ async function deleteBytes(io, where, now) {
 
 const addressHash = async (email) => quote(await sha256Hex(email));
 
-/** The same rule as the Worker's HOLD_SQL (src/accounts.mjs): hold a status for an address; a ban is never weakened. */
-const holdSql = async (email, status, now) =>
-  `INSERT INTO held_addresses (hash, status, held_at) VALUES (${await addressHash(email)}, ${quote(status)}, ${now}) ON CONFLICT(hash) DO UPDATE SET status = CASE WHEN held_addresses.status = 'banned' THEN 'banned' ELSE excluded.status END`;
+/**
+ * One of the Worker's statements (src/status.mjs) with its ?n parameters written in: a whole number as
+ * itself, anything else quoted. In one pass, so a value that itself holds "?1" stays a value.
+ */
+export const inline = (sql, values) =>
+  sql.replace(/\?(\d+)/g, (_, n) => {
+    const value = values[n - 1];
+    if (value === undefined) throw new Error(`no value for ?${n}`);
+    return Number.isSafeInteger(value) ? String(value) : quote(value);
+  });
+
+/** Holds a status for an address, with the Worker's own statement: a ban is never weakened. */
+const holdSql = async (email, status, now) => inline(HOLD_SQL, [await sha256Hex(email), status, now]);
+
+/**
+ * Makes one change of an account's status, with the statements the owner's page uses (src/status.mjs).
+ * Each asks again for the status the change was decided on, so a change made on the page meanwhile is
+ * never overwritten. The status is read once more afterwards, because wrangler does not always say how many
+ * rows a statement changed (its local answer never does): another status than the one asked for means the
+ * page got there first. (A repeated `approve` finds nothing to change, and needs no such look.)
+ */
+async function changeStatus(io, change, account) {
+  for (const { sql, values } of await changeStatements(change, account, io.now())) await io.sql(inline(sql, values));
+  if (!mayChange(change, account.status)) return;
+  const [now] = await io.sql(`SELECT status FROM accounts WHERE id = ${quote(account.id)}`);
+  if (now && now.status !== CHANGES[change].to) throw new AdminError(`${account.email} was not changed: the account was ${account.status} and is ${now.status} now. Run the command again if it is still right.`);
+}
 
 /**
  * Before a command changes a status it will send a notice for: can the notice be sent from here at all?
@@ -197,11 +222,11 @@ const commands = {
     // and sends the right notice. Approving here would leave that hold behind, to come back after a delete.
     if (account.status === "suspended") throw new AdminError("That account is suspended: `unsuspend` it instead, which also lifts the suspension held for the address. Nothing was changed.");
     // A repeat (already approved) changes nothing for the person, so it sends nothing.
-    const changes = account.status !== "approved";
-    if (changes) notifyReady(io, "approved");
-    await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
+    const changes = mayChange("approve", account.status);
+    if (changes) notifyReady(io, CHANGES.approve.notice);
+    await changeStatus(io, "approve", account);
     io.print(`approved ${account.email} (was ${account.status})`);
-    if (changes) await notify(io, "approved", account.email);
+    if (changes) await notify(io, CHANGES.approve.notice, account.email);
   },
 
   async suspend(io, parsed) {
@@ -209,32 +234,30 @@ const commands = {
     // Only an approved account: unsuspend puts an account back to approved, so suspending a pending
     // one and lifting it again would approve it by the back door.
     if (account.status === "pending") throw new AdminError("That account is pending: approve it first, then suspend it. (A pending account cannot share yet.)");
-    if (account.status !== "approved") throw new AdminError(`That account is ${account.status}; only an approved account can be suspended.`);
-    notifyReady(io, "suspended");
-    const now = io.now();
-    // The address is held as suspended too, so deleting the account and signing up again does not lift it.
-    await io.sql(await holdSql(account.email, "suspended", now));
-    await io.sql(`UPDATE accounts SET status = 'suspended' WHERE id = ${quote(account.id)}`);
+    if (!mayChange("suspend", account.status)) throw new AdminError(`That account is ${account.status}; only an approved account can be suspended.`);
+    notifyReady(io, CHANGES.suspend.notice);
+    await changeStatus(io, "suspend", account);
     io.print(`suspended ${account.email}; its shares stay`);
-    await notify(io, "suspended", account.email);
+    await notify(io, CHANGES.suspend.notice, account.email);
   },
 
   async unsuspend(io, parsed) {
     const email = emailArg(parsed);
     const rows = await accountsByEmail(io, email, parsed);
     const held = await io.sql(`SELECT status FROM held_addresses WHERE hash = ${await addressHash(email)}`);
-    const suspended = rows.filter((r) => r.status === "suspended");
+    const suspended = rows.filter((r) => mayChange("unsuspend", r.status));
     if (rows.length > 1 && parsed.id === null && suspended.length > 0) await accountByEmail(io, email, parsed); // lists them and asks for --id
     if (suspended.length === 0 && !(held.length && held[0].status === "suspended")) {
       throw new AdminError(rows.length ? `That account is ${rows[0].status}, not suspended.` : `No suspended account, and no suspension held, for ${email}.`);
     }
     // Only an account that goes back to approved gets a notice: a suspension held for an address with
     // no account left has nobody to tell.
-    if (suspended.length) notifyReady(io, "unsuspended");
-    await io.sql(`DELETE FROM held_addresses WHERE hash = ${await addressHash(email)} AND status = 'suspended'`);
-    for (const account of suspended) await io.sql(`UPDATE accounts SET status = 'approved' WHERE id = ${quote(account.id)}`);
+    if (suspended.length) notifyReady(io, CHANGES.unsuspend.notice);
+    // With an account, its change lifts the hold too; without one, the hold is all there is.
+    else await io.sql(inline(LIFT_SQL, [await sha256Hex(email)]));
+    for (const account of suspended) await changeStatus(io, "unsuspend", account);
     io.print(suspended.length ? `unsuspended ${email}: approved` : `unsuspended ${email}: the suspension held for the address is lifted (no account now)`);
-    if (suspended.length) await notify(io, "unsuspended", email);
+    if (suspended.length) await notify(io, CHANGES.unsuspend.notice, email);
   },
 
   async ban(io, parsed) {

@@ -493,9 +493,9 @@ describe("GET /v1/admin/stats and /v1/admin/activity", () => {
       expect((await api(path, { auth: true, vars: { ADMIN_EMAILS: "someone@example.com" } })).status, path).toBe(403);
       expect((await api(path, { auth: true, vars: ADMIN })).status, path).toBe(400);
     }
-    // Only GET, and only these two paths.
+    // Only GET, and no other path (the accounts list and its buttons are admin-accounts.test.mjs).
     expect((await api("/v1/admin/stats", { method: "POST", auth: true, vars: ADMIN, json: {} })).status).toBe(400);
-    expect((await api("/v1/admin/accounts", { auth: true, vars: ADMIN })).status).toBe(400);
+    expect((await api("/v1/admin/reports", { auth: true, vars: ADMIN })).status).toBe(400);
   });
 
   it("an address with no account answers an empty list, and an apostrophe in one is data", async () => {
