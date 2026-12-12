@@ -1,0 +1,99 @@
+---
+layout: ../../layouts/Doc.astro
+title: "Legal projects"
+description: "The Legal kind, for court papers, contracts and law: what it changes in the answers, how to choose it, what leaves your Mac, and what it does not do. It gives no legal advice."
+---
+
+From 0.1.10 a project can be of the kind **Legal**: for court papers, orders, contracts, statutes, court
+rules, forms and opinions. It changes how the assistant reads and words things. It does not make it a
+lawyer, and **it gives no legal advice**.
+
+## What it changes
+
+The assistant is told to:
+
+- say what kind of paper each document is, and who filed, signed or issued it;
+- keep what a paper alleges or asks for apart from what a court ordered or the parties agreed: "the
+  declaration states", "the order requires";
+- give each date as the document prints it, and say which date it is: signed, filed, served, a
+  hearing or a deadline;
+- cite the page, as in every project, and then the document's own locator where it has one: the page
+  and lines of pleading paper, such as "(3:12-14)", a paragraph, a section, a rule or the item of a
+  form;
+- say so when the documents do not hold the law you ask about, and not recite it from memory.
+
+The suggested questions and the three buttons of an empty chat are worded for legal papers too. The
+guide, for example, is asked to cover who the parties are, what each document asks for, alleges or
+orders, and the key dates.
+
+## Choosing it
+
+You need nothing beyond the app. Scanned papers need [Docling](/docs/docling), which reads the text in
+the scan.
+
+- **A new project:** choose **New project** in the project menu, add the documents, and set **Kind** to
+  **Legal: court papers, contracts, law**, under "A set of documents". If you leave the kind to the
+  app, Claude chooses one from the documents, and Legal is one it can choose.
+- **A project you have:** choose **Settings for** the project in the project menu and change **Kind**
+  there. When the documents look like legal papers, the settings offer **Use Legal**.
+
+You can change the kind back at any time. It needs no **Show advanced options**.
+
+## Checking an answer
+
+Every reference opens its page, so read the page before you rely on a date or a quotation.
+[Check sources](/docs/check-sources) under an answer looks up each quoted passage, word for word, on the
+page it cites. It does not check whether a statement is right in law.
+
+A [document graph](/docs/document-graphs) of a Legal project maps the parties, terms, obligations,
+conditions, amounts and deadlines, each with its page.
+
+## What leaves your Mac
+
+The same as in any project, and court papers often hold names, addresses and other private facts, so it
+is worth saying plainly:
+
+- Your question and the pages the assistant reads go to Claude, under your own account. The text is
+  sent as it is in the document: names and numbers in it are not masked.
+- After an import, Claude reads parts of the documents to draft the project's questions and profile.
+- The documents themselves stay in your library on your Mac.
+
+If web lookup is offered in the project's settings and you tick it for a message, the assistant is told
+to prefer the legislature's and the courts' own sites, and to give the date of what it found.
+
+## What it costs
+
+The kind adds no Claude run of its own. Questions, and the drafts after an import, use your Claude
+subscription as in any project.
+
+## Limits
+
+- It is not legal advice. It does not predict a ruling, say whether a claim will succeed, or tell you
+  what to file, sign or argue. Those are for a lawyer.
+- These are instructions to a model, not a guarantee. An answer can still miss a paper or misread a
+  date.
+- When a deadline depends on a date the documents do not give, the assistant is told to say what is
+  missing, not to guess. Do not take a deadline from it: check it against the court's papers and the
+  official rules.
+- Check anything you file against the official sources first.
+
+## Legal sources, for developers
+
+The app can also read the law itself beside your documents, but only from a legal-sources MCP server
+that runs on your own computer. **Manualyst ships no such server and no legal texts**, and nothing in
+the app sets one up. Without one there is nothing to turn on, and you will not see the switch.
+
+With one configured, a project's settings show **Use legal sources**, on by default for a Legal project
+and off for every other. In your own chats there:
+
+- the assistant is told to quote a rule of law only from what the server returned, with the date of the
+  copy it came from, and never to call it "current law";
+- it is told to use the server only for a question about the law itself, and to take a deadline from the
+  server's own computation, with its steps, never from a count of its own;
+- the chat reaches the server through the app's own relay, which offers a fixed list of reading and
+  searching tools;
+- when the server cannot start, the answer says that legal sources are unavailable;
+- what the server returns goes to Claude like a page the assistant reads.
+
+It was run against one local server of California law, from the source, and not in the signed app. A
+local copy is the law as of its date, not as of today.

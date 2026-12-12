@@ -98,7 +98,7 @@ numbers and coloring. A "p. 2-16" button opened page 2-16.
 ## Updating
 
 On 0.1.1, download 0.1.8 once from the [download page](/download/mac) and replace the app.
-[What's new](/whats-new) lists every change.
+[What's new](/whats-new) has every release in short.
 
 ## Known limits
 

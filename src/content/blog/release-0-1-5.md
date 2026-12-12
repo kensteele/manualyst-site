@@ -99,7 +99,7 @@ with no Claude run. Both disk images are signed and notarized. The app's window 
 
 On 0.1.2, 0.1.3 or 0.1.4, Manualyst offers 0.1.5 in the app: click **Download and Install**. On 0.1.1, download
 it once from the [download page](/download/mac) and replace the app; from then on, updates install from the app.
-[What's new](/whats-new) lists every change.
+[What's new](/whats-new) has every release in short.
 
 ## Known limits
 

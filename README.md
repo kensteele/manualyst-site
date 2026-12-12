@@ -89,7 +89,8 @@ one line for anyone still on 0.1.0).
 The rest of the site names the released version from one constant: `APP_VERSION` (and `APP_RELEASED`) in
 `src/config.ts`. The home page, the blog's closing card, the docs (written as `%APP_VERSION%` in their Markdown,
 replaced by `Doc.astro`), What's new's lede, `llms.txt` and the JSON-LD read it. For a release: change those two
-lines, add an entry at the top of `releases` in `src/pages/whats-new.astro` from the app's `desktop/release-notes/`,
+lines, add an entry at the top of `releases` in `src/pages/whats-new.astro` from the app's `desktop/release-notes/`
+(three to five short bullets; the release's post, linked by itself once it is built, has the rest),
 give the release before it the date it came out (`date`), and re-sync the install doc if it changed. A `releases`
 entry may be written before its release: What's new shows a release only once `APP_VERSION` has reached it, and the
 current one is dated `APP_RELEASED`, so the two-line bump turns it on. `test/static/version.test.mjs` checks both
@@ -123,7 +124,7 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 
 `/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced),
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
-table), `/docs` with eight pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
+table; each release is three to five bullets and a link to its post), `/docs` with eleven pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
@@ -461,6 +462,11 @@ build has no browser, so the PNGs are committed).
   Status rows for #191 and #192 (read at app d5c231a, unchanged at the build's 590ba0f), and from this README's "Private links" for what the viewer
   does. It says that Share link was tested against stand-ins only. `recordings.md` gained "Names for the
   speakers" and "A YouTube video's comments" from the same notes and the rows for #188, #193 and #184.
+- `document-graphs.md`, `legal.md`, `other-apps.md` and the last four command sections of `cli.md` (app issue
+  #207) are written from the app's code at v0.1.11: the names in `public/index.html` and
+  `public/graph-map.js`, the limits and rates in `lib/enrich.mjs` and `lib/graphschema.mjs`,
+  `prompts/kinds/legal.md`, `lib/outsidemcp.mjs` and `scripts/`. `test/static/review-copy.test.mjs` pins the
+  sentences that name one; check them there when the app changes.
 - `recordings.md`, `check-sources.md` and `docling.md` (prepared for 0.1.4) are written from the app's README
   (Recordings, Check sources under an answer, the setup utility), its Status rows for #74, #49, #73 and #76, and
   the wording of `setup/checks.mjs` and `lib/doclingchoice.mjs`.

@@ -95,7 +95,7 @@ skills fix were not exercised there.
 ## Updating
 
 On 0.1.1, download 0.1.10 once from the [download page](/download/mac) and replace the app.
-[What's new](/whats-new) lists every change.
+[What's new](/whats-new) has every release in short.
 
 ## Known limits
 

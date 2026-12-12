@@ -85,6 +85,94 @@ An image's figure is a converted copy when the file is a HEIC photo, lies on its
 on a Mac by default, never one from PATH). `manualyst doctor` has an Images line that says which
 converter is used, or what is refused without one.
 
+## A video's comments
+
+```bash
+# How many there are, without keeping any
+manualyst manual comments <id> --dry-run
+
+# Read them into a document of their own
+manualyst manual comments <id>
+
+# At most 500 of them, in no project
+manualyst manual comments <id> --max 500 --no-project
+```
+
+`<id>` is a recording imported from a YouTube link, or a transcript of one. The comments become a
+document, "Comments on" the video's title, in the recording's projects. No Claude run is used. A video
+with more than 10,000 comments, and comments read before, which are replaced, need `--yes`; at most
+100,000 are read. See [Recordings](/docs/recordings).
+
+## Document graphs
+
+```bash
+# One document: the pages, the cost and what is left out
+manualyst manual graph <id> --project kitchen --dry-run
+
+# Read them and build the graph
+manualyst manual graph <id> --project kitchen --yes
+
+# Every document of a project
+manualyst manual graph --project kitchen --dry-run
+manualyst manual graph --project kitchen --yes
+
+# What a document's graph holds, and its quotes checked again
+manualyst manual graph status <id>
+manualyst manual graph check <id>
+```
+
+A build is one Claude run for each page. Without `--yes`, a project's build, a document over 40 pages or
+120,000 characters, and more than 40 pages to read exit 3 with the estimate. **A smaller document starts
+at once**, so use `--dry-run` first to see the cost. `--limit N` reads at most N pages of one document.
+`--dry-run`, `status` and `check` run no model. Without graphify a build exits 2.
+[Document graphs](/docs/document-graphs) says what a graph is for.
+
+## A project in other apps
+
+```bash
+manualyst project mcp kitchen
+manualyst project mcp kitchen --json
+```
+
+It prints a configuration that lets Claude Code, Claude Desktop or another MCP client read the project's
+documents, the same as **Use in other apps** in the project's settings. It changes nothing.
+`--repo owner/name` adds a code repository that the project's local tools cloned, once it has a code
+graph. [Use in other apps](/docs/other-apps) says what that app can see.
+
+## Your Manualyst account and share links
+
+```bash
+# Signed in or not, and whether the account may share
+manualyst account status
+
+# Emails a 6-digit code and asks for it
+manualyst account login
+manualyst account logout
+
+# The pages a chat wrote, then what a link would share
+manualyst outputs list <chat>
+manualyst outputs share <chat> <path> --dry-run
+
+# Make the link: 1d, 7d (the default) or 30d
+manualyst outputs share <chat> <path> --expires 1d --once --yes
+
+# The links made, and ending one
+manualyst outputs shares
+manualyst outputs unshare <id> --yes
+```
+
+- The code is typed, or piped in on stdin with `login --email <address>`. It is never an argument,
+  since a command line can be read by other programs and stays in the shell's history. The address is
+  printed masked unless you add `--reveal`.
+- `share` and `unshare` exit 3 without `--yes` and say what would happen. `share` exits 1 when the page
+  may not be shared, and says why. `--once` makes a link that opens once.
+- `shares` lists the links of every chat, or of one with `shares <chat>`, without their keys;
+  `--reveal` prints the whole links. `unshare` takes the link's id, not the link, because the link
+  holds the key.
+
+The account, the approval and the project setting that sharing needs are in
+[Share link and the Manualyst account](/docs/share-link).
+
 ## For scripts and agents
 
 - `--json` prints exactly one JSON value on stdout; progress stays on stderr. An error is

@@ -98,7 +98,7 @@ speakers labeled, as in the Library.
 There is no in-app path from 0.1.10 or earlier, and no bridge release: those copies still ask GitHub and are
 never offered this one. Sign in at the [download page](/download/mac), download 0.1.11 once, and replace
 the app in Applications. Your library and chats are kept, since they are not inside the app. From then on,
-updates install from the app once you are signed in there. [What's new](/whats-new) lists every change.
+updates install from the app once you are signed in there. [What's new](/whats-new) has every release in short.
 
 ## Known limits
 
