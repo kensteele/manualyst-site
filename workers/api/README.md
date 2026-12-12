@@ -225,10 +225,24 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
     (`freshCode` in `src/jwt.mjs`), or the answer is 403 `code_too_old`, with nothing changed. Supabase stamps
     that entry at the sign-in and a refresh copies it, so a session kept alive in a browser, or taken
     from one, can read these routes and change nothing without a new code from the mailbox. An entry with no
-    time, with a time that is not a whole number, or with one later than the Worker's clock is not fresh.
+    time, with a time that is not a whole number, or with one more than 30 seconds later than the Worker's
+    clock (the leeway `iat` has) is not fresh.
     (From Supabase Auth's source: a checked code writes the `otp` entry's time through `IssueRefreshToken`;
-    `RefreshTokenGrant` only reads the stored entries. Live check 39 is the proof.) Every kind of code Supabase checks is stamped `otp`, a
-    phone's too, so phone sign-in must stay off in the project.
+    `RefreshTokenGrant` only reads the stored entries. Live check 39 is the proof.)
+  - **A token with a phone is never fresh.** Every kind of code Supabase checks is stamped `otp`, a phone's
+    too, so whoever holds a copied session could add a phone of their own and get a new entry without the
+    mailbox. Turning phone sign-in off does not close that way: by Supabase's source the switch is read when a
+    sign-in code is asked for and at a password sign-in, not when a signed-in user adds a phone. What closes
+    it is this check, and that the project can send no text message (Setting up the accounts list, below). A
+    phone on the owner's own user would stop every change from the page until it is taken off at Supabase;
+    the admin script still works.
+  - **How long the codes last.** With 3 codes an hour per address, one sign-in and two new codes give about
+    30 minutes of changes in an hour, and anyone who knows the owner's address can use the three up. The
+    admin script needs no code.
+  - **A copied access token works until it expires**, at most an hour, also after a sign-out: the Worker
+    checks its signature and the account's row, not the session at Supabase. So a copy still reads the list
+    and the stats after the owner has signed out, and changes an account while its code is at most ten
+    minutes old. Accepted for approve, pause and resume; look at it again before ban and delete come to the page.
   - **Conditional.** Each statement asks for the id, the address and the status the change was decided
     on, in one transaction. When a second tab, the script or the person got there first, nothing is changed
     or sent and the answer is `changed: false` with the account as it is now. So is a repeat.
@@ -706,8 +720,11 @@ npx wrangler deploy --config wrangler.deploy.jsonc
   it, the list works and each button answers that the service has no mail key, with nothing changed.
 - **A key of its own**, made in Resend with sending access only and for `mail.manualyst.com` alone, can be
   revoked without touching the key Supabase sends the codes with, or the one in the owner's terminal.
-- **In the Supabase project, phone sign-in must be off** (it is by default): a fresh code is meant to prove
-  the mailbox, and Supabase marks a phone's code the same way.
+- **In the Supabase project, no text message can be sent**: no SMS provider keys, no Send SMS hook and no
+  test phone codes. A fresh code is meant to prove the mailbox, and Supabase marks a phone's code the same
+  way. The Worker refuses a token with a phone; this is the second lock, and phone sign-in being off is not
+  one ("A token with a phone", above). Read from the project on 2026-12-12: provider keys empty, the hook off,
+  test codes empty, phone sign-in off. Look again whenever the project's Auth settings change.
 
 ## Live checks (for kensteele/manualyst#19)
 

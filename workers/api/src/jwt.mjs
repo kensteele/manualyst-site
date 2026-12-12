@@ -73,15 +73,18 @@ export const FRESH_CODE_SECONDS = 600;
  * True when the newest emailed code behind these claims was typed at most FRESH_CODE_SECONDS before `now`.
  * Supabase writes each amr entry as {method, timestamp}, the time that method was last used in Unix seconds,
  * and a refresh copies the stored entries unchanged: a session kept alive by refreshing never becomes fresh
- * again, while its token's iat does. An entry without such a time, or one from the future, is not fresh:
- * a claim that is not understood must not open anything.
+ * again, while its token's iat does. An entry without such a time, or one further in the future than the
+ * leeway iat has (Supabase's clock and ours may differ), is not fresh: a claim that is not understood must
+ * not open anything. A token with a phone is never fresh: a code sent to a phone is marked `otp` too, and
+ * whoever holds a copied session could add a phone of their own. Supabase writes "" when there is none.
  */
 export function freshCode(claims, now) {
+  if ((claims.phone ?? "") !== "") return false;
   const entries = Array.isArray(claims.amr) ? claims.amr : [];
   const times = entries.filter((m) => m && typeof m === "object" && CONFIRMING_METHODS.includes(m.method)).map((m) => m.timestamp);
   if (times.length === 0 || !times.every((t) => Number.isSafeInteger(t) && t > 0)) return false;
   const age = now - Math.max(...times);
-  return age >= 0 && age <= FRESH_CODE_SECONDS;
+  return age >= -LEEWAY_SECONDS && age <= FRESH_CODE_SECONDS;
 }
 
 /** The token's claims when everything holds; otherwise throws unauthorized. */

@@ -202,11 +202,12 @@ describe("a change needs a fresh code", () => {
   it("freshCode: the newest emailed code, at most ten minutes ago; anything not understood is not fresh", () => {
     expect(FRESH_CODE_SECONDS).toBe(600);
     const otp = (timestamp) => ({ method: "otp", timestamp });
-    const fresh = [[otp(NOW)], [otp(NOW - 600)], [otp(NOW - 5 * DAY), otp(NOW - 1)], [otp(NOW - 1), otp(NOW - 5 * DAY)], ["otp", otp(NOW)], [{ method: "totp" }, otp(NOW)], [null, otp(NOW)]];
+    // Up to 30 seconds ahead is fresh: Supabase's clock may run ahead of ours, as for a token's iat.
+    const fresh = [[otp(NOW)], [otp(NOW - 600)], [otp(NOW + 1)], [otp(NOW + 30)],[otp(NOW - 5 * DAY), otp(NOW - 1)], [otp(NOW - 1), otp(NOW - 5 * DAY)], ["otp", otp(NOW)], [{ method: "totp" }, otp(NOW)], [null, otp(NOW)]];
     for (const amr of fresh) expect(freshCode({ amr }, NOW), JSON.stringify(amr)).toBe(true);
     const not = [
       undefined, null, "otp", {}, [], ["otp"], [null], [7],
-      [otp(NOW - 601)], [otp(NOW + 1)], [otp(NOW + 1), otp(NOW)], [otp(undefined)], [otp(null)], [otp(String(NOW))], [otp(NOW + 0.5 - 1)],
+      [otp(NOW - 601)], [otp(NOW + 31)], [otp(NOW + 31), otp(NOW)],[otp(undefined)], [otp(null)], [otp(String(NOW))], [otp(NOW + 0.5 - 1)],
       [otp(NaN)], [otp(Infinity)], [otp(0)], [otp(-1)], [otp(NOW * 1000)], [otp([NOW])], [otp(true)],
       // Another method's time never stands in for the code's: a refresh, an authenticator app, a password.
       ...["token_refresh", "totp", "password", "email_change", "OTP", "recovery"].map((method) => [otp(NOW - DAY), { method, timestamp: NOW }]),
@@ -221,7 +222,7 @@ describe("a change needs a fresh code", () => {
     await seedAccount();
     await seedAccount({ ...THEM, status: "pending" });
     const before = await everything();
-    for (const amr of [[{ method: "otp", timestamp: NOW - 601 }], ["otp"], [{ method: "otp" }], [{ method: "otp", timestamp: NOW + 5 }]]) {
+    for (const amr of [[{ method: "otp", timestamp: NOW - 601 }], ["otp"], [{ method: "otp" }], [{ method: "otp", timestamp: NOW + 31 }]]) {
       const r = await post(THEM.id, "approve", { auth: await token({ amr }) });
       expect(r.status, JSON.stringify(amr)).toBe(403);
       expect(await r.json()).toEqual({ error: "code_too_old", message: "Enter a new code to change an account." });
@@ -232,7 +233,35 @@ describe("a change needs a fresh code", () => {
     expect(await statusOf(THEM.id)).toBe("approved");
   });
 
-  it("a refreshed session stays as old as its code: the new token's own times do not count", async () => {
+  it("a token with a phone changes nothing, however new its code: a phone's code is marked otp too, so it may not be the mailbox's", async () => {
+    await seedAccount();
+    await seedAccount({ ...THEM, status: "pending" });
+    const before = await everything();
+    const amr = [{ method: "otp", timestamp: NOW }];
+    for (const phone of ["15555550100", " ", 0, false, [], {}]) expect(freshCode({ amr, phone }, NOW), JSON.stringify(phone)).toBe(false);
+    const withPhone = await token({ phone: "15555550100", amr });
+    expect((await api(LIST, { auth: withPhone, vars: ADMIN })).status).toBe(200);
+    for (const change of Object.keys(CHANGES)) {
+      const r = await post(THEM.id, change, { auth: withPhone });
+      expect(r.status, change).toBe(403);
+      expect((await r.json()).error, change).toBe("code_too_old");
+    }
+    expect(await everything()).toBe(before);
+    expect(calls.named("resend")).toEqual([]);
+    // Supabase writes an empty phone in the token of an account that has none: that one is fresh.
+    for (const phone of ["", null, undefined]) expect(freshCode({ amr, phone }, NOW), JSON.stringify(phone)).toBe(true);
+    expect((await post(THEM.id, "approve", { auth: await token({ phone: "", amr }) })).status).toBe(200);
+  });
+
+  it("a code's time a few seconds ahead of our clock still makes the change, as the same token still reads the list", async () => {
+    await seedAccount();
+    await seedAccount({ ...THEM, status: "pending" });
+    const auth = await token({ iat: NOW + 30, exp: NOW + 3630, amr: [{ method: "otp", timestamp: NOW + 30 }] });
+    expect((await api(LIST, { auth, vars: ADMIN })).status).toBe(200);
+    expect((await post(THEM.id, "approve", { auth })).status).toBe(200);
+  });
+
+  it("a refreshed session stays as old as its code:the new token's own times do not count", async () => {
     await seedAccount();
     await seedAccount({ ...THEM, status: "pending" });
     const amr = [{ method: "otp", timestamp: NOW }];
