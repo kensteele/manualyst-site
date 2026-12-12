@@ -1,7 +1,8 @@
 // admin.test.mjs: the owner's page at /admin (app issue #203), its static side. In Node: public/share/admin.js
 // reads the stats under the session's rules (nobody signed in: no request; a 401: the session is over; the
 // service's 403: "This page is for the site's owner."), draws only an answer of the service's shape, and says
-// what it says. On the build: the page as built holds no number and no address, is noindex, in no sitemap and
+// what it says. public/share/admin-accounts.js, the accounts list with its buttons (#208): the changes and the
+// codes are the Worker's, an account is named by its id, and what each outcome is called. On the build: the page as built holds no number and no address, is noindex, in no sitemap and
 // linked from nowhere, has no site header and no analytics, and loads only its own script and Turnstile's.
 // The page in a browser, signed in as the owner and as someone else, is test/browser/admin.test.mjs.
 import { test, describe } from "node:test";
@@ -12,10 +13,13 @@ import { ROOT } from "../lib/build.mjs";
 import { FIXTURE } from "../lib/share.mjs";
 import { pages } from "../lib/site.mjs";
 import { headersFor } from "../lib/vercel-serve.mjs";
-import { ApiError } from "../../public/share/api.js";
+import { ApiError, OWNER_CODES } from "../../public/share/api.js";
 import { sessionStore } from "../../public/share/session.js";
-import { STATS_PATH, STATUS_TEXT, TEXT, accountsLine, activityPath, adminRead, checkedActivity, checkedStats, failure, minute, totalsLine } from "../../public/share/admin.js";
+import { STATS_PATH, STATUS_TEXT, TEXT, accountsLine, activityPath, adminCall, adminRead, checkedActivity, checkedStats, failure, minute, totalsLine } from "../../public/share/admin.js";
+import { ACCOUNTS_PATH, CHANGES, CODE_TEXT, changeFailure, changePath, checkedAccounts, checkedChange, detailLine, resultText } from "../../public/share/admin-accounts.js";
 import { TURNSTILE_SRC } from "../../public/share/turnstile.js";
+import { ADMIN_ERRORS } from "../../workers/api/src/errors.mjs";
+import { CHANGES as WORKER_CHANGES } from "../../workers/api/src/status.mjs";
 
 const DIST = join(ROOT, "dist");
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
@@ -106,11 +110,13 @@ describe("public/share/admin.js", () => {
     assert.equal(activityPath("person@example.com"), "/admin/activity?email=person%40example.com");
     assert.equal(activityPath("o'brien+x@example.com"), "/admin/activity?email=o'brien%2Bx%40example.com");
     assert.equal(activityPath("a&email=b@example.com"), "/admin/activity?email=a%26email%3Db%40example.com");
-    const code = readFileSync(join(ROOT, "public", "share", "admin.js"), "utf8").replace(/^\s*\/\/.*$/gm, "");
-    // Nothing is written as markup, kept in storage of its own, or put in the page's address.
-    for (const banned of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "localStorage", "setItem(", "document.cookie", "history.", "location.hash", "location.search", "console."]) assert.ok(!code.includes(banned), `admin.js uses ${banned}`);
-    // And it knows no address: who the owner is, is the service's to say.
-    assert.doesNotMatch(code, /[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}/i);
+    for (const file of ["admin.js", "admin-accounts.js"]) {
+      const code = readFileSync(join(ROOT, "public", "share", file), "utf8").replace(/^\s*\/\/.*$/gm, "");
+      // Nothing is written as markup, kept in storage of its own, or put in the page's address.
+      for (const banned of ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "localStorage", "setItem(", "document.cookie", "history.", "location.hash", "location.search", "console.", "confirm(", "alert("]) assert.ok(!code.includes(banned), `${file} uses ${banned}`);
+      // And it knows no address: who the owner is, is the service's to say.
+      assert.doesNotMatch(code, /[a-z0-9._-]+@[a-z0-9-]+\.[a-z]{2,}/i, file);
+    }
   });
 
   test("only an answer of the service's shape is drawn", () => {
@@ -140,6 +146,85 @@ describe("public/share/admin.js", () => {
   });
 });
 
+describe("public/share/admin-accounts.js", () => {
+  /** One account and one change's answer, as workers/api/src/admin-accounts.mjs shapes them (its tests pin the shape). */
+  const ROW = { id: "8f0c1d2e-3a4b-4c5d-8e6f-7a8b9c0d1e2f", email: "them@example.com", status: "pending", createdAt: "2026-12-09T08:00:00Z", lastSignin: "2026-12-10T11:59:30Z", downloads: 1, liveLinks: 2, change: "approve" };
+  const DONE = { changed: true, notice: "sent", account: { ...ROW, status: "approved", change: "suspend" } };
+
+  test("the changes are the Worker's own three, and so are the codes only this page gets", () => {
+    assert.deepEqual(Object.keys(CHANGES), Object.keys(WORKER_CHANGES));
+    assert.deepEqual([...OWNER_CODES].sort(), Object.keys(ADMIN_ERRORS).sort());
+    assert.equal(ACCOUNTS_PATH, "/admin/accounts");
+    assert.equal(changePath(ROW.id, "approve"), `/admin/accounts/${ROW.id}/approve`);
+  });
+
+  test("a change goes out as a POST with the session's token and no body, and each of the page's own codes comes back as itself", async () => {
+    const path = changePath(ROW.id, "approve");
+    const f = service({ "GET /account": json(200, ACCOUNT), [`POST ${path}`]: json(200, DONE) });
+    const sent = {};
+    assert.deepEqual(await adminCall("POST", path, { store: sessionStore(fakeStorage(SESSION)), fetchImpl: f, sent }), { value: DONE });
+    assert.deepEqual(f.calls.at(-1), { path, method: "POST", authorization: `Bearer ${SESSION.accessToken}` });
+    assert.equal(sent.out, true);
+    for (const [code, [status, message]] of Object.entries(ADMIN_ERRORS)) {
+      const storage = fakeStorage(SESSION);
+      const g = service({ "GET /account": json(200, ACCOUNT), [`POST ${path}`]: json(status, { error: code, message }) });
+      const err = await adminCall("POST", path, { store: sessionStore(storage), fetchImpl: g }).then(() => null, (e) => e);
+      assert.equal(err.code, code);
+      // A code that is too old is not a session that is over, nor someone who is not the owner.
+      assert.equal(failure(err).state, "error", code);
+      assert.ok(storage.m.has("manualyst-session"), code);
+    }
+    // The account could not even be read: the change never went out.
+    const before = {};
+    const h = service({ "GET /account": errorOf("server_error") });
+    await assert.rejects(adminCall("POST", path, { store: sessionStore(fakeStorage(SESSION)), fetchImpl: h, sent: before }));
+    assert.equal(before.out, undefined);
+  });
+
+  test("only answers of the service's shape are drawn, and a change's only for the account that was asked for", () => {
+    const list = { accounts: [ROW, { ...ROW, status: "banned", lastSignin: null, change: null }], more: false };
+    assert.equal(checkedAccounts(list), list);
+    assert.ok(checkedAccounts({ accounts: [], more: true }));
+    const bad = [
+      ...Object.keys(ROW).map((k) => ({ ...ROW, [k]: undefined })),
+      { ...ROW, id: "a/../b" }, { ...ROW, id: "" }, { ...ROW, status: "constructor" }, { ...ROW, status: "other" }, { ...ROW, change: "ban" }, { ...ROW, change: "toString" }, { ...ROW, change: ["approve"] },
+      { ...ROW, createdAt: "yesterday" }, { ...ROW, lastSignin: "x" }, { ...ROW, downloads: -1 }, { ...ROW, liveLinks: "2" }, { ...ROW, email: 7 }, null, "x",
+    ];
+    for (const row of bad) {
+      assert.equal(checkedAccounts({ accounts: [ROW, row], more: false }), null, JSON.stringify(row));
+      assert.equal(checkedChange({ ...DONE, account: row }, ROW.id), null, JSON.stringify(row));
+    }
+    for (const r of [null, {}, [], { accounts: [ROW] }, { accounts: {}, more: false }, { accounts: [], more: "no" }]) assert.equal(checkedAccounts(r), null, JSON.stringify(r));
+    assert.equal(checkedChange(DONE, ROW.id), DONE);
+    assert.equal(checkedChange(DONE, "another-id"), null);
+    for (const r of [null, {}, { ...DONE, changed: "yes" }, { ...DONE, notice: "maybe" }, { ...DONE, notice: undefined }]) assert.equal(checkedChange(r, ROW.id), null);
+  });
+
+  test("what it says: the line, each question with the address and the email, and each outcome", () => {
+    assert.equal(detailLine(ROW), "Waiting for approval. Signed up 2026-12-09. Last sign-in 2026-12-10 11:59 UTC. 1 download, 2 live links.");
+    assert.equal(detailLine({ ...ROW, status: "suspended", lastSignin: null, downloads: 0, liveLinks: 1 }), "Paused. Signed up 2026-12-09. No sign-in on record. 0 downloads, 1 live link.");
+    for (const [change, said] of Object.entries(CHANGES)) {
+      assert.ok(said.ask(ROW.email).startsWith(`${said.button} ${ROW.email}?`), change);
+      assert.match(said.ask(ROW.email), /The person gets an email/, change);
+      assert.equal(CODE_TEXT.why(change, ROW.email), `To ${said.button.toLowerCase()} ${ROW.email}, enter a new code. The last one is more than ten minutes old.`);
+    }
+    assert.equal(resultText(DONE), "them@example.com is approved now. The email was sent.");
+    assert.equal(resultText({ ...DONE, notice: "failed" }), "them@example.com is approved now, but the email was not sent. The admin script's notice command can send it.");
+    assert.match(resultText({ ...DONE, notice: "unknown" }), /^them@example\.com is approved now\. The mail service did not answer in time, so the email may not have arrived\.$/);
+    assert.equal(resultText({ changed: false, notice: "none", account: { ...ROW, status: "suspended" } }), "Nothing was changed: them@example.com is paused now.");
+  });
+
+  test("a failure says whether the change was made: only an answer from the service is a no", () => {
+    for (const code of ["mail_not_set", "protected_account", "gone", "rate_limited", "bad_request", "upstream_error"]) assert.match(changeFailure(new ApiError(code), true), /[Nn]othing was changed/, code);
+    assert.match(changeFailure(new ApiError("mail_not_set"), true), /RESEND_API_KEY/);
+    for (const code of ["unreachable", "server_error"]) {
+      assert.equal(changeFailure(new ApiError(code), true), "The service did not say whether this was done. Read the list again to see.");
+      assert.match(changeFailure(new ApiError(code), false), /^Nothing was changed\. /);
+    }
+    assert.equal(changeFailure(new TypeError("x"), true), "The service did not say whether this was done. Read the list again to see.");
+  });
+});
+
 describe("the built page", () => {
   test("is there, and as built holds no number, no address and no sentence about anyone", () => {
     assert.ok(admin, "no /admin in the build");
@@ -150,7 +235,9 @@ describe("the built page", () => {
     // The stats are hidden and empty until the service has answered the owner.
     const stats = main.querySelector("[data-admin-stats]");
     assert.notEqual(stats.getAttribute("hidden"), undefined);
-    for (const sel of ["[data-admin-accounts]", "[data-admin-totals]", "[data-admin-daily] tbody", "[data-admin-versions] tbody", "[data-admin-activity]", "[data-admin-lookup-status]"]) assert.equal(main.querySelector(sel).text.trim(), "", sel);
+    for (const sel of ["[data-admin-accounts]", "[data-admin-totals]", "[data-admin-daily] tbody", "[data-admin-versions] tbody", "[data-admin-activity]", "[data-admin-lookup-status]", "[data-admin-list]", "[data-admin-list-status]", "[data-admin-code-why]", "[data-admin-code-status]"]) assert.equal(main.querySelector(sel).text.trim(), "", sel);
+    // The new code is asked for only when the service wants one.
+    assert.notEqual(main.querySelector("[data-admin-code]").getAttribute("hidden"), undefined);
     assert.doesNotMatch(admin.html, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.(?:com|org|net)\b/);
     assert.equal(main.querySelector("[data-admin-email]").getAttribute("placeholder"), undefined);
     assert.equal(main.querySelector("[data-admin-email]").getAttribute("value"), undefined);
@@ -185,6 +272,6 @@ describe("the built page", () => {
     assert.doesNotMatch(admin.html, /cloudflareinsights/);
     assert.doesNotMatch(admin.html, /@font-face|\.woff2/);
     // The script it loads is the file in public/, as it is.
-    assert.equal(readFileSync(join(DIST, "share", "admin.js"), "utf8"), readFileSync(join(ROOT, "public", "share", "admin.js"), "utf8"));
+    for (const file of ["admin.js", "admin-accounts.js"]) assert.equal(readFileSync(join(DIST, "share", file), "utf8"), readFileSync(join(ROOT, "public", "share", file), "utf8"), file);
   });
 });

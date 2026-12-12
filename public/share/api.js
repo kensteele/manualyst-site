@@ -25,6 +25,13 @@ export const MESSAGES = {
   not_implemented: "Not available yet.",
 };
 
+/**
+ * The codes only the owner's page gets (app issue #208): no other route answers them, so the contract's table
+ * above does not have them, and admin-accounts.js has its own words for them.
+ */
+export const OWNER_CODES = Object.freeze(["code_too_old", "protected_account", "mail_not_set"]);
+const named = (code) => code === "bad_request" || Object.hasOwn(MESSAGES, code) || OWNER_CODES.includes(code);
+
 /** The service could not be reached at all: no code of the contract covers it. */
 export const UNREACHABLE = "The service could not be reached. Check your connection and try again.";
 
@@ -52,13 +59,13 @@ export function errorText(err) {
   return MESSAGES[err.code] ?? MESSAGES.server_error;
 }
 
-/** An error answer as an ApiError: the body's code when it is one the contract names, else by status. */
+/** An error answer as an ApiError: the body's code when it is one this file names, else by status. */
 export async function errorFrom(res) {
   let body = null;
   try {
     body = await res.json();
   } catch {}
-  const code = typeof body?.error === "string" && (body.error === "bad_request" || Object.hasOwn(MESSAGES, body.error)) ? body.error : res.status === 404 ? "gone" : "server_error";
+  const code = typeof body?.error === "string" && named(body.error) ? body.error : res.status === 404 ? "gone" : "server_error";
   const header = Number(res.headers.get("retry-after"));
   const retryAfter = Number.isFinite(body?.retryAfter) ? body.retryAfter : Number.isFinite(header) && header > 0 ? header : null;
   return new ApiError(code, { status: res.status, message: typeof body?.message === "string" ? body.message : "", retryAfter });

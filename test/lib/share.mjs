@@ -64,6 +64,7 @@ const CDN_LIBRARY = "window.StandInLib = { version: '1.2.3', double: function (n
 const TURNSTILE_STUB = `(() => {
   const log = (window.__turnstile = { renders: [], resets: 0, tokens: 0 });
   let n = 0;
+  const widgets = new Map();
   // A page that set window.__holdTurnstile gets no token until the test calls __turnstile.release().
   const give = (opts) => {
     const go = () => { opts.callback("${STAND_IN_TOKEN}-" + ++n); log.tokens = n; };
@@ -79,13 +80,15 @@ const TURNSTILE_STUB = `(() => {
       mark.textContent = "Check passed (stand-in)";
       node.append(mark);
       log.renders.push({ sitekey: opts.sitekey, action: opts.action });
-      log.opts = opts;
       give(opts);
-      return "widget-" + log.renders.length;
+      const id = "widget-" + log.renders.length;
+      widgets.set(id, opts);
+      return id;
     },
-    reset() {
+    // Each widget's own: the owner's page has two (signing in, and a new code for a change).
+    reset(id) {
       log.resets++;
-      give(log.opts);
+      give(widgets.get(id));
     },
   };
 })();`;
