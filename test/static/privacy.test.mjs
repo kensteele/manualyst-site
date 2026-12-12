@@ -28,6 +28,41 @@ const VISITS = "Page visits are counted by Cloudflare Web Analytics, without coo
 // The same sentence in src/pages/privacy.astro, shown only once downloads need an account.
 const DOWNLOADS = "Each link that is used is counted once: the account, the version, the file, the time, and which client fetched it (this website's download page, the app's updater, or neither). We keep this to see how many people download and update Manualyst. A count is deleted after 12 months, and sooner when the account is deleted.";
 
+// What goes to Claude without a question being asked (app issue #207): the app's lib/derive.mjs (DeriveQueue, on by
+// default) and lib/enrich.mjs (decideEnrich: the four steps, by themselves only for a small document), and the two
+// switches by their names in the project's settings. The app is another repository, so these words are pinned here
+// and checked against it by hand.
+const IMPORT = "Some of this starts without a question. After an import, Claude reads parts of your documents to draft the project's questions and profile. For a small document it also describes the figures, translates pages that are not in English, names the speakers of a recording that has speaker labels and, if document graphs are set up, reads the pages for the project's graph. For a large document these four wait for your go, and two switches in the project's settings turn them off: Describe, translate and name speakers, and Build a document graph of new documents. These pages and figures go to Claude under the same account and terms.";
+const IMPORT_SHORT = "Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go.";
+
+describe("what starts without a question", () => {
+  test("Privacy says it in these words, and the home page and How it works say the short form", () => {
+    assert.equal(item("import"), IMPORT);
+    assert.ok(page.querySelector('section[aria-labelledby="app-h"] [data-privacy="import"]'));
+    for (const [file, where] of [["index.html", "main"], ["how-it-works/index.html", 'section[aria-labelledby="leaves-h"]']]) {
+      const other = parse(readFileSync(join(DIST, file), "utf8"));
+      assert.ok(other.querySelector(where).text.replace(/\s+/g, " ").includes(IMPORT_SHORT), file);
+    }
+  });
+});
+
+describe("a share's record, the mail and the forms", () => {
+  test("the record goes after its page, never on the day the link was made, as the Worker's sweep does", () => {
+    assert.ok(text.includes("The record is deleted soon after the encrypted page is, but never on the day the link was made, because links are counted per day."));
+    assert.match(worker("src", "sweep.mjs"), /DELETE FROM shares WHERE bytes_deleted_at IS NOT NULL AND created_at < \?1"\)\.bind\(dayStart\(now\)\)/);
+  });
+
+  test("Google is named for the support address's mail", () => {
+    assert.equal(item("mail"), "Google handles manualyst.com's mail, so it holds what you write to our support address and what we answer.");
+  });
+
+  test("every public page with a form is named", () => {
+    assert.ok(text.includes("The only forms are the sign-in form, on the sign-in and Mac download pages, and the Report form for shared pages, described below."));
+    // /admin has a sign-in too; nothing links to it, and the Turnstile sentence names it.
+    assert.deepEqual(pages(DIST).filter((p) => p.root.querySelector("form")).map((p) => p.path).sort(), ["/admin", "/download/mac", "/report", "/signin"]);
+  });
+});
+
 describe("what is kept of a sign-in", () => {
   test("the page says it in these words", () => {
     assert.equal(item("signins"), SIGNINS);
