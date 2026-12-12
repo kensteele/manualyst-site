@@ -14,7 +14,7 @@ Its own repository (this folder), not a `site/` folder in the app repository, be
 - the Vercel build never sees the app's code. The one file taken from it, `docs/install-macos.md`, is
   copied in by hand (below) and committed.
 
-It is on GitHub as the private `kensteele/manualyst-site`, with CI (see [Testing](#testing)); Vercel deploys from its
+It is on GitHub as the public `kensteele/manualyst-site`, with CI (see [Testing](#testing)); Vercel deploys from its
 CLI, not from the repository.
 
 ## Run, preview, deploy

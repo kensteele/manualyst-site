@@ -1,7 +1,7 @@
 # Facts ledger: release-0-1-12
 
-App commit: 2a827d3, on the app's branch release-0.1.12 (the coordinator corrects this if the build is made from a later commit).
-Read on: 2026-12-12, `desktop/release-notes/v0.1.12.md`, `README.md` and the code at 2a827d3. The post was written before the release was built, so it has no section on the build.
+App commit: 98135e4, on the app's branch release-0.1.12, the commit the release was built from.
+Read on: 2026-12-12, `desktop/release-notes/v0.1.12.md`, `README.md` and the code at 98135e4. The post was written before the release was built, so it has no section on the build.
 
 The app's files come through Manualyst's own service to a signed-in account: there is no public release record to cite, and the post links the site's download page.
 

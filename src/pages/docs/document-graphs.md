@@ -70,7 +70,7 @@ them too.
 
 ## What leaves your Mac
 
-The text of each page a build reads goes to Claude, under your own account, one page at a time. The
+The text of each page a build reads goes to Claude, under your own account, each page in a run of its own. The
 project's profile is not sent with it. The graph is put together and kept on your Mac, and the map is
 drawn there: opening it, searching it and following a path send nothing and cost nothing.
 

@@ -62,7 +62,7 @@ its own service (api.manualyst.com) whether a newer release is out, as your Manu
 an email address and the 6-digit code sent to it. Sign in with **Manualyst account** in the menu, or
 **Sign In...** when the app asks. The request carries the account's sign-in and nothing about your
 library. Signed out, Manualyst asks for no updates and says **Sign in to get updates** (at launch at
-most once in 14 days); everything else works without an account. When there is a newer release, it shows the version and what is new. Manualyst > **Check for Updates
+most once in 14 days); apart from Share link, everything else works without an account. When there is a newer release, it shows the version and what is new. Manualyst > **Check for Updates
 Automatically** turns the daily check off.
 
 If your copy of Manualyst is the signed one from the download page, sits in your Applications

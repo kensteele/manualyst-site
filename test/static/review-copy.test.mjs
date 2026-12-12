@@ -161,7 +161,7 @@ describe("docs for what had none (#207, item 29)", () => {
       "importing a small document builds its graph without asking first. Small means at most 40 pages and 120,000 characters of text.",
       "Turning off Describe, translate and name speakers stops them too.",
       // What leaves, what it costs, what it is not.
-      "The text of each page a build reads goes to Claude, under your own account, one page at a time.",
+      "The text of each page a build reads goes to Claude, under your own account, each page in a run of its own.",
       "about $0.058 a page at API prices on Opus 5.5 and about $0.037 on Sonnet 5.5",
       "that does not prove the relation",
     ],
@@ -170,6 +170,12 @@ describe("docs for what had none (#207, item 29)", () => {
       "Legal: court papers, contracts, law",
       "names and numbers in it are not masked",
       "The kind adds no Claude run of its own.",
+      // The runs that start by themselves, and both switches that stop them.
+      "For a small document Claude also describes figures, translates pages that are not in English, names a recording's speakers and, with graphify installed, reads each page for the document graph, without asking. Two switches in the project's settings turn this off: Describe, translate and name speakers and Build a document graph of new documents.",
+      "the figure descriptions, translations, speaker names and document graph of a small document use your Claude subscription. A large document waits for your go.",
+      "The change applies to new chats; questions already drafted stay as they are.",
+      "The assistant is told not to predict a ruling",
+      "The app reads only a server entry named cafamcode, with a fixed list of tools",
       "These are instructions to a model, not a guarantee.",
       "Do not take a deadline from it",
       "Check anything you file against the official sources first.",
@@ -186,6 +192,7 @@ describe("docs for what had none (#207, item 29)", () => {
       "Not the project's profile and not its maintenance log.",
       "Leaving out the profile is a rule of these tools, not a wall.",
       "Manualyst starts no Claude run for it.",
+      "Remove every server the first setup added: manuals, and docgraph and cafamcode if they are there",
       "The setup the Mac app shows, and Claude Desktop, have not been tried by hand yet.",
     ],
   };
@@ -219,7 +226,7 @@ describe("docs for what had none (#207, item 29)", () => {
       assert.ok(lines.some((l) => l.startsWith(want)), c);
     }
     const t = words("/docs/cli");
-    for (const s of ["share and unshare exit 3 without --yes", "share exits 1 when the page may not be shared", "Without graphify a build exits 2.", "A smaller document starts at once"]) assert.ok(t.includes(s), s);
+    for (const s of ["share and unshare exit 3 without --yes", "share exits 1 when the page may not be shared", "Without graphify a build exits 2.", "A smaller document starts at once", "To pipe it, first run login --email <address> --send"]) assert.ok(t.includes(s), s);
   });
 });
 
@@ -263,7 +270,7 @@ describe("What's new in bullets (#207, item 33)", () => {
 });
 
 describe("the sharing picture (#207, item 11)", () => {
-  // The app does not mark the cited passage yet (app issue #63); the picture had a yellow line over it.
+  // The picture had a yellow line over the cited passage, which the app does not draw (app issue #63).
   const marked = ({ width, height, channels, data }) => {
     let n = 0;
     for (let i = 0; i < width * height * channels; i += channels) if (data[i] > 225 && data[i + 1] > 205 && data[i + 2] < 175) n++;

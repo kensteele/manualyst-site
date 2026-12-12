@@ -19,13 +19,13 @@ API prices. A video with more than 10,000 comments asks before anything is read.
 The release is out on December 11, 2026. If you have 0.1.10 or earlier, the app cannot find this
 update: download 0.1.11 once from the [download page](/download/mac) and replace the app.
 
-## Updates and downloads now ask who you are, and nothing else does
+## Updates and downloads now ask who you are
 
 Until 0.1.10 the app asked a public GitHub repository for updates, with no account. From 0.1.11 the newest
 release and its files come from Manualyst's own service, and only for a signed-in account with a confirmed
 email address. Choose **Manualyst account** in the menu, or **Sign In...** when the app asks.
 
-Everything else in the app works without an account, and your library and chats stay on your computer.
+Apart from Share link, everything else in the app works without an account, and your library and chats stay on your computer.
 Signed out, the app asks the service nothing and says **Sign in to get updates**, at launch at most once in
 14 days.
 

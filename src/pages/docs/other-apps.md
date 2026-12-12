@@ -60,8 +60,9 @@ Manualyst starts no Claude run for it. The questions you ask in the other app us
 ## Limits
 
 - **One project for each place.** The server names are fixed, so Claude Code refuses a second project's
-  `manuals` in a folder that already has one. Run `claude mcp remove manuals` first, or keep one
-  config file for each project.
+  `manuals` in a folder that already has one. Remove every server the first setup added: `manuals`, and
+  `docgraph` and `cafamcode` if they are there, each with `claude mcp remove <name>`. Or keep one config
+  file for each project.
 - The setup names folders on your Mac, the app's own among them. If you move the app, or build the
   project's first document graph, show the setup again and copy it once more.
 - It works on the Mac that holds the library, not over the network.

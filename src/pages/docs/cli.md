@@ -161,7 +161,8 @@ manualyst outputs shares
 manualyst outputs unshare <id> --yes
 ```
 
-- The code is typed, or piped in on stdin with `login --email <address>`. It is never an argument,
+- The code is typed, or piped in on stdin with `login --email <address>`. To pipe it, first run
+  `login --email <address> --send`, which emails the code. It is never an argument,
   since a command line can be read by other programs and stays in the shell's history. The address is
   printed masked unless you add `--reveal`.
 - `share` and `unshare` exit 3 without `--yes` and say what would happen. `share` exits 1 when the page

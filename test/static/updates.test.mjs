@@ -33,9 +33,9 @@ describe("updates and the download need a Manualyst account", () => {
   test("the home page says so beside the download button and in its answers", () => {
     const home = textOf("/");
     says(home, [
-      "The download and the app's updates need a free Manualyst account; everything else works without one.",
+      "The download and the app's updates need a free Manualyst account; apart from Share link, everything else works without one.",
       "The app is a free download, for a free Manualyst account: an email address and the 6-digit code sent to it.",
-      "Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; everything else works without an account, and your library and chats stay on your computer.",
+      "Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; apart from Share link, everything else works without an account, and your library and chats stay on your computer.",
     ], "/");
     // The answer is in the FAQ's structured data too, since it is built from the same list.
     assert.ok(page("/").html.includes("How do updates work, and what if I have an older copy?"));
@@ -47,7 +47,7 @@ describe("updates and the download need a Manualyst account", () => {
       // The app's own text (docs/install-macos.md at app 8556256), synced by scripts/sync-docs.mjs.
       "Manualyst asks its own service (api.manualyst.com) whether a newer release is out, as your Manualyst account: free, an email address and the 6-digit code sent to it.",
       "The request carries the account's sign-in and nothing about your library.",
-      "Signed out, Manualyst asks for no updates and says Sign in to get updates (at launch at most once in 14 days); everything else works without an account.",
+      "Signed out, Manualyst asks for no updates and says Sign in to get updates (at launch at most once in 14 days); apart from Share link, everything else works without an account.",
       // The site's one addition, which the sync script puts at the end of step 1.
       "The page asks you to sign in with a Manualyst account first: it is free, an email address and the 6-digit code sent to it, and a download needs no approval.",
       "offers Open Download Page instead",
@@ -67,7 +67,7 @@ describe("updates and the download need a Manualyst account", () => {
   test("llms.txt and What's new's lede say it too", () => {
     says(llms.replace(/\s+/g, " "), [
       "The download page asks for a signed-in Manualyst account (free: an email address and the 6-digit code sent to it; a download needs no approval).",
-      'Signed out, the app asks for no updates and says "Sign in to get updates"; everything else works without an account.',
+      'Signed out, the app asks for no updates and says "Sign in to get updates"; apart from Share link, everything else works without an account.',
       "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.",
       "the key never goes to the service (it is in the link, and kept on the sharer's Mac), so the service cannot read the page.",
     ], "llms.txt");
@@ -186,7 +186,7 @@ describe("What's new has 0.1.12 first and 0.1.11 after it, from the app's releas
   test("its entry has the notes' main additions in short, and its post has the rest", () => {
     assert.equal(entry.querySelector("h3").text, "Manualyst 0.1.11 for Mac");
     says(entry.text.replace(/\s+/g, " "), [
-      "Updates through a Manualyst account. Manualyst checks for and downloads updates with a free Manualyst account: an email address and the 6-digit code sent to it.",
+      "Updates through a Manualyst account. Updates need a free Manualyst account: an email address and the 6-digit code sent to it.",
       "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
       "Share link. A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days.",
       "Sharing needs an account that has been approved, and the project's Publish setting turned on.",

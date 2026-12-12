@@ -28,8 +28,8 @@ orders, and the key dates.
 
 ## Choosing it
 
-You need nothing beyond the app. Scanned papers need [Docling](/docs/docling), which reads the text in
-the scan.
+You need nothing beyond what any project needs. Scanned papers need [Docling](/docs/docling), which
+reads the text in the scan.
 
 - **A new project:** choose **New project** in the project menu, add the documents, and set **Kind** to
   **Legal: court papers, contracts, law**, under "A set of documents". If you leave the kind to the
@@ -37,7 +37,8 @@ the scan.
 - **A project you have:** choose **Settings for** the project in the project menu and change **Kind**
   there. When the documents look like legal papers, the settings offer **Use Legal**.
 
-You can change the kind back at any time. It needs no **Show advanced options**.
+The change applies to new chats; questions already drafted stay as they are. You can change the kind
+back at any time. It needs no **Show advanced options**.
 
 ## Checking an answer
 
@@ -56,6 +57,10 @@ is worth saying plainly:
 - Your question and the pages the assistant reads go to Claude, under your own account. The text is
   sent as it is in the document: names and numbers in it are not masked.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile.
+- For a small document Claude also describes figures, translates pages that are not in English, names a
+  recording's speakers and, with graphify installed, reads each page for the
+  [document graph](/docs/document-graphs), without asking. Two switches in the project's settings turn
+  this off: **Describe, translate and name speakers** and **Build a document graph of new documents**.
 - The documents themselves stay in your library on your Mac.
 
 If web lookup is offered in the project's settings and you tick it for a message, the assistant is told
@@ -63,13 +68,14 @@ to prefer the legislature's and the courts' own sites, and to give the date of w
 
 ## What it costs
 
-The kind adds no Claude run of its own. Questions, and the drafts after an import, use your Claude
-subscription as in any project.
+The kind adds no Claude run of its own. As in any project, questions, the drafts after an import, and
+the figure descriptions, translations, speaker names and document graph of a small document use your
+Claude subscription. A large document waits for your go.
 
 ## Limits
 
-- It is not legal advice. It does not predict a ruling, say whether a claim will succeed, or tell you
-  what to file, sign or argue. Those are for a lawyer.
+- It is not legal advice. The assistant is told not to predict a ruling, say whether a claim will
+  succeed, or tell you what to file, sign or argue. Those are for a lawyer.
 - These are instructions to a model, not a guarantee. An answer can still miss a paper or misread a
   date.
 - When a deadline depends on a date the documents do not give, the assistant is told to say what is
@@ -81,7 +87,9 @@ subscription as in any project.
 
 The app can also read the law itself beside your documents, but only from a legal-sources MCP server
 that runs on your own computer. **Manualyst ships no such server and no legal texts**, and nothing in
-the app sets one up. Without one there is nothing to turn on, and you will not see the switch.
+the app sets one up. The app reads only a server entry named `cafamcode`, with a fixed list of tools,
+and what it tells the assistant about them describes California law. Without one there is nothing to
+turn on, and you will not see the switch.
 
 With one configured, a project's settings show **Use legal sources**, on by default for a Legal project
 and off for every other. In your own chats there:
