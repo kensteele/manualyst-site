@@ -24,6 +24,9 @@ Facts:
 - The assistant's Claude Code built-in tools are off: it reads documents through read-only tools for one project and writes only requested pages into their own folder.
 - Voice input: the microphone button in the question box records a question and the same Whisper turns it into text on the Mac (one clip, up to 5 minutes; Apple silicon and macOS 14 or later). The sound never leaves the computer and nothing is sent until the user sends the message.
 - Web pages imported from a link or a saved HTML file are read as their main content, without the site's navigation, sidebars and footer.
+- Document graphs (optional): with graphify installed from Setup and Checks (Apple silicon and macOS 14 or later; by hand on an Intel Mac), Claude reads each page of a project's documents once, one run a page, and the app keeps a graph of what they name and how it relates, each relation with its page and a quote. Building asks first with the pages, cost and time, except for a small document (at most 40 pages and 120,000 characters) imported into a project whose graph switch is on. The user's own chats can search the graph, and the Map of the documents draws it.
+- Legal projects: the Legal kind keeps what a paper alleges apart from what a court ordered, says which date is which, and cites the page and the document's own locator. It gives no legal advice. No legal texts come with the app.
+- Use in other apps (an advanced option): a ready configuration lets Claude Code, Claude Desktop or another MCP client on the same Mac search and read one project's documents through read-only tools, without the project's profile or maintenance log.
 - Claude Code's telemetry: every run the app starts sets Claude Code's switches for no telemetry and no error reports, except the user's own chat with an advisor, which keeps telemetry on (the advisor needs it) and error reports off.
 - From the source only (not in the app yet; a public source release is planned): phone access through a private link; and, as a preview, an agent skill for the manualyst command line. The manualyst command line itself (--json on every command) comes with the source, and the app's Setup and Checks can install it on a click.
 - Not available: Windows (planned), phone apps, audio or video overviews, a free tier.
@@ -42,6 +45,9 @@ Facts:
 - [Command line](${u("/docs/cli")}): the manualyst command, its JSON output and exit codes
 - [Recordings](${u("/docs/recordings")}): audio, video and YouTube links as cited transcripts
 - [Check sources](${u("/docs/check-sources")}): checking an answer against its pages
+- [Document graphs and the Map of the documents](${u("/docs/document-graphs")}): how a project's documents connect; building a graph and what it costs
+- [Legal projects](${u("/docs/legal")}): the Legal kind, what it changes and what it does not do
+- [Use in other apps](${u("/docs/other-apps")}): a project's documents in Claude Code, Claude Desktop or another MCP client
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for
 - [Docling](${u("/docs/docling")}): what it adds to PDFs, and installing it
 - [Privacy](${u("/privacy")})

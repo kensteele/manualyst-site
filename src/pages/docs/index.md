@@ -15,7 +15,10 @@ the source today and is not in the downloadable app yet; a public source release
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
 - [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
+- [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
+- [Legal projects](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account that sharing, downloads and updates use.
+- [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
 - [Phone access](/docs/phone): reaching the web UI from your own phone through a private link (from the source).
@@ -39,5 +42,10 @@ the source today and is not in the downloadable app yet; a public source release
   numbered parts. It gives no opinion on infringement or validity. A US patent's pages are numbered
   by PDF page, since a granted patent prints column numbers, and a scanned one is read column by
   column.
+- A **legal** project (from 0.1.10) keeps what a paper alleges apart from what a court ordered, and cites
+  the page and the document's own locator. It gives no legal advice. See
+  [Legal projects](/docs/legal).
+- A **document graph** is a map of how a project's documents connect, each relation with the page it was
+  read on. See [Document graphs](/docs/document-graphs).
 - A **citation** is a page reference in an answer, such as `[p. 31]`, or `[Warranty p. 12]` when a
   project has several documents. In the web UI it opens that page.

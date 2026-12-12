@@ -14,7 +14,6 @@ import assert from "node:assert/strict";
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parse } from "node-html-parser";
 import { ROOT, runNode } from "../lib/build.mjs";
 import { pages } from "../lib/site.mjs";
 
@@ -119,7 +118,8 @@ describe("the old GitHub releases are deleted: nothing links them", () => {
     for (const v of [4, 5, 6, 7, 8, 9, 10]) {
       const post = textOf(`/blog/release-0-1-${v}`);
       assert.doesNotMatch(post, /release on GitHub|both Mac builds and their checksums/, `release-0-1-${v}`);
-      if (v > 4) assert.ok(post.includes("What's new lists every change."), `release-0-1-${v}`);
+      // What's new is in short since #207, so no post may send a reader there for every change.
+      if (v > 4) assert.ok(post.includes("What's new has every release in short."), `release-0-1-${v}`);
     }
     says(textOf("/blog/recordings-cited-transcripts"), ["It shipped in the 0.1.4 release; the release post covers the rest of it."], "the recordings post");
   });
@@ -162,24 +162,28 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
 });
 
 describe("What's new opens with 0.1.11, from the app's release notes", () => {
-  const entries = [...readFileSync(join(DIST, "whats-new", "index.html"), "utf8").matchAll(/<h3[^>]*>([^<]*)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => ({ title: m[1], text: parse(m[2]).text.replace(/\s+/g, " ") }));
+  const entry = page("/whats-new").root.querySelector(".log .items > li");
 
-  test("its entry carries the notes' five additions, the fixes, the limits and the download", () => {
-    assert.equal(entries[0].title, "Manualyst 0.1.11 for Mac");
-    says(entries[0].text, [
-      "Updates through a Manualyst account. Manualyst now checks for and downloads updates with a free Manualyst account: an email address and the 6-digit code sent to it.",
+  test("its entry has the notes' main additions in short, and its post has the rest", () => {
+    assert.equal(entry.querySelector("h3").text, "Manualyst 0.1.11 for Mac");
+    says(entry.text.replace(/\s+/g, " "), [
+      "Updates through a Manualyst account. Manualyst checks for and downloads updates with a free Manualyst account: an email address and the 6-digit code sent to it.",
       "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
-      "Share link: a private link to a page.",
-      "A link lasts 1, 7 or 30 days and can be limited to the first view.",
-      "Sharing needs a Manualyst account that has been approved, and the project's Publish setting turned on.",
+      "Share link. A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days.",
+      "Sharing needs an account that has been approved, and the project's Publish setting turned on.",
       "Names for a recording's speakers.",
       "Names you set are never changed.",
       "A YouTube video's comments.",
-      "A video with more than 10,000 comments asks first.",
-      "Speaker labels from the project dialog.",
-      "Share links and comments were tested against stand-ins before this release; the live service is new.",
-      "sign in at manualyst.com/download/mac with a Manualyst account (free, a confirmed email address; downloads need no approval)",
+      "The 0.1.11 release post has the rest.",
     ], "the 0.1.11 entry");
+    // What the entry said before it was cut to bullets (#207).
+    says(textOf("/blog/release-0-1-11"), [
+      "can be limited to the first view",
+      "A video with more than 10,000 comments asks before anything is read.",
+      "Recordings and YouTube links added while creating a project, or from its settings, can now also have their speakers labeled, as in the Library.",
+      "Share links and comments were tested against stand-ins before this release; the live service is new.",
+      "A download needs no approval",
+    ], "the 0.1.11 post");
   });
 
   test("0.1.10 keeps the day it was released", () => {
