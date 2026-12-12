@@ -122,7 +122,8 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 
 ## Pages
 
-`/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced),
+`/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced; linked
+from the footer, the home page's FAQ and How it works, not the top nav),
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
 table; each release is three to five bullets and a link to its post), `/docs` with eleven pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
@@ -284,6 +285,7 @@ The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identic
 | The site's text for 0.1.11 | Written and pinned (`test/static/updates.test.mjs`, `claims.test.mjs`); not behind the switch | Updates and the download need a free Manualyst account (an email address and its 6-digit code; a download needs no approval), everything else in the app works without one, and a copy at 0.1.10 or earlier is replaced by one download: the home page (under the download button, two answers), `/download/mac` (`data-dl-older`), the install doc's Updates section, How it works, What's new (the entry and the lede), `llms.txt`, the docs index and the release post. No page outside the blog says the current app asks GitHub. |
 | The site's text for 0.1.12 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name the labeled recording's graph (app #209), macOS 13 as the minimum and the two plugins of Claude Code (app #210). Every page that says what works without an account now leaves out Share link, which needs one. The Legal page names the runs that start by themselves for a small document and the two switches that stop them. |
 | The site's text for 0.1.13 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name Share link without the Publish setting (app #217), a video's comments in the document graph (app #215) and whole speaker names with the project page's note (app #216). Share link, `llms.txt` and the comparison no longer say sharing needs the Publish setting; Recordings and Document graphs say what 0.1.13 changed. |
+| The comparison, reframed and demoted (2026-12-12) | Written and pinned (`test/static/compare.test.mjs`, `review-copy.test.mjs`); Google's pages read again on 2026-12-12 | The owner's choice after the comparison's review: keep `/compare/notebooklm` and its title with both names, lead with Manualyst, and send to it only people already comparing. The top nav has no Compare entry (the footer keeps "Manualyst vs Gemini Notebook"); the home page has no comparison band, and its answer "How is it different from NotebookLM?" and How it works' "Is it the right tool for you?" open with Manualyst and link the page. On the page: "Choose Manualyst when you want" comes first, then "Choose Gemini Notebook when you want" (four bullets, each with its source); the table opens with Citations, Checking numbers and quotes and a new Recordings and video row (Google: only public YouTube videos with captions); the off-topic Google cells (chat styles, audio languages) are gone, and so are prices, per-plan counts beyond the free 50 and the Regulated work row (one bullet and one sentence instead, with Google's name "Standalone Gemini Notebook Enterprise"); the iOS 17 minimum cites Apple's App Store listing; Manualyst's side is at 0.1.13 (Quick Card, Interactive Guide and Animated Explainer, the Map of the documents, the Patent and Legal kinds, recordings and a video's comments); "no study features" became "study aids such as a quiz are pages you ask for, not built-in tools"; the FAQ has no "Many people will". The blog post `manualyst-vs-gemini-notebook` keeps its date, says Updated 12 December 2026 and has one trade-offs paragraph instead of three "update:" asides. Its facts ledger is `content/sources/manualyst-vs-gemini-notebook.md`. |
 | The install doc | Synced for 0.1.11 at app 8556256 | `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`, which says what the app does from 0.1.11 (the account, Manualyst's service, Sign in to get updates, Open Download Page, that a copy at 0.1.10 or earlier finds no newer version). `scripts/sync-docs.mjs` adds the site's one sentence (the download page asks for a sign-in first) and refuses an app doc from before #192. |
 
 **After the old GitHub releases were deleted** (a commit of its own, after 0.1.11 was out, **pushed only
@@ -880,10 +882,11 @@ for review.
    stated as not offered upstream (app #13 is still unticked); the 2.148.0 to 2.151.1 figures are from app
    commit 2f35d83.
 6. **Comparison page** `/compare/notebooklm`: every Gemini Notebook fact is quoted or paraphrased from one of
-   Google's own pages, listed with its date and read on 2026-11-30 and again on 2026-12-12 (app #207), plus one quote from Anthropic's Claude Code
-   legal page. Prices are the US view of gemini.google/subscriptions.
-7. **Promises:** "A Windows version is planned", "a public source release is planned", and the comparison's and the
-   home page's "where each is the better choice". Signing shipped in 0.1.1 and updates inside the app in 0.1.2, so
+   Google's own pages, listed with its date and read on 2026-11-30 and again on 2026-12-12 (app #207, and the
+   reframe the same day), plus one quote from Anthropic's Claude Code legal page and Apple's App Store listing for
+   the iOS minimum. It names no prices since the reframe.
+7. **Promises:** "A Windows version is planned", "a public source release is planned", and the comparison's
+   "Choose Manualyst when" and "Choose Gemini Notebook when" (the home page's comparison band is gone). Signing shipped in 0.1.1 and updates inside the app in 0.1.2, so
    neither is a promise any more (the home FAQ says what each version does).
 8. **Guest links:** no longer recommended anywhere (the Phone access doc says why, quoting Anthropic's terms,
    and gives the revoke command); the docs page is renamed "Phone access".

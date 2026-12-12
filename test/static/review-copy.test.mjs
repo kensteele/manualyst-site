@@ -32,10 +32,12 @@ const CORRECTED = [
   ["/how-it-works", /do\. Each reply shows what it would cost/, "With Show advanced options on, each reply shows what it would cost at API prices"],
   ["/how-it-works", /has not been measured on a real scan/, "It has been checked on two scanned patents of 91 and 85 pages"],
   ["/whats-new", /From 0\.1\.2 on, updates install from the app when|guest links and the manualyst command are not in the app/, "The manualyst command can be installed from Setup and Checks."],
-  ["/compare/notebooklm", /no audio, video or study features|Slides, YouTube and web pages as sources/, "it makes no audio or video overviews and has no study features"],
+  // The app makes guides and explainers, and a quiz when asked: "no study features" was wrong (12 December 2026).
+  ["/compare/notebooklm", /no audio, video or study features|Slides, YouTube and web pages as sources|has no study features/, "it makes no audio or video overviews; study aids such as a quiz are pages you ask for, not built-in tools."],
   ["/compare/notebooklm", /From the source today; a public/, "gives Claude Code, Claude Desktop or another MCP client read-only tools for a project"],
   ["/compare/notebooklm", /The Mac app is a free download\./, "The Mac app is a free download for a free Manualyst account."],
-  ["/blog/manualyst-vs-gemini-notebook", /no audio or video, no phone app/, "update: from 0.1.4 it imports recordings and YouTube links"],
+  // Making audio from sources and reading audio as a source are kept apart, without a stack of "update:" asides.
+  ["/blog/manualyst-vs-gemini-notebook", /no audio or video, no phone app|update: from 0\.1\.4 it imports/, "It makes no audio or video overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the moment."],
   ["/blog/recordings-cited-transcripts", null, "Updated: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
@@ -47,8 +49,9 @@ const CORRECTED = [
   ["/showcase", null, "recorded on 30 November 2026"],
   // Google's pages, read again on 12 December 2026: FedRAMP High holds only inside Gemini for Government, comics are new.
   ["/compare/notebooklm", /HIPAA and FedRAMP High coverage|HIPAA covered and FedRAMP High authorized/, "as FedRAMP High authorized when used through Gemini for Government"],
-  ["/compare/notebooklm", null, "Google lists the standalone edition among services that \"aren't authorized for FedRAMP High or IL4\"."],
-  ["/compare/notebooklm", null, "interactive sites and, since December, comics"],
+  // Read again on 12 December 2026 for the reframe: Google's own name for the edition, and no "since" to go stale.
+  ["/compare/notebooklm", /the standalone edition/, "it lists Standalone Gemini Notebook Enterprise among services that \"aren't authorized for FedRAMP High or IL4\"."],
+  ["/compare/notebooklm", /since December, comics/, "also interactive sites and comics."],
   ["/compare/notebooklm", /"hides sources and artifacts"\./, "though Google says viewers may still find ways to reach them"],
 ];
 
@@ -107,7 +110,10 @@ describe("layout defects", () => {
   test("neighbouring source numbers in the comparison's prose are told apart, and the table says it scrolls", () => {
     const main = page("/compare/notebooklm").root.querySelector("main");
     assert.doesNotMatch(main.querySelector(".more").innerHTML, /<\/sup><sup[^>]*><a/);
-    assert.match(main.querySelector(".more").text, /is set up\.18\s+The other side/);
+    // The footnote's number is Anthropic's page's place in the list, which moves when sources come and go.
+    const terms = main.querySelectorAll(".sources li").findIndex((li) => li.id === "src-a-terms") + 1;
+    assert.ok(terms > 0);
+    assert.match(main.querySelector(".more").text, new RegExp(`is set up\\.${terms}\\s+The other side`));
     assert.ok(main.querySelector(".swipe").text.includes("Swipe the table sideways"));
   });
 

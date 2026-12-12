@@ -55,7 +55,7 @@ const blogOn = (await posts()).length > 0;
 const nav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/showcase", label: "Showcase" },
-  { href: "/compare/notebooklm", label: "Compare" },
+  // The comparison with Gemini Notebook is in the footer only: it is for people who arrive already comparing.
   ...(blogOn ? [{ href: "/blog", label: "Blog" }] : []),
   { href: "/docs", label: "Docs" },
 ];

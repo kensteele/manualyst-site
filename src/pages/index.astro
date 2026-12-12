@@ -35,8 +35,9 @@ const faq = [
   { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. It also installs updates from the app: it checks once a day, and when you choose Download and Install it downloads the new version, checks it and installs it when you restart or next quit.` },
   { q: "How do updates work, and what if I have an older copy?", a: `Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; apart from Share link, everything else works without an account, and your library and chats stay on your computer. A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.` },
   { q: "Is there a Windows version or a phone app?", a: "Not yet. A Windows version is planned. From the source, the same web UI reaches a phone through a private, key-protected link; that is not in the downloadable app yet." },
-  { q: "How is it different from NotebookLM?", a: "Gemini Notebook (formerly NotebookLM) is built for research and study, with audio and video overviews and a free start. Manualyst is built for acting on your own manuals: the printed page on every answer, numbers checked against the page, your exact model." },
-];
+  // Manualyst's case first; the comparison itself is linked here and from the footer, not the top nav.
+  { q: "How is it different from NotebookLM?", a: "Manualyst answers with the page number printed in your document, and checks the numbers and quotes against that page, on your Mac. Gemini Notebook (formerly NotebookLM) is Google's notebook that starts free in a browser, with audio and video overviews and study tools.", link: { href: "/compare/notebooklm", text: "Compare them, with Google's own pages as sources." } },
+] as { q: string; a: string; link?: { href: string; text: string } }[];
 ---
 <Base
   title="Ask your manuals, get the page"
@@ -268,35 +269,14 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
     </div>
   </section>
 
-  <section class="band band-tint" aria-labelledby="cmp-h">
-    <div class="wrap cmp-grid" data-reveal>
-      <header class="head">
-        <span class="eyebrow">Compare</span>
-        <h2 id="cmp-h">Manualyst or Gemini Notebook?</h2>
-        <p>Both answer from your own documents. They are built for different jobs, and many people will use both.</p>
-        <a class="btn btn-quiet" href="/compare/notebooklm">Read the sourced comparison</a>
-      </header>
-      <div class="cmp-cols">
-        <div class="card cmp-card">
-          <h3>Gemini Notebook fits</h3>
-          <p>Study and research: audio and video overviews, flashcards and slide decks, Google Drive sources, phone apps and a free start.</p>
-        </div>
-        <div class="card cmp-card cmp-us">
-          <h3>Manualyst fits</h3>
-          <p>Acting on your own manuals: the printed page on every answer, numbers checked against the page, your exact model, on your Mac.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="faq-h">
+  <section class="band band-tint" aria-labelledby="faq-h">
     <div class="wrap">
       <header class="head" data-reveal>
         <span class="eyebrow">Questions</span>
         <h2 id="faq-h">Before you download</h2>
       </header>
       <dl class="faq" data-reveal>
-        {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
+        {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}{f.link && <> <a href={f.link.href}>{f.link.text}</a></>}</dd></div>)}
       </dl>
     </div>
   </section>
@@ -406,15 +386,6 @@ manualyst search --assistant thunderobot-zero-18-pro-5090 \
 
   @media (min-width: 60em) { .cli-grid { grid-template-columns: 0.85fr 1.15fr; } }
   .term-cmds { margin: var(--space-4) 0 0; }
-
-  .cmp-grid { display: grid; gap: var(--space-6); align-items: start; }
-  @media (min-width: 60em) { .cmp-grid { grid-template-columns: 1fr 1.2fr; gap: var(--space-8); } }
-  .cmp-cols { display: grid; gap: var(--space-4); }
-  @media (min-width: 40em) { .cmp-cols { grid-template-columns: 1fr 1fr; } }
-  .cmp-card { padding: var(--space-5); }
-  .cmp-card h3 { font-size: var(--step-1); }
-  .cmp-card p { color: var(--ink-soft); margin: 0; }
-  .cmp-us { border-color: color-mix(in srgb, var(--accent) 50%, var(--rule)); }
 
   .faq { display: grid; gap: 0 var(--space-7); margin: 0; }
   .faq div { border-top: 1px solid var(--rule); padding-block: var(--space-4); }
