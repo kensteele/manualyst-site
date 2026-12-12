@@ -31,7 +31,7 @@ Facts:
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
-- [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-11-30
+- [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-12-12
 - [Showcase](${u("/showcase")}): clips and screens of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates

@@ -5,6 +5,8 @@
 // origin); each explainer file carries the CSP that lets nothing load and the guard that leaves the top
 // level, and references nothing outside itself. The content check covers the .htm files too
 // (scripts/check-content.mjs). Each check is also shown to fail on a mutated copy of the HTML.
+// Also here: the Check sources table of quotations adds up the same way on every page, and a patent page's
+// text names the table's numbers (app issue #207, item 35).
 import { test, describe, before } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -47,6 +49,31 @@ export function explainerProblems(html, slug) {
     if (!/^(data|blob):/i.test(ref) || /^(iframe|object|embed)$/i.test(el.rawTagName)) out.push(`${slug}: <${el.rawTagName}> loads ${ref.slice(0, 80) || "(nothing named)"}`);
   }
   if (/@import\s+url\(\s*['"]?https?:/i.test(html) || /url\(\s*['"]?https?:/i.test(html)) out.push(`${slug}: CSS loads from a host`);
+  return out;
+}
+
+/**
+ * Problems with one entry's quotations: "Quotations checked" is the sum of the outcomes and leaves out the ones
+ * too short to check, as the app's own summary counts them; where the text gives the number compared with
+ * another copy of the document, it is the table's, and the matches and the exceptions add up to it. The counts
+ * themselves come from the app's check on the published file; its counting rules are not copied here.
+ */
+export function quotationProblems(entry) {
+  const out = [];
+  const OUTCOMES = ["Found word for word on the cited page", "Found, running over a page break", "Found on another page", "Wording differs", "Not found"];
+  const labels = ["Quotations checked", ...OUTCOMES, "Too short to check"];
+  const rows = entry.check.quotes;
+  if (rows.map(([k]) => k).join("|") !== labels.join("|")) out.push(`${entry.slug}: the rows are ${rows.map(([k]) => k).join(", ")}`);
+  const n = Object.fromEntries(rows.map(([k, v]) => [k, Number(v)]));
+  const sum = OUTCOMES.reduce((s, k) => s + n[k], 0);
+  if (n["Quotations checked"] !== sum) out.push(`${entry.slug}: ${n["Quotations checked"]} quotations checked, but the outcomes add up to ${sum}`);
+  const said = /(\d+) quotations of four words or more/.exec(entry.check.note);
+  if (said) {
+    if (Number(said[1]) !== n["Quotations checked"]) out.push(`${entry.slug}: the text says ${said[1]} quotations, the table ${n["Quotations checked"]}`);
+    const match = /: (?:all )?(\d+) match word for word(, and the other,)?/.exec(entry.check.note);
+    if (!match) out.push(`${entry.slug}: the text does not say how many match`);
+    else if (Number(match[1]) + (match[2] ? 1 : 0) !== Number(said[1])) out.push(`${entry.slug}: ${match[1]} match${match[2] ? " and one other" : ""}, of ${said[1]}`);
+  } else if (entry.kind === "patent") out.push(`${entry.slug}: the text does not say how many quotations were compared`);
   return out;
 }
 
@@ -101,6 +128,23 @@ describe("paper explainers", () => {
   test("each explainer has the CSP and the guard, and loads nothing from anywhere", () => {
     const problems = slugs.flatMap((s) => explainerProblems(readFileSync(join(DIST, "showcase", s, "explainer.htm"), "utf8"), s));
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
+  });
+
+  test("the quotations are counted the same way on all six pages, and the text and the table agree", () => {
+    assert.ok(entries.length >= 6);
+    assert.deepEqual(entries.flatMap(quotationProblems), []);
+    const all = pages(DIST);
+    for (const e of entries) {
+      const table = all.find((p) => p.path === `/showcase/${e.slug}`).root.querySelectorAll("table").find((t) => t.querySelector("caption")?.text.startsWith("Quotations"));
+      assert.deepEqual(table.querySelectorAll("tr").map((r) => [r.querySelector("th").text, r.querySelector("td").text]), e.check.quotes, e.slug);
+    }
+    // What was published until 12 December 2026: short ones counted as checked, and 67 for 66.
+    const was = structuredClone(entries.find((e) => e.slug === "patent-widget-profiles"));
+    was.check.quotes[0][1] = "72";
+    assert.match(quotationProblems(was).join("\n"), /72 quotations checked, but the outcomes add up to 66/);
+    was.check.quotes[0][1] = "66";
+    was.check.note = was.check.note.replace("The 66 quotations", "The 67 quotations");
+    assert.match(quotationProblems(was).join("\n"), /the text says 67 quotations, the table 66/);
   });
 
   test("the checks fail on what they are for", () => {

@@ -39,6 +39,11 @@ const CORRECTED = [
   ["/docs/share-link", null, "A page can be up to 3 MB, and an account can make 100 links a day."],
   ["/docs/recordings", /Apple silicon and macOS 14 or later only/, "Transcribing needs Apple silicon and macOS 14 or later; importing captions does not."],
   ["/showcase", null, "recorded on 30 November 2026"],
+  // Google's pages, read again on 12 December 2026: FedRAMP High holds only inside Gemini for Government, comics are new.
+  ["/compare/notebooklm", /HIPAA and FedRAMP High coverage|HIPAA covered and FedRAMP High authorized/, "as FedRAMP High authorized when used through Gemini for Government"],
+  ["/compare/notebooklm", null, "The standalone edition is not authorized for FedRAMP High."],
+  ["/compare/notebooklm", null, "interactive sites and, since December, comics"],
+  ["/compare/notebooklm", /"hides sources and artifacts"\./, "though Google says viewers may still find ways to reach them"],
 ];
 
 describe("what the review corrected (#207)", () => {
@@ -49,6 +54,23 @@ describe("what the review corrected (#207)", () => {
       assert.ok(t.includes(now), `${path} does not say: ${now}`);
     });
   }
+
+  test("the comparison names one day for its reading of Google's pages, and llms.txt the same one", () => {
+    const iso = /sourced comparison, checked (\d{4}-\d{2}-\d{2})/.exec(readFileSync(join(DIST, "llms.txt"), "utf8"))[1];
+    assert.ok(iso >= "2026-12-12", iso);
+    const day = new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const p = page("/compare/notebooklm");
+    assert.ok(p.root.querySelector('meta[name="description"]').getAttribute("content").endsWith(`Checked ${day}.`));
+    for (const s of [`Checked against Google's own pages on ${day}.`, `Gemini Notebook as of ${day}, Manualyst as of version ${version}.`, `All read on ${day}.`]) assert.ok(words("/compare/notebooklm").includes(s), s);
+  });
+
+  test("every source the comparison lists is cited, and every number it cites is listed", () => {
+    const main = page("/compare/notebooklm").root.querySelector("main");
+    const listed = main.querySelectorAll(".sources li").map((li) => li.id);
+    const cited = new Set(main.querySelectorAll('a[href^="#src-"]').map((a) => a.getAttribute("href").slice(1)));
+    assert.deepEqual([...cited].sort(), [...listed].sort());
+    for (const a of main.querySelectorAll('a[href^="#src-"]')) assert.equal(Number(a.text), listed.indexOf(a.getAttribute("href").slice(1)) + 1);
+  });
 
   test("the share link's limits are the service's own", () => {
     assert.deepEqual([DEFAULTS.maxShareBytes, DEFAULTS.sharesPerDay], [3 * 1024 * 1024, 100]);

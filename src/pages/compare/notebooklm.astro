@@ -3,13 +3,14 @@
 // Gemini Notebook fact is from one of Google's own pages, quoted where it matters and listed under
 // Sources with the page's own date and the date it was read. Every Manualyst fact is from the app's
 // README Status table; Built-only items are marked "preview", source-only ones "from the source".
-// Re-check the Google pages before changing a date or a claim.
+// Re-check the Google pages before changing a date or a claim. /llms.txt names the same day (a test ties
+// them). A page whose own date could not be seen on the last reading says when it was seen.
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { breadcrumbs, faqPage } from "../../lib/seo";
 import { APP_VERSION } from "../../config";
 
-const CHECKED = "30 November 2026";
+const CHECKED = "12 December 2026";
 const sources = [
   { id: "g-rename", title: "NotebookLM is now Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", date: "16 July 2026" },
   { id: "g-sources", title: "Add or discover new sources for your notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16215270", date: "no date shown" },
@@ -26,9 +27,10 @@ const sources = [
   { id: "g-share", title: "Use public notebooks and featured notebooks in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16322204", date: "no date shown" },
   { id: "g-privacy", title: "Privacy and Terms of Use in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/17004255", date: "no date shown" },
   { id: "g-hipaa", title: "HIPAA compliance on Google Cloud and Google Workspace", pub: "Google Cloud documentation", url: "https://docs.cloud.google.com/docs/security/compliance/hipaa", date: "list updated 11 November 2026" },
-  { id: "g-gov", title: "Deployment guidance for Gemini for Government", pub: "Google Cloud documentation", url: "https://docs.cloud.google.com/docs/security/compliance/deploy-gemini-gov", date: "19 November 2026" },
-  { id: "g-api", title: "Gemini Notebook API", pub: "Google for Developers", url: "https://developers.google.com/notebook/docs", date: "19 November 2026" },
+  { id: "g-gov", title: "Deployment guidance for Gemini for Government", pub: "Google Cloud documentation", url: "https://docs.cloud.google.com/docs/security/compliance/deploy-gemini-gov", date: "dated 19 November 2026 when read on 30 November" },
+  { id: "g-api", title: "Gemini Notebook API", pub: "Google for Developers", url: "https://developers.google.com/notebook/docs", date: "dated 19 November 2026 when read on 30 November" },
   { id: "a-terms", title: "Legal and compliance", pub: "Claude Code Docs", url: "https://code.claude.com/docs/en/legal-and-compliance", date: "no date shown" },
+  { id: "g-comic", title: "Create comics with Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/comic/", date: "8 December 2026" },
 ];
 const n = Object.fromEntries(sources.map((s, i) => [s.id, i + 1]));
 const ref = (...ids: string[]) => ids.map((id) => `<a class="fn" href="#src-${id}" aria-label="Source ${n[id]}">${n[id]}</a>`).join("");
@@ -36,7 +38,7 @@ const ref = (...ids: string[]) => ids.map((id) => `<a class="fn" href="#src-${id
 type Row = { topic: string; m: string; g: string };
 const rows: Row[] = [
   { topic: "Where it runs", m: "A Mac app (macOS 13 or later, Apple silicon and Intel). Your library is a folder on your Mac.", g: `In the browser, and apps for Android 10 and up and iOS 17 and up.${ref("g-mobile")}` },
-  { topic: "Starting cost", m: "Free download, for a free Manualyst account. Every answer runs through Claude Code signed in with <strong>your own paid Claude subscription</strong>; there is no free tier.", g: `"Sign up at no charge" with a Google account. Paid plans raise the limits: Plus $4.99, Pro $19.99, Ultra $99.99 or $199.99 a month (US prices).${ref("g-limits", "g-plans")}` },
+  { topic: "Starting cost", m: "Free download, for a free Manualyst account. Every answer runs through Claude Code signed in with <strong>your own paid Claude subscription</strong>; there is no free tier.", g: `"Sign up at no charge" with a Google account. Paid plans raise the limits: Plus $4.99, Pro $19.99, Ultra $99.99 or $199.99 a month (US prices).${ref("g-limits", "g-usage", "g-plans")}` },
   { topic: "Sources", m: "PDF, Word, HTML, Markdown and text files, or links to them (Word and HTML need Docling). Photos and screenshots (PNG, JPEG, WebP, HEIC), each as one page read by OCR. Documents in other languages too, read as printed. Audio and video files and YouTube links, up to 9 hours 45 minutes each (a YouTube video up to 4 hours), transcribed on your Mac (Apple silicon, macOS 14 or later); caption files import without audio.", g: `Google Docs, Slides and Sheets, PDF, Word, PowerPoint, CSV, ePub, images, audio, web pages, public YouTube videos, pasted text and more; up to 500,000 words or 200 MB per source.${ref("g-sources")}` },
   { topic: "How many", m: "No set limit per project; search was measured across 500 synthetic documents in one project.", g: `50 sources per notebook without a plan, up to 600 on the largest; 100 to 500 notebooks.${ref("g-limits")}` },
   { topic: "Keeping sources current", m: "Check for update re-fetches a document imported from a link and imports a newer one as a new document <span class=\"chip chip-preview\">preview</span>", g: `"Sources imported from Google Drive are auto-updated and will sync every few minutes."${ref("g-sources")}` },
@@ -45,10 +47,10 @@ const rows: Row[] = [
   { topic: "Your exact item", m: "A profile of your model and trim, drafted from your documents or the maker's published specs, each line with its source and \"unknown\" where nothing says.", g: `Choose which sources answer a question; chat styles (Default, Learning Guide, Custom) and a response length.${ref("g-chat")}` },
   { topic: "Drawings", m: "With Docling, figures are cut out of PDFs, described by Claude and searchable; the assistant can look at a figure and show it in the answer.", g: `Images can be added as sources.${ref("g-sources")}` },
   { topic: "Other languages", m: "Pages of a manual that is not in English are translated after import and searchable in English. Quotes stay in the original, with the translation marked.", g: `Audio Overviews in "80+ languages"; the interactive audio mode is English only.${ref("g-audio")}` },
-  { topic: "What it makes from your sources", m: "Interactive pages on request (guides, checklists, explainers), opened in a sandbox; the assistant can open a page in headless Chrome and fix what the check finds.", g: `Audio and Video Overviews, mind maps, reports, data tables, flashcards, quizzes, slide decks (PowerPoint download), infographics, and interactive sites.${ref("g-audio", "g-video", "g-studio", "g-slides", "g-sites")}` },
-  { topic: "Sharing", m: "Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account and the project's Publish setting turned on, and was tested against stand-ins before that release. Documents, chats and projects are not shared. From the source, also a private, key-protected link to the whole app for your own phone.", g: `Restricted, anyone with a link, or public; a chat view that "hides sources and artifacts".${ref("g-share")}` },
+  { topic: "What it makes from your sources", m: "Interactive pages on request (guides, checklists, explainers), opened in a sandbox; the assistant can open a page in headless Chrome and fix what the check finds.", g: `Audio and Video Overviews, mind maps, reports, data tables, flashcards, quizzes, slide decks (PowerPoint download), infographics, interactive sites and, since December, comics.${ref("g-audio", "g-video", "g-studio", "g-slides", "g-sites", "g-comic")}` },
+  { topic: "Sharing", m: "Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account and the project's Publish setting turned on, and was tested against stand-ins before that release. Documents, chats and projects are not shared. From the source, also a private, key-protected link to the whole app for your own phone.", g: `Restricted, anyone with a link, or public; a chat view that "hides sources and artifacts", though Google says viewers may still find ways to reach them.${ref("g-share")}` },
   { topic: "Your data", m: "Documents, search index, chats and profiles stay on your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. Your question and the pages the assistant reads go to Claude under your account. The assistant's tools can read your documents, never run commands.", g: `Personal accounts: "The content in Gemini Notebook will not be used to directly train our foundational AI models, unless you choose to provide feedback." Workspace: uploads, queries and responses "will not be reviewed by human reviewers".${ref("g-privacy")}` },
-  { topic: "Regulated work", m: "No compliance certifications.", g: `Gemini Notebook Enterprise is on Google Cloud's HIPAA covered-products list, and FedRAMP High authorized through Gemini for Government, excluding Audio Overview, Infographic, Slide Deck and Video Overview.${ref("g-hipaa", "g-gov")}` },
+  { topic: "Regulated work", m: "No compliance certifications.", g: `Gemini Notebook Enterprise is on Google Cloud's HIPAA covered-products list, and FedRAMP High authorized through Gemini for Government, excluding Audio Overview, Infographic, Slide Deck and Video Overview. The standalone edition is not authorized for FedRAMP High.${ref("g-hipaa", "g-gov")}` },
   { topic: "For developers", m: "A <code>manualyst</code> command with <code>--json</code> on every command, installed from the app's Setup and Checks. Use in other apps, an advanced option, gives Claude Code, Claude Desktop or another MCP client read-only tools for a project. An agent skill comes with the source, which is not public yet.", g: `An API and MCP server in "early access Public Preview" for personal accounts.${ref("g-api")}` },
 ];
 
@@ -60,7 +62,7 @@ const faq = [
 ---
 <Base
   title="Manualyst vs Gemini Notebook (NotebookLM)"
-  description="A fair, sourced comparison of Manualyst and Google's Gemini Notebook (formerly NotebookLM): citations, checking, sources, languages, phones, price and privacy. Checked 30 November 2026."
+  description={`A fair, sourced comparison of Manualyst and Google's Gemini Notebook (formerly NotebookLM): citations, checking, sources, languages, phones, price and privacy. Checked ${CHECKED}.`}
   ogImage="/og/compare-notebooklm.png"
   ogAlt="Manualyst vs Gemini Notebook (NotebookLM): a sourced comparison"
   schema={[breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
@@ -81,7 +83,7 @@ const faq = [
           <li>Audio and Video Overviews, flashcards, quizzes, slide decks or a shareable site from your sources</li>
           <li>Google Docs, Slides and Sheets as sources, with Drive files kept in sync</li>
           <li>apps on Android and iPhone</li>
-          <li>an edition with HIPAA and FedRAMP High coverage for regulated work</li>
+          <li>an Enterprise edition on Google Cloud's HIPAA list, and FedRAMP High through Gemini for Government</li>
         </ul>
       </div>
       <div class="card pick-card pick-us" data-reveal style="--rv-delay:90ms">
@@ -125,9 +127,9 @@ const faq = [
       <p>
         It turns a stack of sources into something to listen to, watch, study or share: Audio Overviews in four formats and
         more than 80 languages, Video Overviews, reports, flashcards, quizzes, slide decks and, since November, interactive
-        sites.<sup><a href="#src-g-audio">{n["g-audio"]}</a></sup><sup>, <a href="#src-g-sites">{n["g-sites"]}</a></sup> It starts free, lives in the browser and on phones, takes
+        sites, and since December comics.<sup><a href="#src-g-audio">{n["g-audio"]}</a></sup><sup>, <a href="#src-g-sites">{n["g-sites"]}</a></sup><sup>, <a href="#src-g-comic">{n["g-comic"]}</a></sup> It starts free, lives in the browser and on phones, takes
         almost any kind of source, and keeps Drive files in sync. For teams in regulated fields, Google lists an Enterprise
-        edition as HIPAA covered and FedRAMP High authorized.<sup><a href="#src-g-hipaa">{n["g-hipaa"]}</a></sup><sup>, <a href="#src-g-gov">{n["g-gov"]}</a></sup>
+        edition as HIPAA covered, and as FedRAMP High authorized when used through Gemini for Government.<sup><a href="#src-g-hipaa">{n["g-hipaa"]}</a></sup><sup>, <a href="#src-g-gov">{n["g-gov"]}</a></sup>
       </p>
       <h3>Manualyst</h3>
       <p>
@@ -153,7 +155,7 @@ const faq = [
 
     <section class="sources" aria-labelledby="src-h">
       <h2 id="src-h">Sources</h2>
-      <p class="small">All read on {CHECKED}. Google's help pages show no publication date.</p>
+      <p class="small">All read on {CHECKED}. Google's help pages show no publication date. Two pages carry a date we saw on 30 November and could not see again on the last reading; their claims were read again.</p>
       <ol>
         {sources.map((s) => (
           <li id={`src-${s.id}`}>
