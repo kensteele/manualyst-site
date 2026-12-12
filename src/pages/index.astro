@@ -28,11 +28,12 @@ const meters = [{ found: 142, total: 144 }, { found: 103, total: 117 }, { found:
 
 const faq = [
   { q: "What do I need to run Manualyst?", a: "A Mac with macOS 12 or later (Apple silicon or Intel) and Claude Code signed in with your own paid Claude subscription. The app's setup screen checks both and says how to fix what is missing. It also installs Docling, for better tables and the figures in PDFs, after asking once; you can say no. Recordings need Apple silicon and macOS 14 or later." },
-  { q: "Does it cost anything?", a: "The app is a free download. Every answer runs through Claude Code on your own Claude plan, so it uses your plan's limits; there is no Manualyst subscription. The app runs on your Mac, and an optional Manualyst account exists only for private links and downloads." },
+  { q: "Does it cost anything?", a: "The app is a free download, for a free Manualyst account: an email address and the 6-digit code sent to it. Every answer runs through Claude Code on your own Claude plan, so it uses your plan's limits; there is no Manualyst subscription. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do." },
   { q: "Where do my documents go?", a: "Your documents, search index, chats and profiles stay in one folder on your Mac. Your question and the pages the assistant reads go to Claude, under your own account, to write the answer. A recall lookup sends at most the maker, model and year, never a serial number or VIN." },
   { q: "Which documents can I import?", a: "PDF manuals and papers, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling. A PDF keeps the page numbers printed in it, so references match the paper copy. A photo or screenshot (PNG, JPEG, WebP or HEIC) is one page, and with Docling its text is read from the picture. Audio and video files and YouTube links, up to 9 hours 45 minutes each (a YouTube video up to 4 hours), are transcribed on your Mac and cited by the moment." },
   { q: "Does it work with manuals in other languages?", a: "Yes. A document that is not in English has its pages translated into English after import, so an English question finds the page. Quotes stay in the original language, with the translation marked as a machine translation." },
-  { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. From 0.1.2 it also installs updates from the app: it checks once a day, and when you choose Download and Install it downloads the new version, checks it and installs it when you restart or next quit. On 0.1.1, download the new version once by hand.` },
+  { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. It also installs updates from the app: it checks once a day, and when you choose Download and Install it downloads the new version, checks it and installs it when you restart or next quit.` },
+  { q: "How do updates work, and what if I have an older copy?", a: `Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; everything else works without an account, and your library and chats stay on your computer. A copy at 0.1.10 or earlier says it is up to date, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.` },
   { q: "Is there a Windows version or a phone app?", a: "Not yet. A Windows version is planned. From the source, the same web UI reaches a phone through a private, key-protected link; that is not in the downloadable app yet." },
   { q: "How is it different from NotebookLM?", a: "Gemini Notebook (formerly NotebookLM) is built for research and study, with audio and video overviews and a free start. Manualyst is built for acting on your own manuals: the printed page on every answer, numbers checked against the page, your exact model." },
 ];
@@ -57,7 +58,7 @@ const faq = [
         </div>
         <p class="small cta-note reveal d4">
           Needs Claude Code signed in with <strong>your own paid Claude subscription</strong>. <a href="/docs/install-mac">Signed and notarized by Apple</a>.
-          Updates install from the app when you say so.
+          The download and the app's updates need a free Manualyst account; everything else works without one.
         </p>
       </div>
       <div class="hero-devices" aria-label="Manualyst on a Mac and on a phone">
@@ -174,7 +175,7 @@ const faq = [
           <h3>Your library stays on your Mac</h3>
           <p>
             The documents you import, the search index, your chats and the profiles of the things you own live in one folder on
-            your Mac. The app runs on your Mac; an optional Manualyst account exists only for private links and downloads. Answers come from Claude, through Claude Code signed in with
+            your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. Answers come from Claude, through Claude Code signed in with
             your own subscription: your question and the pages the assistant reads go to Claude to write the answer.
           </p>
           <ul class="facts" role="list">

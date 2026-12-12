@@ -89,7 +89,7 @@ function controlProblems(page) {
 async function openPage(context, path) {
   const page = await context.newPage();
   // The Report form shows only for an address with a share's id in its fragment.
-  const url = server.url + (path === "/404" ? "/no-such-page-for-the-404-test" : path === "/download/mac" ? "/download/mac?nostart" : path === "/report" ? "/report#q7Xb2LmN9pRtVw3yZa1cEf" : path);
+  const url = server.url + (path === "/404" ? "/no-such-page-for-the-404-test" : path === "/report" ? "/report#q7Xb2LmN9pRtVw3yZa1cEf" : path);
   await page.goto(url, { waitUntil: "load" });
   if (path === "/report") await page.waitForSelector("[data-report-form]:not([hidden])");
   await page.evaluate(() => document.fonts.ready);

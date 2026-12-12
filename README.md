@@ -60,7 +60,9 @@ and must never point at Vercel.
 Both are off by default: with neither set, every "Download for Mac" button leads to a "coming soon"
 page and no GitHub link appears anywhere. They are read at build time, so set them in Vercel
 (Project, Settings, Environment Variables, for Preview and Production) and redeploy. `.env.example`
-lists them.
+lists them. **From 0.1.11 the live site is built with `PUBLIC_DOWNLOADS=signin`** (the third switch,
+below), and so is the build every test reads: `PUBLIC_RELEASE_REPO` no longer decides anything on the
+live site and stays set only until the old GitHub releases are deleted.
 
 | Variable | Effect when set to `owner/name` |
 | --- | --- |
@@ -80,7 +82,11 @@ there a typo would quietly put the GitHub page back on the live site; any other 
 unset. With the switch on, the footer's Releases link of `PUBLIC_GITHUB_REPO` is left out (no release is on
 GitHub then), and `/signin` adds one line saying that a download needs no approval.
 
-### Switching on downloads
+### Switching on downloads (the old GitHub page)
+
+This is the page as it was up to 0.1.10, built only without `PUBLIC_DOWNLOADS=signin`. The live site no
+longer builds it; its code and tests stay until the old GitHub releases are deleted ("Sign in to
+download", below).
 
 1. Publish a GitHub release in a **public** repository (the page reads GitHub's public API without a
    key, and a private repository's assets cannot be downloaded by visitors).
@@ -116,8 +122,16 @@ or "no automatic updates" outside a paragraph about 0.1.0 (the synced install do
 its section for 0.1.0). From 0.1.2, when the app installs updates itself after asking, it also fails on 0.1.1's update
 wording ("tells you when a new version is out", "never installs", "a new version is a new download") outside What's
 new and text about 0.1.1, and What's new's first entry must be dated `APP_RELEASED` and name `APP_VERSION` (its date
-reads the constant). It is not read from GitHub at build time: the tests never reach the network, and the
-download page already shows the live version.
+reads the constant). It is not read from anywhere at build time: the tests never reach the network, and the
+download page already shows the live version, which the service tells a signed-in account.
+
+**From 0.1.11 a release is not on GitHub.** Its files go to Manualyst's own service (the Worker's README,
+releases) and are handed out to a signed-in account, in the app and on `/download/mac`. So a release post
+links `/download/mac`, never a GitHub release page, and its ledger has no release record to cite. There
+was no bridge release (the owner's decision): a copy at 0.1.10 or earlier still asks GitHub, is never
+offered a newer release in the app, and is replaced by one download from the site. The home page's FAQ,
+the download page (`data-dl-older`), the install doc, How it works, Privacy, What's new and `llms.txt` say
+so, and `test/static/updates.test.mjs` pins each sentence; keep them while such copies may exist.
 
 ### Switching on GitHub links
 
@@ -130,7 +144,7 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 
 `/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced),
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
-table), `/docs` with seven pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
+table), `/docs` with eight pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
 text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
@@ -281,27 +295,38 @@ The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identic
 
 | Part | Status | What it is |
 | --- | --- | --- |
-| The switch | Built and tested; **off on the live site** until `PUBLIC_DOWNLOADS=signin` is set in Vercel | `src/config.ts`. The switch alone changes nothing: with only the switch's code in, the page built without it was byte for byte the page of the commit before (compared once by hand), and the tests pin that nothing of the new page is in it. What did change on it, as on every page, are the layout's additions of the same change: the header's account link with its script and styles, and the footer's Support link. `signin` builds the page below. |
+| The switch | Built and tested; **on from 0.1.11**: the tests' build has it (`prodEnv` in `test/lib/build.mjs`), and the coordinator sets `PUBLIC_DOWNLOADS=signin` for Production in Vercel at the 0.1.11 deploy ("The flip", below) | `src/config.ts`. The switch alone changes nothing: with only the switch's code in, the page built without it was byte for byte the page of the commit before (compared once by hand), and the tests pin that nothing of the new page is in it. What did change on it, as on every page, are the layout's additions of the same change: the header's account link with its script and styles, and the footer's Support link. `signin` builds the page below. |
 | `/download/mac` with the switch | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/components/DownloadSignin.astro`, `public/share/download.js` and `download.css`. It mounts the sign-in parts of `/signin` (`SignIn.astro`, `signin.js` with the page's own line under "Signed in as"). States: checking; signed out (one sentence and the sign-in step, no link to any file); the release (version, date, a button for this Mac's chip and one for the other with their sizes, each file's sha256 beside `shasum -a 256 <file>`, Sign out); a banned account ("This account cannot download Manualyst.", no button); no release yet; the service down or limited (its sentence and Try again); no JavaScript. |
 | The buttons | Same | Buttons, not links. A click reads the account (so a token that is nearly over is renewed), asks `/v1/releases/latest` again and sends the tab to that answer's link, which is good for ten minutes; a page left open never offers an expired one. It goes only to an address of the contract's signed shape on the service's host for the very file offered. A 401 on the click returns to the sign-in step. Nothing starts by itself (the GitHub page started the download on a Mac). The page puts no link and no token in its markup, an attribute, its own address or storage of its own; the session stays in the tab's `sessionStorage`. One limit: the download is the tab going to the link. A file answer leaves the page in place, but if the service answers the link with an error (it expired on the way, the account was banned), the tab shows that answer under the link's address and the link is in the tab's history until it expires. An answer that arrives after the account changed (someone signed out while it was on its way) is dropped: it draws nothing and starts nothing. Signing in or out here also updates the header's account link. |
 | Headers for `/download/mac` | Same; applies to the page as built today too, from the first deploy | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests, with one exception: the analytics loader (`/analytics.js`, #203) is a file of the site's own, so the markup shows only `'self'`, and the build reads from the loader the host of the script it adds and the address that script reports to, and fails when the policy lacks either. Both are in the entry: `https://static.cloudflareinsights.com` in `script-src`, `https://cloudflareinsights.com` in `connect-src`. Until the GitHub page is deleted the policy also carries that page's own script hash and `https://api.github.com` in `connect-src`. `Referrer-Policy: strict-origin` is a **deliberate deviation from the plan for #192**, which said `no-referrer`: the page embeds Turnstile, whose documentation does not say its frame works without knowing the embedding site, and a sign-in that cannot pass the check would mean nobody downloads; it is what `/signin` does for the same reason. It costs nothing: the address holds nothing secret, and the file's request carries the origin alone. Whether `no-referrer` would also work is the same open live check as for `/signin`. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
 | `npm run check:release` | Built and tested; switches by itself | `scripts/check-release.mjs` reads the live page first. While it is the GitHub page it checks the GitHub release as before. Once it says `data-downloads="signin"` it checks the gate instead: the page answers 200, says sign-in and names no GitHub release address; `/v1/releases/latest` without a token is `401 unauthorized`; a `/v1/dl/` address without a signature, and one with a made-up signature, is `403 forbidden`. It sends no token and downloads nothing. |
-| Privacy | Written, behind the switch | With the switch: downloads need an account, what a download link holds, that each used link is counted once per account and that the counts go with the account; the app asks the service, not GitHub, for updates. Without it the sentences about GitHub stand as before. |
+| Privacy | Written, behind the switch | With the switch: downloads need an account, what a download link holds, that each used link is counted once per account and that the counts go with the account; the app asks the service, not GitHub, for updates. Without it the sentences about GitHub stand as before. From 0.1.11 it also says, in every build, that the Worker's limits count update checks and the download page's reads per account (`privacy.test.mjs` holds that to `workers/api/src/releases.mjs`), what naming speakers sends to Claude, that the optional account is for private links, downloads and the app's updates, and where the Mac app keeps its sign-in (the macOS keychain, else a file only your macOS account can read). |
+| The site's text for 0.1.11 | Written and pinned (`test/static/updates.test.mjs`, `claims.test.mjs`); not behind the switch | Updates and the download need a free Manualyst account (an email address and its 6-digit code; a download needs no approval), everything else in the app works without one, and a copy at 0.1.10 or earlier is replaced by one download: the home page (under the download button, two answers), `/download/mac` (`data-dl-older`), the install doc's Updates section, How it works, What's new (the entry and the lede), `llms.txt`, the docs index and the release post. No page outside the blog says the current app asks GitHub. |
+| The install doc | Synced for 0.1.11 at app 8556256 | `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`, which says what the app does from 0.1.11 (the account, Manualyst's service, Sign in to get updates, Open Download Page, that a copy at 0.1.10 or earlier says it is up to date). `scripts/sync-docs.mjs` adds the site's one sentence (the download page asks for a sign-in first) and refuses an app doc from before #192. |
 
 **Not done here, on purpose.** The links to GitHub release pages in the posts (`src/content/blog/release-0-1-*.md`
 and two others), in `content/sources/` and in the blog skill's references stay until the old releases are
 deleted: they work until then. After the deletion they point at `/whats-new` or `/download/mac`, the GitHub
 branch of `mac.astro` and its script go, and with them `PUBLIC_RELEASE_REPO`, the fourth hash and
-`https://api.github.com` in the policy, and the GitHub half of the release check. Lighthouse does not run on
+`https://api.github.com` in the policy, and the GitHub half of the release check. **That commit is pushed
+only after the flip is live** (and the old releases are deleted): it changes `scripts/check-release.mjs`, so
+its push starts `.github/workflows/release-check.yml`, which then checks the gate alone and fails while the
+live page is still the GitHub one. Lighthouse does not run on
 the page with the switch: it would load Turnstile from Cloudflare, and the tests never reach the network.
 
-**The flip** (the owner's go, after the bridge release is out and the Worker's routes, the bucket and the
-signing key are live): set `PUBLIC_DOWNLOADS=signin` for Production in Vercel and deploy by the rules above.
-`PUBLIC_RELEASE_REPO` stays until the old releases are deleted. In the same change, add `PUBLIC_DOWNLOADS: "signin"`
-to `prodEnv` in `test/lib/build.mjs`: until then `dist/`, and with it `a11y.test.mjs`, `pages.test.mjs`, the
-screenshots and Lighthouse, test the GitHub page, which is then no longer the live one. The other pages that
-speak of updates from GitHub (How it works, the install doc, What's new, `llms.txt`) are not behind the
-switch: they are the app's text and change with the release that changes the app.
+**The flip** (the owner's go, with the 0.1.11 release, once the Worker's routes, the bucket and the signing
+key are live and 0.1.11's files are on the service): set `PUBLIC_DOWNLOADS=signin` for Production (and
+Preview) in Vercel and deploy by the rules above. `PUBLIC_RELEASE_REPO` stays until the old releases are
+deleted. The code half is done: `prodEnv` in `test/lib/build.mjs` carries `PUBLIC_DOWNLOADS: "signin"`, so
+`dist/`, and with it `a11y.test.mjs`, `pages.test.mjs`, `header.test.mjs`, the screenshots and every static
+check, test the sign-in page; the GitHub page is tested in a throwaway build without the switch
+(`buildGithub`) until it is deleted. The other pages that spoke of updates from GitHub (How it works, the
+install doc, What's new, `llms.txt`, the home page) are not behind the switch: they are the app's text and
+changed with 0.1.11. **So the site from 0.1.11 on cannot go to production without the variable**: the live site would
+say that downloads need an account above the old GitHub page. `scripts/check-content.mjs` therefore fails a
+production build on Vercel itself (`VERCEL=1`, `VERCEL_ENV=production`) whose `/download/mac` is not the
+sign-in page, naming the variable to set; local builds, CI and previews are not stopped
+(`test/static/updates.test.mjs`). A preview without the variable shows the old page under the new text.
 
 **Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
 and open `/download/mac` there before production, since a build that emitted other bytes would stop the
@@ -315,6 +340,13 @@ hashes did not change.)
   version and starts the download on a Mac, the theme toggle and the phone menu work on it, and the browser's
   console shows no Content-Security-Policy error; `curl -sI https://manualyst.com/download/mac` shows the
   policy once, `Referrer-Policy: strict-origin` once and no `X-Robots-Tag`;
+- at the 0.1.11 deploy: a preview built with `PUBLIC_DOWNLOADS=signin` shows the sign-in step on
+  `/download/mac` with the line for a copy at 0.1.10 or earlier, and its console shows no
+  Content-Security-Policy error (the hashes are of the bytes that build emits); a production build without
+  the variable stops at the content check with "not the sign-in download page";
+- after the 0.1.11 deploy: the home page shows Version 0.1.11, What's new opens with it, `/docs/share-link`
+  and `/blog/release-0-1-11` answer 200, and a copy of the app at 0.1.10 says it is up to date (it asks
+  GitHub) while the same Mac, signed in on `/download/mac`, is offered 0.1.11;
 - after the flip, signed out: the page shows the sign-in step and no file; the page source names no GitHub
   address; Turnstile's widget appears and passes under `strict-origin`;
 - after the flip, signed in with an account that waits for approval: the version, both builds and their
@@ -438,7 +470,15 @@ build has no browser, so the PNGs are committed).
 
 - `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`. When that file
   changes, run `MANUALYST_REPO=/path/to/app npm run sync:docs` (default `../bronco`) and commit.
-  The script refuses a file with an em dash.
+  With `MANUALYST_REV=<short sha>` the page's source line names the app commit; the copy for 0.1.11 was
+  synced at app 8556256. The script refuses a file with an em dash, and one that still says updates ask
+  GitHub. It adds the site's one sentence, at the end of step 1 (the download page asks for a sign-in
+  first), and stops when step 1 no longer ends where that sentence goes. Never edit the copy by hand: fix
+  the app's doc, then sync.
+- `share-link.md` (0.1.11) is written from the app's `desktop/release-notes/v0.1.11.md` and its README
+  Status rows for #191 and #192 (read at app d5c231a, unchanged at the build's 590ba0f), and from this README's "Private links" for what the viewer
+  does. It says that Share link was tested against stand-ins only. `recordings.md` gained "Names for the
+  speakers" and "A YouTube video's comments" from the same notes and the rows for #188, #193 and #184.
 - `recordings.md`, `check-sources.md` and `docling.md` (prepared for 0.1.4) are written from the app's README
   (Recordings, Check sources under an answer, the setup utility), its Status rows for #74, #49, #73 and #76, and
   the wording of `setup/checks.mjs` and `lib/doclingchoice.mjs`.
@@ -535,8 +575,10 @@ before production (list below).
 ## Testing
 
 Everything below runs against a fresh **production build**: `astro build` and the content check with
-`VERCEL_ENV=production`, `PUBLIC_RELEASE_REPO=kensteele/manualyst-releases` (as the live site) and no
-`SITE_DRAFTS`, whatever the shell has set (`test/lib/build.mjs`). Nothing in the tests reaches the network,
+`VERCEL_ENV=production`, `PUBLIC_DOWNLOADS=signin` and `PUBLIC_RELEASE_REPO=kensteele/manualyst-releases`
+(as the live site from 0.1.11) and no `SITE_DRAFTS`, whatever the shell has set (`test/lib/build.mjs`). So
+`/download/mac` in `dist/` is the sign-in page; the old GitHub page is built apart, without the switch
+(`buildGithub`), by the tests that still cover it. Nothing in the tests reaches the network,
 except `npm run check:release`.
 
 ```bash
@@ -589,9 +631,18 @@ foreground process stopped by its PID) and stops it at the end.
   with sign-in (an open gate, a refusal with another code and a page that still names a GitHub release fail);
 - sign in to download (`test/static/download.test.mjs`): the shared fixture's sha256; `public/share/download.js`
   in Node (its patterns are the contract's, its pick is `pick-dmg.js`'s, the only link it follows, its wording,
-  the read of the release under the session's rules); the build without the switch has nothing of the new
-  page; three throwaway builds with the switch (`signin`, `signin` with no release repository, and an unknown
-  value, which must equal the build without it); the policy's hashes; Privacy's sentences with the switch;
+  the read of the release under the session's rules); `dist/` is the sign-in page; a throwaway build without
+  the switch has the GitHub page and nothing of the new one; throwaway builds for the switch's other values
+  (`signin` with no release repository, and an unknown value, which must equal the build without it); the
+  policy's hashes, from both builds; Privacy's sentences with the switch;
+- the site's text for 0.1.11 (`test/static/updates.test.mjs`): the sentences that say updates and the download
+  need a Manualyst account (home, install doc, `llms.txt`, What's new's lede); what a copy at 0.1.10 or earlier
+  must do, on each of the seven places that say it; that no page outside the blog says the app's updates or
+  the download come from GitHub except for older copies; What's new's 0.1.11 entry against the release notes
+  and 0.1.10's date; the Share link docs page (built, linked from the docs' navigation, the footer, the docs
+  index and `llms.txt`, its facts) and the Recordings page's two new sections; the build's guard for the
+  switch on throwaway copies (a production build on Vercel with another download page fails, no other build
+  does); and `scripts/sync-docs.mjs` on made-up docs (it refuses one that still says GitHub);
 - the support address and the header's account link (`test/static/support.test.mjs`): in the footer and the
   header of every page with the site's layout, the sentences on Privacy and `/signin`, and the content
   check's one exception with its negatives;
@@ -615,7 +666,8 @@ foreground process stopped by its PID) and stops it at the end.
 - claims (`test/static/claims.test.mjs`): a paragraph, list item or cell that names a source-only feature (a
   tunnel, a guest or phone link, the terminal client, `--no-web`) says "source", except on the docs pages about
   running from the source (whose first paragraph must say so) and What's new (whose lede must); Privacy and How it
-  works name the Mac app's update check (Check for Updates, GitHub); negatives on a mutated copy;
+  works name the Mac app's update check (Check for Updates, that it asks the service as the Manualyst account,
+  and GitHub only for older copies); negatives on a mutated copy, the sentence from before 0.1.11 among them;
 - the version (`test/static/version.test.mjs`, rules in `test/lib/version.mjs`): every page shows `APP_VERSION`
   and no unsigned-app wording outside text about 0.1.0, the pages that name the version read the constant, and
   negatives on a mutated copy (a stale hero version, a stale JSON-LD version, "Open Anyway" on another page, an
@@ -640,30 +692,32 @@ foreground process stopped by its PID) and stops it at the end.
   in Chrome;
 
 - every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
-  out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host (GitHub's
-  release API gets the fixture; a `.dmg` gets an empty 204). The download page opens with `?nostart`;
+  out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host but
+  Turnstile's script, on the four pages with a sign-in or Report form (the download page among them: signed
+  out it starts nothing and asks the service nothing);
 - **device frames**: for every phone, Mac and terminal frame the page renders, every media file in it (both
   themes, each source, each poster) has the frame's screen aspect ratio within 1%, and the shown image or
   video fills the frame. `test/browser/frames.test.mjs` proves it catches the clipping bug of 2026-11-30 on a
   mutated copy of the home page: a 1200 x 640 clip in the hero phone, a phone frame 3% narrower than its
   clip (the clip still covers it, so only the aspect check sees it), and a video that does not fill its frame;
-- the download page with the fixture release: on another computer it offers the arm64 and x64 builds and
-  starts nothing; on a Mac it starts the one it names; when the API fails both buttons go to the release page.
-  It is served with `vercel.json`'s headers (`test/lib/vercel-serve.mjs`), so it runs under its policy;
-- **sign in to download** (`test/browser/download.test.mjs`, in Chromium, Firefox and WebKit): a second build
-  with `PUBLIC_DOWNLOADS=signin` in a throwaway copy (`buildSignin` in `test/lib/build.mjs`; `dist/` is never
-  touched), served with the headers, against a stand-in for the service that answers from
+- the old GitHub download page (a throwaway build without the switch, `buildGithub` in `test/lib/build.mjs`,
+  until that page is deleted) with the fixture release: on another computer it offers the arm64 and x64
+  builds and starts nothing; on a Mac it starts the one it names; when the API fails both buttons go to the
+  release page. It is served with `vercel.json`'s headers (`test/lib/vercel-serve.mjs`), so it runs under its
+  policy. It opens with `?nostart` where a test must not start a download;
+- **sign in to download** (`test/browser/download.test.mjs`, in Chromium, Firefox and WebKit): `dist/` itself
+  (built with `PUBLIC_DOWNLOADS=signin`), served with the headers, against a stand-in for the service that answers from
   `test/fixtures/download-contract-v1.json`. Every state of the page; signed out, neither the page nor any
   request names a file; signing in on the page as an account that waits for approval shows the release; a
   click asks again and goes to exactly that answer's link, with no token and the origin alone as referrer; the
   sha256 shown is the answer's; a 401 on the click returns to the sign-in step; a banned account gets no
   button; a link that is not the service's signed link is never followed; nothing starts by itself; no link
-  and no token in the markup or the address; no JavaScript; and axe at 390 and 1440 px, light and dark
-  (`a11y.test.mjs` only sees the build without the switch);
+  and no token in the markup or the address; no JavaScript; and axe at 390 and 1440 px, light and dark, in
+  every state (`a11y.test.mjs` sees the page signed out only);
 - **page visits** (`test/browser/analytics.test.mjs`, in Chrome): the browser is given the live site's
   address, answered from the build with `vercel.json`'s headers, with stand-ins for Cloudflare's two hosts.
   A page of the layout loads the beacon once with the token and its report gets out, also under the policy
-  of `/download/mac` in both builds; the viewer with a key in its address, Report, sign-in, the owner's page
+  of `/download/mac` in both builds (the sign-in page in `dist/`, the old GitHub page in a throwaway build); the viewer with a key in its address, Report, sign-in, the owner's page
   and two addresses that are no page load nothing and report nothing; the service's pages refuse a beacon
   added by hand; a page opened with `#k=` is not counted; a visit after the viewer carries no referrer; on
   the tests' own host nothing is loaded. Negatives take each host out of the policy and must see the refusal;
@@ -671,9 +725,10 @@ foreground process stopped by its PID) and stops it at the end.
   stats and a lookup; anyone else (the 403 as one sentence, no data); signing out clears the page; a late
   answer is dropped; a session that is over; a limit with Try again; no JavaScript; axe at 390 and 1440 px,
   light and dark, in three states;
-- **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out and "Account" in a tab
-  with a session, on four pages, with the same boxes, no layout shift, no request to the service and nothing
-  of the session in the page; a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
+- **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out on four pages, with no
+  request to the service, and "Account" in a tab with a session on three of them, with the same boxes, no
+  layout shift, no request to the service and nothing of the session in the page (the fourth, the download
+  page, asks the service itself once a tab holds a session, so only its bar at 1024 px is looked at there); a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
   the phone menu;
 - full-page screenshots of home, compare, how-it-works, showcase and download at each width and theme, in
   `test-results/screenshots/`. They are for looking at, not compared with a baseline: there is nothing to
@@ -710,7 +765,7 @@ each defect into a real page.
 - screenshots of the home hero at 390 and 1440 px and the newest post, in `test-results/screenshots/`.
 
 **`npm run test:lighthouse`** (`scripts/lighthouse.mjs`, `@lhci/cli`): `/`, `/compare/notebooklm`,
-`/how-it-works` and the newest post (`/blog/release-0-1-10`), three runs each, desktop and mobile; a page fails when its median run misses a budget.
+`/how-it-works` and the newest post (`/blog/release-0-1-11`), three runs each, desktop and mobile; a page fails when its median run misses a budget.
 Reports (HTML and JSON) and `summary.md` go to `test-results/lighthouse/`, never to a public server.
 
 | Budget | Desktop | Mobile |
@@ -903,6 +958,15 @@ for review.
    doc is re-synced from app 4674e23. The player, "Open on YouTube at", Name speakers and the
    import dialog's recording box come from the app's `lane-mediaui`, merged on app main as e599666. The footer's Docs
    column gained Recordings and Check sources.
+23. **0.1.11 copy** (2026-12-11, written before the release was built, from `desktop/release-notes/v0.1.11.md`
+   and the README Status rows, read at app d5c231a and unchanged at 590ba0f, the commit the release is built from): APP_VERSION 0.1.11 and
+   `APP_RELEASED` 2026-12-11 (the planned day), What's new's entry and lede, the account for updates and
+   downloads on the home page (under the download button, two answers), the download page's line for a copy
+   at 0.1.10 or earlier, How it works, Privacy (the account's three uses, where the app keeps its sign-in),
+   the install doc (synced at app 8556256, see Docs pages), `llms.txt`, a new docs page `/docs/share-link`, two new
+   sections of `/docs/recordings`, and the release post `release-0-1-11` with its ledger, calendar row and
+   Open Graph image. The post has no "Measured on the release build" section and links no GitHub release.
+   To correct if the date slips.
 
 ## Screenshots for review
 

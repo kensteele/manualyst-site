@@ -64,8 +64,8 @@ export const YEAR = new Date().getFullYear();
 /**
  * The released Mac app: the one line to change for a release. The home page, the blog's closing card, the docs
  * (as %APP_VERSION% in their Markdown, replaced by Doc.astro), What's new, llms.txt and the JSON-LD read it;
- * the download page shows the live version from GitHub instead. test/static/version.test.mjs fails a build that
- * names another version anywhere but the small print about 0.1.0.
+ * the download page shows the live version, which the service tells a signed-in account, instead.
+ * test/static/version.test.mjs fails a build that names another version anywhere but the small print about 0.1.0.
  */
-export const APP_VERSION = "0.1.10";
-export const APP_RELEASED = "2026-12-06";
+export const APP_VERSION = "0.1.11";
+export const APP_RELEASED = "2026-12-11";

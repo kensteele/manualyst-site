@@ -11,7 +11,12 @@ import { standIn } from "../lib/share.mjs";
 
 const test = (name, fn) => nodeTest(name, { timeout: 90_000 }, fn);
 const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
-const PAGES = ["/", "/privacy", "/docs", "/download/mac?nostart"];
+const PAGES = ["/", "/privacy", "/docs", "/download/mac"];
+// The download page is the sign-in page from 0.1.11 (#192): in a tab that holds a session it asks the service
+// for the account and the release itself, and draws the release. Those calls and that drawing are the page's
+// own, not the header's (test/browser/download.test.mjs has the header's link on that page), so the checks
+// that nothing is asked and nothing moves leave it out of a tab with a session.
+const QUIET_WITH_SESSION = PAGES.filter((p) => p !== "/download/mac");
 
 let site;
 let browser;
@@ -37,13 +42,11 @@ async function open(path, { width = 1440, stored } = {}) {
       }).observe({ type: "layout-shift", buffered: true });
     } catch {}
   });
+  // The service and Turnstile's script (the download page loads it) get their stand-ins; nothing else may leave.
   const net = await standIn(context, site.url);
-  // GitHub's API (the download page as built today asks it) gets an empty answer; nothing else may leave.
-  // After standIn on purpose: the route added last is asked first.
-  await context.route("https://api.github.com/**", (route) => route.fulfill({ status: 503, body: "" }));
   const page = await context.newPage();
   const errors = [];
-  page.on("console", (m) => m.type() === "error" && !/503/.test(m.text()) && errors.push(m.text()));
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(`exception: ${e.message}`));
   await page.goto(site.url + path, { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
@@ -85,7 +88,7 @@ test("signed out, the bar's link reads Sign in, leads to /signin, and the servic
 });
 
 test("in a tab that holds a session it reads Account, with nothing moved, nothing asked and nothing of the session in the page", async () => {
-  for (const path of PAGES) {
+  for (const path of QUIET_WITH_SESSION) {
     const out = await open(path);
     const before = await bar(out.page);
     await out.context.close();
@@ -128,7 +131,7 @@ test("at 1024 px, where the bar first holds the pages and the link, nothing stic
   // button all in one row. One pixel below, the pages are in the menu again and the link with them.
   for (const [width, inBar] of [[1024, true], [1023, false]]) {
     for (const stored of [undefined, JSON.stringify(SESSION)]) {
-      for (const path of ["/", "/docs", "/download/mac?nostart"]) {
+      for (const path of ["/", "/docs", "/download/mac"]) {
         const { context, page } = await open(path, { width, stored });
         try {
           const m = await page.evaluate(() => {

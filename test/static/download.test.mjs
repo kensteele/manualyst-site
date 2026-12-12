@@ -1,10 +1,11 @@
 // download.test.mjs: the static side of sign in to download (#192) against the shared fixture
 // (test/fixtures/download-contract-v1.json). The page's module (public/share/download.js) in Node with a
 // stand-in fetch: the patterns are the contract's, the pick, the link it will go to, the wording, and the
-// read of the newest release with the session's rules. The switch: the build without PUBLIC_DOWNLOADS still
-// has the GitHub page and nothing of the new one; builds with PUBLIC_DOWNLOADS=signin (in throwaway copies,
-// test/lib/build.mjs) have the sign-in page, name no GitHub address, hold no link to a file, stay indexed,
-// and pass the site's link, metadata and sitemap checks; an unknown value is the same as none. vercel.json:
+// read of the newest release with the session's rules. The switch: dist/ is built with PUBLIC_DOWNLOADS=signin,
+// as the live site is from 0.1.11 (test/lib/build.mjs): it has the sign-in page, names no GitHub address, holds
+// no link to a file, stays indexed, and passes the site's link, metadata and sitemap checks; a build without
+// the switch (a throwaway copy) still has the GitHub page and nothing of the new one, until that page is
+// deleted with the old releases; an unknown value is the same as none. vercel.json:
 // the page's policy allows exactly the inline scripts the two builds carry, by hash. And Privacy says what
 // downloading keeps. The browser side is test/browser/download.test.mjs.
 import { test, describe, before, after } from "node:test";
@@ -14,7 +15,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
-import { ROOT, buildSignin, runNode } from "../lib/build.mjs";
+import { ROOT, buildGithub, buildSignin, runNode } from "../lib/build.mjs";
 import { checkLinks, checkMeta, checkSitemap, pages } from "../lib/site.mjs";
 import { headersFor, sourceToRegExp } from "../lib/vercel-serve.mjs";
 import { directives, DOWNLOAD_FIXTURE as FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, refusal } from "../lib/download.mjs";
@@ -55,6 +56,11 @@ const signedIn = () => {
   return store;
 };
 const ACCOUNT = FIXTURE.accounts.mayDownload.account;
+
+// The build without the switch, made once for the tests that still look at the GitHub page.
+let githubBuild;
+const github = () => (githubBuild ??= buildGithub());
+after(() => githubBuild?.remove());
 
 describe("the shared fixture", () => {
   test("is byte for byte the coordinator's file", () => {
@@ -196,24 +202,25 @@ describe("download.js", () => {
   });
 });
 
-describe("the build without the switch", () => {
+describe("a build without the switch", () => {
   test("still has the GitHub page, and nothing of the sign-in one", () => {
-    const html = downloadPage(DIST);
+    const dist = github().dist;
+    const html = downloadPage(dist);
     const root = parse(html);
     assert.ok(root.querySelector('#dl[data-release="kensteele/manualyst-releases"]'));
     assert.match(html, /api\.github\.com\/repos\//);
     for (const gone of ["data-downloads", "data-signin", "/share/download.js", "/share/download.css", "challenges.cloudflare.com", "dl-signin"]) assert.ok(!html.includes(gone), gone);
-    const privacy = readFileSync(join(DIST, "privacy", "index.html"), "utf8");
+    const privacy = readFileSync(join(dist, "privacy", "index.html"), "utf8");
     assert.match(privacy, /The Mac download page asks GitHub's public API/);
     assert.match(privacy, /the Mac app asks GitHub whether a newer release is out/);
     assert.ok(!privacy.includes("Downloads.</strong>"));
     // Turnstile is on three pages in this build (the owner's page has the sign-in parts, #203), and Privacy names the three.
     const said = parse(privacy).querySelector("main").text.replace(/\s+/g, " ");
     assert.ok(said.includes("Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the site owner's own page."));
-    const withTurnstile = pages(DIST).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort();
+    const withTurnstile = pages(dist).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort();
     assert.deepEqual(withTurnstile, ["/admin", "/report", "/signin"]);
     // /signin says nothing of downloads while they need no account.
-    assert.equal(parse(readFileSync(join(DIST, "signin", "index.html"), "utf8")).querySelector("[data-signin-downloads]"), null);
+    assert.equal(parse(readFileSync(join(dist, "signin", "index.html"), "utf8")).querySelector("[data-signin-downloads]"), null);
   });
 });
 
@@ -278,16 +285,15 @@ describe("the build's own check of the download page against its policy", () => 
   });
 });
 
-describe("the build with PUBLIC_DOWNLOADS=signin", () => {
-  let build;
+describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is built)", () => {
+  // dist/ itself: test/lib/build.mjs builds it with the switch, so every other suite reads this page too.
+  const build = { dist: DIST };
   let html;
   let root;
   before(() => {
-    build = buildSignin();
     html = downloadPage(build.dist);
     root = parse(html);
   });
-  after(() => build?.remove());
 
   test("is the sign-in page: its section, the sign-in parts, its script and Turnstile's", () => {
     const section = root.querySelector('section[data-downloads="signin"]');
@@ -347,7 +353,7 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
     for (const s of [
       "Short version: this website keeps nothing about you unless you sign in, to download the app or to share a page, and the app keeps your library on your own computer.",
       "The Mac download page asks you to sign in, and the download comes from our own service, not from anyone else.",
-      "Two things use a service of ours: downloading the app, and sharing a page the assistant wrote through a private link.",
+      "Three things use a service of ours: downloading the app, the app's check for updates, and sharing a page the assistant wrote through a private link.",
       "Downloading the app needs an account with a confirmed email address; it does not wait for approval. A download link is made for your account, is good for ten minutes, and holds a random value of the account, never your email address. Each link that is used is counted once: the account, the version, the file, the time, and which client fetched it (this website's download page, the app's updater, or neither). We keep this to see how many people download and update Manualyst. A count is deleted after 12 months, and sooner when the account is deleted.",
       "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing.",
       "Older versions of the app ask GitHub instead, with nothing about you.",
@@ -364,7 +370,8 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
   });
 
   test("the policy in vercel.json allows exactly the inline scripts of the two builds, by hash", () => {
-    const wanted = new Set([...inlineScriptHashes(downloadPage(DIST)), ...inlineScriptHashes(html)]);
+    const old = downloadPage(github().dist);
+    const wanted = new Set([...inlineScriptHashes(old), ...inlineScriptHashes(html)]);
     assert.ok(wanted.size >= 3, "the pages have inline scripts (the layout's)");
     const csp = directives(header("/download/mac", "Content-Security-Policy"));
     const hashes = csp["script-src"].filter((s) => s.startsWith("'sha256-"));
@@ -372,7 +379,7 @@ describe("the build with PUBLIC_DOWNLOADS=signin", () => {
     // A missing hash stops a script of the page (the theme, the menu, the old page's download); an unused one
     // allows a script the site no longer has. After a change to an inline script, put this list in vercel.json.
     assert.equal(list(hashes), list(wanted), `script-src must carry exactly: ${list(wanted)}`);
-    assert.ok(inlineScriptHashes(html).length < inlineScriptHashes(downloadPage(DIST)).length, "the GitHub page's own script is not in the sign-in build");
+    assert.ok(inlineScriptHashes(html).length < inlineScriptHashes(old).length, "the GitHub page's own script is not in the sign-in build");
   });
 });
 

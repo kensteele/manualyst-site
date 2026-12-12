@@ -3,7 +3,8 @@
 // renders it for PUBLIC_DOWNLOADS=signin). The markup only: public/share/download.js fills it once the sign-in
 // parts (SignIn.astro) know the account. Until then, and without JavaScript, it holds no link to any file.
 // Its styles are a file of their own (public/share/download.css), linked by mac.astro's head, so that the
-// page built without the switch carries none of them and stays as it was.
+// page built without the switch carries none of them and stays as it was. The line for a copy at 0.1.10 or
+// earlier is here because that copy asks GitHub for updates and is never offered a release of the service.
 import SignIn from "./SignIn.astro";
 ---
 <section aria-labelledby="dl-h" id="dl-signin" data-downloads="signin" data-dl-state="loading">
@@ -29,6 +30,7 @@ import SignIn from "./SignIn.astro";
   </div>
 
   <p class="small">Needs macOS 12 or later and Claude Code signed in with your own Claude subscription (a paid plan). A free Manualyst account with a confirmed email address is all a download needs; it does not wait for approval.</p>
+  <p class="small" data-dl-older>Already have Manualyst, at 0.1.10 or earlier? That copy says it is up to date: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.</p>
   <details class="which">
     <summary>Which Mac do I have?</summary>
     <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>

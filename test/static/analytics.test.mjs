@@ -200,6 +200,11 @@ describe("the build's guards (scripts/check-content.mjs)", () => {
     const dir = mkdtempSync(join(tmpdir(), "manualyst-site-analytics-"));
     mkdirSync(join(dir, "dist", "share"), { recursive: true });
     cpSync(join(DIST, "share", "turnstile.js"), join(dir, "dist", "share", "turnstile.js"));
+    // And the least of a sign-in download page, with the policy beside it: a third guard (#192) fails a
+    // production build on Vercel that has another download page, or none.
+    mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
+    writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="signin"></section>');
+    cpSync(join(ROOT, "vercel.json"), join(dir, "vercel.json"));
     const loader = readFileSync(join(ROOT, "public", "analytics.js"), "utf8");
     const withToken = (token) => writeFileSync(join(dir, "dist", "analytics.js"), loader.replace(`"${ANALYTICS_TOKEN}"`, `"${token}"`));
     const check = (env = {}) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });

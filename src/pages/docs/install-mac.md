@@ -2,12 +2,14 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-source: "From the app's docs/install-macos.md, checked against Apple's pages on 2026-11-29."
+source: "From the app's docs/install-macos.md (app 8556256), checked against Apple's pages on 2026-11-29. The sign-in sentence at step 1 is the site's."
 ---
 
 1. Download the `.dmg` for your Mac from manualyst.com/download/mac: `arm64` for Apple silicon
    (M1 and later), `x64` for Intel. (Apple menu > About This Mac: a **Chip** is Apple silicon, a
-   **Processor** is Intel.)
+   **Processor** is Intel.) The page asks you to sign in with a Manualyst
+   account first: it is free, an email address and the 6-digit code sent to it, and a download needs
+   no approval.
 2. Open the `.dmg` and drag Manualyst to the Applications folder.
 3. Double-click Manualyst in Applications.
 
@@ -55,11 +57,14 @@ conditions and signing in with `hf auth login`.
 ## Updates
 
 Once a day at launch, and whenever you choose Manualyst > **Check for Updates...**, Manualyst asks
-GitHub whether a newer release is out. The request carries nothing about you or your library.
-When there is one, it shows the version and what is new. Manualyst > **Check for Updates
+its own service (api.manualyst.com) whether a newer release is out, as your Manualyst account: free,
+an email address and the 6-digit code sent to it. Sign in with **Manualyst account** in the menu, or
+**Sign In...** when the app asks. The request carries the account's sign-in and nothing about your
+library. Signed out, Manualyst asks for no updates and says **Sign in to get updates** (at launch at
+most once in 14 days); everything else works without an account. When there is a newer release, it shows the version and what is new. Manualyst > **Check for Updates
 Automatically** turns the daily check off.
 
-If your copy of Manualyst is the signed one from the releases page, sits in your Applications
+If your copy of Manualyst is the signed one from the download page, sits in your Applications
 folder, and your macOS account may replace it there (an administrator account can; a standard
 account cannot), it offers **Download and Install**. Nothing is downloaded until you click it. Then it
 reads the release's update file, checks that it names exactly the version it showed you and that
@@ -71,13 +76,14 @@ not restart while an answer is being written, a document uploaded or imported, o
 running; finish those first, then choose Manualyst > **Restart to Install Update...**. If the
 install fails, Manualyst says so and opens again as it was. Your library and chats stay as they
 are. The download goes through macOS's own networking, which names the app, its version and the
-macOS networking versions to GitHub, as any Mac app's download does.
+macOS networking versions to Manualyst's service, as any Mac app's download does.
 
 A Manualyst opened from anywhere else (a disk image, Downloads), or one your account cannot
-replace, offers **Open Release Page** instead, which opens the download page in your browser
-after showing you the address; download the new `.dmg` and replace the app as above. Manualyst
-0.1.1 always does this: installing from the app starts with the release after the first one that
-has it.
+replace, offers **Open Download Page** instead, which opens the download page in your browser
+after showing you the address; download the new `.dmg` and replace the app as above. A
+Manualyst at 0.1.10 or earlier looks for updates where they are no longer published and says it is
+up to date: download the newest version once from https://manualyst.com/download/mac and replace the
+app.
 
 ## If you still have Manualyst 0.1.0
 

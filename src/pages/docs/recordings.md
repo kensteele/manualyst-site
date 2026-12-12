@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Recordings"
-description: "Import audio, video and YouTube links as transcripts made on your Mac, cited by the moment and played from there."
+description: "Import audio, video and YouTube links as transcripts made on your Mac, cited by the moment and played from there, with names for the speakers and a video's comments."
 ---
 
 Manualyst reads a recording the way it reads a manual. An audio or video file, or a YouTube link,
@@ -39,7 +39,10 @@ Add a recording in the Library's import area, as you would a document.
   audio only and keeps the title, channel, length and licence with the document. Playlists and
   live streams are refused.
 - **Label speakers:** tick it to tell the voices apart as Speaker 1, Speaker 2. The box is there
-  once speaker labels are set up; otherwise the dialog says why not.
+  once speaker labels are set up; otherwise the dialog says why not. From 0.1.11 it is also there
+  for recordings and YouTube links added while creating a project, or from a project's settings.
+- **Read its comments** (YouTube, from 0.1.11): tick it to keep the video's comments as a document
+  of their own. See [A YouTube video's comments](#a-youtube-videos-comments) below.
 
 Each step shows how far it got, such as "Transcribing 3:20 of 12:47". A recording longer than
 20 minutes, or larger than 500 MB, waits for you to press Start, since it takes a while. In the app's
@@ -59,9 +62,52 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
   video at that moment. The Mac app asks before it opens your browser. YouTube is never embedded:
   the player plays the audio kept on your Mac.
 - **Name speakers**, in the viewer or on the recording's row in the Library, replaces "Speaker 1"
-  and "Speaker 2" with names wherever the transcript is read. The names are yours; no model
-  guesses them, and the stored transcript keeps its labels.
+  and "Speaker 2" with names wherever the transcript is read. The stored transcript keeps its
+  labels. From 0.1.11 Manualyst can also work the names out; see the next section.
 - [Check sources](/docs/check-sources) reads a cited moment as it reads a cited page.
+
+## Names for the speakers
+
+From 0.1.11, Manualyst can work out who "Speaker 1" and "Speaker 2" are from what is said in the
+recording. Claude reads the transcript and proposes names, each with the quotes it rests on, and
+the app checks every quote against its moment and against whose line it is.
+
+- A name is filled in by itself only when the transcript shows it plainly: the speaker says it, or
+  another speaker says it to them or introduces them, and nothing contradicts it.
+- Every other name is a suggestion in **Name speakers**, with links to the moments behind it, to
+  **Use** or **Dismiss**.
+- Names you set are never changed.
+- This step uses your Claude subscription, unlike transcription. It runs by itself after an import
+  only for a transcript that fits one run (up to 120,000 characters), under the project's switch
+  **Describe, translate and name speakers**; a longer transcript is offered with an estimate first.
+
+In the app's own run on a 57-minute podcast with three voices, all three names were right: the
+host was named by itself and both guests were suggested, in 6.8 seconds, for what would be $0.17
+at API prices (Opus 5.5 at medium effort, one run). A long recording read in several parts, and
+the form in the signed Mac app, have not been tried by hand yet.
+
+## A YouTube video's comments
+
+From 0.1.11, a YouTube video's comments can be read into your library. Nothing is read unless you
+ask: tick **Read its comments** when you import the video, or choose **Get the comments** on its
+row in the Library for a video you already have.
+
+- The comments become a document of their own, "Comments on" and the video's title, in the same
+  projects as the recording. The transcript is not touched.
+- One thread is one page, in YouTube's Top comments order: a comment with its replies, each with
+  the author as YouTube shows it, its likes and an approximate date. An answer cites a thread like
+  any other page, and search and [Check sources](/docs/check-sources) work as for any document.
+- A time a comment names, such as 12:47, opens that moment of the recording when the recording is
+  in the same project.
+- A video with at most 10,000 comments is read whole. One with more asks first, and at most
+  100,000 are read; the question and the result say so when that cut it short.
+- Reading the comments again replaces the earlier copy, and asks first. Removing the recording
+  removes its comments with it.
+- No Claude run is used. Comment ids, channel ids, channel addresses and avatar addresses are
+  never kept.
+
+Reading comments was tested against a stand-in before this release, not yet against YouTube
+itself. Comment dates are approximate, as YouTube shows them ("2 years ago").
 
 ## Speaking a question
 
@@ -84,7 +130,9 @@ minutes.
 - Transcription and speaker labels run on your Mac. Manualyst never uploads a recording; the file
   and its transcript are kept in your library. The sound of a dictated question never leaves the
   Mac either.
-- A YouTube link downloads that video's audio from YouTube.
+- A YouTube link downloads that video's audio from YouTube, and its comments only when you ask.
+- Working out speakers' names sends the transcript to Claude. That run may also read the project's
+  documents for how names are spelled and, for a YouTube video, its description, chapters and tags.
 - Setup downloads the tools and models once.
 - When you ask a question, the parts of the transcript the assistant reads go to Claude to write
   the answer, as a manual's pages do.

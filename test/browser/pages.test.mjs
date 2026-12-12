@@ -44,9 +44,9 @@ describe("every page", { concurrency: 3 }, () => {
             const page = await context.newPage();
             const errors = watch(page, server.url);
             // The 404 page is served for an unknown address, with status 404, as a visitor gets it. The download
-            // page opens with ?nostart, its test switch: on a Mac it would start the download on load
-            // (download.test.mjs covers that).
-            const url = server.url + (path === "/404" ? "/no-such-page-for-the-404-test" : path === "/download/mac" ? "/download/mac?nostart" : path);
+            // page is the sign-in page (signed out here): it starts nothing and asks the service nothing
+            // (download.test.mjs covers it signed in).
+            const url = server.url + (path === "/404" ? "/no-such-page-for-the-404-test" : path);
             const res = await page.goto(url, { waitUntil: "load" });
             if (path === "/404") {
               assert.equal(res.status(), 404);
@@ -70,10 +70,12 @@ describe("every page", { concurrency: 3 }, () => {
         }
         problems.push(...[...new Set(external)].map((u) => `loads from another host: ${u}`));
         // Turnstile is the one script from another host, and only the Report and sign-in forms may load it
-        // (the owner's page, #203, has the sign-in form too). Cloudflare's analytics beacon is no exception:
-        // public/analytics.js adds it on the live site alone, so here it would be listed as another host.
-        problems.push(...[...new Set(turnstile)].filter((p) => !["/admin", "/report", "/signin"].includes(p)).map((p) => `${p} loads Turnstile`));
-        assert.deepEqual([...new Set(turnstile)].sort(), ["/admin", "/report", "/signin"]);
+        // (the owner's page, #203, has the sign-in form too, and from 0.1.11 so does the download page, #192).
+        // Cloudflare's analytics beacon is no exception: public/analytics.js adds it on the live site alone,
+        // so here it would be listed as another host.
+        const FORMS = ["/admin", "/download/mac", "/report", "/signin"];
+        problems.push(...[...new Set(turnstile)].filter((p) => !FORMS.includes(p)).map((p) => `${p} loads Turnstile`));
+        assert.deepEqual([...new Set(turnstile)].sort(), FORMS);
         assert.deepEqual(problems, [], "\n" + problems.join("\n"));
         assert.ok(frames >= 8, `only ${frames} device frames checked`);
       });

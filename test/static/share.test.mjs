@@ -668,7 +668,7 @@ describe("the built pages", () => {
       "The account row keeps: an id, your email address (to send the sign-in code and notices about the account, and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
       "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
       // The Worker sweeps counts older than an hour, once an hour: so within about two.
-      "To count sign-in codes, code checks, sign-in renewals, uploads and reports, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
+      "To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and the download page's reads of the newest release, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
       "Its own logs hold no IP address, no email address and no full link id.",
       "A shared page is encrypted before it leaves the computer of the person sharing it. The key is the part of the link after #k=, which a browser never sends to any server. We cannot read the page, its name or its title.",
       "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
@@ -698,10 +698,13 @@ describe("the built pages", () => {
     }
     assert.doesNotMatch(built("privacy/index.html"), /no forms/);
     // What they say instead, in the same words everywhere.
-    const now = "an optional Manualyst account exists only for private links and downloads";
+    // From 0.1.11 the app's updates need the account too, so the sentence names all three.
+    // (Not "optional": the download itself needs the account, so the sentence says what does and what does not.)
+    const now = "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.";
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "llms.txt"]) assert.ok(built(file).includes(now), file);
     assert.equal(built("index.html").split(now).length - 1 >= 2, true, "the home page says it in the answer about cost and beside the library");
-    assert.ok(built("privacy/index.html").includes("An optional account exists only for private links and downloads"));
+    assert.ok(built("privacy/index.html").includes("running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one"));
+    for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "privacy/index.html", "llms.txt"]) assert.doesNotMatch(built(file), /optional (?:Manualyst )?account/i, file);
   });
 
   test("a production build on Vercel fails while it carries Turnstile's test site key, and no other build does", () => {
@@ -711,6 +714,10 @@ describe("the built pages", () => {
       // The same build has a second guard, for the analytics token (#203, test/static/analytics.test.mjs):
       // a made-up token of the right shape here, so that this test is about the key alone.
       writeFileSync(join(dir, "dist", "analytics.js"), 'export const ANALYTICS_TOKEN = "0123456789abcdef0123456789abcdef";\n');
+      // And a third, for the download page (#192): the least of a sign-in page, with the policy beside it.
+      mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
+      writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="signin"></section>');
+      writeFileSync(join(dir, "vercel.json"), readFileSync(join(ROOT, "vercel.json"), "utf8"));
       const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
       const withKey =(key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);
       // Cloudflare's always-pass test key, here only: the site itself carries the real one.

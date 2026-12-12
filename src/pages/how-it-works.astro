@@ -162,14 +162,15 @@ const stages = [
             <li>Your question, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
             <li>Claude Code's own telemetry: every run the Mac app starts sets Claude Code's switches for no telemetry and no error reports. Your own chat with an advisor is the exception: it keeps telemetry on, which the advisor needs, and only error reports off.</li>
             <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
-            <li>A link you import, and Check for update on a document imported from a link, fetch that link. A YouTube link downloads that video's audio from YouTube; the recording is transcribed on your Mac.</li>
+            <li>A link you import, and Check for update on a document imported from a link, fetch that link. A YouTube link downloads that video's audio from YouTube, and its comments only when you ask for them; the recording is transcribed on your Mac.</li>
+            <li>Share link, when you choose it for a page the assistant made: the page is encrypted on your Mac, and only the encrypted copy goes to Manualyst's service. The key stays in the link. It needs a Manualyst account, whose sign-in sends your email address and the code you were sent.</li>
             <li>Setup downloads the tools it installs (such as Docling and the recording tools) and their models, once.</li>
             <li>Web lookup: in the app when you tick it for a message, and for a drafted profile of an item you have named. From the source, also in the terminal client unless you pass <code>--no-web</code>; <code>--no-web</code> on the server turns it off.</li>
-            <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks GitHub whether a newer release is out; nothing about you is sent. When you choose Download and Install, the update comes from GitHub through macOS's networking, which names the app and its version.</li>
+            <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks Manualyst's own service whether a newer release is out. It needs a free Manualyst account: the request carries that account's sign-in and nothing about your library, and signed out the app asks nothing and says Sign in to get updates. When you choose Download and Install, the update comes from the same service through macOS's networking. On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and says it is up to date: <a href="/download/mac">download the current one once</a> and replace the app.</li>
           </ul>
         </div>
       </div>
-      <p class="small">The app runs on your Mac; an optional Manualyst account exists only for private links and downloads. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
+      <p class="small">The app runs on your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
     </section>
 
     <section class="fit" aria-labelledby="fit-h" data-reveal>

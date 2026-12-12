@@ -86,6 +86,18 @@ describe("what is kept of a sign-in", () => {
   });
 });
 
+describe("what is counted for the limits", () => {
+  test("the update check and the download page's read are counted per account, and Privacy's Limits says so", () => {
+    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and the download page's reads of the newest release, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself."));
+    // The two routes every update check and every read of the download page go through, each counted by account.
+    const releases = worker("src", "releases.mjs");
+    for (const fn of ["latestRelease", "releaseFeed"]) {
+      const body = releases.slice(releases.indexOf(`export async function ${fn}(`), releases.indexOf("\n}\n", releases.indexOf(`export async function ${fn}(`)));
+      assert.match(body, /await hit\(env\.DB, "release", account\.id, RELEASE_CALLS_PER_HOUR, HOUR, now\);/, fn);
+    }
+  });
+});
+
 describe("what is kept of a download", () => {
   test("the sentence behind the switch is the one pinned with that build, and the Worker keeps what it lists", () => {
     const source = readFileSync(join(ROOT, "src", "pages", "privacy.astro"), "utf8");

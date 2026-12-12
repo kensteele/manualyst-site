@@ -4,7 +4,9 @@
 //    says "source", except on the pages that are about running from the source as a whole (each says so at the
 //    top, which is checked too) and What's new's development log (its lede says so).
 // 2. Where the site lists what leaves the computer (Privacy, How it works), it names the Mac app's update check
-//    and that it asks GitHub. Privacy had left it out, and How it works called it "Setup's".
+//    and whom it asks: from 0.1.11 Manualyst's own service, as the signed-in Manualyst account (before, GitHub,
+//    which the pages now name only for older copies). Privacy had left it out, and How it works called it
+//    "Setup's".
 // Negatives on a mutated copy of dist/ must each be caught.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -42,8 +44,11 @@ export function claimProblems(dist) {
   const lede = by.get("/whats-new")?.root.querySelector(".lede")?.text ?? "";
   if (!/from the source/i.test(lede)) problems.push(`/whats-new: the lede does not say the tunnel and guest links are from the source`);
   for (const path of UPDATE_PAGES) {
-    const hit = by.get(path) && blocks(by.get(path)).some((t) => /Check for Updates/.test(t) && /GitHub/.test(t) && !/\bSetup's\b/.test(t));
-    if (!hit) problems.push(`${path}: does not name the Mac app's update check (Check for Updates, GitHub)`);
+    const named = by.get(path) ? blocks(by.get(path)).filter((t) => /Check for Updates/.test(t) && !/\bSetup's\b/.test(t)) : [];
+    const hit = named.some((t) => /asks (?:our|Manualyst's own) service whether a newer release is out/.test(t) && /Manualyst account|account's sign-in/.test(t));
+    if (!hit) problems.push(`${path}: does not name the Mac app's update check (Check for Updates, the service, the account)`);
+    // GitHub is where copies up to 0.1.10 ask: a block that names it must say it is the older ones.
+    for (const t of named) if (/GitHub/.test(t) && !/Older versions|0\.1\.10 or earlier/.test(t)) problems.push(`${path}: says the update check asks GitHub without saying that only older copies do`);
   }
   return problems;
 }
@@ -67,6 +72,12 @@ test("negatives: a tunnel line without its qualifier, a lost update check and a 
     has(/^\/privacy: a source-only feature without "from the source": "If you share the web UI through a tunnel/);
     has(/^\/how-it-works: does not name the Mac app's update check/);
     has(/^\/docs\/phone: the first paragraph does not say/);
+    // The sentence as it was before 0.1.11 (the app asks GitHub, no account) is no longer true of the app.
+    cpSync(DIST, dist, { recursive: true });
+    edit("privacy/index.html", (s) => s.replace(/<li[^>]*>Once a day at launch, and when you choose Check for Updates[\s\S]*?<\/li>/, "<li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks GitHub whether a newer release is out. The request carries nothing about you or your library.</li>"));
+    const old = claimProblems(dist);
+    assert.ok(old.some((p) => /^\/privacy: does not name the Mac app's update check/.test(p)), old.join("\n"));
+    assert.ok(old.some((p) => /^\/privacy: says the update check asks GitHub without saying that only older copies do/.test(p)), old.join("\n"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

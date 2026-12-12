@@ -1,12 +1,13 @@
 // download.test.mjs: the built /download/mac page in real browsers, served the way vercel.json says
 // (test/lib/vercel-serve.mjs), so each page runs under the policy the live site gives it. Two pages:
 //
-// The page as built today (no PUBLIC_DOWNLOADS), in Chrome, with GitHub's release API answered by the fixture
+// The old page (a throwaway build without PUBLIC_DOWNLOADS, test/lib/build.mjs; it stays in the code until the
+// old GitHub releases are deleted), in Chrome, with GitHub's release API answered by the fixture
 // (test/fixtures/release.mjs): it offers the arm64 and x64 .dmg files of the release, starts the one for this
 // Mac's chip on a Mac, and falls back to the release page when the API fails. The policy added for #192 must
 // not stop any of it. Nothing is downloaded: a .dmg request gets an empty 204.
 //
-// The page built with PUBLIC_DOWNLOADS=signin (a throwaway build, test/lib/build.mjs), in Chromium, Firefox
+// The page built with PUBLIC_DOWNLOADS=signin (dist/ itself, as the live site is from 0.1.11), in Chromium, Firefox
 // and WebKit, against a stand-in for the service inside the browser (test/lib/share.mjs) that answers from
 // the shared fixture (test/fixtures/download-contract-v1.json): every state of the page; signed out, neither
 // the page nor its requests hold a file; a click asks for the release again and goes to exactly that answer's
@@ -17,7 +18,7 @@ import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { buildSignin } from "../lib/build.mjs";
+import { buildGithub } from "../lib/build.mjs";
 import { launch, openContext, watch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { engines, errorAnswer, eventually, example, missingEngine, standIn, STAND_IN_TOKEN } from "../lib/share.mjs";
@@ -30,18 +31,21 @@ const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.mi
 const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 const LINUX_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
 
-describe("the page as built today, under the policy of vercel.json", () => {
+describe("the old GitHub page (a build without the switch), under the policy of vercel.json", () => {
   const dmg = (arch) => release.assets.find((a) => a.name.endsWith(`${arch}.dmg`)).browser_download_url;
   const links = (page) => page.evaluate(() => ({ primary: document.querySelector("[data-primary]").href, other: document.querySelector("[data-other]").href, meta: document.querySelector("[data-meta]").textContent, status: document.querySelector("[data-status]").textContent }));
+  let old;
   let server;
   let browser;
   before(async () => {
-    server = await startSite();
+    old = buildGithub();
+    server = await startSite({ dist: old.dist });
     browser = await launch();
   });
   after(async () => {
     await browser?.close();
     await server?.stop();
+    old?.remove();
   });
 
   test("on another computer it starts nothing and offers both builds of the latest release", async () => {
@@ -157,15 +161,13 @@ function service({ account = ACCOUNT, latest = [answer(200, LATEST)], accountAns
   return api;
 }
 
-let build;
+// dist/ is built with the switch (test/lib/build.mjs), as the live site is.
 let site;
 before(async () => {
-  build = buildSignin();
-  site = await startSite({ dist: build.dist });
+  site = await startSite();
 });
 after(async () => {
   await site?.stop();
-  build?.remove();
 });
 
 for (const engine of engines()) {

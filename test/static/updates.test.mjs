@@ -1,0 +1,300 @@
+// updates.test.mjs: what the site says from 0.1.11, when the app's updates and the download moved behind a
+// Manualyst account (app issue #192) with no bridge release: a copy at 0.1.10 or earlier is never offered a
+// newer release in the app and must be replaced by one download from the site. Checked on the production
+// build in dist/: every page that speaks of updates or the download names the account, each place a reader
+// with an older copy may land says what to do, no page outside the blog says the current app asks GitHub,
+// and the pages for what 0.1.11 added (Share link, names for speakers, a video's comments) are built, linked
+// and say that they were tested against stand-ins. The sentences come from the app's release notes
+// (desktop/release-notes/v0.1.11.md) and README Status rows, so a reworded one has to be checked again.
+// scripts/sync-docs.mjs is run on made-up docs: it refuses one that still says GitHub. And the build's guard:
+// a production build on Vercel whose download page is not the sign-in one fails, since the text above would
+// then stand over the old page.
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parse } from "node-html-parser";
+import { ROOT, runNode } from "../lib/build.mjs";
+import { pages } from "../lib/site.mjs";
+
+const DIST = join(ROOT, "dist");
+const all = pages(DIST);
+const page = (path) => all.find((p) => p.path === path);
+const textOf = (path, sel = "main") => page(path).root.querySelector(sel).text.replace(/\s+/g, " ").trim();
+const llms = readFileSync(join(DIST, "llms.txt"), "utf8");
+const says = (text, sentences, where) => {
+  for (const s of sentences) assert.ok(text.includes(s), `${where} does not say: ${s}`);
+};
+// A paragraph, list item, cell or answer, as one line of text.
+const blocks = (p) => p.root.querySelectorAll("main p, main li, main td, main dd").filter((el) => !el.querySelector("p, li")).map((el) => el.text.replace(/\s+/g, " ").trim());
+const OLDER = /0\.1\.10 or earlier|Older versions/;
+
+describe("updates and the download need a Manualyst account", () => {
+  test("the home page says so beside the download button and in its answers", () => {
+    const home = textOf("/");
+    says(home, [
+      "The download and the app's updates need a free Manualyst account; everything else works without one.",
+      "The app is a free download, for a free Manualyst account: an email address and the 6-digit code sent to it.",
+      "Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; everything else works without an account, and your library and chats stay on your computer.",
+    ], "/");
+    // The answer is in the FAQ's structured data too, since it is built from the same list.
+    assert.ok(page("/").html.includes("How do updates work, and what if I have an older copy?"));
+  });
+
+  test("the install doc's Updates section is about the account and the service, not GitHub", () => {
+    const doc = textOf("/docs/install-mac", "article.prose");
+    says(doc, [
+      // The app's own text (docs/install-macos.md at app 8556256), synced by scripts/sync-docs.mjs.
+      "Manualyst asks its own service (api.manualyst.com) whether a newer release is out, as your Manualyst account: free, an email address and the 6-digit code sent to it.",
+      "The request carries the account's sign-in and nothing about your library.",
+      "Signed out, Manualyst asks for no updates and says Sign in to get updates (at launch at most once in 14 days); everything else works without an account.",
+      // The site's one addition, which the sync script puts at the end of step 1.
+      "The page asks you to sign in with a Manualyst account first: it is free, an email address and the 6-digit code sent to it, and a download needs no approval.",
+      "offers Open Download Page instead",
+    ], "/docs/install-mac");
+    assert.doesNotMatch(doc, /asks GitHub whether|versions to GitHub|Open Release Page|from the releases page/);
+    assert.ok(page("/docs/install-mac").root.querySelector("#updates"), "the Updates heading lost its anchor, which other pages link");
+  });
+
+  test("Privacy names the account's three uses and where the Mac app keeps its sign-in", () => {
+    says(textOf("/privacy"), [
+      "The app runs on your computer, and running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one;",
+      "Three things use a service of ours: downloading the app, the app's check for updates, and sharing a page the assistant wrote through a private link. All three need an account",
+      "In the Mac app it is kept in the macOS keychain, or else in a file only your macOS account can read; Sign out there removes it.",
+    ], "/privacy");
+  });
+
+  test("llms.txt and What's new's lede say it too", () => {
+    says(llms.replace(/\s+/g, " "), [
+      "The download page asks for a signed-in Manualyst account (free: an email address and the 6-digit code sent to it; a download needs no approval).",
+      'Signed out, the app asks for no updates and says "Sign in to get updates"; everything else works without an account.',
+      "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.",
+      "the key never goes to the service (it is in the link, and kept on the sharer's Mac), so the service cannot read the page.",
+    ], "llms.txt");
+    assert.doesNotMatch(llms, /release page/);
+    says(textOf("/whats-new", ".lede"), ["signed in with a free Manualyst account", "From 0.1.11 the app gets its updates through that account; on 0.1.10 or earlier, download the newest one once and replace the app."], "What's new's lede");
+  });
+
+  test("what leaves the computer names what 0.1.11 added: a shared page's encrypted copy, a video's comments, a transcript for names", () => {
+    says(textOf("/how-it-works"), [
+      "A YouTube link downloads that video's audio from YouTube, and its comments only when you ask for them;",
+      "Share link, when you choose it for a page the assistant made: the page is encrypted on your Mac, and only the encrypted copy goes to Manualyst's service. The key stays in the link. It needs a Manualyst account, whose sign-in sends your email address and the code you were sent.",
+    ], "/how-it-works");
+    says(textOf("/privacy"), ["A YouTube link you import downloads that video's audio from YouTube, and its comments only when you ask for them. Working out who the speakers are sends the transcript to Claude, which may also read the project's documents for how names are spelled and, for a YouTube video, its description, chapters and tags."], "/privacy");
+  });
+
+  test("no page outside the blog says that the app's updates or the download come from GitHub, except for older copies", () => {
+    const problems = [];
+    for (const p of all) {
+      if (p.path.startsWith("/blog")) continue;
+      // What's new is a log: its entries for 0.1.1 to 0.1.10 are history. Its lede is checked above.
+      if (p.path === "/whats-new") continue;
+      for (const t of blocks(p)) if (/GitHub/.test(t) && /\bupdates?\b|\bdownloads?\b|\breleases?\b/i.test(t) && !OLDER.test(t)) problems.push(`${p.path}: "${t.slice(0, 160)}"`);
+    }
+    assert.deepEqual(problems, [], "\n" + problems.join("\n"));
+    for (const line of llms.split("\n")) if (/GitHub/.test(line)) assert.match(line, OLDER, line.slice(0, 160));
+    // The check can fail: the sentence the pages had before 0.1.11.
+    const before = "The Mac app's update check asks GitHub whether a newer release is out.";
+    assert.ok(/GitHub/.test(before) && /\breleases?\b/i.test(before) && !OLDER.test(before));
+  });
+});
+
+describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may land", () => {
+  const WHERE = {
+    "/": "A copy at 0.1.10 or earlier says it is up to date, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
+    "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy says it is up to date: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
+    "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published and says it is up to date: download the newest version once from https://manualyst.com/download/mac and replace the app.",
+    "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and says it is up to date: download the current one once and replace the app.",
+    "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
+    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.11 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
+  };
+  for (const [path, sentence] of Object.entries(WHERE)) {
+    test(`${path} says it`, () => says(textOf(path), [sentence], path));
+  }
+
+  test("llms.txt and the newest release post say it, and the download page's line holds no link to a file", () => {
+    says(llms, ["A copy at 0.1.10 or earlier asks GitHub and says it is up to date: download the current one once from the site and replace the app."], "llms.txt");
+    says(textOf("/blog/release-0-1-11"), ["The session is kept in the macOS keychain, or else in a file only your macOS account can read.","If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.11 once from the download page and replace the app.", "no bridge release"], "the release post");
+    const line = page("/download/mac").root.querySelector("[data-dl-older]");
+    assert.deepEqual(line.querySelectorAll("a").length, 0);
+  });
+});
+
+describe("What's new opens with 0.1.11, from the app's release notes", () => {
+  const entries = [...readFileSync(join(DIST, "whats-new", "index.html"), "utf8").matchAll(/<h3[^>]*>([^<]*)<\/h3>\s*<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => ({ title: m[1], text: parse(m[2]).text.replace(/\s+/g, " ") }));
+
+  test("its entry carries the notes' five additions, the fixes, the limits and the download", () => {
+    assert.equal(entries[0].title, "Manualyst 0.1.11 for Mac");
+    says(entries[0].text, [
+      "Updates through a Manualyst account. Manualyst now checks for and downloads updates with a free Manualyst account: an email address and the 6-digit code sent to it.",
+      "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
+      "Share link: a private link to a page.",
+      "A link lasts 1, 7 or 30 days and can be limited to the first view.",
+      "Sharing needs a Manualyst account that has been approved, and the project's Publish setting turned on.",
+      "Names for a recording's speakers.",
+      "Names you set are never changed.",
+      "A YouTube video's comments.",
+      "A video with more than 10,000 comments asks first.",
+      "Speaker labels from the project dialog.",
+      "Share links and comments were tested against stand-ins before this release; the live service is new.",
+      "sign in at manualyst.com/download/mac with a Manualyst account (free, a confirmed email address; downloads need no approval)",
+    ], "the 0.1.11 entry");
+  });
+
+  test("0.1.10 keeps the day it was released", () => {
+    const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
+    const at = html.indexOf("Manualyst 0.1.10 for Mac");
+    assert.ok(at > 0);
+    assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], "2026-12-06");
+  });
+});
+
+describe("the pages for what 0.1.11 added", () => {
+  test("Share link has a docs page, in the docs' navigation, the footer, the docs index and llms.txt", () => {
+    const p = page("/docs/share-link");
+    assert.ok(p, "/docs/share-link is not built");
+    for (const from of ["/docs", "/docs/install-mac", "/"]) assert.ok(page(from).root.querySelector('a[href="/docs/share-link"]'), `${from} does not link it`);
+    // Each on its own: the docs' navigation (on every docs page), and the docs index's own list.
+    assert.equal(page("/docs/recordings").root.querySelector('nav.docs-nav a[href="/docs/share-link"]')?.text, "Share link");
+    assert.equal(p.root.querySelector('nav.docs-nav a[href="/docs/share-link"]').getAttribute("aria-current"), "page");
+    assert.ok(page("/docs").root.querySelector('article.prose a[href="/docs/share-link"]'), "the docs index's list");
+    says(textOf("/docs", "article.prose"), ["signed in with a free Manualyst account, which the app's updates use too."], "/docs");
+    assert.ok(page("/").root.querySelector('footer.site-footer a[href="/docs/share-link"]'), "the footer's Docs column");
+    assert.ok(llms.includes("https://manualyst.com/docs/share-link"));
+    says(textOf("/docs/share-link", "article.prose"), [
+      "The page is encrypted on your Mac before it is uploaded, and the key never goes to Manualyst's service: it is in the link, and in the app on your Mac so that Copy link can give you the link again. The service cannot read the page.",
+      "In the app, the sign-in is kept in the macOS keychain, or else in a file only your macOS account can read.",
+      "Share links were tested against stand-ins for the service before this release; the live service is new.",
+      "A Manualyst account that has been approved.",
+      "The project's Publish setting turned on. It is off by default",
+      "How long it lasts: 1 day, 7 days (the default) or 30 days.",
+      "Only the first view: tick it, and the link opens once.",
+      "Deleting the chat or the project revokes its links first.",
+      "A confirmed email address is enough; a download does not wait for approval.",
+      "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
+    ], "/docs/share-link");
+    // The three hosts are the viewer's policy's, as Privacy lists them (test/static/share.test.mjs pins those).
+    for (const host of ["cdnjs.cloudflare.com", "cdn.jsdelivr.net", "unpkg.com"]) assert.ok(p.html.includes(host), host);
+  });
+
+  test("the comparison's Sharing row describes Share link, and no longer says there is no sharing in the Mac app", () => {
+    const row = textOf("/compare/notebooklm");
+    says(row, ["Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account and the project's Publish setting turned on, and was tested against stand-ins before that release. Documents, chats and projects are not shared."], "/compare/notebooklm");
+    assert.doesNotMatch(row, /Not in the Mac app yet\. From the source, a private/);
+  });
+
+  test("Recordings says how speakers get their names and how a video's comments are read, with what was not tried live", () => {
+    const doc = textOf("/docs/recordings", "article.prose");
+    says(doc, [
+      "A name is filled in by itself only when the transcript shows it plainly: the speaker says it, or another speaker says it to them or introduces them, and nothing contradicts it.",
+      "Names you set are never changed.",
+      "Working out speakers' names sends the transcript to Claude. That run may also read the project's documents for how names are spelled and, for a YouTube video, its description, chapters and tags.",
+      "This step uses your Claude subscription, unlike transcription.",
+      "all three names were right: the host was named by itself and both guests were suggested, in 6.8 seconds, for what would be $0.17 at API prices",
+      "Nothing is read unless you ask: tick Read its comments when you import the video, or choose Get the comments",
+      "A video with at most 10,000 comments is read whole. One with more asks first, and at most 100,000 are read",
+      "Reading the comments again replaces the earlier copy, and asks first.",
+      "Reading comments was tested against a stand-in before this release, not yet against YouTube itself.",
+      "From 0.1.11 it is also there for recordings and YouTube links added while creating a project, or from a project's settings.",
+    ], "/docs/recordings");
+    // The sentence the page had while names were typed by hand only.
+    assert.doesNotMatch(doc, /no model guesses them/);
+    for (const id of ["names-for-the-speakers", "a-youtube-videos-comments"]) assert.ok(page("/docs/recordings").root.querySelector(`#${id}`), `no #${id}`);
+  });
+});
+
+describe("the build's guard for the switch (scripts/check-content.mjs)", () => {
+  /** A throwaway project whose dist/ holds `downloadHtml` as /download/mac, and what the other guards read. */
+  function check(downloadHtml, env) {
+    const dir = mkdtempSync(join(tmpdir(), "manualyst-site-switch-"));
+    try {
+      mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
+      mkdirSync(join(dir, "dist", "share"), { recursive: true });
+      if (downloadHtml !== null) writeFileSync(join(dir, "dist", "download", "mac", "index.html"), downloadHtml);
+      for (const f of [["share", "turnstile.js"], ["analytics.js"]]) cpSync(join(DIST, ...f), join(dir, "dist", ...f));
+      cpSync(join(ROOT, "vercel.json"), join(dir, "vercel.json"));
+      const base = { ...process.env };
+      for (const k of ["VERCEL", "VERCEL_ENV"]) delete base[k];
+      return runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...base, ...env });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  const OLD = '<html><body><main><section data-release="example/releases" id="dl"><h1>Download Manualyst for Mac</h1></section></main></body></html>';
+  const LIVE = { VERCEL: "1", VERCEL_ENV: "production" };
+
+  test("a production build on Vercel fails when its download page is not the sign-in one, and says which variable to set", () => {
+    const r = check(OLD, LIVE);
+    assert.equal(r.status, 1, r.out);
+    assert.match(r.out, /download\/mac\/index\.html: not the sign-in download page in a production build on Vercel: set PUBLIC_DOWNLOADS=signin for Production/);
+    // No page to check is a failure there too: a moved page must not pass unchecked.
+    const none = check(null, LIVE);
+    assert.equal(none.status, 1, none.out);
+    assert.match(none.out, /download\/mac\/index\.html: missing in a production build on Vercel/);
+    assert.equal(check(null, {}).status, 0);
+  });
+
+  test("no other build is stopped, and the sign-in page passes on Vercel", () => {
+    assert.equal(check(OLD, {}).status, 0);
+    assert.equal(check(OLD, { VERCEL_ENV: "production" }).status, 0, "CI and the tests build for production without VERCEL=1");
+    assert.equal(check(OLD, { VERCEL: "1", VERCEL_ENV: "preview" }).status, 0);
+    const signin = check(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8"), LIVE);
+    // The analytics token's guard is its own matter (test/static/analytics.test.mjs): this one must not speak.
+    assert.doesNotMatch(signin.out, /not the sign-in download page/);
+  });
+});
+
+describe("scripts/sync-docs.mjs", () => {
+  const sync = (doc, env = {}) => {
+    const dir = mkdtempSync(join(tmpdir(), "manualyst-site-sync-"));
+    try {
+      mkdirSync(join(dir, "app", "docs"), { recursive: true });
+      mkdirSync(join(dir, "site", "src", "pages", "docs"), { recursive: true });
+      writeFileSync(join(dir, "app", "docs", "install-macos.md"), doc);
+      const r = runNode(join(dir, "site"), [join(ROOT, "scripts", "sync-docs.mjs")], { ...process.env, MANUALYST_REV: "", ...env, MANUALYST_REPO: join(dir, "app") });
+      let out = null;
+      try {
+        out = readFileSync(join(dir, "site", "src", "pages", "docs", "install-mac.md"), "utf8");
+      } catch {}
+      return { ...r, written: out };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  const STEP_ONE = "1. Download the `.dmg` (a **Chip** is Apple silicon, a\n   **Processor** is Intel.)\n2. Open the `.dmg`.\n\n";
+  const head = `<!-- install-macos.md: for people. -->\n\n# Installing Manualyst on a Mac\n\n${STEP_ONE}`;
+
+  test("refuses an app doc that still says updates ask GitHub, so the site's Updates section is not lost", () => {
+    for (const old of ["Manualyst asks\nGitHub whether a newer release is out.", "it offers **Open Release Page** instead."]) {
+      const r = sync(`${head}## Updates\n\n${old}\n`);
+      assert.notEqual(r.status, 0, old);
+      assert.match(r.out, /still says updates ask GitHub/);
+      assert.equal(r.written, null, "the site's copy was written all the same");
+    }
+  });
+
+  test("copies one that speaks of the service", () => {
+    const r = sync(`${head}## Updates\n\nManualyst asks its own service whether a newer release is out.\n`);
+    assert.equal(r.status, 0, r.out);
+    assert.match(r.written, /^---\nlayout: \.\.\/\.\.\/layouts\/Doc\.astro\n/);
+    assert.ok(r.written.includes("Manualyst asks its own service whether a newer release is out."));
+    assert.ok(!r.written.includes("# Installing Manualyst on a Mac"), "the title comes from the frontmatter");
+    // The site's one sentence goes at the end of step 1, and the source line names the app commit when given.
+    assert.ok(r.written.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first: it is free, an email address and the 6-digit code sent to it, and a download needs\n   no approval.\n2. Open the `.dmg`."));
+    assert.match(r.written, /^source: "From the app's docs\/install-macos\.md, checked against Apple's pages/m);
+    const named = sync(`${head}## Updates\n\nText.\n`, { MANUALYST_REV: "8556256" });
+    assert.match(named.written, /^source: "From the app's docs\/install-macos\.md \(app 8556256\), checked against Apple's pages on 2026-11-29\. The sign-in sentence at step 1 is the site's\."$/m);
+    assert.notEqual(sync(`${head}Text.\n`, { MANUALYST_REV: "main; rm" }).status, 0);
+  });
+
+  test("stops when step 1 no longer ends where the site's sentence goes, and the committed page is a sync's output", () => {
+    const r = sync("<!-- x -->\n\n# Installing Manualyst on a Mac\n\n1. Download it.\n\n## Updates\n\nText.\n");
+    assert.notEqual(r.status, 0);
+    assert.match(r.out, /step 1 no longer ends with the Chip and Processor note/);
+    assert.equal(r.written, null);
+    const committed = readFileSync(join(ROOT, "src", "pages", "docs", "install-mac.md"), "utf8");
+    assert.match(committed, /^source: "From the app's docs\/install-macos\.md \(app [0-9a-f]{7,40}\), checked against Apple's pages on 2026-11-29\. The sign-in sentence at step 1 is the site's\."$/m);
+    assert.ok(committed.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first:"));
+  });
+});

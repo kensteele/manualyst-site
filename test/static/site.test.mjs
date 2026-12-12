@@ -48,9 +48,10 @@ describe("production build", () => {
     assert.deepEqual(problems, [], list(problems));
   });
 
-  test("the download page is built for the release repository the live site uses", () => {
+  test("the download page is built as the live site's: downloads through sign-in, no release repository named", () => {
     const html = readFileSync(join(DIST, "download", "mac", "index.html"), "utf8");
-    assert.match(html, /data-release="kensteele\/manualyst-releases"/);
+    assert.match(html, /data-downloads="signin"/);
+    assert.doesNotMatch(html, /data-release=|github/i);
   });
 });
 
