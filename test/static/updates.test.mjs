@@ -142,10 +142,10 @@ describe("the old GitHub releases are deleted: nothing links them", () => {
 
 describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may land", () => {
   const WHERE = {
-    "/": "A copy at 0.1.10 or earlier says it is up to date, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
-    "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy says it is up to date: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
-    "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published and says it is up to date: download the newest version once from https://manualyst.com/download/mac and replace the app.",
-    "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and says it is up to date: download the current one once and replace the app.",
+    "/": "A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
+    "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy cannot find a newer version: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
+    "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from https://manualyst.com/download/mac and replace the app.",
+    "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
     "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.11 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
   };
@@ -154,7 +154,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   }
 
   test("llms.txt and the newest release post say it, and the download page's line holds no link to a file", () => {
-    says(llms, ["A copy at 0.1.10 or earlier asks GitHub and says it is up to date: download the current one once from the site and replace the app."], "llms.txt");
+    says(llms, ["A copy at 0.1.10 or earlier asks GitHub and finds no newer version: download the current one once from the site and replace the app."], "llms.txt");
     says(textOf("/blog/release-0-1-11"), ["The session is kept in the macOS keychain, or else in a file only your macOS account can read.","If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.11 once from the download page and replace the app.", "no bridge release"], "the release post");
     const line = page("/download/mac").root.querySelector("[data-dl-older]");
     assert.deepEqual(line.querySelectorAll("a").length, 0);

@@ -81,9 +81,9 @@ macOS networking versions to Manualyst's service, as any Mac app's download does
 A Manualyst opened from anywhere else (a disk image, Downloads), or one your account cannot
 replace, offers **Open Download Page** instead, which opens the download page in your browser
 after showing you the address; download the new `.dmg` and replace the app as above. A
-Manualyst at 0.1.10 or earlier looks for updates where they are no longer published and says it is
-up to date: download the newest version once from https://manualyst.com/download/mac and replace the
-app.
+Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds
+no newer version: download the newest one once from https://manualyst.com/download/mac and replace
+the app.
 
 ## If you still have Manualyst 0.1.0
 
