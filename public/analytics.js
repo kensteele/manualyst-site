@@ -15,7 +15,7 @@
 //   never reach an analytics service.
 
 /** The site's token in Cloudflare Web Analytics. A placeholder until the coordinator has made the site there. */
-export const ANALYTICS_TOKEN = "00000000000000000000000000000000";
+export const ANALYTICS_TOKEN = "cd9b2352b3e243c6a113e6e6fce351ca";
 export const TOKEN_RE = /^[0-9a-f]{32}$/;
 /** What the placeholder looks like: one character, 32 times. The build's guard refuses it in production, and so does `counted`. */
 export const PLACEHOLDER_RE = /^(.)\1{31}$/;
