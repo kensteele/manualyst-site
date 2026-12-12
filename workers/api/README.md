@@ -137,6 +137,10 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   (never the address): an account made for it later starts banned or suspended, so deleting the
   account and signing up again lifts nothing, and no code is sent to a banned address. A ban is never
   weakened to a suspension. The admin script's `unban` and `unsuspend` forget the hash.
+- **A changed address never undoes a pause or a ban (#213).** When a token names another address than the
+  account's row, one statement stores the address and, only if that address is held, its status, and the
+  request goes on with the row as it then is. A pause, a ban or an approval that lands while the request
+  runs stays, and holds for that same request.
 - **A deleted account stays deleted.** Its id is kept for two hours, and no access token is accepted
   whose lifetime is over an hour, so a token issued before the delete cannot make the row again.
   Deleting revokes the shares first, then the Supabase user, then the row (revoking again, for a

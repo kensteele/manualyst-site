@@ -52,6 +52,17 @@ export async function heldStatus(db, email) {
   return row ? row.status : null;
 }
 
+/**
+ * Stores an account's new address, with the status that is held for that address, and answers with the row as
+ * it is afterwards. One statement reads both the hold and the account's status: the owner may pause or ban
+ * the account while this request runs, and a status read before this would undo that (app #213).
+ */
+const MOVE_SQL = `UPDATE accounts SET email = ?2, status = CASE (SELECT h.status FROM held_addresses h WHERE h.hash = ?3)
+    WHEN 'banned' THEN 'banned'
+    WHEN 'suspended' THEN CASE status WHEN 'banned' THEN 'banned' ELSE 'suspended' END
+    ELSE status END
+  WHERE id = ?1 RETURNING *`;
+
 export async function accountFor(env, claims) {
   // The token is Supabase's, but what is stored and compared is held to an address's shape here.
   const email = normalEmail(claims.email);
@@ -73,11 +84,9 @@ export async function accountFor(env, claims) {
     // as it would be for a new row, and moving to a banned or suspended address brings that along
     // (a ban always; a suspension unless the account is banned already).
     if (isThrowaway(email)) throw new ApiError("throwaway_email");
-    const held = await heldStatus(env.DB, email);
-    const status = held === "banned" || (held === "suspended" && row.status !== "banned") ? held : row.status;
-    await env.DB.prepare("UPDATE accounts SET email = ?2, status = ?3 WHERE id = ?1").bind(claims.sub, email, status).run();
-    row.email = email;
-    row.status = status;
+    row = await env.DB.prepare(MOVE_SQL).bind(claims.sub, email, await sha256Hex(email)).first();
+    // Deleted since it was read: as for a deleted account above.
+    if (!row) throw new ApiError("unauthorized");
   }
   return row;
 }

@@ -234,7 +234,66 @@ describe("DELETE /v1/account", () => {
     expect((await env.DB.prepare("SELECT status FROM accounts").first()).status).toBe("banned");
   });
 
-  it("a share made while Supabase is being asked does not outlive the delete, and a share with no account is gone", async () => {
+  describe("an account whose address changes while the owner changes it (app #213)", () => {
+    const MOVED = "moved@example.com";
+    /** A database in which `first` happens just before the request stores the account's new address. */
+    const overtaken = (first) => {
+      let done = false;
+      const before = async () => {
+        if (!done) await first();
+        done = true;
+      };
+      const wrap = (stmt) => ({
+        bind: (...values) => wrap(stmt.bind(...values)),
+        ...Object.fromEntries(["first", "all", "run"].map((how) => [how, async (...args) => (await before(), stmt[how](...args))])),
+      });
+      return { prepare: (text) => (text.startsWith("UPDATE accounts SET email") ? wrap(env.DB.prepare(text)) : env.DB.prepare(text)), batch: (s) => env.DB.batch(s) };
+    };
+    const set = (status) => () => env.DB.prepare("UPDATE accounts SET status = ?1").bind(status).run();
+    const hold = (status) => async () => env.DB.prepare(HOLD_SQL).bind(await sha256Hex(MOVED), status, 1).run();
+    const stored = () => env.DB.prepare("SELECT email, status FROM accounts").first();
+    const move = async (DB, path = "/v1/account", init = {}) => api(path, { ...init, auth: await token({ email: MOVED }), vars: { DB, ...init.vars } });
+
+    it("a pause or a ban that lands after the account was read stays, and this very request is answered as paused or banned", async () => {
+      for (const status of ["suspended", "banned"]) {
+        await fresh();
+        await seedAccount();
+        expect(await (await move(overtaken(set(status)))).json(), status).toMatchObject({ email: MOVED, status, canShare: false });
+        expect(await stored(), status).toEqual({ email: MOVED, status });
+        // An upload is refused, not only the account said to be paused.
+        await fresh();
+        await seedAccount();
+        const r = await move(overtaken(set(status)), "/v1/shares", { method: "POST", vars: { SHARE_MODE: "open" }, headers: { "content-type": "application/octet-stream" }, body: new Uint8Array(64) });
+        expect([r.status, (await r.json()).error], status).toEqual([403, status]);
+      }
+    });
+
+    it("so does an approval or a resume, and a hold put on the new address just then is taken along, never weakening a ban", async () => {
+      await fresh();
+      await seedAccount({ status: "pending" });
+      expect(await (await move(overtaken(set("approved")))).json()).toMatchObject({ email: MOVED, status: "approved" });
+      for (const [from, held, want] of [["approved", "suspended", "suspended"], ["approved", "banned", "banned"], ["suspended", "banned", "banned"], ["banned", "suspended", "banned"]]) {
+        await fresh();
+        await seedAccount({ status: from });
+        expect(await (await move(overtaken(hold(held)))).json(), `${from} / ${held}`).toMatchObject({ status: want });
+        expect(await stored(), `${from} / ${held}`).toEqual({ email: MOVED, status: want });
+      }
+    });
+
+    it("an address that is not held leaves every status as it is; an account deleted just then is signed out, not made again", async () => {
+      for (const status of ["pending", "approved", "suspended", "banned"]) {
+        await fresh();
+        await seedAccount({ status });
+        expect(await (await move(env.DB)).json(), status).toMatchObject({ email: MOVED, status });
+      }
+      await fresh();
+      await seedAccount();
+      expect((await move(overtaken(() => env.DB.prepare("DELETE FROM accounts").run()))).status).toBe(401);
+      expect(await stored()).toBeNull();
+    });
+  });
+
+  it("a share made while Supabase is being asked does not outlive the delete,and a share with no account is gone", async () => {
     await seedAccount();
     const before = await upload();
     let during;
