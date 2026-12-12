@@ -7,6 +7,9 @@ draft: false
 ogAlt: "Recordings you can cite: 11:39 of audio in 42 seconds, transcribed on your Mac"
 ---
 
+**Updated:** from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up to 4 hours), and
+speaker labels are set up from the app's setup screen. The rest of this post is as it was for 0.1.4.
+
 Manualyst now reads recordings. Import an audio or video file, or paste a YouTube link, and it becomes a
 transcript in your project that you can search and ask about. An answer cites the moment it comes from,
 such as "Talk 12:47", and a click plays the recording from there.

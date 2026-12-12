@@ -51,7 +51,7 @@ The full, sourced table is on the [comparison page](/compare/notebooklm). This i
 ## The trade-offs, plainly
 
 Manualyst needs a Mac and Claude Code signed in with a paid Claude subscription; there is no free tier, no
-audio or video, no phone app (a private phone link works from the source today), and the 0.1.0 app was not yet
+audio or video overviews (update: from 0.1.4 it imports recordings and YouTube links), no phone app (a private phone link works from the source today), and the 0.1.0 app was not yet
 signed by Apple (update: from 0.1.1 the app is signed and notarized by Apple). Gemini Notebook needs a Google account, and how it handles your data is set out on its
 [privacy page](https://support.google.com/gemininotebook/answer/17004255).
 

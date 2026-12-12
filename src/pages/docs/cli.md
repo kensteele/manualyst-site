@@ -28,15 +28,24 @@ Everything the web UI can change, the command line can too. Each `npm run <x> --
 `manualyst <x>` from any folder once the command is linked. A project is called an assistant here.
 
 ```bash
-manualyst help                                   # the commands and exit codes
+# The commands and exit codes
+manualyst help
 manualyst project list --json
 manualyst ask --assistant kitchen "How do I descale it?"
-manualyst ask --chat new --assistant kitchen "..."   # a saved chat the web UI shows
-manualyst search --assistant kitchen "error E4"      # the index, without Claude
+
+# A saved chat the web UI shows
+manualyst ask --chat new --assistant kitchen "..."
+
+# The index, without Claude
+manualyst search --assistant kitchen "error E4"
 manualyst search --read 30-32
 manualyst chats list | search <words> | export <chat> out.html
-manualyst chats check <chat> --message 3         # Check sources for an answer
-manualyst costs                                  # what replies cost, per project, chat or reply
+
+# Check sources for an answer
+manualyst chats check <chat> --message 3
+
+# What replies cost, per project, chat or reply
+manualyst costs
 ```
 
 ## Documents and projects
@@ -44,15 +53,29 @@ manualyst costs                                  # what replies cost, per projec
 ```bash
 manualyst import fridge.pdf --new-assistant "Kitchen" --kind appliance
 manualyst manual list | show <id> | rebuild <id> | remove <id>
-manualyst manual check <id>                      # a newer version at the link it came from?
-manualyst import talk.m4a --speakers --assistant kitchen   # a recording, transcribed, with speaker labels
-manualyst import --url "https://www.youtube.com/watch?v=<video id>"   # a YouTube video's audio
-manualyst import photo.jpg screenshot.png        # images, each as one page with the id pdf-1
-manualyst manual speakers <id> "Speaker 1=Ada" "2=Ben"     # name a recording's speakers
+
+# A newer version at the link it came from?
+manualyst manual check <id>
+
+# A recording, transcribed, with speaker labels
+manualyst import talk.m4a --speakers --assistant kitchen
+
+# A YouTube video's audio
+manualyst import --url "https://www.youtube.com/watch?v=<video id>"
+
+# Images, each as one page with the id pdf-1
+manualyst import photo.jpg screenshot.png
+
+# Name a recording's speakers
+manualyst manual speakers <id> "Speaker 1=Ada" "2=Ben"
 manualyst assistant list | show <id> | set <id> web=off color=#2f7d6b
 manualyst profile show | edit | import <file> | export [file]
-manualyst service log <project>                  # the maintenance log (item projects, in preview)
-manualyst service recalls <project> --check      # NHTSA for a vehicle, CPSC for other items
+
+# The maintenance log (item projects, in preview)
+manualyst service log <project>
+
+# NHTSA for a vehicle, CPSC for other items
+manualyst service recalls <project> --check
 ```
 
 An image's figure is a converted copy when the file is a HEIC photo, lies on its side or is over

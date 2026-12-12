@@ -64,6 +64,7 @@ then Docling's maintainers and contributors have kept building on this part:
 What I describe above is the change as it shipped in 2.58.0; today's code is theirs as much as mine.
 
 Manualyst itself does not use the speech pipeline. It reads documents, through Docling's standard PDF pipeline.
+Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly, not through Docling.
 
 ## What Manualyst adds on Docling's PDF side
 

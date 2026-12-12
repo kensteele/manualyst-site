@@ -141,7 +141,7 @@ const stages = [
           </tbody>
         </table>
       </div>
-      <p class="small measure">Setup installs Docling after asking once, and you can say no. Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned manuals goes through Docling and has not been measured on a real scan yet.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
+      <p class="small measure">Setup installs Docling after asking once, and you can say no. Without Docling a PDF is read with <code>pdftotext</code>: page labels still work, but there are no rebuilt tables or figures, and Word and HTML cannot be imported. OCR of scanned documents goes through Docling. It has been checked on two scanned patents of 91 and 85 pages, not yet on a scanned owner's manual.{doclingPost && <> <a href={doclingPost.href}>Read the full story</a>.</>}</p>
     </section>
 
     <section class="leaves" aria-labelledby="leaves-h" data-reveal>
@@ -170,7 +170,7 @@ const stages = [
           </ul>
         </div>
       </div>
-      <p class="small">The app runs on your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. Each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
+      <p class="small">The app runs on your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. With Show advanced options on, each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
     </section>
 
     <section class="fit" aria-labelledby="fit-h" data-reveal>

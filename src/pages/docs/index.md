@@ -5,8 +5,7 @@ description: "How to install, run and use Manualyst."
 ---
 
 Manualyst is an assistant for the manuals and documents you import. It runs on your own computer and
-answers through Claude Code with your own Claude subscription. These pages are the user parts of the
-app's README.
+answers through Claude Code with your own Claude subscription.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), signed in with a free
 Manualyst account, which the app's updates use too. The phone link works from
@@ -15,7 +14,7 @@ the source today and is not in the downloadable app yet; a public source release
 
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
-- [Check sources](/docs/check-sources): each number and quote of an answer looked up on the page it cites.
+- [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account that sharing, downloads and updates use.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
@@ -33,7 +32,7 @@ the source today and is not in the downloadable app yet; a public source release
   and split into segments of a few minutes. Its citations show the moment, such as "Talk 12:47", and
   the viewer plays it from there. See [Recordings](/docs/recordings).
 - A **project** is what you chat with: a name, a kind (an appliance, electronics, a tool, a vehicle,
-  or a set of documents, research papers or patents), one or more documents, and a short profile of
+  or a set of documents, research papers, patents, recordings or legal papers), one or more documents, and a short profile of
   your own item or the project's context. The command line calls it an assistant.
 - A **patent** project (from 0.1.3) reads a patent the way it is cited: the claims apart from the
   description, the paragraph, claim or figure number next to the page, and each drawing tied to its

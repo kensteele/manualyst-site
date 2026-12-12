@@ -10,16 +10,14 @@ service: it is in the link, and in the app on your Mac so that **Copy link** can
 again. The service cannot read the page. Whoever has the link opens the page in a browser, at
 manualyst.com, without installing anything.
 
-Share links were tested against stand-ins for the service before this release; the live service is
-new.
-
 ## What you need
 
 - **A Manualyst account that has been approved.** The account is free: an email address and the
   6-digit code sent to it, with no password. Sharing waits for approval; the Share link dialog says so
   while the account is waiting, and nothing is uploaded until then.
-- **The project's Publish setting turned on.** It is off by default, and the dialog says how to turn
-  it on. A page is checked exactly as Publish checks it before it is shared: a page that holds an
+- **The project's Publish setting turned on.** It is called **Offer Publish to claude.ai**, in the
+  project's settings, and shows only with **Show advanced options** on. It is off by default. Share
+  link follows it even if you never publish to claude.ai. A page is checked exactly as Publish checks it before it is shared: a page that holds an
   identifier from the project's profile, or that cites a document marked not for publishing, is
   refused.
 
@@ -74,6 +72,7 @@ you close it. Sign out, and **Delete my account**, are on [the sign-in page](/si
 
 - The live service is new: before this release, sharing was tested against stand-ins only.
 - Only pages the assistant made (HTML) can be shared, not a document, a chat or a project.
+- A page can be up to 3 MB, and an account can make 100 links a day.
 - A link lasts 30 days at most. Only an account we have allowed to can make a link that stays.
 - Anyone who has the whole link can open the page until it ends or you revoke it. A page that misuses
   a link can be reported, taken down and its account banned.

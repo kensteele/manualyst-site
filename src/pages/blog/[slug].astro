@@ -19,6 +19,10 @@ const { Content } = await render(post);
 const fmt = (x: Date) => x.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const og = d.ogImage ?? `/og/${post.id}.png`;
 const url = new URL(`/blog/${post.id}`, SITE.url).toString();
+// A release post older than the current version keeps its words as a record, under one line that says how to
+// update now: no copy at 0.1.10 or earlier finds an update by itself (app issue #207).
+const release = /^release-(\d+)-(\d+)-(\d+)$/.exec(post.id)?.slice(1).join(".");
+const older = release !== undefined && release.localeCompare(APP_VERSION, "en", { numeric: true }) < 0;
 const schema = [
   {
     "@type": "BlogPosting",
@@ -55,6 +59,7 @@ const schema = [
         <ul class="tags" aria-label="Tags">{d.tags.map((t) => <li><a class="chip" href={`/blog/tags/${tagSlug(t)}`}>{t}</a></li>)}</ul>
       )}
     </header>
+    {older && <p class="older small" role="note" data-older-release>This is an older release. To update from 0.1.10 or earlier, download the newest version once from the <a href="/download/mac">download page</a>.</p>}
     <div class="prose post-body">
       <Content />
     </div>
@@ -77,6 +82,7 @@ const schema = [
   .post { padding-block: var(--space-6) var(--space-8); max-width: 46rem; }
   .crumbs a { color: var(--ink-soft); }
   .draft { border: 1px dashed var(--accent); border-radius: var(--radius-m); padding: var(--space-2) var(--space-4); color: var(--ink); }
+  .older { border-left: 3px solid var(--rule-strong); padding: var(--space-2) var(--space-4); margin-bottom: var(--space-5); }
   .post-head { margin-bottom: var(--space-6); }
   .post-head h1 { font-size: clamp(2.1rem, 1.5rem + 2.6vw, 3.4rem); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--space-2); }

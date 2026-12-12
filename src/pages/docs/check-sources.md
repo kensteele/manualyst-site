@@ -35,9 +35,9 @@ viewer. It goes through the page value by value and quote by quote, and reads ta
 ## Reading the report
 
 It is a heuristic, and its wording says so: a value it cannot place is "not found on the cited
-page", never "wrong". The usual reasons are a value written another way than on the page, a value
-printed only in a drawing that has no description, or a value that only the page's machine
-translation has, which the check does not read. Open the page and look.
+page", never "wrong". The usual reasons are a value written another way than on the page, or a value
+printed only in a drawing that has no description. Open the page and look. A value that only the
+page's machine translation has is found there, and the report says so.
 
 On a very large page the check stops after a fixed amount of work, so it never holds up the app,
 and says how many references it checked.

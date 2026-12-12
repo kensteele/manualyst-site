@@ -7,14 +7,14 @@ import Bare from "../layouts/Bare.astro";
 import SignIn from "../components/SignIn.astro";
 import { DOWNLOADS_SIGNIN, SITE } from "../config";
 ---
-<Bare title="Sign in" description="Sign in to Manualyst's sharing service with a code sent to your email address." referrer="strict-origin">
+<Bare title="Sign in" description="Sign in to your Manualyst account with a code sent to your email address." referrer="strict-origin">
   <Fragment slot="head">
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>
   </Fragment>
   <h1>Sign in</h1>
-  <p class="lede">Sharing a page through a private link needs an account with a confirmed email address.</p>
+  <p class="lede">{DOWNLOADS_SIGNIN ? "One free account for downloading Manualyst, updating it and sharing a page through a private link. Sharing also waits for approval." : "One free account for updating Manualyst and sharing a page through a private link. Sharing also waits for approval."}</p>
   <SignIn />
-  {DOWNLOADS_SIGNIN && <p class="small" data-signin-downloads>Downloading the app needs only this: an account that is waiting for approval can already <a href="/download/mac">download Manualyst</a>.</p>}
+  {DOWNLOADS_SIGNIN && <p class="small" style="margin-top: var(--space-5)" data-signin-downloads>Downloading the app needs only this: an account that is waiting for approval can already <a href="/download/mac">download Manualyst</a>.</p>}
   <p class="small" data-signin-help>Cannot sign in? Write to <a href={`mailto:${SITE.support}`}>{SITE.support}</a>.</p>
   <script type="module" src="/share/signin.js" is:inline></script>
 </Bare>

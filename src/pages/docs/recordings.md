@@ -48,6 +48,18 @@ Each step shows how far it got, such as "Transcribing 3:20 of 12:47". A recordin
 own tests on an Apple silicon Mac, an 11-minute recording with speaker labels took 42 to 68
 seconds. Transcription uses no Claude run.
 
+## A transcript without the recording
+
+From 0.1.5 a transcript can be imported by itself, with no Whisper, so this works on an Intel Mac too.
+
+- **Caption files:** .vtt and .srt.
+- **Markdown or text** whose lines carry their own times.
+- **YouTube's captions:** choose **Use YouTube's captions** in the import dialog, in place of
+  downloading the audio.
+
+Answers cite the moment as they do for a recording. There is no audio to play; a transcript from
+YouTube has the link to the video at that moment.
+
 ## In answers
 
 A transcript is split into segments of about 2 to 4 minutes, with a time mark at each change of
@@ -140,6 +152,6 @@ minutes.
 
 - Up to 9 hours 45 minutes per recording, and a YouTube video up to 4 hours. Recordings over an
   hour are transcribed and labelled in 15-minute parts, so memory does not grow with the length.
-- Apple silicon and macOS 14 or later only.
+- Transcribing needs Apple silicon and macOS 14 or later; importing captions does not.
 - Speaker labels need a free Hugging Face account and one sign-in in Terminal.
 - One video at a time: no playlists, no live streams.

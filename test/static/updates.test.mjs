@@ -205,9 +205,9 @@ describe("the pages for what 0.1.11 added", () => {
     says(textOf("/docs/share-link", "article.prose"), [
       "The page is encrypted on your Mac before it is uploaded, and the key never goes to Manualyst's service: it is in the link, and in the app on your Mac so that Copy link can give you the link again. The service cannot read the page.",
       "In the app, the sign-in is kept in the macOS keychain, or else in a file only your macOS account can read.",
-      "Share links were tested against stand-ins for the service before this release; the live service is new.",
+      "The live service is new: before this release, sharing was tested against stand-ins only.",
       "A Manualyst account that has been approved.",
-      "The project's Publish setting turned on. It is off by default",
+      "The project's Publish setting turned on. It is called Offer Publish to claude.ai, in the project's settings, and shows only with Show advanced options on. It is off by default",
       "How long it lasts: 1 day, 7 days (the default) or 30 days.",
       "Only the first view: tick it, and the link opens once.",
       "Deleting the chat or the project revokes its links first.",
@@ -320,11 +320,11 @@ describe("scripts/sync-docs.mjs", () => {
     assert.match(r.written, /^---\nlayout: \.\.\/\.\.\/layouts\/Doc\.astro\n/);
     assert.ok(r.written.includes("Manualyst asks its own service whether a newer release is out."));
     assert.ok(!r.written.includes("# Installing Manualyst on a Mac"), "the title comes from the frontmatter");
-    // The site's one sentence goes at the end of step 1, and the source line names the app commit when given.
+    // The site's one sentence goes at the end of step 1, and a comment names the app commit when given.
     assert.ok(r.written.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first: it is free, an email address and the 6-digit code sent to it, and a download needs\n   no approval.\n2. Open the `.dmg`."));
-    assert.match(r.written, /^source: "From the app's docs\/install-macos\.md, checked against Apple's pages/m);
+    assert.match(r.written, /^# From the app's docs\/install-macos\.md; the sign-in sentence at step 1 is the site's\.\nsource: "Checked against Apple's pages on 29 November 2026\."$/m);
     const named = sync(`${head}## Updates\n\nText.\n`, { MANUALYST_REV: "8556256" });
-    assert.match(named.written, /^source: "From the app's docs\/install-macos\.md \(app 8556256\), checked against Apple's pages on 2026-11-29\. The sign-in sentence at step 1 is the site's\."$/m);
+    assert.match(named.written, /^# From the app's docs\/install-macos\.md \(app 8556256\); the sign-in sentence at step 1 is the site's\.$/m);
     assert.notEqual(sync(`${head}Text.\n`, { MANUALYST_REV: "main; rm" }).status, 0);
   });
 
@@ -334,7 +334,7 @@ describe("scripts/sync-docs.mjs", () => {
     assert.match(r.out, /step 1 no longer ends with the Chip and Processor note/);
     assert.equal(r.written, null);
     const committed = readFileSync(join(ROOT, "src", "pages", "docs", "install-mac.md"), "utf8");
-    assert.match(committed, /^source: "From the app's docs\/install-macos\.md \(app [0-9a-f]{7,40}\), checked against Apple's pages on 2026-11-29\. The sign-in sentence at step 1 is the site's\."$/m);
+    assert.match(committed, /^# From the app's docs\/install-macos\.md \(app [0-9a-f]{7,40}\); the sign-in sentence at step 1 is the site's\.$/m);
     assert.ok(committed.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first:"));
   });
 });

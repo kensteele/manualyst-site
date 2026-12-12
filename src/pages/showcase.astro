@@ -11,7 +11,7 @@ import TermClip from "../components/TermClip.astro";
 import { breadcrumbs } from "../lib/seo";
 import { media } from "../lib/media";
 import Motif from "../content/papers/Motif.astro";
-import { papers, patents, totalUsd, usd, minutes, build } from "../content/papers/papers";
+import { papers, patents, totalSeconds, totalUsd, usd, minutes } from "../content/papers/papers";
 
 const clips = [
   { name: "cite", title: "A citation opens its page", text: "An answer about a research paper, with the paper's own figure. Tapping p. 8 opens the page the answer relies on; the PDF is one more tap away.", alt: "An answer about a research paper with the paper's figure; tapping p. 8 opens that page in the page viewer." },
@@ -61,7 +61,7 @@ const term = [
                 <span class="paper-field">{p.field}</span>
                 <h3>{p.shortTitle}</h3>
                 <p>{p.teaser}</p>
-                <span class="paper-meta num">{p.model} · {minutes(build(p).seconds ?? 0)} · {usd(totalUsd(p))} in all</span>
+                <span class="paper-meta num">{p.model} · {minutes(totalSeconds(p))} · {usd(totalUsd(p))} in all</span>
               </a>
             </li>
           ))}
@@ -89,7 +89,7 @@ const term = [
                 <span class="paper-field">{p.patent?.number}</span>
                 <h3>{p.shortTitle}</h3>
                 <p>{p.teaser}</p>
-                <span class="paper-meta num">{p.model} · {minutes(build(p).seconds ?? 0)} · {usd(totalUsd(p))} in all</span>
+                <span class="paper-meta num">{p.model} · {minutes(totalSeconds(p))} · {usd(totalUsd(p))} in all</span>
               </a>
             </li>
           ))}
@@ -101,7 +101,7 @@ const term = [
       <span class="eyebrow">Clips</span>
       <h2>The app on a phone</h2>
       <p>
-        Every clip is Manualyst itself on an emulated phone, recorded on a copy of a real library with two projects: the 12-page user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed, and the clips are only trimmed.
+        Every clip is Manualyst itself on an emulated phone, recorded on 30 November 2026 on a copy of a real library with two projects: the 12-page user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed, and the clips are only trimmed.
       </p>
       <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
     </div>

@@ -2,7 +2,8 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-source: "From the app's docs/install-macos.md (app 8556256), checked against Apple's pages on 2026-11-29. The sign-in sentence at step 1 is the site's."
+# From the app's docs/install-macos.md (app 69782e6); the sign-in sentence at step 1 is the site's.
+source: "Checked against Apple's pages on 29 November 2026."
 ---
 
 1. Download the `.dmg` for your Mac from manualyst.com/download/mac: `arm64` for Apple silicon
@@ -95,8 +96,8 @@ download the newest version, which needs none of it.
 
 If your Mac said 0.1.0 "is damaged and can't be opened", that came from the "quarantine" mark
 your Mac puts on everything downloaded with a web browser, on an app that was not signed by a
-known developer. Download 0.1.1 instead. A signed and notarized Manualyst never needs the mark
-removed; if 0.1.1 says it is damaged, the download is broken: delete it and download it again.
+known developer. Download the newest version instead. A signed and notarized Manualyst never needs
+the mark removed; if it says it is damaged, the download is broken: delete it and download it again.
 
 ## Sources
 

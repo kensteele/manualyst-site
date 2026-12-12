@@ -35,7 +35,11 @@ Facts:
 - [Showcase](${u("/showcase")}): clips and screens of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
+- [What's new](${u("/whats-new")}): what each version added
 - [Docs](${u("/docs")})
+- [Quick start from the terminal](${u("/docs/quick-start")}): running from the source
+- [Phone access](${u("/docs/phone")}): a private link to your own phone, from the source
+- [Command line](${u("/docs/cli")}): the manualyst command, its JSON output and exit codes
 - [Recordings](${u("/docs/recordings")}): audio, video and YouTube links as cited transcripts
 - [Check sources](${u("/docs/check-sources")}): checking an answer against its pages
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for

@@ -2,7 +2,7 @@
 // Run it by hand (npm run sync:docs) when that doc changes, and commit the result: the Vercel build
 // never reads the app's repository, which is private and not checked out there.
 // Usage: MANUALYST_REPO=/path/to/app/checkout [MANUALYST_REV=<short sha>] npm run sync:docs   (default: ../bronco)
-// MANUALYST_REV, the app commit the doc was read at, goes into the page's source line when it is given.
+// MANUALYST_REV, the app commit the doc was read at, goes into a comment in the page's frontmatter when it is given: readers cannot open it.
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -31,7 +31,8 @@ const out = `---
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-source: "From the app's docs/install-macos.md${rev ? ` (app ${rev})` : ""}, checked against Apple's pages on 2026-11-29. The sign-in sentence at step 1 is the site's."
+# From the app's docs/install-macos.md${rev ? ` (app ${rev})` : ""}; the sign-in sentence at step 1 is the site's.
+source: "Checked against Apple's pages on 29 November 2026."
 ---
 
 ${md.trim()}
