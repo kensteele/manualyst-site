@@ -147,7 +147,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from https://manualyst.com/download/mac and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.12 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
+    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.13 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -161,13 +161,43 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   });
 });
 
-describe("What's new has 0.1.12 first and 0.1.11 after it, from the app's release notes", () => {
+describe("What's new has 0.1.13 first, then 0.1.12 and 0.1.11, from the app's release notes", () => {
   const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
   const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
 
-  test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
-    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+  test("0.1.13: Share link without the Publish setting, comments in the graph, whole speaker names; its post and the docs say the same", () => {
+    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
     says(entries[0].text.replace(/\s+/g, " "), [
+      "Share link works with Publish turned off.",
+      "Share link no longer needs the project's Offer Publish to claude.ai setting, which is off by default.",
+      "A video's comments reach the document graph.",
+      "A short set is read by itself; a long one is offered first, with its estimated cost.",
+      "Speaker names are filled in more often.",
+      "When names are still suggested, the project's page says so, with a button that opens Name speakers.",
+      "The 0.1.13 release post has the rest.",
+    ], "the 0.1.13 entry");
+    says(textOf("/blog/release-0-1-13"), [
+      "It exists so that a page can be shared without claude.ai.",
+      "Share link no longer looks at that setting.",
+      "Publish itself still follows its setting.",
+      "Comments are never described, translated or labeled with speakers.",
+      "The rule itself is as strict as before.",
+      "If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.13 once from the download page and replace the app.",
+      "They have not been tried by hand on a real video or recording yet.",
+    ], "the 0.1.13 post");
+    says(textOf("/docs/document-graphs"), ["From 0.1.13 they are, after they are read"], "the graphs doc");
+    says(textOf("/docs/recordings", "article.prose"), [
+      "From 0.1.13, in a project with a document graph, the comments are added to the graph after they are read.",
+      "From 0.1.13 the project's page says how many names are suggested",
+    ], "the recordings doc");
+    // Share link never depends on the Publish setting (app #217): no page says it needs it.
+    assert.ok(llms.includes("Sharing needs an approved Manualyst account; from 0.1.13 it does not depend on the project's Publish setting."));
+    for (const path of ["/docs/share-link", "/compare/notebooklm"]) assert.doesNotMatch(textOf(path), /Publish setting turned on/, path);
+  });
+
+  test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
+    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+    says(entries[1].text.replace(/\s+/g, " "), [
       "The Map opens for a project with a labeled recording.",
       "A graph you already have opens as it is, with no rebuild.",
       "macOS 13 is the minimum, and the app now says so.",
@@ -205,9 +235,9 @@ describe("What's new has 0.1.12 first and 0.1.11 after it, from the app's releas
     ], "the 0.1.11 post");
   });
 
-  test("0.1.11 and 0.1.10 keep the days they were released", () => {
+  test("0.1.12, 0.1.11 and 0.1.10 keep the days they were released", () => {
     const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
-    for (const [v, day] of [["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
+    for (const [v, day] of [["0.1.12", "2026-12-12"], ["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
       const at = html.indexOf(`Manualyst ${v} for Mac`);
       assert.ok(at > 0, v);
       assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], day, v);
@@ -232,7 +262,7 @@ describe("the pages for what 0.1.11 added", () => {
       "In the app, the sign-in is kept in the macOS keychain, or else in a file only your macOS account can read.",
       "The live service is new: before this release, sharing was tested against stand-ins only.",
       "A Manualyst account that has been approved.",
-      "The project's Publish setting turned on. It is called Offer Publish to claude.ai, in the project's settings, and shows only with Show advanced options on. It is off by default",
+      "From 0.1.13, nothing else. Share link does not depend on the project's Offer Publish to claude.ai setting, which is off by default: it is the way to share a page without claude.ai.",
       "How long it lasts: 1 day, 7 days (the default) or 30 days.",
       "Only the first view: tick it, and the link opens once.",
       "Deleting the chat or the project revokes its links first.",
@@ -245,7 +275,7 @@ describe("the pages for what 0.1.11 added", () => {
 
   test("the comparison's Sharing row describes Share link, and no longer says there is no sharing in the Mac app", () => {
     const row = textOf("/compare/notebooklm");
-    says(row, ["Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account and the project's Publish setting turned on, and was tested against stand-ins before that release. Documents, chats and projects are not shared."], "/compare/notebooklm");
+    says(row, ["Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account (from 0.1.13, not the project's Publish setting), and was tested against stand-ins before that release. Documents, chats and projects are not shared."], "/compare/notebooklm");
     assert.doesNotMatch(row, /Not in the Mac app yet\. From the source, a private/);
   });
 

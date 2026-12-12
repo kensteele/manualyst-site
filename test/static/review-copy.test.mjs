@@ -41,7 +41,7 @@ const CORRECTED = [
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
   ["/signin", /Sharing a page through a private link needs an account/, "One free account for downloading Manualyst, updating it and sharing a page through a private link. Sharing also waits for approval."],
   ["/docs", /user parts of the app's README|research papers or patents\)/, "research papers, patents, recordings or legal papers"],
-  ["/docs/share-link", /Share links were tested against stand-ins/, "It is called Offer Publish to claude.ai, in the project's settings, and shows only with Show advanced options on."],
+  ["/docs/share-link", /Share links were tested against stand-ins|The project's Publish setting turned on/, "In 0.1.11 and 0.1.12 it refused unless that setting was on."],
   ["/docs/share-link", null, "A page can be up to 3 MB, and an account can make 100 links a day."],
   ["/docs/recordings", /Apple silicon and macOS 14 or later only/, "Transcribing needs Apple silicon and macOS 14 or later; importing captions does not."],
   ["/showcase", null, "recorded on 30 November 2026"],

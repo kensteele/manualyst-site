@@ -86,7 +86,9 @@ the app checks every quote against its moment and against whose line it is.
 - A name is filled in by itself only when the transcript shows it plainly: the speaker says it, or
   another speaker says it to them or introduces them, and nothing contradicts it.
 - Every other name is a suggestion in **Name speakers**, with links to the moments behind it, to
-  **Use** or **Dismiss**.
+  **Use** or **Dismiss**. From 0.1.13 the project's page says how many names are suggested, with a
+  button that opens **Name speakers**, and naming asks for a quote with the speaker's whole name,
+  so a name the recording says plainly is filled in instead of waiting as a suggestion.
 - Names you set are never changed.
 - This step uses your Claude subscription, unlike transcription. It runs by itself after an import
   only for a transcript that fits one run (up to 120,000 characters), under the project's switch
@@ -114,8 +116,12 @@ row in the Library for a video you already have.
   100,000 are read; the question and the result say so when that cut it short.
 - Reading the comments again replaces the earlier copy, and asks first. Removing the recording
   removes its comments with it.
-- No Claude run is used. Comment ids, channel ids, channel addresses and avatar addresses are
-  never kept.
+- Reading the comments uses no Claude run. Comment ids, channel ids, channel addresses and avatar
+  addresses are never kept.
+- From 0.1.13, in a project with a [document graph](/docs/document-graphs), the comments are added
+  to the graph after they are read. That step uses your Claude subscription: a short set of
+  comments is read by itself, a long one is offered first with its estimated cost. Comments are
+  never described, translated or labeled with speakers.
 
 Reading comments was tested against a stand-in before this release, not yet against YouTube
 itself. Comment dates are approximate, as YouTube shows them ("2 years ago").

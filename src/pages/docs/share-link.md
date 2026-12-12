@@ -15,11 +15,11 @@ manualyst.com, without installing anything.
 - **A Manualyst account that has been approved.** The account is free: an email address and the
   6-digit code sent to it, with no password. Sharing waits for approval; the Share link dialog says so
   while the account is waiting, and nothing is uploaded until then.
-- **The project's Publish setting turned on.** It is called **Offer Publish to claude.ai**, in the
-  project's settings, and shows only with **Show advanced options** on. It is off by default. Share
-  link follows it even if you never publish to claude.ai. A page is checked exactly as Publish checks it before it is shared: a page that holds an
-  identifier from the project's profile, or that cites a document marked not for publishing, is
-  refused.
+- **From 0.1.13, nothing else.** Share link does not depend on the project's **Offer Publish to
+  claude.ai** setting, which is off by default: it is the way to share a page without claude.ai. In
+  0.1.11 and 0.1.12 it refused unless that setting was on. A page is still checked before it is
+  shared: it must be HTML, and a page that holds an identifier from the project's profile, or that
+  cites a document marked not for publishing, is refused.
 
 ## Sharing a page
 

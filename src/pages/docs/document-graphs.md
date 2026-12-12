@@ -98,6 +98,8 @@ With **Show advanced options** on, the details of a running build also show the 
   read, at no cost. Pages that are new to it wait for **Build graph**, and the settings say how many.
 - In 0.1.11 and earlier, the map and the assistant cannot read the graph of a project that has a
   recording with speaker labels. 0.1.12 reads it, with no new build.
+- In 0.1.12 and earlier, a YouTube video's comments are never added to the graph. From 0.1.13 they
+  are, after they are read: a short set by itself, a long one offered first with its estimate.
 - The map has not been tried on an iPhone or iPad yet.
 - The map does not show code graphs, the separate graphs of code repositories a project with local
   tools can have.
