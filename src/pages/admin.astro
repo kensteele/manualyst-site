@@ -72,6 +72,9 @@ import SignIn from "../components/SignIn.astro";
   [data-admin] th, [data-admin] td { text-align: right; padding: 0.3em 0.3em; border-bottom: 1px solid var(--rule); font-weight: 400; font-size: var(--step--1); }
   /* A day stays on one line; the headings beside it may wrap, so the table still fits a 320 px phone. */
   [data-admin] th:first-child { text-align: left; white-space: nowrap; }
+  /* This page loads no web font, and a Linux or Android system font is wider than a Mac's: four columns need
+     smaller letters there to fit 320 px (#206). */
+  @media (max-width: 24rem) { [data-admin] th, [data-admin] td { font-size: 0.78rem; padding-inline: 0.2em; } }
   [data-admin] thead th { font-weight: 650; border-bottom-color: var(--rule-strong); }
   [data-admin] [data-admin-activity] li { overflow-wrap: anywhere; }
   [data-admin] form { margin-top: var(--space-4); }

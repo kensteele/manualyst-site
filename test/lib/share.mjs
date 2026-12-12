@@ -90,6 +90,12 @@ const TURNSTILE_STUB = `(() => {
   };
 })();`;
 
+/**
+ * A wide sans face, for the layout checks of the pages that load no web font: as wide as DejaVu Sans, which
+ * a Linux visitor (and CI's runner) gets, and on every Mac, so a layout that only fits a Mac's font fails here too.
+ */
+export const WIDE_FONT = 'Verdana, "DejaVu Sans", sans-serif';
+
 /** The three engines the viewer's checks run in. `missing` says why one cannot run here (no browser build). */
 export function engines() {
   const chromeOpts = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" };
@@ -196,11 +202,26 @@ export function sharesApi(shares) {
   return { api, reads };
 }
 
-/** The shared page's frame once the viewer shows it. */
+/**
+ * The shared page's frame once the viewer shows it and the mouse reaches it. Chromium runs the sandboxed frame
+ * in a process of its own, and for some 100 ms after its load a click at its place still goes to the viewer's
+ * iframe element, so a test that clicked at once lost its click now and then on CI's runner (#206; the first
+ * paint is no sign either: clicks were lost after it). So the mouse moves over the frame until the frame sees it.
+ */
 export async function sharedFrame(page) {
   await page.waitForSelector("#page:not([hidden])", { state: "attached", timeout: 15000 });
   const handle = await page.$("#page");
   const frame = await handle.contentFrame();
   await frame.waitForLoadState("load");
+  await frame.evaluate(() => {
+    window.__mouseSeen = false;
+    addEventListener("mousemove", () => (window.__mouseSeen = true), { once: true, capture: true });
+  });
+  const box = await handle.boundingBox();
+  let n = 0;
+  await eventually(async () => {
+    await page.mouse.move(box.x + box.width - 3 - (n++ % 2), box.y + box.height - 3);
+    return frame.evaluate(() => window.__mouseSeen);
+  }, "the mouse reaching the shared page's frame");
   return frame;
 }

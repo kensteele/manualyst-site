@@ -671,9 +671,11 @@ foreground process stopped by its PID) and stops it at the end.
   library and Turnstile's script answered inside the browser (`test/lib/share.mjs`), so the pages still call
   the real host. The viewer's checks run in Chrome, Firefox and WebKit; an engine whose Playwright build is
   missing is skipped by name on a developer's machine (`npx playwright install firefox webkit`) and fails the
-  suite when `CI` is set, where the workflow installs both before the browser checks. What they show is under
-  Private links above. The Report form and sign-in run
-  in Chrome;
+  suite when `CI` is set, where the workflow installs both before the browser checks. Playwright's WebKit for
+  Linux has no MediaRecorder, so there the canvas clip is checked only on a Mac. These pages load no web font,
+  so their phone layout is checked in the system's font and in a wide one (`WIDE_FONT`), and a test clicks in
+  the shared page only once the mouse reaches it (`sharedFrame`; Chromium sends earlier clicks to the viewer,
+  #206). What they show is under Private links above. The Report form and sign-in run in Chrome;
 
 - every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
   out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host but
@@ -702,8 +704,8 @@ foreground process stopped by its PID) and stops it at the end.
   the tests' own host nothing is loaded. Negatives take each host out of the policy and must see the refusal;
 - **the owner's page** (`test/browser/admin.test.mjs`, in Chrome, under its policy): signed out; the owner's
   stats and a lookup; anyone else (the 403 as one sentence, no data); signing out clears the page; a late
-  answer is dropped; a session that is over; a limit with Try again; no JavaScript; axe at 390 and 1440 px,
-  light and dark, in three states;
+  answer is dropped; a session that is over; a limit with Try again; no JavaScript; axe at 320, 390 and
+  1440 px, light and dark, in three states, with no sideways scroll in the system's font or a wide one;
 - **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out on four pages, with no
   request to the service, and "Account" in a tab with a session on three of them, with the same boxes, no
   layout shift, no request to the service and nothing of the session in the page (the fourth, the download

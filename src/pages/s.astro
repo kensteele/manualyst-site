@@ -52,6 +52,13 @@ import Logo from "../components/Logo.astro";
   .banner-lines { margin: 0; flex: 1; min-width: 0; }
   .banner-lines span, .banner-lines strong { margin-right: 0.6em; }
   .banner-report { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-2); flex: none; font-weight: 650; }
+  /* On a phone the words go under the logo and Report, at the screen's full width: beside them they had half of
+     it, and the banner took half the height from the page shared (#206; system fonts differ in width by a fifth). */
+  @media (max-width: 40rem) {
+    .banner { flex-wrap: wrap; row-gap: 0; font-size: 0.82rem; }
+    .banner-lines { order: 1; flex-basis: 100%; padding-bottom: var(--space-2); }
+    .banner-report { margin-left: auto; }
+  }
   .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .status { flex: 1; overflow: auto; max-width: 34rem; width: 100%; margin-inline: auto; padding: var(--space-8) var(--space-5); }
   .status-home { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; margin-bottom: var(--space-5); }

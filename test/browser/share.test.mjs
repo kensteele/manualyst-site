@@ -15,7 +15,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { chromium } from "playwright";
 import { startSite } from "../lib/vercel-serve.mjs";
-import { API, b64, CDN_LIBRARY_URL, engines, errorAnswer, eventually, FIXTURE, missingEngine, SAMPLE_ID, seal, sharedFrame, sharesApi, standIn, VIEWER_CSP } from "../lib/share.mjs";
+import { API, b64, CDN_LIBRARY_URL, engines, errorAnswer, eventually, FIXTURE, missingEngine, SAMPLE_ID, seal, sharedFrame, sharesApi, standIn, VIEWER_CSP, WIDE_FONT } from "../lib/share.mjs";
 import { cdnPage, confirmPage, formPage, kitPage, linksPage, probePage, recorderPage } from "../fixtures/share-pages.mjs";
 
 // Every test has a deadline: with the policy or the sandbox gone a frame can wander off and a check on it
@@ -47,6 +47,8 @@ before(async () => {
   }
   links.once = { id: id(n++), key: small.key };
   shares[links.once.id] = { envelope: b64(small.envelopeBase64), once: true };
+  links.onceBanner = { id: id(n++), key: small.key };
+  shares[links.onceBanner.id] = { envelope: b64(small.envelopeBase64), once: true };
   links.never = { id: id(n++), key: small.key };
   shares[links.never.id] = { envelope: b64(small.envelopeBase64), expires: "never" };
   links.onceWrongKey = { id: id(n++), key: FIXTURE.envelope.failing.find((v) => v.name === "wrong-key").key };
@@ -570,21 +572,42 @@ for (const engine of engines()) {
       const { page, frame } = await openShared("recorder");
       const [csv] = await Promise.all([page.waitForEvent("download", { timeout: 10000 }), frame.click("#save")]);
       assert.equal(csv.suggestedFilename(), "numbers.csv");
-      const [clip] = await Promise.all([page.waitForEvent("download", { timeout: 15000 }), frame.click("#record")]);
+      // What the page says it recorded first, so a browser that records nothing fails with its reason and not
+      // as a download that never came (#206).
+      const noRecorder = engine.name === "webkit" && process.platform === "linux";
+      const offered = page.waitForEvent("download", { timeout: 20000 }).catch((e) => e);
+      await frame.click("#record");
+      const recorded = await eventually(() => frame.evaluate(() => (/^(recording)?$/.test(document.body.dataset.state ?? "") ? "" : document.body.dataset.state)), "the recorder stops", { timeout: 15000 });
+      if (noRecorder) {
+        // Playwright's WebKit for Linux has no MediaRecorder at all; Safari does, and WebKit on a Mac checks it.
+        assert.equal(recorded, "no MediaRecorder");
+        await page.close();
+        return;
+      }
+      assert.match(recorded, /^recorded bytes/);
+      const clip = await offered;
+      assert.ok(!(clip instanceof Error), `recorded, but not offered: ${clip.message}`);
       assert.match(clip.suggestedFilename(), /^clip\.(webm|mp4)$/);
-      assert.match(await frame.evaluate(() => document.body.dataset.state), /^recorded bytes/);
       await page.close();
     });
 
     test("the banner fits a phone and axe finds nothing in the viewer's own document", { skip: engine.name !== "chromium" && "axe runs once, in Chrome" }, async () => {
       const page = await context.newPage();
       await page.setViewportSize({ width: 320, height: 640 });
-      await page.goto(url("small"));
-      await sharedFrame(page);
-      const fit = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: Math.round(document.getElementById("page").getBoundingClientRect().height), report: document.getElementById("report-link").getBoundingClientRect().height }));
-      assert.equal(fit.extra, 0, "the viewer scrolls sideways at 320 px");
-      assert.ok(fit.frame > 400, `the frame is only ${fit.frame} px tall at 320 x 640`);
-      assert.ok(fit.report >= 24);
+      // The shortest and the longest banner (a one-view link has a line more), each in the system's font and in a
+      // wide one: the viewer loads no web font, so its lines are longer on Linux and Android than on a Mac (#206).
+      for (const name of ["onceBanner", "small"]) {
+        await page.goto(url(name));
+        await sharedFrame(page);
+        for (const font of [WIDE_FONT, ""]) {
+          await page.evaluate((f) => (f ? document.documentElement.style.setProperty("--font-sans", f) : document.documentElement.style.removeProperty("--font-sans")), font);
+          const fit = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: Math.round(document.getElementById("page").getBoundingClientRect().height), report: document.getElementById("report-link").getBoundingClientRect().height }));
+          const where = `${name}, ${font ? "wide" : "system"} font, 320 x 640`;
+          assert.equal(fit.extra, 0, `${where}: the viewer scrolls sideways`);
+          assert.ok(fit.frame > 400, `${where}: the frame is only ${fit.frame} px tall`);
+          assert.ok(fit.report >= 24, where);
+        }
+      }
       await page.addScriptTag({ content: AXE });
       // The frame's content is the sharer's page, not the viewer's: axe stays in the top document.
       const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"], iframes: false })).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`));

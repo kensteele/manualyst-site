@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
-import { errorAnswer, example, standIn } from "../lib/share.mjs";
+import { errorAnswer, example, standIn, WIDE_FONT } from "../lib/share.mjs";
 
 // A deadline per test, so a page that never reaches its state fails instead of waiting for ever.
 const test = (name, a, b) => nodeTest(name, { timeout: 90_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
@@ -392,8 +392,13 @@ describe("the owner's page", () => {
             const found = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`));
             problems.push(...found.map((p) => `${colorScheme} ${width} ${v.name}: ${p}`));
             // Nothing sticks out sideways on a phone: the tables and a long file name fit.
-            const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-            if (extra > 0) problems.push(`${colorScheme} ${width} ${v.name}: the page scrolls sideways by ${extra} px`);
+            // In the system's font, then in a wide one: these pages load no web font, and Linux and Android
+            // visitors get a wider face than a Mac's (#206).
+            for (const font of ["", WIDE_FONT]) {
+              if (font) await page.evaluate((f) => document.documentElement.style.setProperty("--font-sans", f), font);
+              const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+              if (extra > 0) problems.push(`${colorScheme} ${width} ${v.name}${font && ", wide font"}: the page scrolls sideways by ${extra} px`);
+            }
           } finally {
             await context.close();
           }
