@@ -10,12 +10,12 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { AdminError, USAGE, parseArgs, runAdmin } from "./admin-core.mjs";
+import { AdminError, NOTICE_FAILED, USAGE, parseArgs, runAdmin } from "./admin-core.mjs";
 import { renderNotice } from "../emails/notices.mjs";
 import { DEFAULT_REPLY_TO, RESEND_EMAILS, noticeRequest, outcomeOf } from "../src/notice-mail.mjs";
 import { normalEmail } from "../src/util.mjs";
 
-export { DEFAULT_REPLY_TO, RESEND_EMAILS };
+export { DEFAULT_REPLY_TO, NOTICE_FAILED, RESEND_EMAILS };
 
 export const DATABASE = "manualyst-api";
 export const BUCKET = "manualyst-shares";
@@ -34,8 +34,6 @@ export function replyToFor(env) {
   return address ? { address } : { error: "NOTICE_REPLY_TO is not an email address." };
 }
 
-/** The exit code when the change was made and its notice was not sent. */
-export const NOTICE_FAILED = 4;
 const ROOT = join(import.meta.dirname, "..");
 
 /** The argv (after `wrangler`) that runs one SQL statement and answers JSON. */
@@ -80,12 +78,17 @@ function wrangler(args) {
   return r.stdout;
 }
 
-/** The rows of `wrangler d1 execute --json`'s answer: a list with one entry per statement. */
-export function rowsOf(stdout) {
+/**
+ * The rows of `wrangler d1 execute --json`'s answer: a list with one entry per statement, locally and with
+ * --remote. `strict` is for a statement whose rows say whether it changed anything: an answer with no list
+ * of rows, or one that says it failed, must not read as "no rows" there.
+ */
+export function rowsOf(stdout, { strict = false } = {}) {
   const at = stdout.indexOf("[");
   if (at < 0) throw new AdminError("wrangler d1 execute answered without JSON.");
   const parsed = JSON.parse(stdout.slice(at));
   const first = Array.isArray(parsed) ? parsed[0] : parsed;
+  if (strict && (!Array.isArray(first?.results) || first.success === false)) throw new AdminError("wrangler d1 execute gave an answer that cannot be read.");
   return (first && first.results) || [];
 }
 
@@ -151,7 +154,7 @@ export function makeIo(parsed, { run = wrangler, fetch = globalThis.fetch, env =
     },
     now,
     print: (line) => print(scrub(line, env)),
-    sql: async (sql) => rowsOf(run(d1Args(sql, target))),
+    sql: async (sql, opts) => rowsOf(run(d1Args(sql, target)), opts),
     r2Delete: async (key) => {
       run(r2Args(key, target));
     },

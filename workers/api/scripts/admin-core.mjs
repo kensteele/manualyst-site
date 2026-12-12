@@ -17,6 +17,8 @@ export class AdminError extends Error {
     this.exit = exit;
   }
 }
+/** The exit code when the change was made, or may have been, and its notice was not sent. */
+export const NOTICE_FAILED = 4;
 /** A destructive command without --yes: exit 3, after saying what it would do. */
 const needsYes = (what) => new AdminError(`${what}\nNothing was changed. Run it again with --yes to do it.`, 3);
 const usage = (message) => new AdminError(message, 64);
@@ -156,18 +158,38 @@ export const inline = (sql, values) =>
 /** Holds a status for an address, with the Worker's own statement: a ban is never weakened. */
 const holdSql = async (email, status, now) => inline(HOLD_SQL, [await sha256Hex(email), status, now]);
 
+/** The cause of a failed statement, when it is one of ours (its words are safe to print), on lines of its own. */
+const causeOf = (err) => (err instanceof AdminError ? `${err.message}\n` : "");
+
 /**
- * Makes one change of an account's status, with the statements the owner's page uses (src/status.mjs).
- * Each asks again for the status the change was decided on, so a change made on the page meanwhile is
- * never overwritten. The status is read once more afterwards, because wrangler does not always say how many
- * rows a statement changed (its local answer never does): another status than the one asked for means the
- * page got there first. (A repeated `approve` finds nothing to change, and needs no such look.)
+ * Makes one change of an account's status, with the statements the owner's page uses (src/status.mjs), and
+ * returns only when this command made it: the notice that follows is owed then, and only then. Each
+ * statement asks again for the status the change was decided on, so a change made on the page meanwhile is
+ * never overwritten. The last one sets the status and answers with the id of the row it changed (wrangler's
+ * local answer gives no count of changed rows). Nothing is read afterwards: a second look can fail after the
+ * change, and cannot tell this command's change from the page's. No row: not changed here. No answer, or
+ * one that cannot be read: the change may have been made, and the owner is told how to look and what to send.
  */
 async function changeStatus(io, change, account) {
-  for (const { sql, values } of await changeStatements(change, account, io.now())) await io.sql(inline(sql, values));
-  if (!mayChange(change, account.status)) return;
-  const [now] = await io.sql(`SELECT status FROM accounts WHERE id = ${quote(account.id)}`);
-  if (now && now.status !== CHANGES[change].to) throw new AdminError(`${account.email} was not changed: the account was ${account.status} and is ${now.status} now. Run the command again if it is still right.`);
+  const { to, notice: kind } = CHANGES[change];
+  const statements = (await changeStatements(change, account, io.now())).map(({ sql, values }) => inline(sql, values));
+  const last = statements.pop();
+  try {
+    for (const sql of statements) await io.sql(sql);
+  } catch (err) {
+    throw new AdminError(`${causeOf(err)}The status of ${account.email} was not changed, and no notice was sent. Run the command again.`);
+  }
+  let changed;
+  try {
+    changed = await io.sql(`${last} RETURNING id`, { strict: true });
+    if (changed.length > 1 || (changed.length === 1 && changed[0].id !== account.id)) throw new Error("not this account's row");
+  } catch (err) {
+    throw new AdminError(
+      `${causeOf(err)}It is not known whether ${account.email} was changed: it was ${account.status} and may be ${to} now. No notice was sent. Look with \`accounts\`: if it is still ${account.status}, run the command again; if it is ${to}, running it again sends no notice, so send it with \`${byHand(kind, account.email)}\` if one is owed.`,
+      NOTICE_FAILED,
+    );
+  }
+  if (changed.length === 0) throw new AdminError(`The status of ${account.email} was not changed here: the account was ${account.status} when this command read it, and has been changed or deleted since. No notice was sent. Look with \`accounts\`, and run the command again if it is still right.`);
 }
 
 /**
@@ -221,12 +243,16 @@ const commands = {
     // A suspension has one way out, `unsuspend`: it also forgets the suspension held for the address
     // and sends the right notice. Approving here would leave that hold behind, to come back after a delete.
     if (account.status === "suspended") throw new AdminError("That account is suspended: `unsuspend` it instead, which also lifts the suspension held for the address. Nothing was changed.");
-    // A repeat (already approved) changes nothing for the person, so it sends nothing.
-    const changes = mayChange("approve", account.status);
-    if (changes) notifyReady(io, CHANGES.approve.notice);
+    // A repeat changes nothing for the person, so it runs nothing and sends nothing. It may also be the rerun
+    // of an `approve` that could not say whether it worked: the line says how to send a notice still owed.
+    if (!mayChange("approve", account.status)) {
+      io.print(`${account.email} was ${account.status} already: nothing was changed and no notice was sent; use \`${byHand(CHANGES.approve.notice, account.email)}\` if one is owed`);
+      return;
+    }
+    notifyReady(io, CHANGES.approve.notice);
     await changeStatus(io, "approve", account);
     io.print(`approved ${account.email} (was ${account.status})`);
-    if (changes) await notify(io, CHANGES.approve.notice, account.email);
+    await notify(io, CHANGES.approve.notice, account.email);
   },
 
   async suspend(io, parsed) {

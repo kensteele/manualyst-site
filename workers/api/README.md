@@ -307,8 +307,17 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   forgets the suspension held for the address (an `approve` would leave it to come back after a delete).
 - `approve`, `suspend` and `unsuspend` follow the rules of the owner's page and run the same SQL
   (`src/status.mjs`, #208), which changes an account only while it still has the status the command read.
-  The command then reads the status once more: when the page got there first and the account is something
-  else, it says so, exits 1 and sends no notice.
+  That change itself answers with the row it changed (`RETURNING id`), and nothing is read afterwards:
+  - a row: the command made the change, says so and sends the notice;
+  - no row: the page made the same change or another one first, or the account is gone. It says that nothing
+    was changed here, exits 1 and sends no notice, so nobody gets a second one;
+  - no answer, or one that cannot be read: the change may have been made. It says so, sends no notice, exits
+    4, and names what to do: look with `accounts`, then run it again or send the notice with `notice`.
+
+  wrangler 4.173.1 prints the same form locally and with `--remote`, read in its source: a list with one
+  `{ results, success, meta }` per statement. With `--remote` it passes on D1's own answer (live check 44).
+- `approve` of an approved account runs nothing, says that nothing was changed, and names the `notice`
+  command in case one is still owed.
 - `ban` and `unban` are for the address: they act on every account that holds it, work for an address
   with no account yet, and take no `--id`.
 - If two accounts hold one address, `approve`, `suspend`, `unsuspend`, `delete` and `quota` list them
@@ -386,7 +395,8 @@ npm run admin -- approve person@example.com --no-email                       # t
   The same template, no status change, no table read (a deleted account has no row); it needs `--yes`
   and the key, and sends whatever `--local` says. It is for every case where a notice is owed and the
   command will not send it again:
-  - after an exit 4 (the line names the exact command);
+  - after an exit 4 (the line names the exact command), also the one that could not say whether the change
+    was made: look at the account first;
   - after a `ban` that failed partway (the status was set, a share's bytes were not deleted): the
     rerun finishes the deletes, finds the account banned already, and prints "no notice was sent: ...
     use `npm run admin -- notice banned <email> --yes` if one is owed";

@@ -32,7 +32,10 @@ async function run(argv, { status = "approved", env = ENV, resend = () => new Re
     run: (args) => {
       ran.push(args);
       const sql = args[0] === "d1" ? args.at(-1) : "";
-      const rows = sql.startsWith("SELECT id, email, status, created_at FROM accounts") && !noAccount ? [{ id: ID, email: "person@example.com", status, created_at: 1765324800 }] : [];
+      const account = sql.startsWith("SELECT id, email, status, created_at FROM accounts") && !noAccount;
+      // The statement that sets the status answers with the row it changed.
+      const changed = /^UPDATE accounts SET status = .* RETURNING id$/.test(sql);
+      const rows = account ? [{ id: ID, email: "person@example.com", status, created_at: 1765324800 }] : changed ? [{ id: ID }] : [];
       return JSON.stringify([{ results: rows, success: true }]);
     },
     fetch: async (url, init) => {
@@ -93,7 +96,8 @@ describe("an account notice", () => {
   it("none on a repeat, and none when no account changed", async () => {
     const again = await run(["approve", "person@example.com"], { status: "approved" });
     expect(again.exit).toBe(0);
-    expect(again.out).toBe("approved person@example.com (was approved)");
+    expect(again.out).toBe("person@example.com was approved already: nothing was changed and no notice was sent; use `npm run admin -- notice approved person@example.com --yes` if one is owed");
+    expect(again.changed).toBe(0);
     expect(again.mail).toHaveLength(0);
     // A repeat needs no key either: nothing would be sent.
     expect((await run(["approve", "person@example.com"], { status: "approved", env: {} })).exit).toBe(0);

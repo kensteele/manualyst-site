@@ -55,17 +55,21 @@ describe("the wrangler commands it builds", () => {
     expect(rowsOf('[{"results":[{"n":1}],"success":true,"meta":{}}]')).toEqual([{ n: 1 }]);
     expect(rowsOf('a banner line\n[{"results":[],"success":true}]')).toEqual([]);
     expect(() => rowsOf("no json here")).toThrow();
+    // Strict, for the statement whose rows say whether it changed anything: no list of rows is not "no rows".
+    expect(rowsOf('[{"results":[],"success":true}]', { strict: true })).toEqual([]);
+    expect(rowsOf('[{"results":[{"id":"a"}]}]', { strict: true })).toEqual([{ id: "a" }]);
+    for (const answer of ["[]", "[{}]", "[null]", '[{"success":true}]', '[{"results":null}]', '[{"results":{}}]', '[{"results":[],"success":false}]']) expect(() => rowsOf(answer, { strict: true }), answer).toThrow("cannot be read");
   });
 
-  it("a change that the owner's page overtook (#208) is said, exits 1 and sends no notice", async () => {
+  it("a change (#208) is made when wrangler gives its row back; no row is exit 1, an answer that cannot be read exit 4, and neither sends a notice", async () => {
     const account = { id: "sub-1", email: "person@example.com", status: "pending", created_at: 1765324800 };
     const fetched = [];
-    // `after` is the account's status once the script's own statement has run, as wrangler would read it.
-    const go = async (after) => {
+    // `answer` is what wrangler prints for the statement that sets the status.
+    const go = async (answer) => {
       const errors = [];
       const out = [];
       const exit = await main(["approve", "person@example.com"], {
-        run: (args) => JSON.stringify([{ results: args.at(-1).startsWith("SELECT id, email") ? [account] : args.at(-1).startsWith("SELECT status FROM accounts") ? [{ status: after }] : [] }]),
+        run: (args) => (args.at(-1).startsWith("SELECT id, email") ? JSON.stringify([{ results: [account], success: true }]) : answer()),
         fetch: async (url) => (fetched.push(url), new Response("{}")),
         env: { RESEND_API_KEY: "re_test-key-0123456789" },
         print: (l) => out.push(l),
@@ -73,12 +77,20 @@ describe("the wrangler commands it builds", () => {
       });
       return { exit, errors: errors.join("\n"), out: out.join("\n") };
     };
-    const lost = await go("suspended");
+    const lost = await go(() => '[{"results":[],"success":true}]');
     expect(lost.exit).toBe(1);
-    expect(lost.errors).toContain("person@example.com was not changed: the account was pending and is suspended now.");
+    expect(lost.errors).toContain("person@example.com was not changed here: the account was pending when this command read it, and has been changed or deleted since.");
     expect(lost.out).toBe("");
+    for (const answer of [() => "[]", () => '[{"success":true}]', () => '[{"results":[{"id":', () => "done", () => { throw new TypeError("marker"); }]) {
+      const unknown = await go(answer);
+      expect(unknown.exit, String(answer)).toBe(4);
+      expect(unknown.errors, String(answer)).toContain("It is not known whether person@example.com was changed: it was pending and may be approved now. No notice was sent.");
+      expect(unknown.errors, String(answer)).toContain("`npm run admin -- notice approved person@example.com --yes`");
+      expect(unknown.errors, String(answer)).not.toContain("marker");
+      expect(unknown.out, String(answer)).toBe("");
+    }
     expect(fetched).toEqual([]);
-    expect((await go("approved")).exit).toBe(0);
+    expect((await go(() => '[{"results":[{"id":"sub-1"}],"success":true,"meta":{"duration":0}}]')).exit).toBe(0);
     expect(fetched).toHaveLength(1);
   });
 });
@@ -115,11 +127,14 @@ describe("main", () => {
   });
 
   it("every command is --remote by default and --local only when asked", async () => {
-    const remote = await run(["approve", "person@example.com"], { rows: account });
+    // The look, the address's hold and the change, which answers with its row.
+    const rows = { ...account, "UPDATE accounts SET status": [{ id: account["SELECT id, email, status, created_at FROM accounts"][0].id }] };
+    const remote = await run(["suspend", "person@example.com", "--no-email"], { rows });
     expect(remote.exit).toBe(0);
-    expect(remote.ran).toHaveLength(2);
+    expect(remote.ran).toHaveLength(3);
     for (const args of remote.ran) expect(args).toContain("--remote");
-    const local = await run(["approve", "person@example.com", "--local"], { rows: account });
+    const local = await run(["suspend", "person@example.com", "--local"], { rows });
+    expect(local.ran).toHaveLength(3);
     for (const args of local.ran) expect(args).toContain("--local");
   });
 
@@ -214,6 +229,12 @@ describe("a real run against wrangler's local D1 and R2", () => {
     const approved = run("approve", "person@example.com");
     expect(approved.status, approved.stderr).toBe(0);
     expect(approved.stdout.trim()).toBe("approved person@example.com (was pending)");
+    // The form the script reads a change from, as this wrangler prints it: the changed row's id, or an empty list.
+    const set = (from) => rowsOf(wrangler(...d1Args(`UPDATE accounts SET status = 'approved' WHERE id = 'sub-1' AND status = '${from}' RETURNING id`, { local: true, persistTo: dir })).stdout, { strict: true });
+    expect(set("approved")).toEqual([{ id: "sub-1" }]);
+    expect(set("pending")).toEqual([]);
+    const repeat = run("approve", "person@example.com");
+    expect([repeat.status, repeat.stdout.includes("was approved already: nothing was changed")]).toEqual([0, true]);
     expect(run("accounts", "approved").stdout).toContain("approved  2025-12-10 person@example.com");
     expect(run("quota", "person@example.com", "--shares-per-day", "5").stdout).toContain("shares-per-day 5");
     expect(run("approve", "nobody@example.com").status).toBe(1);

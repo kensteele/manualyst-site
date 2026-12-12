@@ -471,27 +471,113 @@ describe("a change that loses a race", () => {
     expect(calls.named("resend")).toHaveLength(1);
   });
 
-  it("the script does not overwrite what the page has just done", async () => {
-    await seedAccount({ ...THEM, status: "pending" });
-    const told = [];
-    let looked = false;
+  /** The admin script on the test's D1. `before` and `after` run around the statement that sets the status. */
+  async function script(argv, { before = async () => {}, after = async (rows) => rows } = {}) {
+    const r = { printed: [], told: [], ran: [], err: null };
     const io = {
       now: () => NOW,
-      print: () => {},
-      notify: async (kind) => told.push(kind),
+      print: (line) => r.printed.push(line),
+      notify: async (kind, to) => r.told.push([kind, to]),
       sql: async (text) => {
+        r.ran.push(text);
+        const sets = text.startsWith("UPDATE accounts SET status");
+        if (sets) await before();
         const found = (await env.DB.prepare(text).all()).results;
-        // Approved and then paused on the page, between the script's look and its change.
-        if (!looked) await env.DB.prepare("UPDATE accounts SET status = 'suspended'").run();
-        looked = true;
-        return found;
+        return sets ? after(found) : found;
       },
     };
-    const err = await runAdmin(parseArgs(["approve", THEM.email]), io).then(() => null, (e) => e);
-    expect(err).toBeInstanceOf(AdminError);
-    expect(err.message).toContain("was not changed: the account was pending and is suspended now.");
-    expect(await statusOf(THEM.id)).toBe("suspended");
-    expect(told).toEqual([]);
+    r.err = await runAdmin(parseArgs(argv), io).then(() => null, (e) => e);
+    return r;
+  }
+  const STARTS = Object.entries(CHANGES).map(([change, { from, to, notice }]) => ({ change, from, to, notice }));
+
+  it("the script: the page, or the person, was first, with any change or a delete: it says that it changed nothing, exits 1 and mails nobody", async () => {
+    for (const { change, from, to } of STARTS) {
+      // The same change made on the page (which has sent the notice), another one, and the account deleted.
+      for (const [what, first, now] of [["the same", sql("UPDATE accounts SET status = ?2 WHERE id = ?1", THEM.id, to), to], ["a ban", sql("UPDATE accounts SET status = 'banned' WHERE id = ?1", THEM.id), "banned"], ["a delete", sql("DELETE FROM accounts WHERE id = ?1", THEM.id), undefined]]) {
+        await fresh();
+        await seedAccount({ ...THEM, status: from });
+        const r = await script([change, THEM.email], { before: first });
+        expect(r.err, `${change} / ${what}`).toBeInstanceOf(AdminError);
+        expect(r.err.exit, `${change} / ${what}`).toBe(1);
+        expect(r.err.message, `${change} / ${what}`).toBe(`The status of ${THEM.email} was not changed here: the account was ${from} when this command read it, and has been changed or deleted since. No notice was sent. Look with \`accounts\`, and run the command again if it is still right.`);
+        expect(r.told, `${change} / ${what}`).toEqual([]);
+        expect(r.printed, `${change} / ${what}`).toEqual([]);
+        expect(await statusOf(THEM.id), `${change} / ${what}`).toBe(now);
+      }
+    }
+  });
+
+  it("the script: what the page does right after its change takes nothing back, so it says what it did and sends its one notice", async () => {
+    for (const { change, from, notice } of STARTS) {
+      await fresh();
+      await seedAccount({ ...THEM, status: from });
+      const r = await script([change, THEM.email], {
+        after: async (rows) => {
+          await env.DB.prepare("UPDATE accounts SET status = 'banned'").run();
+          return rows;
+        },
+      });
+      expect(r.err, change).toBeNull();
+      expect(r.told, change).toEqual([[notice, THEM.email]]);
+      expect(r.printed, change).toHaveLength(1);
+      // Nothing is asked after the change: a look that fails there would lose the notice.
+      expect(r.ran.at(-1), change).toMatch(/^UPDATE accounts SET status = .* RETURNING id$/);
+    }
+  });
+
+  it("the script: the change is made and its answer is lost, or is not this account's: it may have been made, how to look, and the notice by hand", async () => {
+    const lost = [
+      ["wrangler failed", () => { throw new AdminError("wrangler d1 execute failed:\nno network"); }, "wrangler d1 execute failed:\nno network\n"],
+      ["not JSON", () => { throw new SyntaxError("Unexpected token marker"); }, ""],
+      ["no rows at all", () => undefined, ""],
+      ["another id", () => [{ id: "sub-9" }], ""],
+      ["no id", () => [{}], ""],
+      ["two rows", () => [{ id: THEM.id }, { id: THEM.id }], ""],
+    ];
+    for (const { change, from, to, notice } of STARTS) {
+      for (const [what, after, cause] of lost) {
+        await fresh();
+        await seedAccount({ ...THEM, status: from });
+        const r = await script([change, THEM.email], { after });
+        expect(await statusOf(THEM.id), `${change} / ${what}`).toBe(to);
+        expect(r.err, `${change} / ${what}`).toBeInstanceOf(AdminError);
+        expect(r.err.exit, `${change} / ${what}`).toBe(4);
+        expect(r.err.message, `${change} / ${what}`).toBe(
+          `${cause}It is not known whether ${THEM.email} was changed: it was ${from} and may be ${to} now. No notice was sent. Look with \`accounts\`: if it is still ${from}, run the command again; if it is ${to}, running it again sends no notice, so send it with \`npm run admin -- notice ${notice} ${THEM.email} --yes\` if one is owed.`,
+        );
+        expect(r.told, `${change} / ${what}`).toEqual([]);
+        expect(r.printed, `${change} / ${what}`).toEqual([]);
+      }
+    }
+    // The rerun of an approve that was made claims no change, and says how to send the notice.
+    await fresh();
+    await seedAccount(THEM);
+    const again = await script(["approve", THEM.email]);
+    expect([again.err, again.told, again.ran.length]).toEqual([null, [], 1]);
+    expect(again.printed).toEqual([`${THEM.email} was approved already: nothing was changed and no notice was sent; use \`npm run admin -- notice approved ${THEM.email} --yes\` if one is owed`]);
+  });
+
+  it("the script: the address's hold fails before the status is set: the account is as it was, and it says so", async () => {
+    for (const { change, from } of STARTS.filter((s) => s.change !== "approve")) {
+      await fresh();
+      await seedAccount({ ...THEM, status: from });
+      const told = [];
+      const io = {
+        now: () => NOW,
+        print: () => {},
+        notify: async (kind) => told.push(kind),
+        sql: async (text) => {
+          if (/^(INSERT INTO|DELETE FROM) held_addresses/.test(text)) throw new AdminError("wrangler d1 execute failed:\nno network");
+          return (await env.DB.prepare(text).all()).results;
+        },
+      };
+      const err = await runAdmin(parseArgs([change, THEM.email]), io).then(() => null, (e) => e);
+      expect(err.exit, change).toBe(1);
+      expect(err.message, change).toBe(`wrangler d1 execute failed:\nno network\nThe status of ${THEM.email} was not changed, and no notice was sent. Run the command again.`);
+      expect(await statusOf(THEM.id), change).toBe(from);
+      expect(told, change).toEqual([]);
+    }
   });
 });
 

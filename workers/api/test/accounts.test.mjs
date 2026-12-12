@@ -378,7 +378,7 @@ describe("the admin commands", () => {
     o = await admin("approve", EMAIL);
     expect(o.notified).toEqual([]);
     expect(o.ready).toEqual([]);
-    expect(o.printed).toEqual([`approved ${EMAIL} (was approved)`]);
+    expect(o.printed).toEqual([`${EMAIL} was approved already: nothing was changed and no notice was sent; use \`npm run admin -- notice approved ${EMAIL} --yes\` if one is owed`]);
 
     o = await admin("suspend", EMAIL);
     expect(o.notified).toEqual([["suspended", EMAIL, "suspended", 1]]);
