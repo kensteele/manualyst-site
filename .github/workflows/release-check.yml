@@ -1,10 +1,9 @@
-# release-check.yml: checks the published Mac release every Monday (scripts/check-release.mjs: not a draft or
-# prerelease, both .dmg files attached and matching SHA256SUMS.txt, the site's matching picks them, and
-# manualyst.com/download/mac answers 200). Once the live page hands out downloads through sign-in (#192) the
-# same script checks the gate instead: the page, and that the service refuses the release without a token
-# and a file without a good signature. Also runs by hand (Actions, Run workflow) after `gh release create`,
-# and on a push that changes the check itself. It needs no install: the script imports only Node and the
-# site's src/lib/pick-dmg.js.
+# release-check.yml: checks the gate in front of the Mac release every Monday (scripts/check-release.mjs).
+# From 0.1.11 the app's files come through Manualyst's own service to a signed-in account (#192), so the
+# check is that manualyst.com/download/mac answers 200, says sign-in and names no GitHub release, and that
+# the service refuses the release without a token and a file without a good signature. It sends no token.
+# Also runs by hand (Actions, Run workflow) after a release, and on a push that changes the check itself.
+# It needs no install: the script imports only Node.
 name: Release check
 
 on:
@@ -14,7 +13,6 @@ on:
   push:
     paths:
       - scripts/check-release.mjs
-      - src/lib/pick-dmg.js
       - .github/workflows/release-check.yml
 
 permissions:
@@ -29,8 +27,5 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - name: Check the latest release
+      - name: Check the gate of the latest release
         run: node scripts/check-release.mjs
-        env:
-          # Only raises GitHub's API rate limit; the release repository is public.
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

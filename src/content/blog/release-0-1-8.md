@@ -97,9 +97,8 @@ numbers and coloring. A "p. 2-16" button opened page 2-16.
 
 ## Updating
 
-On 0.1.1, download 0.1.8 once from the [download page](/download/mac) and replace the app. The
-[release on GitHub](https://github.com/kensteele/manualyst-releases/releases/tag/v0.1.8) has both Mac builds
-and their checksums, and [What's new](/whats-new) lists every change.
+On 0.1.1, download 0.1.8 once from the [download page](/download/mac) and replace the app.
+[What's new](/whats-new) lists every change.
 
 ## Known limits
 

@@ -11,7 +11,7 @@
 // then stand over the old page.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
@@ -97,6 +97,46 @@ describe("updates and the download need a Manualyst account", () => {
     // The check can fail: the sentence the pages had before 0.1.11.
     const before = "The Mac app's update check asks GitHub whether a newer release is out.";
     assert.ok(/GitHub/.test(before) && /\breleases?\b/i.test(before) && !OLDER.test(before));
+  });
+});
+
+describe("the old GitHub releases are deleted: nothing links them", () => {
+  test("no built page, feed or text file names the releases repository or a GitHub release page", () => {
+    const problems = [];
+    // The app's own releases: other projects' release pages (Docling's, say) are theirs and stay linked.
+    const RELEASES = /manualyst-releases|github\.com\/kensteele\/[^"' <)]*\/releases\b|api\.github\.com/i;
+    for (const p of all) if (RELEASES.test(p.html)) problems.push(`${p.path}: ${p.html.match(RELEASES)[0]}`);
+    for (const f of ["llms.txt", "rss.xml", "sitemap.xml"]) if (RELEASES.test(readFileSync(join(DIST, f), "utf8"))) problems.push(f);
+    assert.deepEqual(problems, [], "\n" + problems.join("\n"));
+    // The check can fail: the link the release posts carried.
+    assert.match('<a href="https://github.com/kensteele/some-releases/releases/tag/v0.1.9">release on GitHub</a>', RELEASES);
+    // A draft is not in this build, so the source is read too: no post, draft or not, links them.
+    const blog = join(ROOT, "src", "content", "blog");
+    for (const f of readdirSync(blog)) assert.doesNotMatch(readFileSync(join(blog, f), "utf8"), RELEASES, f);
+  });
+
+  test("the posts that linked a release page read on without it", () => {
+    for (const v of [4, 5, 6, 7, 8, 9, 10]) {
+      const post = textOf(`/blog/release-0-1-${v}`);
+      assert.doesNotMatch(post, /release on GitHub|both Mac builds and their checksums/, `release-0-1-${v}`);
+      if (v > 4) assert.ok(post.includes("What's new lists every change."), `release-0-1-${v}`);
+    }
+    says(textOf("/blog/recordings-cited-transcripts"), ["It shipped in the 0.1.4 release; the release post covers the rest of it."], "the recordings post");
+  });
+
+  test("the blog skill tells the next release post to link the download page, and where a release's record is", () => {
+    const skill = (...p) => readFileSync(join(ROOT, ".claude", "skills", "manualyst-blog", ...p), "utf8");
+    for (const f of [["SKILL.md"], ["references", "post-kinds.md"], ["references", "sources.md"]]) assert.doesNotMatch(skill(...f), /manualyst-releases|gh release view|github\.com\/[^ `)]*\/releases|public releases repository/, f.join("/"));
+    assert.match(skill("references", "post-kinds.md"), /Link `\/download\/mac`, `\/whats-new` and the docs page of each feature\. There is no release page to link/);
+    assert.match(skill("references", "sources.md"), /From 0\.1\.11 a release is not on GitHub/);
+    assert.match(skill("SKILL.md"), /for a release, `\/download\/mac`: no release is on GitHub from 0\.1\.11/);
+  });
+
+  test("every ledger that cites a deleted release record says that it can no longer be opened", () => {
+    const dir = join(ROOT, "content", "sources");
+    const citing = readdirSync(dir).filter((f) => /releases v0\.1\.\d+/.test(readFileSync(join(dir, f), "utf8")));
+    assert.deepEqual(citing.sort(), ["recordings-cited-transcripts.md", ...[10, 4, 5, 6, 7, 8, 9].map((v) => `release-0-1-${v}.md`)].sort());
+    for (const f of citing) assert.match(readFileSync(join(dir, f), "utf8"), /^Later note \(after 0\.1\.11\): the release record cited below as "releases v0\.1\.\d+" was on the public GitHub releases repository, which was deleted .* can no longer be opened\./m, f);
   });
 });
 

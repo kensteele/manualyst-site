@@ -1,5 +1,7 @@
 # Facts ledger: recordings-cited-transcripts
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.4" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's link to that release page was removed then; the sentence it stood in stays.
+
 App commit: 2645b16112558e35ad6070e046529ecf2cd88aa7 (app main on 2026-12-02; README.md and CLAUDE.md are
 byte for byte the same as at the 0.1.4 release commit 4674e23)
 Read on: 2026-12-02, with `gh api "repos/kensteele/manualyst/contents/<path>?ref=2645b16"` and `gh issue view`.

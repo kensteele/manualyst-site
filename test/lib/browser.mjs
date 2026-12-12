@@ -1,7 +1,7 @@
 // browser.mjs: what the browser tests share. `startPreview` serves dist/ with `astro preview` on a free port
 // on 127.0.0.1 (stopped by its PID); `launch` starts Chrome through Playwright (the installed Google Chrome,
-// or CHROME_PATH); `openContext` wires a context so the site never reaches the network (GitHub's release API
-// gets the fixture, a .dmg download gets an empty 204, anything else external is refused and recorded);
+// or CHROME_PATH); `openContext` wires a context so the site never reaches the network (Turnstile's script
+// gets an empty stand-in, anything else external is refused and recorded);
 // `frameProblems` is the device-frame check: each phone or Mac frame's media has the frame's aspect ratio
 // within 1% and fills the frame.
 import { spawn } from "node:child_process";
@@ -9,12 +9,10 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { ROOT } from "./build.mjs";
-import { release } from "../fixtures/release.mjs";
 
 export const WIDTHS = [320, 390, 1440];
 export const THEMES = ["light", "dark"];
 export const SCREENSHOT_DIR = join(ROOT, "test-results", "screenshots");
-export const RELEASE_API = "https://api.github.com/repos/kensteele/manualyst-releases/releases/latest";
 
 const freePort = () =>
   new Promise((resolve, reject) => {
@@ -71,10 +69,10 @@ export function launch() {
 
 /**
  * A context at a width and theme whose requests stay on the preview server. `external` collects anything
- * the site tried to load from elsewhere; `downloads` the .dmg URLs it navigated to.
- * @param {{ api?: (route) => Promise<void> | void, userAgent?: string }} [opts]
+ * the site tried to load from elsewhere; `turnstile` the pages that asked for Turnstile's script.
+ * @param {{ userAgent?: string }} [opts]
  */
-export async function openContext(browser, origin, { width = 1440, theme = "light", api, userAgent } = {}) {
+export async function openContext(browser, origin, { width = 1440, theme = "light", userAgent } = {}) {
   const context = await browser.newContext({
     viewport: { width, height: width < 600 ? 844 : 900 },
     colorScheme: theme,
@@ -82,29 +80,20 @@ export async function openContext(browser, origin, { width = 1440, theme = "ligh
     ...(userAgent ? { userAgent } : {}),
   });
   const external = [];
-  const downloads = [];
   const turnstile = [];
   await context.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith(origin + "/") || url === origin) return route.continue();
-    // Cloudflare Turnstile's script, which only /report and /signin load: an empty stand-in, and the page
+    // Cloudflare Turnstile's script, which only the pages with a sign-in or Report form load: an empty stand-in, and the page
     // that asked is recorded (test/browser/account.test.mjs drives the forms with a working one).
     if (url.startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js")) {
       turnstile.push(new URL(route.request().frame().url()).pathname);
       return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
     }
-    if (url === RELEASE_API) {
-      if (api) return api(route);
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(release) });
-    }
-    if (/^https:\/\/github\.com\/kensteele\/manualyst-releases\/releases\/download\/.+\.dmg$/.test(url)) {
-      downloads.push(url);
-      return route.fulfill({ status: 204, body: "" });
-    }
     external.push(url);
     return route.abort("blockedbyclient");
   });
-  return { context, external, downloads, turnstile };
+  return { context, external, turnstile };
 }
 
 /**

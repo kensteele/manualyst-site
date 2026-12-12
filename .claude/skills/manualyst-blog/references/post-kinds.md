@@ -9,7 +9,7 @@ ships; and the regular two-week cadence from `novel-use` and `comparison` posts.
 
 ## release
 
-**Trigger:** an app release on kensteele/manualyst-releases that carries something materially new or
+**Trigger:** an app release (from 0.1.11 on Manualyst's own service, behind sign-in) that carries something materially new or
 useful (a feature, a new kind of source, a change in what the user does). A release of bug fixes only gets
 no post. One post per qualifying release, drafted the day the release record exists.
 
@@ -29,8 +29,9 @@ that release.
 5. "Updating": who gets it in the app and who downloads it once, from the release notes.
 6. "Known limits": the release notes' list, plus any limit an issue states.
 
-Link the release page on GitHub (`https://github.com/kensteele/manualyst-releases/releases/tag/vX.Y.Z`),
-`/download/mac`, `/whats-new` and the docs page of each feature. Never "Manualyst X.Y.Z" or "version X.Y.Z"
+Link `/download/mac`, `/whats-new` and the docs page of each feature. There is no release page to link: from
+0.1.11 a release is handed out by the site's download page to a signed-in account, and the GitHub releases of
+0.1.0 to 0.1.10 were deleted. "Updating" says that a copy at 0.1.10 or earlier downloads the new one once. Never "Manualyst X.Y.Z" or "version X.Y.Z"
 in the text (see SKILL.md, step 3). Tags: `Releases` first, then existing feature tags.
 
 ## deep-dive

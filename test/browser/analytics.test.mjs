@@ -6,8 +6,7 @@
 // and the address it reports to. Nothing reaches the network.
 //
 // What is shown: a page of the site's layout adds the beacon once, with the site's token, and its report gets
-// out, also under the policy of /download/mac, in the build as it is (the sign-in page, as the live site's
-// from 0.1.11) and in one without PUBLIC_DOWNLOADS (the old GitHub page, until it is deleted). The viewer (with a link's key in its address), Report, sign-in, the owner's page
+// out, also under the policy of /download/mac (the sign-in page, as the live site's from 0.1.11). The viewer (with a link's key in its address), Report, sign-in, the owner's page
 // and an address that is no page never load it and never report, and the policies of the service's pages
 // refuse the beacon even when it is added by hand. An address that holds a link's key is not counted on any
 // page. On any other host nothing is loaded. Negatives: with a host taken out of the download page's
@@ -16,11 +15,10 @@ import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, buildGithub } from "../lib/build.mjs";
+import { ROOT } from "../lib/build.mjs";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { errorAnswer, eventually, SAMPLE_ID } from "../lib/share.mjs";
-import { release } from "../fixtures/release.mjs";
 import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, PLACEHOLDER_RE } from "../../public/analytics.js";
 
 const test = (name, a, b) => nodeTest(name, { timeout: 120_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
@@ -76,9 +74,8 @@ async function live(browser, site) {
       return route.fulfill({ status: 204, headers: { "access-control-allow-origin": req.headers().origin ?? LIVE, "access-control-allow-credentials": "true" } });
     }
     // What the pages themselves ask of others, answered as in the other suites: Turnstile's script (empty),
-    // GitHub's release API (the fixture), and the service (nobody is signed in; a share that is gone).
+    // and the service (nobody is signed in; a share that is gone).
     if (req.url().startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js")) return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
-    if (req.url() === "https://api.github.com/repos/kensteele/manualyst-releases/releases/latest") return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(release) });
     if (url.origin === "https://api.manualyst.com") {
       const a = errorAnswer("gone");
       return route.fulfill({ status: a.status, contentType: a.contentType, body: a.body, headers: { "access-control-allow-origin": req.headers().origin ?? LIVE } });
@@ -164,36 +161,6 @@ describe("on the live site's address", () => {
       assert.deepEqual(Object.keys(seen.reports[0]).sort(), ["location", "method", "path", "referrer", "spa", "token"]);
       assert.equal(seen.reports[0].location, LIVE + "/download/mac");
       await page.waitForFunction(() => document.querySelector("[data-downloads]").dataset.dlState === "signedout");
-      assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], []);
-    } finally {
-      await context.close();
-    }
-  });
-});
-
-describe("the old GitHub download page (a build without the switch), until it is deleted", () => {
-  let build;
-  let oldSite;
-  before(async () => {
-    build = buildGithub();
-    oldSite = await startSite({ dist: build.dist });
-  });
-  after(async () => {
-    await oldSite?.stop();
-    build?.remove();
-  });
-
-  test("counts its visit under the same policy: the beacon's script and its report both pass", async () => {
-    const { context, seen, open } = await live(browser, oldSite);
-    try {
-      const { page, res, errors } = await open(LIVE + "/download/mac?nostart");
-      const csp = res.headers()["content-security-policy"];
-      assert.match(csp, /^default-src 'none'; script-src 'self' 'sha256-/);
-      await eventually(() => seen.reports.length === 1, "the beacon's report from the download page");
-      assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: "/download/mac" }]);
-      assert.equal(seen.reports[0].location, LIVE + "/download/mac?nostart");
-      // The page itself still works under that policy: it read the release and offers the builds.
-      await page.waitForFunction(() => document.querySelector("[data-meta]").textContent !== "");
       assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], []);
     } finally {
       await context.close();

@@ -43,7 +43,7 @@ The calendar's header repeats this policy; `references/post-kinds.md` has each k
 ## Hard rules
 
 1. **Facts only from sources a reviewer can open.** The app repository at a named commit, its release
-   notes, issues and their comments, the release record on the public releases repository, and numbers
+   notes, issues and their comments, the release lane's record of the build, and numbers
    measured and posted on an issue. Nothing from memory, from a brief or from another post. Every number
    gets a line in the post's facts ledger, `content/sources/<slug>.md`.
 2. **Never public.** The list is in `references/sources.md` ("Never public"), and `scripts/check-content.mjs`
@@ -84,7 +84,7 @@ or worktree of the site repository of your own (not a checkout someone else work
 calendar row to `drafted` with the branch name: `test/static/calendar.test.mjs` fails an `idea` that has a
 post file. Write the post to the kind's shape in `references/post-kinds.md` and the rules of
 `references/voice.md` (the opening, headings that state findings, the limits section, no summary and no
-call to action of its own). Link the release on the public releases repository, the site's own pages and
+call to action of its own). Link the site's own pages (for a release, `/download/mac`: no release is on GitHub from 0.1.11) and
 published posts only: linking a draft post makes the production build fail, by design.
 
 Release posts never write the app's name or the word "version" right before a version number ("Manualyst

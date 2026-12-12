@@ -1,5 +1,5 @@
-// src/config.ts: the site's build-time settings. Both switches are off unless a valid owner/name is set,
-// so a preview built without them never links the private repository or a release that does not exist.
+// src/config.ts: the site's build-time settings. Each switch is off unless it is set to a valid value, so a
+// preview built without them never links the private repository or offers a download that is not there.
 
 const REPO_RE = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
@@ -13,18 +13,16 @@ function repoSetting(name: string, value: string | undefined): string {
   return v;
 }
 
-/** owner/name of the public repository whose latest release holds the Mac .dmg files, or "". */
-export const RELEASE_REPO = repoSetting("PUBLIC_RELEASE_REPO", import.meta.env.PUBLIC_RELEASE_REPO);
-
 /** owner/name of the public source repository, or "" while it is private (#12). */
 export const GITHUB_REPO = repoSetting("PUBLIC_GITHUB_REPO", import.meta.env.PUBLIC_GITHUB_REPO);
 
 /**
- * How /download/mac hands out the app (#192). Unset: from the release repository's public GitHub release, as
- * before. "signin": through the service, to a signed-in account, and then the page names no GitHub address.
- * Any other value never half-switches the page: a production build (VERCEL_ENV=production) stops on it, since
- * there a typo would quietly put the GitHub page back on the live site; any other build warns and treats it
- * as unset.
+ * How /download/mac hands out the app (#192). "signin", as the live site has it from 0.1.11: through the
+ * service, to a signed-in account. Unset: the page says "This build offers no download" (up to 0.1.10 a
+ * PUBLIC_RELEASE_REPO setting put a page here that read a public GitHub release, removed when those
+ * releases were deleted). Any other value never half-switches the page: a production
+ * build (VERCEL_ENV=production) stops on it, since there a typo would quietly take the download off the live
+ * site; any other build warns and treats it as unset.
  */
 function downloadsSetting(value: string | undefined): "signin" | "" {
   const v = (value ?? "").trim();
@@ -37,7 +35,6 @@ function downloadsSetting(value: string | undefined): "signin" | "" {
 }
 export const DOWNLOADS_SIGNIN = downloadsSetting(import.meta.env.PUBLIC_DOWNLOADS) === "signin";
 
-export const DOWNLOADS_ON = RELEASE_REPO !== "" || DOWNLOADS_SIGNIN;
 export const GITHUB_ON = GITHUB_REPO !== "";
 
 export const github = GITHUB_ON

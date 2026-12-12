@@ -16,8 +16,7 @@ import, and a 3:43 NASA video took 29 seconds from its YouTube link. Transcripti
 is sent anywhere, and no Claude run is spent on it. A recording may run up to one hour for now.
 
 This post walks through what you do, step by step, then what was measured and what it does not do yet. It
-shipped in the [0.1.4 release](https://github.com/kensteele/manualyst-releases/releases/tag/v0.1.4); the
-[release post](/blog/release-0-1-4) covers the rest of it.
+shipped in the 0.1.4 release; the [release post](/blog/release-0-1-4) covers the rest of it.
 
 ## Importing takes a file or a link, and asks before a long one
 

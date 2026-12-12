@@ -54,8 +54,7 @@ export function checkedRelease(r) {
 
 /**
  * The disk image of a release for one chip: the file named exactly Manualyst-<version>-<arch>.dmg. The
- * service's names are fixed by the contract, so this needs none of src/lib/pick-dmg.js's guesses (and a file
- * under public/ cannot import it); test/static/release.test.mjs holds the two to the same pick.
+ * service's names are fixed by the contract, so nothing is guessed from other spellings of a chip.
  * @param {{ version: string, files: { name: string }[] }} release
  * @param {"arm64" | "x64"} arch
  */

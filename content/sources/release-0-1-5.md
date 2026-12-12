@@ -1,5 +1,7 @@
 # Facts ledger: release-0-1-5
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.5" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's sentence that linked the release page (both Mac builds and their checksums) was removed then; its row stays as the record of what was checked.
+
 App commit: 463a27c44306b1ff03542b88c44373a569fa8977 (the 0.1.5 release commit, app tag v0.1.5, 2026-12-03)
 Read on: 2026-12-03, with `git show 463a27c:<path>` from the object store (no working tree read), `gh api` and `gh release view`.
 

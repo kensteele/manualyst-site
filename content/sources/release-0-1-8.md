@@ -1,5 +1,7 @@
 # Facts ledger: release-0-1-8
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.8" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's sentence that linked the release page (both Mac builds and their checksums) was removed then; its row stays as the record of what was checked.
+
 App commit: bdc884c (the 0.1.8 release commit, the merge of the 0.1.8 release on app main, tag v0.1.8, 2026-12-04)
 Read on: 2026-12-04, with `gh api` for `desktop/release-notes/v0.1.8.md` and `README.md` at bdc884c and for issue comments, and `gh release view v0.1.8 -R kensteele/manualyst-releases`. The post was drafted ahead of the release at app 9f54de2 and read again, line by line, at bdc884c before it was published.
 

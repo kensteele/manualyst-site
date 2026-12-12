@@ -90,8 +90,7 @@ hand in the signed app.
 
 On 0.1.2 to 0.1.5, Manualyst offers 0.1.6 in the app: click **Download and Install**. On 0.1.1, download it
 once from the [download page](/download/mac) and replace the app; from then on, updates install from the app.
-The [release on GitHub](https://github.com/kensteele/manualyst-releases/releases/tag/v0.1.6) has both Mac
-builds and their checksums, and [What's new](/whats-new) lists every change.
+[What's new](/whats-new) lists every change.
 
 ## Known limits
 

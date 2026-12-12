@@ -1,5 +1,7 @@
 # Facts ledger: release-0-1-4
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.4" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's sentence that linked the release page (both Mac builds and their checksums) was removed then; its row stays as the record of what was checked.
+
 App commit: 4674e234c297d0a781c73df9c4f0b7566547f31f (the 0.1.4 release commit, 2026-12-02)
 Read on: 2026-12-02, with `gh api "repos/kensteele/manualyst/contents/<path>?ref=4674e23"` and `gh issue view`.
 

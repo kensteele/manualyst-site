@@ -1,5 +1,7 @@
 # Facts ledger: release-0-1-10
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.10" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's sentence that linked the release page (both Mac builds and their checksums) was removed then; its row stays as the record of what was checked.
+
 App commit: 36dec23 (the commit the 0.1.10 release was built from; on app main as the second parent of the merge e05b3fd, tag v0.1.10, whose tree is the same)
 Read on: 2026-12-06, `desktop/release-notes/v0.1.10.md` and `README.md` at 36dec23, and `gh release view v0.1.10 -R kensteele/manualyst-releases`. The post was drafted ahead of the release from three lane heads and read again, line by line, at 36dec23 before it was published. What changed between the two and was corrected: legal sources are for developers with a local server of them, and the post follows the notes' wording for the relay (a fixed list of tools; no count, no name of the server's entry, no list of what the server holds, no citation style); "what the documents state" in place of "the documents and the law"; the too-long error and the limit on very long lists are new; the tool list's size in characters is out (it changed again after the draft); the skills fix and its known limit are in; the Measured on the release build section is filled from the release record.
 

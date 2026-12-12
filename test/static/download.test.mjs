@@ -4,8 +4,8 @@
 // read of the newest release with the session's rules. The switch: dist/ is built with PUBLIC_DOWNLOADS=signin,
 // as the live site is from 0.1.11 (test/lib/build.mjs): it has the sign-in page, names no GitHub address, holds
 // no link to a file, stays indexed, and passes the site's link, metadata and sitemap checks; a build without
-// the switch (a throwaway copy) still has the GitHub page and nothing of the new one, until that page is
-// deleted with the old releases; an unknown value is the same as none. vercel.json:
+// the switch (a throwaway copy) offers no download and has nothing of the sign-in page, nor of the page that
+// read a GitHub release up to 0.1.10; an unknown value is the same as none. vercel.json:
 // the page's policy allows exactly the inline scripts the two builds carry, by hash. And Privacy says what
 // downloading keeps. The browser side is test/browser/download.test.mjs.
 import { test, describe, before, after } from "node:test";
@@ -15,14 +15,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
-import { ROOT, buildGithub, buildSignin, runNode } from "../lib/build.mjs";
+import { ROOT, buildSignin, runNode } from "../lib/build.mjs";
 import { checkLinks, checkMeta, checkSitemap, pages } from "../lib/site.mjs";
 import { headersFor, sourceToRegExp } from "../lib/vercel-serve.mjs";
 import { directives, DOWNLOAD_FIXTURE as FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, refusal } from "../lib/download.mjs";
 import { ApiError } from "../../public/share/api.js";
 import { SESSION_KEY, sessionStore } from "../../public/share/session.js";
 import { checkedRelease, dmgFor, downloadDetail, failure, FILE_RE, latestRelease, linkFor, mayDownload, mb, releaseLine, SIGNED_URL_RE, TEXT } from "../../public/share/download.js";
-import { pickDmg } from "../../src/lib/pick-dmg.js";
 
 const DIST = join(ROOT, "dist");
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
@@ -57,10 +56,10 @@ const signedIn = () => {
 };
 const ACCOUNT = FIXTURE.accounts.mayDownload.account;
 
-// The build without the switch, made once for the tests that still look at the GitHub page.
-let githubBuild;
-const github = () => (githubBuild ??= buildGithub());
-after(() => githubBuild?.remove());
+// A build without the switch, made once for the tests that look at what such a build holds.
+let offBuild;
+const off = () => (offBuild ??= buildSignin({ PUBLIC_DOWNLOADS: "" }));
+after(() => offBuild?.remove());
 
 describe("the shared fixture", () => {
   test("is byte for byte the coordinator's file", () => {
@@ -77,12 +76,9 @@ describe("download.js", () => {
     assert.ok(FIXTURE.signature.urlTemplate.startsWith(`${API}/dl/`));
   });
 
-  test("picks the .dmg of each chip, the same file the site's shared matching picks", () => {
+  test("picks the .dmg of each chip by the contract's file names", () => {
     const release = checkedRelease(LATEST);
-    for (const arch of ["arm64", "x64"]) {
-      assert.equal(dmgFor(release, arch).name, `Manualyst-${LATEST.version}-${arch}.dmg`);
-      assert.equal(dmgFor(release, arch).name, pickDmg(LATEST.files, arch).name, arch);
-    }
+    for (const arch of ["arm64", "x64"]) assert.equal(dmgFor(release, arch).name, `Manualyst-${LATEST.version}-${arch}.dmg`);
     // A .zip is the app's update, never offered here; a release without the .dmg offers nothing for that chip.
     const zips = checkedRelease({ ...LATEST, files: LATEST.files.filter((f) => f.name.endsWith(".zip")) });
     assert.equal(dmgFor(zips, "arm64"), undefined);
@@ -203,16 +199,19 @@ describe("download.js", () => {
 });
 
 describe("a build without the switch", () => {
-  test("still has the GitHub page, and nothing of the sign-in one", () => {
-    const dist = github().dist;
+  test("offers no download and says so, with nothing of the sign-in page and nothing of the old GitHub page", () => {
+    const dist = off().dist;
     const html = downloadPage(dist);
     const root = parse(html);
-    assert.ok(root.querySelector('#dl[data-release="kensteele/manualyst-releases"]'));
-    assert.match(html, /api\.github\.com\/repos\//);
-    for (const gone of ["data-downloads", "data-signin", "/share/download.js", "/share/download.css", "challenges.cloudflare.com", "dl-signin"]) assert.ok(!html.includes(gone), gone);
+    assert.equal(root.querySelector('section[data-downloads="off"] h1').text, "This build offers no download");
+    for (const gone of ['data-downloads="signin"', "data-signin", "/share/download.js", "/share/download.css", "challenges.cloudflare.com", "dl-signin"]) assert.ok(!html.includes(gone), gone);
+    // The page that read a public GitHub release (up to 0.1.10) is gone from the code, whatever the shell sets.
+    for (const gone of ["data-release", "github", ".dmg\"", "nostart"]) assert.ok(!html.toLowerCase().includes(gone), gone);
     const privacy = readFileSync(join(dist, "privacy", "index.html"), "utf8");
-    assert.match(privacy, /The Mac download page asks GitHub's public API/);
-    assert.match(privacy, /the Mac app asks GitHub whether a newer release is out/);
+    assert.match(privacy, /This build of the site offers no download\./);
+    // The app's update check is the app's own matter: the same sentence as in the live site's build.
+    assert.match(privacy, /the Mac app asks our service whether a newer release is out/);
+    assert.doesNotMatch(privacy, /asks GitHub's public API|the Mac app asks GitHub/);
     assert.ok(!privacy.includes("Downloads.</strong>"));
     // Turnstile is on three pages in this build (the owner's page has the sign-in parts, #203), and Privacy names the three.
     const said = parse(privacy).querySelector("main").text.replace(/\s+/g, " ");
@@ -370,8 +369,9 @@ describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is bui
   });
 
   test("the policy in vercel.json allows exactly the inline scripts of the two builds, by hash", () => {
-    const old = downloadPage(github().dist);
-    const wanted = new Set([...inlineScriptHashes(old), ...inlineScriptHashes(html)]);
+    // A build without the switch carries the same layout and no script of the page's own.
+    const without = downloadPage(off().dist);
+    const wanted = new Set([...inlineScriptHashes(without), ...inlineScriptHashes(html)]);
     assert.ok(wanted.size >= 3, "the pages have inline scripts (the layout's)");
     const csp = directives(header("/download/mac", "Content-Security-Policy"));
     const hashes = csp["script-src"].filter((s) => s.startsWith("'sha256-"));
@@ -379,30 +379,26 @@ describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is bui
     // A missing hash stops a script of the page (the theme, the menu, the old page's download); an unused one
     // allows a script the site no longer has. After a change to an inline script, put this list in vercel.json.
     assert.equal(list(hashes), list(wanted), `script-src must carry exactly: ${list(wanted)}`);
-    assert.ok(inlineScriptHashes(html).length < inlineScriptHashes(old).length, "the GitHub page's own script is not in the sign-in build");
+    // The three of the layout and no fourth: the old GitHub page's own script went with that page.
+    assert.equal(hashes.length, 3);
+    assert.deepEqual(inlineScriptHashes(without).sort(), inlineScriptHashes(html).sort());
   });
 });
 
 describe("the switch's other values", () => {
-  test("signin with no release repository is still the sign-in page, and anything else is the same as unset", () => {
-    const alone = buildSignin({ PUBLIC_RELEASE_REPO: "" });
-    try {
-      const html = downloadPage(alone.dist);
-      assert.ok(html.includes('data-downloads="signin"'));
-      assert.ok(!html.includes("Coming soon"));
-      assert.ok(!/github/i.test(html));
-    } finally {
-      alone.remove();
-    }
-    // A typo in production would quietly put the GitHub page back on the live site: that build stops.
+  test("anything but signin is the same as unset, and the old release repository setting brings nothing back", () => {
+    // A typo in production would quietly take the download off the live site: that build stops.
     assert.throws(() => buildSignin({ PUBLIC_DOWNLOADS: "yes" }).remove(), /PUBLIC_DOWNLOADS="yes" is not "signin": a production build stops here/);
     assert.throws(() => buildSignin({ PUBLIC_DOWNLOADS: "Signin" }).remove(), /a production build stops here/);
-    // Anywhere else (a preview, a developer's machine) it warns and builds the page without the switch.
-    const typo = buildSignin({ PUBLIC_DOWNLOADS: "yes", VERCEL_ENV: "preview" });
+    // Anywhere else (a preview, a developer's machine) it warns and builds the page without the switch. The
+    // variable that once named the GitHub releases is still set in this build, as it may be in Vercel for a
+    // while: no page reads it, so no GitHub page comes back.
+    const typo = buildSignin({ PUBLIC_DOWNLOADS: "yes", VERCEL_ENV: "preview", PUBLIC_RELEASE_REPO: "kensteele/manualyst-releases" });
     try {
       const html = downloadPage(typo.dist);
-      assert.ok(html.includes('data-release="kensteele/manualyst-releases"'), "an unknown value changed the page");
-      assert.ok(!html.includes("data-downloads"));
+      assert.ok(html.includes('data-downloads="off"'), "an unknown value, or the old setting, changed the page");
+      assert.ok(!html.includes('data-downloads="signin"') && !html.includes("data-release"));
+      for (const p of pages(typo.dist)) assert.ok(!/manualyst-releases|api\.github\.com/.test(p.html), p.path);
     } finally {
       typo.remove();
     }
@@ -414,8 +410,7 @@ describe("the switch's other values", () => {
     const both = buildSignin({ PUBLIC_GITHUB_REPO: REPO });
     try {
       assert.deepEqual(footerLinks(both.dist), [`https://github.com/${REPO}`, `https://github.com/${REPO}/issues`]);
-      // No page of that build links the source repository's releases (the posts' own links to old release
-      // pages are another matter: they stay until those releases are deleted).
+      // No page of that build links the source repository's releases.
       for (const p of pages(both.dist)) assert.ok(!p.html.includes(`github.com/${REPO}/releases`), p.path);
       assert.doesNotMatch(downloadPage(both.dist), /github\.com\/[^"' <]*\/releases|api\.github\.com/);
       assert.ok(downloadPage(both.dist).includes('data-downloads="signin"'));
@@ -435,7 +430,7 @@ describe("the switch's other values", () => {
 describe("vercel.json for the download page", () => {
   const PATHS = ["/download/mac", "/download/mac/index.html"];
 
-  test("its policy: own scripts and Turnstile's, inline scripts by hash only, the service (and GitHub's API until the old page goes)", () => {
+  test("its policy: own scripts and Turnstile's, inline scripts by hash only, the service, and no GitHub host", () => {
     for (const path of PATHS) {
       const csp = directives(header(path, "Content-Security-Policy"));
       const scripts = csp["script-src"];
@@ -449,7 +444,7 @@ describe("vercel.json for the download page", () => {
         "style-src": ["'self'", "'unsafe-inline'"],
         "img-src": ["'self'", "data:"],
         "font-src": ["'self'"],
-        "connect-src": ["https://api.manualyst.com", "https://api.github.com", "https://cloudflareinsights.com"],
+        "connect-src": ["https://api.manualyst.com", "https://cloudflareinsights.com"],
         "form-action": ["'none'"],
         "base-uri": ["'none'"],
         "object-src": ["'none'"],

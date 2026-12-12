@@ -1,17 +1,15 @@
 ---
-// download/mac.astro: the stable "Download for Mac" address. With no release repository configured
-// (PUBLIC_RELEASE_REPO unset) it says the app is coming soon and previews the install steps.
-// With one, a small script picks the .dmg for this Mac's chip from the latest GitHub release, starts
-// the download, offers the other build and shows the version, size and date. GitHub's API is public
-// and needs no key, so this works on a static site; if it fails, the links go to the releases page.
-// Built with PUBLIC_DOWNLOADS=signin (#192) it is another page: downloads go through the service to a
-// signed-in account (src/components/DownloadSignin.astro, public/share/download.js), and nothing here names
-// GitHub. The GitHub branch and its script go once the old releases are deleted.
+// download/mac.astro: the stable "Download for Mac" address. Built with PUBLIC_DOWNLOADS=signin (#192), as the
+// live site is from 0.1.11, downloads go through the service to a signed-in account
+// (src/components/DownloadSignin.astro, public/share/download.js). A build without the switch offers no
+// download and says so: a preview or a local build, never production, which scripts/check-content.mjs stops.
+// Up to 0.1.10 a third page stood here, which read the newest release from a public GitHub repository; it
+// went when those releases were deleted, and with it the page's own inline script and its place in the
+// page's policy (vercel.json).
 import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
 import DownloadSignin from "../../components/DownloadSignin.astro";
-import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, RELEASE_REPO } from "../../config";
-const releases = DOWNLOADS_ON && !DOWNLOADS_SIGNIN ? `https://github.com/${RELEASE_REPO}/releases/latest` : "";
+import { DOWNLOADS_SIGNIN } from "../../config";
 ---
 <Base title="Download for Mac" description="Download Manualyst for Mac, and how to open it the first time.">
   {DOWNLOADS_SIGNIN && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>}
@@ -19,39 +17,19 @@ const releases = DOWNLOADS_ON && !DOWNLOADS_SIGNIN ? `https://github.com/${RELEA
   <div class="wrap dl">
     {DOWNLOADS_SIGNIN ? (
       <DownloadSignin />
-    ) : DOWNLOADS_ON ? (
-      <section aria-labelledby="dl-h" data-release={RELEASE_REPO} id="dl">
-        <h1 id="dl-h">Download Manualyst for Mac</h1>
-        <p class="lede" data-status aria-live="polite">Finding the newest version.</p>
-        <div class="choices">
-          <a class="btn btn-primary btn-lg" data-primary href={releases}>Download for Mac</a>
-          <a class="btn btn-quiet" data-other href={releases}>All downloads</a>
-        </div>
-        <p class="small" data-meta></p>
-        <p class="small">Needs macOS 12 or later and Claude Code signed in with your own Claude subscription (a paid plan). From 0.1.2 on, Manualyst installs updates from the app when you choose Download and Install (for the signed copy in your Applications folder, on an account that may replace it; any other copy offers the release page). Updating from 0.1.1 is one download from here, since 0.1.1 only offers the release page.</p>
-        <details class="which">
-          <summary>Which Mac do I have?</summary>
-          <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
-        </details>
-        <noscript><p>Pick your build on the <a href={releases}>release page</a>.</p></noscript>
-      </section>
     ) : (
-      <section aria-labelledby="dl-h">
-        <p class="tag">Coming soon</p>
-        <h1 id="dl-h">The Mac app is on its way</h1>
+      <section aria-labelledby="dl-h" data-downloads="off">
+        <p class="tag">Not in this build</p>
+        <h1 id="dl-h">This build offers no download</h1>
         <p class="lede">
-          The desktop app for Mac is being built, for Apple silicon and Intel. When it is released, this page
-          downloads the right one for your Mac. There is nothing to sign up for: come back to this address.
-        </p>
-        <p>
-          Until then, Manualyst runs from source on a Mac with Node.js and Claude Code. The source will be published
-          with the first public release; <a href="/docs/quick-start">the quick start</a> shows what that looks like.
+          This copy of the site was built without its download switch, so it has no download to offer. The live
+          site hands out Manualyst for Mac at manualyst.com/download/mac, to a signed-in Manualyst account.
         </p>
       </section>
     )}
 
     <section class="after" aria-labelledby="after-h">
-      <h2 id="after-h">{DOWNLOADS_ON ? "Then open it the first time" : "What opening it will look like"}</h2>
+      <h2 id="after-h">Then open it the first time</h2>
       <FirstOpen />
     </section>
 
@@ -59,100 +37,8 @@ const releases = DOWNLOADS_ON && !DOWNLOADS_SIGNIN ? `https://github.com/${RELEA
   </div>
 </Base>
 
-{!DOWNLOADS_SIGNIN && <script>
-  // Runs only when the page was built with a release repository (#dl exists). Picks the build: Chromium
-  // tells the architecture, elsewhere WebGL's renderer may, and Safari hides both, so the default is
-  // Apple silicon with Intel always one tap away. The download starts by itself only on a Mac, and not
-  // with ?nostart (for testing, or for someone coming back to read the steps).
-  import { pickDmg } from "../../lib/pick-dmg.js";
-  type Arch = "arm64" | "x64";
-  type Asset = { name: string; browser_download_url: string; size: number };
-  const root = document.getElementById("dl");
-  if (root) {
-    const repo = root.dataset.release as string;
-    const status = root.querySelector("[data-status]") as HTMLElement;
-    const meta = root.querySelector("[data-meta]") as HTMLElement;
-    const primary = root.querySelector("[data-primary]") as HTMLAnchorElement;
-    const other = root.querySelector("[data-other]") as HTMLAnchorElement;
-    const label: Record<Arch, string> = { arm64: "Apple silicon", x64: "Intel" };
-    const ua = navigator.userAgent;
-    // iPadOS Safari says "Macintosh" too; it has touch points, a Mac does not.
-    const onMac = /Macintosh/.test(ua) && !/iPhone|iPad|iPod/.test(ua) && navigator.maxTouchPoints < 2;
-    const autostart = onMac && !new URLSearchParams(location.search).has("nostart");
-
-    const chip = async (): Promise<{ arch: Arch; sure: boolean }> => {
-      try {
-        const uad = (navigator as any).userAgentData;
-        if (uad?.getHighEntropyValues) {
-          const v = await uad.getHighEntropyValues(["architecture"]);
-          if (v.architecture === "arm") return { arch: "arm64", sure: true };
-          if (v.architecture === "x86") return { arch: "x64", sure: true };
-        }
-      } catch {}
-      try {
-        const gl = document.createElement("canvas").getContext("webgl");
-        const ext = gl?.getExtension("WEBGL_debug_renderer_info");
-        const r = ext && gl ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : "";
-        if (/Apple M\d/i.test(r)) return { arch: "arm64", sure: true };
-        if (/Intel|AMD|Radeon/i.test(r)) return { arch: "x64", sure: true };
-      } catch {}
-      return { arch: "arm64", sure: false };
-    };
-
-    // The matching lives in src/lib/pick-dmg.js, shared with scripts/check-release.mjs.
-    const pick = (assets: Asset[], arch: Arch): Asset | undefined => pickDmg(assets, arch);
-
-    const mb = (n: number) => `${Math.round(n / 1048576)} MB`;
-
-    (async () => {
-      const { arch, sure } = await chip();
-      const otherArch: Arch = arch === "arm64" ? "x64" : "arm64";
-      try {
-        const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, {
-          headers: { Accept: "application/vnd.github+json" },
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const rel = await res.json();
-        const assets: Asset[] = rel.assets ?? [];
-        const mine = pick(assets, arch);
-        const theirs = pick(assets, otherArch);
-        if (!mine) throw new Error("no .dmg in the latest release");
-        const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
-        const universal = mine === theirs;
-        primary.href = mine.browser_download_url;
-        primary.textContent = universal ? "Download for Mac" : `Download for ${label[arch]}`;
-        if (theirs && !universal) {
-          other.href = theirs.browser_download_url;
-          other.textContent = `Download for ${label[otherArch]} instead`;
-        }
-        meta.textContent = `Version ${String(rel.tag_name).replace(/^v/, "")}, ${mb(mine.size)}, released ${date}.`;
-        if (autostart) {
-          status.textContent = universal
-            ? "Your download should start in a moment."
-            : sure
-              ? `Your download for ${label[arch]} should start in a moment.`
-              : `Your download for ${label[arch]} should start in a moment. If your Mac has an Intel processor, take the other build.`;
-          window.location.href = mine.browser_download_url;
-        } else {
-          status.textContent = onMac ? "Choose your build." : "Manualyst is a Mac app. Open this page on your Mac, or download it here to copy it over.";
-        }
-      } catch {
-        status.textContent = "Pick your build on the release page.";
-      }
-    })();
-  }
-</script>}
-
 <style>
   .dl { padding-block: var(--space-7); max-width: 46rem; }
   .tag { display: inline-block; font-weight: 700; font-size: var(--step--1); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 0.2em 0.8em; margin-bottom: var(--space-3); }
-  .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
-  .which summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
-  /* display: flex drops the browser's triangle, so the summary draws its own: without one it reads as a heading. */
-  .which summary { gap: 0.5em; list-style: none; }
-  .which summary::-webkit-details-marker { display: none; }
-  .which summary::before { content: ""; width: 0.5em; height: 0.5em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform var(--dur) var(--ease); }
-  .which[open] summary::before { transform: rotate(45deg); }
-  @media (prefers-reduced-motion: reduce) { .which summary::before { transition: none; } }
   .after { margin-top: var(--space-7); padding-top: var(--space-6); border-top: 1px solid var(--rule); }
 </style>

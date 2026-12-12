@@ -12,7 +12,7 @@ facts ledger before it goes into the post.
 | The README's Status table, CLAUDE.md, code comments | at the same named commit | `app <sha> README.md Status, <row>` |
 | Issues and their comments | `gh issue view <n> -R kensteele/manualyst --comments`, or `gh api repos/kensteele/manualyst/issues/comments/<id>` for one comment | `#<n>` or `#<n> comment <id>` with its date |
 | Measured numbers | the comment that posted them, for example the live checks on #19 | `#19 comment <id> (<date>)`, with the conditions it states |
-| The release record | `gh release view vX.Y.Z -R kensteele/manualyst-releases --json tagName,publishedAt,assets,url` | `releases vX.Y.Z (<publishedAt>)` |
+| The release record | From 0.1.11 a release is not on GitHub: its files are on Manualyst's own service, for a signed-in account. Use the release lane's record of the build (the coordinator has it, or it is posted on #19) and the site's `src/config.ts` `APP_RELEASED`. The ledgers of 0.1.4 to 0.1.10 cite `releases vX.Y.Z`, the public GitHub releases that were deleted after 0.1.11 | `the release lane's record of the X.Y.Z build (<date>)` |
 | The site itself | its own pages in this repository | `site <path>` |
 | Another project (Docling, Claude Code, Graphify) | its tracker, docs or release, looked up on the day | the URL and the date looked up |
 
@@ -70,7 +70,7 @@ What it cannot catch is on the reviewer:
 - the owner's library: document titles, page text, chats, profiles, anything from its data folder;
 - local paths, temporary folders, keys, tunnel links, links that carry a key, claude.ai publish links;
 - the owner's email and handles (the public repositories the site already links are fine);
-- links to the private app repository or its issues (the post links the public releases repository);
+- links to the private app repository or its issues (a release post links the site's own `/download/mac`);
 - other people's documents unless their license allows it (public domain, CC BY), with the license named.
 
 Screens and examples come from projects cleared for publication: US government works such as IRS forms,

@@ -1,12 +1,13 @@
 ---
 // privacy.astro: what this website and the app do with data. Plain statements of fact, checked against
 // the site's own code and the app's README; marked as a draft until the owner has it reviewed. Built with
-// PUBLIC_DOWNLOADS=signin (#192) the sentences about downloads and updates speak of the service and the
-// account instead of GitHub; without the switch they are as they were. What is kept of a sign-in and a
+// PUBLIC_DOWNLOADS=signin (#192), as the live site is, it says what a download through the service keeps; a
+// build without the switch offers no download and leaves those sentences out. The app's update check is the
+// app's own matter and reads the same in every build. What is kept of a sign-in and a
 // download, for how long, and how page visits are counted (#203) are pinned against the Worker's own
 // table and constants by test/static/privacy.test.mjs: change a sentence here and that test together.
 import Base from "../layouts/Base.astro";
-import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, SITE } from "../config";
+import { DOWNLOADS_SIGNIN, SITE } from "../config";
 ---
 <Base title="Privacy" description="What manualyst.com and the Manualyst app do with your data.">
   <div class="wrap page">
@@ -23,10 +24,8 @@ import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, SITE } from "../config";
         <li>The site is hosted on Vercel, which, like any web host, handles each request and its address to deliver the page.</li>
         {DOWNLOADS_SIGNIN ? (
           <li>The Mac download page asks you to sign in, and the download comes from our own service, not from anyone else. What that keeps is described <a href="#sharing-h">below</a>.</li>
-        ) : DOWNLOADS_ON ? (
-          <li>The Mac download page asks GitHub's public API, from your browser, which release is the newest, and the download itself comes from GitHub.</li>
         ) : (
-          <li>When downloads open, the Mac download page will ask GitHub's public API, from your browser, which release is the newest, and the download will come from GitHub.</li>
+          <li>This build of the site offers no download. On the live site the Mac download page asks you to sign in, and the download comes from our own service.</li>
         )}
       </ul>
     </section>
@@ -43,11 +42,7 @@ import { DOWNLOADS_ON, DOWNLOADS_SIGNIN, SITE } from "../config";
         <li>Recordings are transcribed on your computer. A YouTube link you import downloads that video's audio from YouTube, and its comments only when you ask for them. Working out who the speakers are sends the transcript to Claude, which may also read the project's documents for how names are spelled and, for a YouTube video, its description, chapters and tags.</li>
         <li>When you speak a question, the microphone button's recording is turned into text on your Mac by the same Whisper: the sound never leaves the computer, no browser speech service is used, and nothing is sent until you send the message.</li>
         <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>
-        {DOWNLOADS_SIGNIN ? (
-          <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing. When you choose Download and Install, the app downloads the update from our service through macOS's own networking, with a link that holds a random value of your account and never your email address. Check for Updates Automatically, in the Manualyst menu, turns the daily check off. Older versions of the app ask GitHub instead, with nothing about you.</li>
-        ) : (
-          <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks GitHub whether a newer release is out. The request carries nothing about you or your library. When you choose Download and Install, the app downloads the update from GitHub through macOS's own networking, which names the app and its version to GitHub, as any Mac app's download does. Check for Updates Automatically, in the Manualyst menu, turns the daily check off.</li>
-        )}
+        <li>Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing. When you choose Download and Install, the app downloads the update from our service through macOS's own networking, with a link that holds a random value of your account and never your email address. Check for Updates Automatically, in the Manualyst menu, turns the daily check off. Older versions of the app ask GitHub instead, with nothing about you.</li>
         <li>From the source only, not in the Mac app: if you share the web UI through a tunnel link, whoever has the link and its key can use the app on your computer, and a guest link can read and ask but not change anything.</li>
       </ul>
       <p><a href="/how-it-works#leaves-h">What stays and what leaves, in more detail</a></p>

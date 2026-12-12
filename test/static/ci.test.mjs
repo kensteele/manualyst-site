@@ -138,7 +138,9 @@ test("release-check.yml keeps its weekly schedule, manual run and path-filtered 
   const y = workflow("release-check.yml");
   assert.deepEqual(y.on.schedule, [{ cron: "17 14 * * 1" }]);
   assert.ok("workflow_dispatch" in y.on);
-  assert.deepEqual(y.on.push.paths, ["scripts/check-release.mjs", "src/lib/pick-dmg.js", ".github/workflows/release-check.yml"]);
+  assert.deepEqual(y.on.push.paths, ["scripts/check-release.mjs", ".github/workflows/release-check.yml"]);
+  // The check sends no token since it stopped reading GitHub's API (the old releases are deleted).
+  assert.equal(y.jobs.release.steps.at(-1).env, undefined);
 });
 
 test("the scope step works out a push's changed files and writes its output", (t) => {

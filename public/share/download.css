@@ -3,7 +3,7 @@
    switch carries none of it. The form rules are those of src/layouts/Bare.astro (which /signin uses), kept
    under #dl-signin because this page has the site's own layout around it. */
 #dl-signin [hidden] { display: none !important; }
-/* As the page's own .choices and .which, whose scoped rules do not reach a component's markup. */
+/* Here and not in mac.astro: a page's scoped rules do not reach a component's markup. */
 #dl-signin .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
 #dl-signin .which summary { cursor: pointer; min-height: 44px; font-weight: 600; padding-block: 0.6em; }
 #dl-signin .dl-account { max-width: 34rem; margin-block: var(--space-5); }

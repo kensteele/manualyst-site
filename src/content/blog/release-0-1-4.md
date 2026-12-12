@@ -93,8 +93,7 @@ Claude Opus 5.5, with two runs sharing the machine. An Interactive Guide of the 
 On 0.1.2 or 0.1.3, Manualyst offers 0.1.4 in the app: click **Download and Install**. On 0.1.1, download it
 once from the [download page](/download/mac) and replace the app; from then on, updates install from the app.
 Your library and chats stay where they are. If you never answered the Docling question, the setup screen asks
-it once at the next launch. The [release on GitHub](https://github.com/kensteele/manualyst-releases/releases/tag/v0.1.4)
-has both Mac builds and their checksums.
+it once at the next launch.
 
 ## Known limits
 

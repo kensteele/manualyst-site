@@ -1,26 +1,25 @@
 // build.mjs: builds the site the way Vercel production does, for the tests. `buildSite` runs astro build and
-// then scripts/check-content.mjs (what `npm run build` does), with VERCEL_ENV=production, the settings the
-// live site has (PUBLIC_DOWNLOADS=signin from 0.1.11, when downloads moved behind sign-in, #192; the release
-// repository until the old GitHub page is deleted), and no draft switch from the caller's shell. So dist/,
-// and every suite that reads it, is the site with the sign-in download page. `copyProject` makes a
-// throwaway copy of the site (its own dist/ and its own Astro cache) for builds that change content, such as
-// a planted draft, so the tests never touch src/ or the dist/ the other checks read. `buildSignin` is such a
-// copy built with PUBLIC_DOWNLOADS=signin and whatever else a test sets, and `buildGithub` one built without
-// the switch: the old GitHub download page, which stays in the code, and tested, until the old releases
-// are deleted.
+// then scripts/check-content.mjs (what `npm run build` does), with VERCEL_ENV=production, the setting the
+// live site has (PUBLIC_DOWNLOADS=signin from 0.1.11, when downloads moved behind sign-in, #192), and no
+// draft switch from the caller's shell. So dist/, and every suite that reads it, is the site with the sign-in
+// download page. `copyProject` makes a throwaway copy of the site (its own dist/ and its own Astro cache) for
+// builds that change content, such as a planted draft, so the tests never touch src/ or the dist/ the other
+// checks read. `buildSignin` is such a copy built with PUBLIC_DOWNLOADS=signin and whatever else a test sets
+// (another value of the switch among them).
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 export const ROOT = resolve(import.meta.dirname, "..", "..");
-export const RELEASE_REPO = "kensteele/manualyst-releases";
 
 /** The environment of a production build: the caller's shell may not switch drafts or settings on. */
 export function prodEnv(extra = {}) {
   const env = { ...process.env };
+  // PUBLIC_RELEASE_REPO is no setting any more (it named the GitHub releases, deleted after 0.1.11); it is
+  // still taken out, so a shell that has it cannot matter.
   for (const k of ["SITE_DRAFTS", "VERCEL_ENV", "PUBLIC_RELEASE_REPO", "PUBLIC_GITHUB_REPO", "PUBLIC_DOWNLOADS"]) delete env[k];
-  return { ...env, VERCEL_ENV: "production", PUBLIC_RELEASE_REPO: RELEASE_REPO, PUBLIC_DOWNLOADS: "signin", ...extra };
+  return { ...env, VERCEL_ENV: "production", PUBLIC_DOWNLOADS: "signin", ...extra };
 }
 
 /** Runs a node script in `cwd`; returns { status, out } with stdout and stderr together. */
@@ -69,12 +68,4 @@ export function buildSignin(extra = {}) {
     throw new Error(`the build with PUBLIC_DOWNLOADS=signin failed at ${r.step}:\n${r.out.slice(-4000)}`);
   }
   return { dist: join(copy.dir, "dist"), remove: copy.remove };
-}
-
-/**
- * The site built without the switch (and with whatever `extra` sets) in a throwaway copy: /download/mac is
- * the old page that reads the release repository's GitHub release. Returns { dist, remove }.
- */
-export function buildGithub(extra = {}) {
-  return buildSignin({ PUBLIC_DOWNLOADS: "", ...extra });
 }

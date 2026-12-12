@@ -154,9 +154,9 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
 }
 // Downloads behind sign-in (#192): from 0.1.11 the site's text says that the download and the app's updates
 // need a Manualyst account, on pages that are not behind PUBLIC_DOWNLOADS. A production build on Vercel
-// without PUBLIC_DOWNLOADS=signin would put that text above the old GitHub download page (or "coming soon"),
-// without a word. So that build fails unless the page it made is the sign-in one. Local builds, CI and
-// previews are not stopped: the tests build the old page on purpose.
+// without PUBLIC_DOWNLOADS=signin would put that text above a page that offers no download, without a
+// word. So that build fails unless the page it made is the sign-in one. Local builds, CI and previews are
+// not stopped: the tests build the page without the switch on purpose.
 if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
   const page = join(root, "download", "mac", "index.html");
   if (!existsSync(page)) problems.push(`${page}: missing in a production build on Vercel, so the download page cannot be checked for sign-in`);

@@ -11,7 +11,7 @@ Manualyst can now build a code graph of every repository a project clones, so th
 calls this" and "what does a change affect" instead of searching text. The graph comes from
 [Graphify](https://github.com/Graphify-Labs/graphify), an open-source project under the Apache 2.0 license,
 run with its local parser: no model, no API key. It shipped in the
-[0.1.4 release](https://github.com/kensteele/manualyst-releases/releases/tag/v0.1.4) and is optional.
+[0.1.4 release](/blog/release-0-1-4) and is optional.
 
 The numbers: flask's 102 code files became a graph of 2,327 nodes and 3,715 edges in 2.3 to 4.6 seconds;
 django's 1,018 files, 17,470 nodes in 14.8 seconds. On five questions about flask, answers with the graph

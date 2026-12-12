@@ -1,5 +1,7 @@
 # Facts ledger: release-0-1-9
 
+Later note (after 0.1.11): the release record cited below as "releases v0.1.9" was on the public GitHub releases repository, which was deleted once downloads moved to Manualyst's own service. It was read when the post was written and can no longer be opened. The post's sentence that linked the release page (both Mac builds and their checksums) was removed then; its row stays as the record of what was checked.
+
 App commit: 06f8359 (the commit the 0.1.9 release was built from; on app main as the second parent of the merge 779e839, tag v0.1.9, whose tree is the same: `gh api repos/<app>/compare/06f8359...v0.1.9` lists no changed file)
 Read on: 2026-12-06, `desktop/release-notes/v0.1.9.md` and `README.md` at 06f8359, and `gh release view v0.1.9 -R kensteele/manualyst-releases`. The post was drafted ahead of the release at app c979abc and read again, line by line, at 06f8359 before it was published. What changed between the two and was corrected: the import times (the notes now say 6 to 15 seconds and name the slower first import), the labels script's size (1,947 bytes, was 1,926), the rule for HEIC and ffmpeg (a release number of 9 or more; a snapshot build is no HEIC converter; a copy is never scaled up; the version gate, not the size check, is the protection), and the permalink rule (a mark's link must name its heading or an element around it, with a generator's class or without).
 
