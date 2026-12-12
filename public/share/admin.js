@@ -89,6 +89,19 @@ export function failure(err) {
 }
 
 /**
+ * A browser may keep this page as it was left and show it again on Back, with every address in it, after a
+ * sign-out on another page. A page that comes back so is emptied at once (`hide`) and starts over, as a new
+ * visit does, whoever is signed in by then. `persisted` is false on an ordinary load, which needs neither.
+ */
+export function startOverWhenRestored(win, hide) {
+  win.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    hide();
+    win.location.reload();
+  });
+}
+
+/**
  * Wires the page's [data-admin] section and the sign-in parts beside it.
  * @param {HTMLElement} root
  * @param {HTMLElement} signinRoot
@@ -220,6 +233,12 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
       counts[to] += 1;
       q("[data-admin-accounts]").textContent = accountsLine(counts);
     },
+  });
+
+  // A new turn too, so an answer that was on its way when the page was left draws nothing.
+  startOverWhenRestored(win, () => {
+    turn++;
+    show("checking", TEXT.checking);
   });
 
   // Try again: the stats once more; when even the account could not be read, the page from its start.

@@ -29,7 +29,8 @@ export const LIST_TEXT = {
   gone: "That account no longer exists. Nothing was changed.",
   noKey: "Nothing was changed: the service has no key for sending email, so the person could not be told. Set RESEND_API_KEY for the service, or use the admin script.",
   owner: "Nothing was changed: the owner's account cannot be paused here.",
-  unsure: "The service did not say whether this was done. Read the list again to see.",
+  // The list shows a change that was made, never that its email did not go: so that is said here.
+  unsure: "The service did not say whether this was done. Read the list again to see. If it was done, the email may not have been sent: the admin script's notice command can send it.",
   accepted: "The new code was accepted. The change is not made yet: confirm it.",
 };
 export const CODE_TEXT = {
@@ -63,7 +64,7 @@ export function resultText({ changed, notice, account }) {
   const is = `${account.email} is ${STATUS_TEXT[account.status]}`;
   if (!changed) return `Nothing was changed: ${is} now.`;
   if (notice === "sent") return `${is} now. The email was sent.`;
-  if (notice === "unknown") return `${is} now. The mail service did not answer in time, so the email may not have arrived.`;
+  if (notice === "unknown") return `${is} now. The mail service did not answer in time, so the email may not have arrived. If it did not, the admin script's notice command can send it.`;
   return `${is} now, but the email was not sent. The admin script's notice command can send it.`;
 }
 

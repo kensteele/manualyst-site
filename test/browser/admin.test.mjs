@@ -320,19 +320,20 @@ describe("the accounts list", () => {
   });
 
   test("every other outcome is said as it is: the email not sent, someone else was first, no mail key, gone, and no answer at all", async () => {
+    const unsure = "The service did not say whether this was done. Read the list again to see. If it was done, the email may not have been sent: the admin script's notice command can send it.";
     const overtaken = answer(200, { changed: false, notice: "none", account: { ...ACCOUNTS[0], status: "suspended", change: "unsuspend" } });
     const cases = [
       [made("id-waiting", "approved", "suspend", "failed"), `${OTHER} is approved now, but the email was not sent. The admin script's notice command can send it.`, `Pause ${OTHER}`],
-      [made("id-waiting", "approved", "suspend", "unknown"), `${OTHER} is approved now. The mail service did not answer in time, so the email may not have arrived.`, `Pause ${OTHER}`],
+      [made("id-waiting", "approved", "suspend", "unknown"), `${OTHER} is approved now. The mail service did not answer in time, so the email may not have arrived. If it did not, the admin script's notice command can send it.`, `Pause ${OTHER}`],
       [overtaken, `Nothing was changed: ${OTHER} is paused now.`, `Resume ${OTHER}`],
       [answer(503, { error: "mail_not_set", message: "x" }), "Nothing was changed: the service has no key for sending email, so the person could not be told. Set RESEND_API_KEY for the service, or use the admin script.", `Approve ${OTHER}`],
       [answer(403, { error: "protected_account", message: "x" }), "Nothing was changed: the owner's account cannot be paused here.", `Approve ${OTHER}`],
       [errorAnswer("rate_limited", { retryAfter: 120 }), "Nothing was changed. Too many tries. Try again in 2 minutes.", `Approve ${OTHER}`],
       [errorAnswer("gone"), "That account no longer exists. Nothing was changed.", null],
-      [errorAnswer("server_error"), "The service did not say whether this was done. Read the list again to see.", `Approve ${OTHER}`],
-      [{ abort: true }, "The service did not say whether this was done. Read the list again to see.", `Approve ${OTHER}`],
+      [errorAnswer("server_error"), unsure, `Approve ${OTHER}`],
+      [{ abort: true }, unsure, `Approve ${OTHER}`],
       // An answer about another account, or of no known shape, is not read as a success.
-      [made("id-paused", "approved", "suspend"), "The service did not say whether this was done. Read the list again to see.", `Approve ${OTHER}`],
+      [made("id-paused", "approved", "suspend"), unsure, `Approve ${OTHER}`],
     ];
     for (const [reply, words, button] of cases) {
       const { context, net, page } = await withList({ change: [reply] });
@@ -397,6 +398,31 @@ describe("the accounts list", () => {
       assert.equal(await page.evaluate(() => document.querySelector("[data-admin-code]").hidden), true);
     } finally {
       await asked.context.close();
+    }
+  });
+
+  test("a page the browser kept and shows again (Back) after a sign-out elsewhere: the list goes at once, and the page starts over, signed out", async () => {
+    const { context, net, page } = await withList();
+    try {
+      await lookUp(page, OTHER);
+      await page.waitForSelector("[data-admin-account]");
+      // Playwright starts Chrome without its back/forward cache, so the event a kept page gets is sent by hand.
+      // Nothing can be read after the reload it causes, so the page is read in the same turn as the event.
+      const reloaded = page.waitForEvent("load");
+      const left = await page.evaluate(() => {
+        sessionStorage.removeItem("manualyst-session");
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        return document.querySelector("[data-admin]").textContent;
+      });
+      for (const gone of [OTHER, PAUSED, LONG, "banned@example.com"]) assert.ok(!left.includes(gone), `the page still shows ${gone}`);
+      await reloaded;
+      await state(page, "signedout");
+      assert.ok(!(await page.content()).includes(PAUSED));
+      // Signed out, so the new start asked the service for nothing.
+      assert.equal(calls(net, "/admin/accounts").length, 1);
+      assert.equal(calls(net, "/admin/stats").length, 1);
+    } finally {
+      await context.close();
     }
   });
 

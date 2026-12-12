@@ -30,7 +30,7 @@ Cloudflare, Supabase or Turnstile.
 | Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
 | Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
 | The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Not live: migration `0004` and the real `ADMIN_EMAILS` are the coordinator's to apply and set ("Setting up the stats", below). Live checks 34 to 38. |
-| The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Not live: the secret `RESEND_API_KEY` is the coordinator's to set ("Setting up the accounts list", below). Live checks 39 to 43. |
+| The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration. After its security review: a token with a phone changes nothing, the admin script says a change was made only when its own statement made it, and a changed address never undoes a pause or a ban (#213) | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Not live: the secret `RESEND_API_KEY` is the coordinator's to set ("Setting up the accounts list", below). Live checks 39 to 46. |
 | Deployed | No. Nothing has been created in Cloudflare or Supabase. |
 
 ## Layout
@@ -256,6 +256,8 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
     answer's `notice` is `sent`; `failed` when the mail service refused it or could not be reached;
     `unknown` when it did not answer within 30 seconds. The change stands in each case, and a failed one
     is a log line (`admin.notice`) with the HTTP status, never the address. Closing the page does not stop it.
+    When D1 makes the change and its answer is lost, the Worker answers 500 and sends nothing: the page then
+    says that the change may be made and its email not sent, and names the admin script's `notice` command.
   - **The answer** is `{ changed, notice, account }`. The other refusals are 400 `bad_request` (an id or a
     word that is none, or a query), 404 `gone` (no such account) and 429 `rate_limited`. The codes
     `code_too_old`, `protected_account` and `mail_not_set` are in a table of their own (`ADMIN_ERRORS` in
@@ -853,3 +855,9 @@ None of these can be checked without the real services.
 42. With the page open in two tabs, approve the same account in both: the second says that nothing was
     changed, and one notice arrives.
 43. Workers Logs shows no line for a change that worked, and no address anywhere.
+44. The admin script with `--remote` on a test account: `approve`, then `suspend` and `unsuspend`, each say
+    what they did with exit 0 and send one notice. (An exit 4 that says the change may have been made, after
+    each of them, would mean D1's answer over the API does not have the form read in wrangler's source.)
+45. A real token of the owner's has an empty `phone`, or none: any other value stops every change from the page.
+46. On `/admin` with the list shown: go to `/signin` in the same tab, sign out there and press Back, in Safari,
+    Chrome and Firefox: no address shows, and the page asks for a sign-in.

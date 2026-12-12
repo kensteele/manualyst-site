@@ -15,7 +15,7 @@ import { pages } from "../lib/site.mjs";
 import { headersFor } from "../lib/vercel-serve.mjs";
 import { ApiError, OWNER_CODES } from "../../public/share/api.js";
 import { sessionStore } from "../../public/share/session.js";
-import { STATS_PATH, STATUS_TEXT, TEXT, accountsLine, activityPath, adminCall, adminRead, checkedActivity, checkedStats, failure, minute, totalsLine } from "../../public/share/admin.js";
+import { STATS_PATH, STATUS_TEXT, TEXT, accountsLine, activityPath, adminCall, adminRead, checkedActivity, checkedStats, failure, minute, mountAdmin, totalsLine } from "../../public/share/admin.js";
 import { ACCOUNTS_PATH, CHANGES, CODE_TEXT, changeFailure, changePath, checkedAccounts, checkedChange, detailLine, resultText } from "../../public/share/admin-accounts.js";
 import { TURNSTILE_SRC } from "../../public/share/turnstile.js";
 import { ADMIN_ERRORS } from "../../workers/api/src/errors.mjs";
@@ -210,18 +210,110 @@ describe("public/share/admin-accounts.js", () => {
     }
     assert.equal(resultText(DONE), "them@example.com is approved now. The email was sent.");
     assert.equal(resultText({ ...DONE, notice: "failed" }), "them@example.com is approved now, but the email was not sent. The admin script's notice command can send it.");
-    assert.match(resultText({ ...DONE, notice: "unknown" }), /^them@example\.com is approved now\. The mail service did not answer in time, so the email may not have arrived\.$/);
+    assert.match(resultText({ ...DONE, notice: "unknown" }), /^them@example\.com is approved now\. The mail service did not answer in time, so the email may not have arrived\. If it did not, the admin script's notice command can send it\.$/);
     assert.equal(resultText({ changed: false, notice: "none", account: { ...ROW, status: "suspended" } }), "Nothing was changed: them@example.com is paused now.");
   });
 
   test("a failure says whether the change was made: only an answer from the service is a no", () => {
     for (const code of ["mail_not_set", "protected_account", "gone", "rate_limited", "bad_request", "upstream_error"]) assert.match(changeFailure(new ApiError(code), true), /[Nn]othing was changed/, code);
     assert.match(changeFailure(new ApiError("mail_not_set"), true), /RESEND_API_KEY/);
+    // It may have been done, and then nothing in the list says that its email did not go.
+    const unsure = "The service did not say whether this was done. Read the list again to see. If it was done, the email may not have been sent: the admin script's notice command can send it.";
     for (const code of ["unreachable", "server_error"]) {
-      assert.equal(changeFailure(new ApiError(code), true), "The service did not say whether this was done. Read the list again to see.");
+      assert.equal(changeFailure(new ApiError(code), true), unsure);
       assert.match(changeFailure(new ApiError(code), false), /^Nothing was changed\. /);
     }
-    assert.equal(changeFailure(new TypeError("x"), true), "The service did not say whether this was done. Read the list again to see.");
+    assert.equal(changeFailure(new TypeError("x"), true), unsure);
+  });
+});
+
+describe("a page the browser kept and shows again (Back)", () => {
+  /** As much of an element as the page's scripts use; `querySelector` gives the same part for the same selector. */
+  class Part {
+    children = [];
+    parts = new Map();
+    dataset = {};
+    own = "";
+    value = "";
+    hidden = false;
+    get textContent() {
+      return this.own + this.children.map((c) => c.textContent).join(" ");
+    }
+    set textContent(text) {
+      this.own = String(text);
+      this.children = [];
+    }
+    /** Every word in this part and in the parts looked up in it, typed ones included. */
+    get everything() {
+      return [this.textContent, this.value, ...[...this.parts.values()].map((p) => p.everything)].join("\n");
+    }
+    querySelector(sel) {
+      if (!this.parts.has(sel)) this.parts.set(sel, new Part());
+      return this.parts.get(sel);
+    }
+    querySelectorAll() {
+      return [];
+    }
+    append(...els) {
+      this.children.push(...els);
+    }
+    addEventListener() {}
+    setAttribute() {}
+    focus() {}
+  }
+  const shown = (persisted) => Object.assign(new Event("pageshow"), { persisted });
+
+  /** Mounts the page in `root`, signed in, with `stats` as the service's answer, and runs `then` on it. */
+  async function mounted(stats, then) {
+    const storage = fakeStorage(SESSION);
+    const win = Object.assign(new EventTarget(), {
+      reloads: 0,
+      document: { createElement: () => new Part() },
+      turnstile: { render: () => "check", reset() {} },
+    });
+    win.location = { reload: () => win.reloads++ };
+    const list = { accounts: [{ id: "id-1", email: "them@example.com", status: "pending", createdAt: "2026-12-09T08:00:00Z", lastSignin: null, downloads: 0, liveLinks: 0, change: "approve" }], more: false };
+    const globals = { window: win, sessionStorage: storage, fetch: service({ "GET /account": json(200, ACCOUNT), "GET /admin/stats": stats, "GET /admin/accounts": json(200, list) }) };
+    const before = Object.fromEntries(Object.keys(globals).map((k) => [k, Object.getOwnPropertyDescriptor(globalThis, k)]));
+    for (const [k, value] of Object.entries(globals)) Object.defineProperty(globalThis, k, { value, configurable: true, writable: true });
+    try {
+      const root = new Part();
+      await mountAdmin(root, new Part(), { win });
+      await then({ root, win, storage });
+    } finally {
+      for (const [k, d] of Object.entries(before)) d ? Object.defineProperty(globalThis, k, d) : delete globalThis[k];
+    }
+  }
+  const pause = () => new Promise((r) => setTimeout(r, 10));
+
+  test("after a sign-out elsewhere it is emptied at once, the list included, and starts over; an ordinary load does neither", () =>
+    mounted(json(200, STATS), async ({ root, win, storage }) => {
+      for (let i = 0; i < 100 && !root.everything.includes("them@example.com"); i++) await pause();
+      assert.equal(root.dataset.adminState, "ready");
+      root.querySelector("[data-admin-email]").value = "looked-up@example.com";
+      win.dispatchEvent(shown(false));
+      assert.equal(win.reloads, 0);
+      assert.ok(root.everything.includes("them@example.com"), "the list was not drawn, so this shows nothing");
+
+      storage.removeItem("manualyst-session");
+      win.dispatchEvent(shown(true));
+      assert.equal(win.reloads, 1);
+      assert.equal(root.dataset.adminState, "checking");
+      assert.equal(root.querySelector("[data-admin-stats]").hidden, true);
+      assert.equal(root.everything.trim(), TEXT.checking);
+    }));
+
+  test("an answer that was on its way when the page was left draws nothing once it is back", async () => {
+    let answer;
+    await mounted(() => new Promise((resolve) => (answer = () => resolve(json(200, STATS)))), async ({ root, win }) => {
+      for (let i = 0; i < 100 && !answer; i++) await pause();
+      assert.equal(root.dataset.adminState, "loading");
+      win.dispatchEvent(shown(true));
+      answer();
+      for (let i = 0; i < 5; i++) await pause();
+      assert.equal(root.dataset.adminState, "checking");
+      assert.equal(root.everything.trim(), TEXT.checking);
+    });
   });
 });
 
