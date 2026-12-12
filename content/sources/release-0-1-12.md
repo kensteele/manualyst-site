@@ -14,9 +14,10 @@ Short names below: NOTES is `desktop/release-notes/v0.1.12.md`; ROW-MAP, ROW-13 
 | Building again wrote the same file | ROW-MAP; the same code | verified in repo |
 | The assistant could not use the graph and searched the pages instead | `mcp/docgraph.mjs` UNREADABLE | verified in repo |
 | A graph already built opens as it is, with no rebuild and no Claude run | NOTES; ROW-MAP; the change is in the reader only | verified in repo |
+| A graph built while graphify did not answer its version check was refused and is read now | `lib/graphread.mjs` checkDocGraph; `test/mcp-docgraph.test.mjs`; ROW-MAP | verified in repo |
 | The tests build the graph as the app does, for five kinds of project, and open the map on it | `test/graphbuild.test.mjs`, the last test | verified in repo |
 | Earlier versions said macOS 12; the app is built on parts that need macOS 13; not tried on macOS 12 | ROW-13; `desktop/electron-builder.config.cjs` | verified in repo |
-| Two new built-in plugins; neither loads today; both are turned off; the free check passes 13 of 13 on 2.1.346 | ROW-CC; `lib/claude.mjs` BUILTIN_PLUGINS_OFF | verified in repo |
+| Two built-in plugins added in recent versions (2.1.341 and 2.1.345); neither loads today; both are turned off; the free check passes 13 of 13 on 2.1.346 | ROW-CC; `lib/claude.mjs` BUILTIN_PLUGINS_OFF | verified in repo |
 | The app stops a run that loads a plugin it does not know | `lib/claude.mjs` skillInitProblem, latchSkills | verified in repo |
 | 0.1.11 offers this update itself, signed in; 0.1.10 and earlier cannot find it | NOTES, Download | verified in repo |
 | Not tried by hand on a real recording yet | ROW-MAP | verified in repo |

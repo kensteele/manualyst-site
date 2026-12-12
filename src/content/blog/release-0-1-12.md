@@ -31,7 +31,9 @@ Both read the graph now. Nothing was lost: a graph you already have opens as it 
 of your Claude subscription.
 
 Our tests had missed it because the recording in them was written by hand, in a form the app never writes. They
-now build the graph the way the app does, for five kinds of project, and open the map on the result.
+now build the graph the way the app does, for five kinds of project, and open the map on the result. A graph
+built while graphify, the tool behind it, did not answer a version check was refused in the same way, and is
+read now too.
 [Document graphs](/docs/document-graphs) explains the map.
 
 ## The app needs macOS 13, and now says so
@@ -42,8 +44,8 @@ It has not been tried on a Mac that old.
 
 ## Ready for Claude Code 2.1.346
 
-Your chats run through Claude Code with only Manualyst's own skill. Claude Code 2.1.346 brings two built-in
-plugins that the app did not know. Neither loads in the app's runs today, but Claude Code can turn one on by
+Your chats run through Claude Code with only Manualyst's own skill. Recent versions of Claude Code
+added two built-in plugins that the app did not know. Neither loads in the app's runs today, but Claude Code can turn one on by
 itself, and the app stops a run that loads something it does not know. Both are now turned off in the app's
 runs. The free check we run against each new Claude Code passes 13 of 13 on this version.
 
