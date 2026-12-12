@@ -1,6 +1,8 @@
 // sweep.mjs: the hourly Cron Trigger's work, and the real expiry (the bucket's lifecycle rule is only a
 // backstop). It deletes the bytes of every share that no longer opens (expired, revoked, read once, its
-// account banned or gone), then the records whose day is over, then old limit counters.
+// account banned or gone), then the records whose day is over, then old limit counters. The 12 months of
+// the sign-in and download rows (#203, stats.mjs) are a piece of work of their own beside this one
+// (index.mjs, scheduled): neither can stop the other.
 import { deleteObjects, objectKey } from "./accounts.mjs";
 import { sweepEvents } from "./limits.mjs";
 import { log } from "./log.mjs";

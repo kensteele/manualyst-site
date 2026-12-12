@@ -4,6 +4,9 @@
 // SQL here is validated to a narrow shape first and then quoted. A command that really changes an
 // account's status ends by handing `io.notify` the kind of notice and the address (#201): whether an
 // email is then sent, and how, is admin.mjs's side. This file reads no disk and no environment.
+// `stats` and `activity` (#203) only read, through the same functions as the Worker's admin routes
+// (src/stats.mjs), so the terminal and the owner's page show the same numbers.
+import { readActivity, readStats } from "../src/stats.mjs";
 import { ID_PATTERN, normalEmail, sha256Hex } from "../src/util.mjs";
 
 export class AdminError extends Error {
@@ -29,6 +32,9 @@ export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangle
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
   downloads [<email>]    the download counts: per version and per account, or one address's by file
+  stats                  accounts by status; sign-ups, sign-ins and downloads per day for the last 30 days;
+                         downloads per version
+  activity <email>       that address's sign-ins and downloads, each with its time and client
   notice <approved|suspended|unsuspended|banned|deleted> <email> --yes
                          send that notice by hand; changes no account
 When two accounts hold one address, approve, suspend, unsuspend, delete and quota list them and
@@ -152,6 +158,21 @@ const notify = async (io, kind, email) => {
   if (io.notify) await io.notify(kind, email);
 };
 
+/**
+ * Removes an account's sign-in rows (#203) as part of a ban or a delete, and never stops either: a ban
+ * must go on to the address's other accounts and its notice, a delete to its notice. A failure (the
+ * table is not there before migration 0004, or D1 refused) is said in one line and left to the Worker's
+ * hourly sweep, which deletes the sign-in rows of every banned or deleted account. The cause is not
+ * printed: wrangler's words can repeat the statement.
+ */
+async function dropSignins(io, account) {
+  try {
+    await io.sql(`DELETE FROM signins WHERE account_id = ${quote(account.id)}`);
+  } catch {
+    io.print(`the sign-in rows of ${account.email} were not removed here (is migration 0004 applied?); the hourly sweep removes them`);
+  }
+}
+
 /** The notices there are: emails/notices.mjs has their words (a test holds the two lists together). */
 export const NOTICE_KINDS = Object.freeze(["approved", "suspended", "unsuspended", "banned", "deleted"]);
 /** The command that sends one notice by hand, as a line the owner can run. */
@@ -236,6 +257,8 @@ const commands = {
       await io.sql(`UPDATE accounts SET status = 'banned' WHERE id = ${quote(account.id)}`);
       await io.sql(`UPDATE shares SET revoked_at = ${now} WHERE account_id = ${quote(account.id)} AND revoked_at IS NULL`);
       n += await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
+      // A ban removes the account's sign-in rows (#203), after the takedown, which is the urgent part.
+      await dropSignins(io, account);
     }
     io.print(`banned ${email}; ${n} share${n === 1 ? "" : "s"} deleted${rows.length === 0 ? " (no account yet: one made for this address will start banned)" : ""}`);
     // After the shares are gone, never before: the takedown is the urgent part and must not wait on a
@@ -285,6 +308,8 @@ const commands = {
     await io.sql(`DELETE FROM downloads WHERE account_id = ${quote(account.id)}`);
     const n = await deleteBytes(io, `account_id = ${quote(account.id)}`, now);
     await io.sql(`DELETE FROM shares WHERE account_id = ${quote(account.id)}`);
+    // Its sign-in rows go too (#203), after everything the delete did before there were any.
+    await dropSignins(io, account);
     io.print(`deleted ${account.email}; ${n} share${n === 1 ? "" : "s"} deleted`);
     await notify(io, "deleted", account.email);
   },
@@ -370,6 +395,46 @@ const commands = {
     }
     for (const r of accounts) io.print(`${String(r.n).padStart(5)}  ${safe(r.email)}  last ${day(r.last)}`);
     io.print(`${total} download${total === 1 ? "" : "s"}`);
+  },
+
+  /**
+   * The totals (#203), read only: accounts by status, then one line per day for the last 30 days (UTC,
+   * newest first) with that day's sign-ups, sign-ins and downloads, the 30 days summed with their
+   * clients, and downloads per version. The data is src/stats.mjs `readStats`, as the admin route answers it.
+   */
+  async stats(io, parsed) {
+    if (parsed.args.length) throw usage("stats takes no argument");
+    const s = await readStats(io.sql, io.now());
+    const a = s.accounts;
+    io.print(`accounts: ${a.total} (${a.pending} pending, ${a.approved} approved, ${a.suspended} suspended, ${a.banned} banned)`);
+    const clients = (c) => `${c.total} (${c.site} site, ${c.app} app, ${c.other} other)`;
+    io.print(`last ${s.days} days: ${s.totals.signups} sign-up${s.totals.signups === 1 ? "" : "s"}, sign-ins ${clients(s.totals.signins)}, downloads ${clients(s.totals.downloads)}`);
+    io.print("day         sign-ups  sign-ins  downloads");
+    for (const d of s.daily) io.print(`${d.day}  ${String(d.signups).padStart(8)}  ${String(d.signins).padStart(8)}  ${String(d.downloads).padStart(9)}`);
+    io.print("downloads per version (every row still kept, 12 months):");
+    for (const v of s.versions) io.print(`${String(v.downloads).padStart(5)}  ${safe(v.version)}  ${v.accounts} account${v.accounts === 1 ? "" : "s"}`);
+    if (s.versions.length === 0) io.print("    none");
+  },
+
+  /**
+   * One address's sign-ins and downloads with their times (#203), read only, newest first, for every
+   * account that holds the address. The data is src/stats.mjs `readActivity`, as the admin route answers it.
+   */
+  async activity(io, parsed) {
+    const email = emailArg(parsed);
+    const r = await readActivity(io.sql, email);
+    if (r.accounts.length === 0) {
+      io.print(`No account for ${email}. It appears once that person has signed in.`);
+      return;
+    }
+    const minute = (isoTime) => `${isoTime.slice(0, 16)}Z`;
+    for (const a of r.accounts) {
+      io.print(`${email}: ${safe(a.status)}, signed up ${a.createdAt.slice(0, 10)}`);
+      io.print(`  ${a.signins.length} sign-in${a.signins.length === 1 ? "" : "s"}`);
+      for (const s of a.signins) io.print(`    ${minute(s.at)}  ${safe(s.client)}`);
+      io.print(`  ${a.downloads.length} download${a.downloads.length === 1 ? "" : "s"}`);
+      for (const d of a.downloads) io.print(`    ${minute(d.at)}  ${safe(d.client).padEnd(5)}  ${safe(d.file)}`);
+    }
   },
 
   async takedown(io, parsed) {

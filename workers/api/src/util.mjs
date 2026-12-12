@@ -4,6 +4,8 @@ import { ApiError } from "./errors.mjs";
 
 export const ID_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 export const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+/** The site's own origins: the only ones CORS answers, and what "the site" means where a client is noted (#203). */
+export const SITE_ORIGINS = Object.freeze(["https://manualyst.com", "https://www.manualyst.com"]);
 
 /** Unix seconds. Every time in D1 and every comparison goes through this, so tests can move the clock. */
 export const nowSeconds = () => Math.floor(Date.now() / 1000);

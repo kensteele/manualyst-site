@@ -120,7 +120,7 @@ describe("main", () => {
     expect(seen[0].init).toMatchObject({ method: "DELETE", headers: { apikey: SECRET } });
     expect(JSON.stringify(r.ran)).not.toContain(SECRET);
     // The shares are revoked before Supabase is asked; the id is remembered as the row goes.
-    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "DELETE FROM downloads", "SELECT id, kept", "DELETE FROM shares"]);
+    expect(r.ran.map((a) => a.at(-1).split(" ").slice(0, 3).join(" "))).toEqual(["SELECT id, email,", "UPDATE shares SET", "INSERT OR REPLACE", "UPDATE shares SET", "DELETE FROM accounts", "DELETE FROM downloads", "SELECT id, kept", "DELETE FROM shares", "DELETE FROM signins"]);
   });
 
   it("delete: without the Supabase settings nothing changes; when Supabase refuses, the shares are revoked and the account stays", async () => {
@@ -192,6 +192,23 @@ describe("a real run against wrangler's local D1 and R2", () => {
     expect(run("accounts", "approved").stdout).toContain("approved  2025-12-10 person@example.com");
     expect(run("quota", "person@example.com", "--shares-per-day", "5").stdout).toContain("shares-per-day 5");
     expect(run("approve", "nobody@example.com").status).toBe(1);
+    // The owner's stats (#203) through the real wrangler: migration 0004's table and column are there,
+    // and the statements the Worker's admin routes run are ones `d1 execute` takes as they are.
+    wrangler(...d1Args("INSERT INTO signins (account_id, at, client) VALUES ('sub-1', 1765368000, 'app')", { local: true, persistTo: dir }));
+    wrangler(...d1Args("INSERT INTO downloads (account_id, version, file, at, exp, client) VALUES ('sub-1', '0.1.12', 'Manualyst-0.1.12-arm64.dmg', 1765368060, 1765368660, 'site')", { local: true, persistTo: dir }));
+    const stats = run("stats");
+    expect(stats.status, stats.stderr).toBe(0);
+    expect(stats.stdout.split("\n")[0]).toBe("accounts: 1 (0 pending, 1 approved, 0 suspended, 0 banned)");
+    expect(stats.stdout).toContain("    1  0.1.12  1 account");
+    const activity = run("activity", "person@example.com");
+    expect(activity.status, activity.stderr).toBe(0);
+    expect(activity.stdout.trim().split("\n")).toEqual([
+      "person@example.com: approved, signed up 2025-12-10",
+      "  1 sign-in",
+      "    2025-12-10T12:00Z  app",
+      "  1 download",
+      "    2025-12-10T12:01Z  site   Manualyst-0.1.12-arm64.dmg",
+    ]);
     expect(run("ban", "person@example.com").status).toBe(3);
     expect(run("takedown", ID).status).toBe(3);
     expect(wrangler("r2", "object", "get", `${BUCKET}/exp/${ID}`, "--pipe", "--local", "--persist-to", dir).stdout).toBe("12345");
@@ -202,6 +219,8 @@ describe("a real run against wrangler's local D1 and R2", () => {
     expect(wrangler("r2", "object", "get", `${BUCKET}/exp/${ID}`, "--pipe", "--local", "--persist-to", dir).status).not.toBe(0);
     const row = rowsOf(wrangler(...d1Args("SELECT a.status, s.revoked_at IS NOT NULL AS revoked, s.bytes_deleted_at IS NOT NULL AS deleted FROM accounts a JOIN shares s ON s.account_id = a.id", { local: true, persistTo: dir })).stdout);
     expect(row).toEqual([{ status: "banned", revoked: 1, deleted: 1 }]);
+    // The ban removed the account's sign-in rows; its download count stays until the account goes.
+    expect(rowsOf(wrangler(...d1Args("SELECT (SELECT COUNT(*) FROM signins) AS signins, (SELECT COUNT(*) FROM downloads) AS downloads", { local: true, persistTo: dir })).stdout)).toEqual([{ signins: 0, downloads: 1 }]);
     // The address is remembered by its SHA-256 only (the second migration's table).
     expect(rowsOf(wrangler(...d1Args("SELECT hash, status FROM held_addresses", { local: true, persistTo: dir })).stdout)).toEqual([{ hash: createHash("sha256").update("person@example.com").digest("hex"), status: "banned" }]);
     expect(run("unban", "person@example.com").stdout.trim()).toBe("unbanned person@example.com; 1 account back to pending");

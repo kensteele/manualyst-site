@@ -1,8 +1,9 @@
 ---
-// 404.astro: Vercel serves dist/404.html for any path that is not a page.
+// 404.astro: Vercel serves dist/404.html for any path that is not a page. Its visits are not counted
+// (analytics off): the address is whatever was typed or mistyped, a shared link's among them.
 import Base from "../layouts/Base.astro";
 ---
-<Base title="Page not found" noindex>
+<Base title="Page not found" noindex analytics={false}>
   <div class="wrap nf">
     <p class="pno">p. 404</p>
     <h1>This page is not in the manual</h1>

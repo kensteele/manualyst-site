@@ -69,9 +69,11 @@ describe("every page", { concurrency: 3 }, () => {
           await context.close();
         }
         problems.push(...[...new Set(external)].map((u) => `loads from another host: ${u}`));
-        // Turnstile is the one script from another host, and only the Report and sign-in forms may load it.
-        problems.push(...[...new Set(turnstile)].filter((p) => !["/report", "/signin"].includes(p)).map((p) => `${p} loads Turnstile`));
-        assert.deepEqual([...new Set(turnstile)].sort(), ["/report", "/signin"]);
+        // Turnstile is the one script from another host, and only the Report and sign-in forms may load it
+        // (the owner's page, #203, has the sign-in form too). Cloudflare's analytics beacon is no exception:
+        // public/analytics.js adds it on the live site alone, so here it would be listed as another host.
+        problems.push(...[...new Set(turnstile)].filter((p) => !["/admin", "/report", "/signin"].includes(p)).map((p) => `${p} loads Turnstile`));
+        assert.deepEqual([...new Set(turnstile)].sort(), ["/admin", "/report", "/signin"]);
         assert.deepEqual(problems, [], "\n" + problems.join("\n"));
         assert.ok(frames >= 8, `only ${frames} device frames checked`);
       });

@@ -100,10 +100,15 @@ describe("wrangler.jsonc", () => {
 
   it("every migration starts with a comment saying what it is for, and they are numbered in order", () => {
     const names = readdirSync(join(ROOT, "migrations")).sort();
-    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql"]);
+    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql", "0004_signins.sql"]);
     for (const f of names) expect(read("migrations", f).startsWith(`-- ${f}: `), f).toBe(true);
     // One signed link counts once (#192): the link's own columns, uniquely.
     expect(read("migrations", "0003_downloads.sql")).toContain("CREATE UNIQUE INDEX downloads_link ON downloads (account_id, version, file, exp);");
+    // A sign-in row (#203) is the account, the time and the client: no column could hold an IP address
+    // or a user agent. The site's privacy page says so, and its tests read this file too.
+    const signins = /CREATE TABLE signins \(([^;]*)\);/.exec(read("migrations", "0004_signins.sql"))[1];
+    expect(signins.split(",\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["id", "account_id", "at", "client"]);
+    expect(read("migrations", "0004_signins.sql")).toContain("ALTER TABLE downloads ADD COLUMN client TEXT");
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {
@@ -113,7 +118,9 @@ describe("wrangler.jsonc", () => {
     expect(config.vars.SUPABASE_URL).toBe("https://<project>.supabase.co");
     expect(config.vars.SUPABASE_PUBLISHABLE_KEY).toMatch(/^<.*>$/);
     expect(config.d1_databases[0].database_id).toMatch(/^<.*>$/);
-    expect(Object.keys(config.vars).sort()).toEqual(["APP_CODE_REQUESTS", "SHARE_MODE", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_URL", "TURNSTILE_HOSTNAMES"]);
+    // The owner's stats (#203) are open to nobody from the committed file: the real address is the deploy copy's.
+    expect(config.vars.ADMIN_EMAILS).toBe("owner@example.com");
+    expect(Object.keys(config.vars).sort()).toEqual(["ADMIN_EMAILS", "APP_CODE_REQUESTS", "SHARE_MODE", "SUPABASE_PUBLISHABLE_KEY", "SUPABASE_URL", "TURNSTILE_HOSTNAMES"]);
     const text = read("wrangler.jsonc");
     for (const secret of ["SUPABASE_SECRET_KEY\":", "TURNSTILE_SECRET\":", "sb_secret_", "sb_publishable_", "eyJ"]) expect(text.includes(secret), secret).toBe(false);
   });
