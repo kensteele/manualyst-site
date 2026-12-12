@@ -147,7 +147,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from https://manualyst.com/download/mac and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.11 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
+    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.12 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -161,8 +161,27 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   });
 });
 
-describe("What's new opens with 0.1.11, from the app's release notes", () => {
-  const entry = page("/whats-new").root.querySelector(".log .items > li");
+describe("What's new has 0.1.12 first and 0.1.11 after it, from the app's release notes", () => {
+  const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
+  const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
+
+  test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
+    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+    says(entries[0].text.replace(/\s+/g, " "), [
+      "The Map opens for a project with a labeled recording.",
+      "A graph you already have opens as it is, with no rebuild.",
+      "macOS 13 is the minimum, and the app now says so.",
+      "Ready for Claude Code 2.1.346.",
+      "The 0.1.12 release post has the rest.",
+    ], "the 0.1.12 entry");
+    says(textOf("/blog/release-0-1-12"), [
+      "Building the graph again did not help, because it wrote the same file.",
+      "with no rebuild and no use of your Claude subscription",
+      "If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.12 once from the download page and replace the app.",
+      "It has not been tried on a Mac that old.",
+    ], "the 0.1.12 post");
+    says(textOf("/docs/document-graphs"), ["0.1.12 reads it, with no new build."], "the docs");
+  });
 
   test("its entry has the notes' main additions in short, and its post has the rest", () => {
     assert.equal(entry.querySelector("h3").text, "Manualyst 0.1.11 for Mac");
@@ -186,11 +205,13 @@ describe("What's new opens with 0.1.11, from the app's release notes", () => {
     ], "the 0.1.11 post");
   });
 
-  test("0.1.10 keeps the day it was released", () => {
+  test("0.1.11 and 0.1.10 keep the days they were released", () => {
     const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
-    const at = html.indexOf("Manualyst 0.1.10 for Mac");
-    assert.ok(at > 0);
-    assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], "2026-12-06");
+    for (const [v, day] of [["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
+      const at = html.indexOf(`Manualyst ${v} for Mac`);
+      assert.ok(at > 0, v);
+      assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], day, v);
+    }
   });
 });
 

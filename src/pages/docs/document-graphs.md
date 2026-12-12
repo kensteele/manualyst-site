@@ -96,6 +96,8 @@ With **Show advanced options** on, the details of a running build also show the 
   are not read.
 - When a document is rebuilt, added or removed, the graph is put together again from the pages already
   read, at no cost. Pages that are new to it wait for **Build graph**, and the settings say how many.
+- In 0.1.11 and earlier, the map and the assistant cannot read the graph of a project that has a
+  recording with speaker labels. 0.1.12 reads it, with no new build.
 - The map has not been tried on an iPhone or iPad yet.
 - The map does not show code graphs, the separate graphs of code repositories a project with local
   tools can have.

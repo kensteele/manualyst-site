@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 const out = resolve("public/og");
 mkdirSync(out, { recursive: true });
 const pages = [
-  { slug: "how-it-works", eyebrow: "How it works", title: "From a PDF to an answer *you can check*", line: "Import, describe and translate, search, ask, and check every value against its page." },
+  { slug: "how-it-works", eyebrow: "How it works", title: "From a PDF to an answer *you can check*", line: "Import, describe and translate, search, ask, and check the numbers against their pages." },
   { slug: "compare-notebooklm", eyebrow: "Compare", title: "Manualyst vs Gemini Notebook *(NotebookLM)*", line: "What each does, where each is the better choice, with Google's own pages as sources." },
   { slug: "showcase", eyebrow: "Showcase", title: "The real app, *on a phone*", line: "Citations that open their page, Check sources, page search and an interactive guide." },
   { slug: "blog", eyebrow: "Blog", title: "Notes from building *Manualyst*", line: "Page-exact citations, checking numbers against their pages, Docling and Claude Code." },
