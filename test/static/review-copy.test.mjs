@@ -41,7 +41,7 @@ const CORRECTED = [
   ["/showcase", null, "recorded on 30 November 2026"],
   // Google's pages, read again on 12 December 2026: FedRAMP High holds only inside Gemini for Government, comics are new.
   ["/compare/notebooklm", /HIPAA and FedRAMP High coverage|HIPAA covered and FedRAMP High authorized/, "as FedRAMP High authorized when used through Gemini for Government"],
-  ["/compare/notebooklm", null, "The standalone edition is not authorized for FedRAMP High."],
+  ["/compare/notebooklm", null, "Google lists the standalone edition among services that \"aren't authorized for FedRAMP High or IL4\"."],
   ["/compare/notebooklm", null, "interactive sites and, since December, comics"],
   ["/compare/notebooklm", /"hides sources and artifacts"\./, "though Google says viewers may still find ways to reach them"],
 ];
