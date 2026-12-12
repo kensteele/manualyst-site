@@ -4,8 +4,10 @@
 // the service is asked nothing. The owner: the stats as the Worker answers them, and one address's sign-ins
 // and downloads, with nothing of the session and no address in the markup's attributes, the page's address or
 // storage. Anyone else: the service's 403 becomes one sentence and no data. Signing out takes every number
-// off the page, and an answer that arrives after it is dropped. The answers' shape is the Worker's
-// (workers/api/src/stats.mjs; its tests pin it there).
+// off the page, and an answer that arrives after it is dropped. The accounts list (#208): each account with the
+// button the service names, a change asked once more before it is made, a new code when the service wants one,
+// what is said about each outcome, where the focus goes, and nothing left after signing out. The answers'
+// shape is the Worker's (workers/api/src/stats.mjs and admin-accounts.mjs; their tests pin it there).
 import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -45,26 +47,47 @@ const ACTIVITY = {
   ],
 };
 
+/** The list as the Worker answers it: one account waiting, one paused, the owner's own, one banned, one approved. */
+const PAUSED = "paused@example.com";
+const LONG = `${"a-very-long-name-that-has-no-place-to-break".repeat(2).slice(0, 64)}@a-long-host-name.example.com`;
+const account = (id, email, status, change, over = {}) => ({ id, email, status, createdAt: "2026-12-09T08:00:00Z", lastSignin: "2026-12-10T11:59:30Z", downloads: 3, liveLinks: 2, change, ...over });
+const ACCOUNTS = [
+  account("id-waiting", OTHER, "pending", "approve", { lastSignin: null, downloads: 0, liveLinks: 1 }),
+  account("id-paused", PAUSED, "suspended", "unsuspend"),
+  account("id-owner", EMAIL, "approved", null),
+  account("id-banned", "banned@example.com", "banned", null),
+  account("id-long", LONG, "approved", "suspend"),
+];
+/** What a new code buys: another session for the same account. */
+const FRESH = { accessToken: "fresh-access-token-for-the-test", refreshToken: "fresh-refresh-token-for-the-test", expiresAt: SESSION.expiresAt };
+const TOO_OLD = answer(403, { error: "code_too_old", message: "Enter a new code to change an account." });
+/** The Worker's answer to a change that was made, for an account of the list. */
+const made = (id, status, change, notice = "sent") => answer(200, { changed: true, notice, account: { ...ACCOUNTS.find((a) => a.id === id), status, change } });
+
 /**
- * A stand-in for the service: sign-in with one address and code, the account, and the two admin reads.
- * `stats` and `activity` are lists of answers used in order (the last one repeats); a function is called
- * for its answer.
+ * A stand-in for the service: sign-in with one address and code, the account, the admin reads and the
+ * changes. `stats`, `activity`, `list` and `change` are lists of answers used in order (the last one
+ * repeats); a function is called, with the request, for its answer. `verified` is the session a code buys.
  */
-function service({ stats = [answer(200, STATS)], activity = [answer(200, ACTIVITY)] } = {}) {
+function service({ stats = [answer(200, STATS)], activity = [answer(200, ACTIVITY)], list = [answer(200, { accounts: ACCOUNTS, more: false })], change = [errorAnswer("server_error")], verified = [answer(200, { session: SESSION, account: ACCOUNT })] } = {}) {
+  let request;
   const next = (list) => {
     const a = list.length > 1 ? list.shift() : list[0];
-    return typeof a === "function" ? a() : a;
+    return typeof a === "function" ? a(request) : a;
   };
-  const signedIn = (c) => c.headers.authorization === `Bearer ${SESSION.accessToken}`;
+  const signedIn = (c) => [SESSION, FRESH].some((s) => c.headers.authorization === `Bearer ${s.accessToken}`);
   return (c) => {
+    request = c;
     const body = c.body ? JSON.parse(c.body) : null;
     if (c.method === "POST" && c.path === "/auth/code") return answer(202, { sent: true });
-    if (c.method === "POST" && c.path === "/auth/verify") return body.email === EMAIL && body.code === CODE ? answer(200, { session: SESSION, account: ACCOUNT }) : errorAnswer("code_invalid");
+    if (c.method === "POST" && c.path === "/auth/verify") return body.email === EMAIL && body.code === CODE ? next(verified) : errorAnswer("code_invalid");
     if (c.method === "POST" && c.path === "/auth/refresh") return errorAnswer("unauthorized");
     if (c.method === "POST" && c.path === "/auth/logout") return { status: 204, body: "" };
     if (c.method === "GET" && c.path === "/account") return signedIn(c) ? answer(200, ACCOUNT) : errorAnswer("unauthorized");
     if (c.method === "GET" && c.path === "/admin/stats") return signedIn(c) ? next(stats) : errorAnswer("unauthorized");
     if (c.method === "GET" && c.path === "/admin/activity") return signedIn(c) ? next(activity) : errorAnswer("unauthorized");
+    if (c.method === "GET" && c.path === "/admin/accounts") return signedIn(c) ? next(list) : errorAnswer("unauthorized");
+    if (c.method === "POST" && c.path.startsWith("/admin/accounts/")) return signedIn(c) ? next(change) : errorAnswer("unauthorized");
     return undefined;
   };
 }
@@ -127,6 +150,347 @@ const lookUp = async (page, address) => {
   await page.fill("#admin-email", address);
   await page.click('[data-admin-lookup] button[type="submit"]');
 };
+
+/** A row of the list by its place, so no test leans on an id or an address in the markup (there is none). */
+const row = (id) => `[data-admin-list] > li:nth-child(${ACCOUNTS.findIndex((a) => a.id === id) + 1})`;
+const said = (id) => `${row(id)} > [role="status"]`;
+const saying = (page, sel, words) => page.waitForFunction(([s, w]) => document.querySelector(s)?.textContent === w, [sel, words]);
+const focused = (page) => page.evaluate(() => document.activeElement?.textContent.trim());
+const changes = (net) => net.calls.filter((c) => c.method === "POST" && c.path.startsWith("/admin/accounts/"));
+/** The owner's page with the list drawn. */
+async function withList(opts, sessionOpts = {}) {
+  const s = await session({ signedIn: true, api: service(opts), ...sessionOpts });
+  const opened = await s.open();
+  await state(opened.page, "ready");
+  await opened.page.waitForSelector(row("id-waiting"));
+  return { ...s, ...opened };
+}
+
+describe("the accounts list", () => {
+  test("each account with its line and the one button the service names, waiting first; no address in an attribute", async () => {
+    const { context, net, page, errors } = await withList({ list: [answer(200, { accounts: ACCOUNTS, more: true }), answer(200, { accounts: [], more: false })] });
+    try {
+      const drawn = await page.evaluate(() => [...document.querySelectorAll("[data-admin-list] > li")].map((li) => ({ lines: [...li.querySelectorAll("div > p")].map((p) => p.textContent), buttons: [...li.querySelectorAll("button")].map((b) => b.textContent) })));
+      assert.deepEqual(drawn, [
+        { lines: [OTHER, "Waiting for approval. Signed up 2026-12-09. No sign-in on record. 0 downloads, 1 live link."], buttons: [`Approve ${OTHER}`] },
+        { lines: [PAUSED, "Paused. Signed up 2026-12-09. Last sign-in 2026-12-10 11:59 UTC. 3 downloads, 2 live links."], buttons: [`Resume ${PAUSED}`] },
+        { lines: [EMAIL, "Approved. Signed up 2026-12-09. Last sign-in 2026-12-10 11:59 UTC. 3 downloads, 2 live links."], buttons: [] },
+        { lines: ["banned@example.com", "Banned. Signed up 2026-12-09. Last sign-in 2026-12-10 11:59 UTC. 3 downloads, 2 live links."], buttons: [] },
+        { lines: [LONG, "Approved. Signed up 2026-12-09. Last sign-in 2026-12-10 11:59 UTC. 3 downloads, 2 live links."], buttons: [`Pause ${LONG}`] },
+      ]);
+      // To a screen reader each button says whose it is.
+      assert.equal(await page.getByRole("button", { name: `Approve ${OTHER}`, exact: true }).count(), 1);
+      assert.equal(await page.isVisible("[data-admin-list-more]"), true);
+      const attributes = await page.evaluate(() => [...document.querySelectorAll("*")].flatMap((el) => [...el.attributes].map((a) => a.value)).join("\n"));
+      for (const secret of [OTHER, PAUSED, "id-waiting", SESSION.accessToken]) assert.ok(!attributes.includes(secret), `an attribute holds ${secret}`);
+      assert.equal(page.url(), site.url + "/admin");
+      assert.deepEqual(changes(net), []);
+      // Read again: what the service says now, here that there is nobody.
+      await page.click("[data-admin-list-again]");
+      await saying(page, "[data-admin-list-status]", "No account yet.");
+      assert.equal(await page.evaluate(() => document.querySelectorAll("[data-admin-list] > li").length), 0);
+      assert.equal(await page.isVisible("[data-admin-list-more]"), false);
+      assert.equal(calls(net, "/admin/accounts").length, 2);
+      assert.deepEqual(net.external, []);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("with the keyboard alone: the button asks once more and changes nothing, Cancel goes back, Yes makes it, and the row, the count and the focus follow", async () => {
+    const { context, net, page, errors } = await withList({ change: [made("id-waiting", "approved", "suspend")] });
+    try {
+      const act = page.getByRole("button", { name: `Approve ${OTHER}`, exact: true });
+      await act.focus();
+      await page.keyboard.press("Enter");
+      assert.equal(await text(page, "#admin-ask"), `Approve ${OTHER}? The account can then make private links. The person gets an email that says so.`);
+      // The question is the group's name, and the focus is on the answer that changes nothing.
+      assert.equal(await page.getByRole("group", { name: `Approve ${OTHER}?` }).count(), 1);
+      assert.equal(await focused(page), "Cancel");
+      await page.keyboard.press("Enter");
+      assert.equal(await page.locator("[data-admin-ask]").count(), 0);
+      assert.equal(await focused(page), `Approve ${OTHER}`);
+      assert.deepEqual(changes(net), []);
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Shift+Tab");
+      assert.equal(await focused(page), "Yes, approve");
+      await page.keyboard.press("Enter");
+      await saying(page, said("id-waiting"), `${OTHER} is approved now. The email was sent.`);
+      // One request, by the account's id, with the session's token and nothing in a body.
+      assert.deepEqual(changes(net).map((c) => [c.path, c.query, c.body, c.headers.authorization]), [["/admin/accounts/id-waiting/approve", "", null, `Bearer ${SESSION.accessToken}`]]);
+      assert.equal(await page.textContent(`${row("id-waiting")} .small`), "Approved. Signed up 2026-12-09. No sign-in on record. 0 downloads, 1 live link.");
+      assert.equal(await focused(page), `Pause ${OTHER}`);
+      assert.equal(await text(page, "[data-admin-accounts]"), "3 accounts: 0 waiting for approval, 3 approved, 0 paused, 0 banned.");
+      // The other rows are as they were, their buttons included.
+      assert.equal(await page.isEnabled(`${row("id-paused")} button`), true);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("one question at a time, and a row's question is about that row", async () => {
+    const { context, net, page } = await withList({ change: [made("id-paused", "approved", "suspend")] });
+    try {
+      await page.click(`${row("id-long")} button`);
+      assert.match(await text(page, "#admin-ask"), /^Pause .*make no new links until you resume it; the links it made keep working\. The person gets an email that says so\.$/);
+      await page.click(`${row("id-paused")} button`);
+      assert.equal(await page.locator("[data-admin-ask]").count(), 1);
+      assert.ok((await text(page, "#admin-ask")).startsWith(`Resume ${PAUSED}?`));
+      assert.equal(await page.textContent(`${row("id-long")} button`), `Pause ${LONG}`);
+      await page.click("[data-admin-ask] .go");
+      await saying(page, said("id-paused"), `${PAUSED} is approved now. The email was sent.`);
+      assert.deepEqual(changes(net).map((c) => c.path), ["/admin/accounts/id-paused/unsuspend"]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a code that is too old: a new one is asked for here, it buys a new session, and the change is shown again before it is made", async () => {
+    const { context, net, page } = await withList({
+      change: [(c) => (c.headers.authorization === `Bearer ${FRESH.accessToken}` ? made("id-waiting", "approved", "suspend") : TOO_OLD)],
+      verified: [answer(200, { session: FRESH, account: ACCOUNT })],
+    });
+    try {
+      await page.click(`${row("id-waiting")} button`);
+      await page.click("[data-admin-ask] .go");
+      await page.waitForSelector("[data-admin-code]:not([hidden])");
+      assert.equal(await text(page, "[data-admin-code-why]"), `To approve ${OTHER}, enter a new code. The last one is more than ten minutes old.`);
+      assert.equal(await focused(page), "Email me a code");
+      assert.equal(await page.isVisible("#admin-code"), false);
+      assert.equal(await page.locator("[data-admin-ask]").count(), 0);
+      // The check is a widget of its own, for the same action as signing in.
+      await page.waitForSelector("[data-admin-code] [data-stand-in-check]");
+      assert.deepEqual((await page.evaluate(() => window.__turnstile.renders)).map((r) => r.action), ["signin", "signin"]);
+      await page.waitForFunction(() => window.__turnstile.tokens >= 2);
+      await page.click("[data-admin-code-send]");
+      await saying(page, "[data-admin-code-status]", `We sent a 6-digit code to ${EMAIL}.`);
+      const asked = calls(net, "/auth/code").map((c) => JSON.parse(c.body));
+      assert.deepEqual(asked.map((b) => [b.email, typeof b.captchaToken, b.captchaToken.length > 0]), [[EMAIL, "string", true]]);
+      assert.equal(await page.evaluate(() => document.activeElement.id), "admin-code");
+      // Not six digits, then a wrong code: said, and nothing else happens.
+      await page.fill("#admin-code", "12 34");
+      await page.keyboard.press("Enter");
+      assert.equal(await text(page, "[data-admin-code-status]"), "Enter the 6 digits of the code.");
+      await page.fill("#admin-code", "000000");
+      await page.keyboard.press("Enter");
+      await saying(page, "[data-admin-code-status]", "That code is wrong or has expired.");
+      assert.equal(changes(net).length, 1);
+      await page.fill("#admin-code", CODE);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("[data-admin-ask]");
+      // The new session took the old one's place in the tab, and the old one was ended at the service.
+      assert.deepEqual(await page.evaluate(() => JSON.parse(sessionStorage.getItem("manualyst-session"))), FRESH);
+      assert.deepEqual(calls(net, "/auth/logout").map((c) => c.headers.authorization), [`Bearer ${SESSION.accessToken}`]);
+      // The code alone makes no change: the question is there again, and the code is gone from the page.
+      assert.equal(changes(net).length, 1);
+      assert.equal(await text(page, said("id-waiting")), "The new code was accepted. The change is not made yet: confirm it.");
+      assert.ok((await text(page, "#admin-ask")).startsWith(`Approve ${OTHER}?`));
+      assert.equal(await page.isVisible("[data-admin-code]"), false);
+      assert.equal(await page.inputValue("#admin-code"), "");
+      await page.click("[data-admin-ask] .go");
+      await saying(page, said("id-waiting"), `${OTHER} is approved now. The email was sent.`);
+      assert.deepEqual(changes(net).map((c) => c.headers.authorization), [`Bearer ${SESSION.accessToken}`, `Bearer ${FRESH.accessToken}`]);
+      // Still signed in as the owner, and signing out ends the new session.
+      assert.equal(await text(page, "[data-account-line]"), `Signed in as ${EMAIL}.`);
+      await page.click("[data-signout]");
+      await state(page, "signedout");
+      assert.equal(calls(net, "/auth/logout").at(-1).headers.authorization, `Bearer ${FRESH.accessToken}`);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("the new code can be given up: the panel goes, the button is back, and the change is forgotten", async () => {
+    const { context, net, page } = await withList({ change: [TOO_OLD] });
+    try {
+      await page.click(`${row("id-waiting")} button`);
+      await page.click("[data-admin-ask] .go");
+      await page.waitForSelector("[data-admin-code]:not([hidden])");
+      await page.click("[data-admin-code-cancel]");
+      assert.equal(await page.isVisible("[data-admin-code]"), false);
+      assert.equal(await text(page, "[data-admin-code-why]"), "");
+      assert.equal(await focused(page), `Approve ${OTHER}`);
+      assert.equal(changes(net).length, 1);
+      assert.deepEqual(calls(net, "/auth/code"), []);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("every other outcome is said as it is: the email not sent, someone else was first, no mail key, gone, and no answer at all", async () => {
+    const unsure = "The service did not say whether this was done. Read the list again to see. If it was done, the email may not have been sent: the admin script's notice command can send it.";
+    const overtaken = answer(200, { changed: false, notice: "none", account: { ...ACCOUNTS[0], status: "suspended", change: "unsuspend" } });
+    const cases = [
+      [made("id-waiting", "approved", "suspend", "failed"), `${OTHER} is approved now, but the email was not sent. The admin script's notice command can send it.`, `Pause ${OTHER}`],
+      [made("id-waiting", "approved", "suspend", "unknown"), `${OTHER} is approved now. The mail service did not answer in time, so the email may not have arrived. If it did not, the admin script's notice command can send it.`, `Pause ${OTHER}`],
+      [overtaken, `Nothing was changed: ${OTHER} is paused now.`, `Resume ${OTHER}`],
+      [answer(503, { error: "mail_not_set", message: "x" }), "Nothing was changed: the service has no key for sending email, so the person could not be told. Set RESEND_API_KEY for the service, or use the admin script.", `Approve ${OTHER}`],
+      [answer(403, { error: "protected_account", message: "x" }), "Nothing was changed: the owner's account cannot be paused here.", `Approve ${OTHER}`],
+      [errorAnswer("rate_limited", { retryAfter: 120 }), "Nothing was changed. Too many tries. Try again in 2 minutes.", `Approve ${OTHER}`],
+      [errorAnswer("gone"), "That account no longer exists. Nothing was changed.", null],
+      [errorAnswer("server_error"), unsure, `Approve ${OTHER}`],
+      [{ abort: true }, unsure, `Approve ${OTHER}`],
+      // An answer about another account, or of no known shape, is not read as a success.
+      [made("id-paused", "approved", "suspend"), unsure, `Approve ${OTHER}`],
+    ];
+    for (const [reply, words, button] of cases) {
+      const { context, net, page } = await withList({ change: [reply] });
+      try {
+        await page.click(`${row("id-waiting")} button`);
+        await page.click("[data-admin-ask] .go");
+        await saying(page, said("id-waiting"), words);
+        assert.deepEqual(await page.evaluate((s) => [...document.querySelectorAll(`${s} button`)].map((b) => b.textContent), row("id-waiting")), button ? [button] : [], words);
+        // The focus is on the row's button, or on the row when it has none.
+        assert.equal(await page.evaluate((s) => document.querySelector(s).contains(document.activeElement), row("id-waiting")), true, words);
+        assert.equal(await page.isEnabled("[data-admin-list-again]"), true);
+        assert.equal(changes(net).length, 1);
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test("signing out takes the list, an open question and the code step off the page, and a change that is answered after it draws nothing", async () => {
+    let release;
+    const slow = () => new Promise((resolve) => (release = () => resolve(made("id-waiting", "approved", "suspend"))));
+    const late = await withList({ change: [slow] });
+    try {
+      const { page } = late;
+      await page.click(`${row("id-waiting")} button`);
+      await page.click("[data-admin-ask] .go");
+      await saying(page, said("id-waiting"), "Working on it.");
+      // While the service works nothing else in the list can be pressed.
+      assert.equal(await page.isEnabled(`${row("id-paused")} button`), false);
+      assert.equal(await page.isEnabled("[data-admin-list-again]"), false);
+      await page.click("[data-signout]");
+      await state(page, "signedout");
+      const html = await page.content();
+      for (const gone of [OTHER, PAUSED, LONG, "banned@example.com", "Working on it."]) assert.ok(!html.includes(gone), `the page still holds ${gone}`);
+      assert.equal(await page.evaluate(() => document.querySelector("[data-admin-list]").childElementCount), 0);
+      // Signed in again in the same tab, with the stats and the list read anew: the old answer is not for them.
+      await signIn(page);
+      await page.waitForSelector(row("id-waiting"));
+      const answered = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/admin/accounts/id-waiting/approve"));
+      release();
+      await (await answered).finished();
+      await page.waitForTimeout(300);
+      assert.equal(await text(page, "[data-admin-accounts]"), "3 accounts: 1 waiting for approval, 2 approved, 0 paused, 0 banned.");
+      assert.ok(!(await page.content()).includes("is approved now"));
+      assert.equal(await page.textContent(`${row("id-waiting")} button`), `Approve ${OTHER}`);
+    } finally {
+      await late.context.close();
+    }
+    const asked = await withList({ change: [TOO_OLD] });
+    try {
+      const { page } = asked;
+      await page.click(`${row("id-waiting")} button`);
+      await page.click("[data-admin-ask] .go");
+      await page.waitForFunction(() => window.__turnstile.tokens >= 2);
+      await page.click("[data-admin-code-send]");
+      await page.waitForSelector("#admin-code");
+      await page.fill("#admin-code", "123");
+      await page.click("[data-signout]");
+      await state(page, "signedout");
+      assert.ok(!(await page.content()).includes(OTHER), "the code step still names the account");
+      assert.equal(await page.inputValue("#admin-code"), "");
+      assert.equal(await page.evaluate(() => document.querySelector("[data-admin-code]").hidden), true);
+    } finally {
+      await asked.context.close();
+    }
+  });
+
+  test("a page the browser kept and shows again (Back) after a sign-out elsewhere: the list goes at once, and the page starts over, signed out", async () => {
+    const { context, net, page } = await withList();
+    try {
+      await lookUp(page, OTHER);
+      await page.waitForSelector("[data-admin-account]");
+      // Playwright starts Chrome without its back/forward cache, so the event a kept page gets is sent by hand.
+      // Nothing can be read after the reload it causes, so the page is read in the same turn as the event.
+      const reloaded = page.waitForEvent("load");
+      const left = await page.evaluate(() => {
+        sessionStorage.removeItem("manualyst-session");
+        window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+        return document.querySelector("[data-admin]").textContent;
+      });
+      for (const gone of [OTHER, PAUSED, LONG, "banned@example.com"]) assert.ok(!left.includes(gone), `the page still shows ${gone}`);
+      await reloaded;
+      await state(page, "signedout");
+      assert.ok(!(await page.content()).includes(PAUSED));
+      // Signed out, so the new start asked the service for nothing.
+      assert.equal(calls(net, "/admin/accounts").length, 1);
+      assert.equal(calls(net, "/admin/stats").length, 1);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a new code whose answer comes after signing out does not sign the tab in again, and its session is ended", async () => {
+    let release;
+    const { context, net, page } = await withList({ change: [TOO_OLD], verified: [() => new Promise((resolve) => (release = () => resolve(answer(200, { session: FRESH, account: ACCOUNT }))))] });
+    try {
+      await page.click(`${row("id-waiting")} button`);
+      await page.click("[data-admin-ask] .go");
+      await page.waitForFunction(() => window.__turnstile.tokens >= 2);
+      await page.click("[data-admin-code-send]");
+      await page.waitForSelector("#admin-code");
+      await page.fill("#admin-code", CODE);
+      await page.keyboard.press("Enter");
+      await saying(page, "[data-admin-code-status]", "Checking the code.");
+      await page.click("[data-signout]");
+      await state(page, "signedout");
+      release();
+      await page.waitForFunction(() => !document.querySelector("[data-admin-code-send]").disabled);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem("manualyst-session")), null);
+      assert.deepEqual(calls(net, "/auth/logout").map((c) => c.headers.authorization), [`Bearer ${SESSION.accessToken}`, `Bearer ${FRESH.accessToken}`]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("the 403 to anyone who is not the owner clears the page, from the list and from a change; a session that is over returns to signing in", async () => {
+    for (const [opts, want] of [[{ list: [errorAnswer("forbidden")] }, "refused"], [{ change: [errorAnswer("forbidden")] }, "refused"], [{ change: [errorAnswer("unauthorized")] }, "signedout"]]) {
+      const { context, open } = await session({ signedIn: true, api: service(opts) });
+      try {
+        const { page } = await open();
+        if (opts.change) {
+          await page.waitForSelector(row("id-waiting"));
+          await page.click(`${row("id-waiting")} button`);
+          await page.click("[data-admin-ask] .go");
+        }
+        await state(page, want);
+        const d = await dataOf(page);
+        assert.deepEqual([d.rows, d.statsShown], [0, false]);
+        assert.ok(!(await page.content()).includes(OTHER));
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  test("a list that cannot be read is said, leaves the stats, and can be read again; a wrong shape draws nothing, and an address is text", async () => {
+    const { context, page } = await (async () => {
+      const s = await session({ signedIn: true, api: service({ list: [errorAnswer("server_error"), answer(200, { accounts: [{ ...ACCOUNTS[0], change: "ban" }], more: false }), answer(200, { accounts: [{ ...ACCOUNTS[0], email: "<img src=x onerror=window.__ran=1>@example.com" }], more: false })] }) });
+      return { ...s, ...(await s.open()) };
+    })();
+    try {
+      await state(page, "ready");
+      await saying(page, "[data-admin-list-status]", "Something went wrong.");
+      assert.equal((await dataOf(page)).statsShown, true);
+      await page.click("[data-admin-list-again]");
+      await page.waitForFunction(() => document.querySelector("[data-admin-list-status]").textContent === "Something went wrong.");
+      assert.equal(await page.evaluate(() => document.querySelector("[data-admin-list]").childElementCount), 0);
+      await page.click("[data-admin-list-again]");
+      await page.waitForSelector(row("id-waiting"));
+      await page.click(`${row("id-waiting")} button`);
+      assert.equal(await page.evaluate(() => document.querySelectorAll("[data-admin] img").length), 0);
+      assert.equal(await page.evaluate(() => window.__ran), undefined);
+    } finally {
+      await context.close();
+    }
+  });
+});
 
 describe("the owner's page", () => {
   test("signed out: the sign-in step and no data, under the policy of /signin, and the service is asked nothing", async () => {
@@ -368,12 +732,43 @@ describe("the owner's page", () => {
     }
   });
 
-  test("axe finds nothing signed out, refused and with the stats and a lookup shown, at 320, 390 and 1440 px, light and dark, and nothing scrolls sideways", async () => {
+  test("axe finds nothing signed out, refused, with the stats, the accounts and a lookup shown, with a change being asked and with a new code being asked for, at 320, 390 and 1440 px, light and dark, and nothing scrolls sideways", { timeout: 240_000 }, async () => {
     const problems = [];
+    // The longest address, with its question open and after an outcome is said; then the same change wanting a code.
+    const askLong = async (page) => {
+      await page.click(`${row("id-long")} button`);
+      await page.waitForSelector("[data-admin-ask]");
+    };
     const variants = [
       { name: "signed out", opts: {}, until: "signedout" },
       { name: "refused", opts: { signedIn: true, api: () => service({ stats: [errorAnswer("forbidden")] }) }, until: "refused" },
       { name: "ready", opts: { signedIn: true }, until: "ready", lookup: true },
+      {
+        name: "a change asked",
+        opts: { signedIn: true, api: () => service({ change: [made("id-waiting", "approved", "suspend", "failed")] }) },
+        until: "ready",
+        then: async (page) => {
+          await page.click(`${row("id-waiting")} button`);
+          await page.click("[data-admin-ask] .go");
+          await page.waitForFunction((w) => document.querySelector(w)?.textContent.includes("is approved now"), `${row("id-waiting")} [role="status"]`);
+          await askLong(page);
+        },
+      },
+      {
+        name: "a new code asked",
+        opts: { signedIn: true, api: () => service({ change: [TOO_OLD] }) },
+        until: "ready",
+        then: async (page) => {
+          await askLong(page);
+          await page.click("[data-admin-ask] .go");
+          await page.waitForFunction(() => window.__turnstile.tokens >= 2);
+          await page.click("[data-admin-code-send]");
+          await page.waitForSelector("[data-admin-code-entry]:not([hidden])");
+          // The real widget is 300 px wide and the stand-in is not: this step must have the width signing in has.
+          const [here, main] = await page.evaluate(() => [document.querySelector("[data-admin-code-check]").clientWidth, document.querySelector("[data-signin]").clientWidth]);
+          assert.equal(here, main);
+        },
+      },
     ];
     for (const colorScheme of ["light", "dark"])
       for (const width of [320, 390, 1440])
@@ -383,6 +778,8 @@ describe("the owner's page", () => {
             const { page } = await open();
             await state(page, v.until);
             if (v.until === "signedout") await page.waitForSelector("[data-stand-in-check]");
+            if (v.until === "ready") await page.waitForSelector(row("id-long"));
+            await v.then?.(page);
             if (v.lookup) {
               await lookUp(page, OTHER);
               await page.waitForSelector("[data-admin-account]");

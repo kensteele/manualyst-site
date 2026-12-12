@@ -2,10 +2,12 @@
 // account, shares, reports, and the #192 release and download routes), and wraps every answer the same
 // way: a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
 // contract's {error, message}. It serves JSON, ciphertext and release files only, never HTML. The hourly
-// Cron Trigger runs the sweep. A successful sign-in is noted for the owner's stats (#203), and two
-// routes under /v1/admin answer those stats to the owner alone.
+// Cron Trigger runs the sweep. A successful sign-in is noted for the owner's stats (#203). The routes under
+// /v1/admin are the owner's alone: those stats, the accounts list, and the approve, suspend and unsuspend
+// of one account (#208).
 import { ApiError, errorResponse } from "./errors.mjs";
 import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
+import { adminAccounts, adminChange } from "./admin-accounts.mjs";
 import { adminActivity, adminStats } from "./admin.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { hit, release } from "./limits.mjs";
@@ -180,6 +182,11 @@ async function route(request, env, ctx, url, origin) {
   // The owner's stats (#203): a signed-in caller whose address is in ADMIN_EMAILS and whose account is approved.
   if (is("GET", "/v1/admin/stats")) return adminStats(request, env);
   if (is("GET", "/v1/admin/activity")) return adminActivity(request, env, url);
+  // The accounts list and its buttons (#208). Any id and any word get in here: which ones are valid is said
+  // to an admin only, after the 403 everyone else gets.
+  if (is("GET", "/v1/admin/accounts")) return adminAccounts(request, env);
+  const change = /^\/v1\/admin\/accounts\/([^/]*)\/([^/]*)$/.exec(pathname);
+  if (change && method === "POST") return adminChange(request, env, ctx, url, change[1], change[2]);
   throw new ApiError("bad_request");
 }
 

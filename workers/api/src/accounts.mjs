@@ -4,9 +4,12 @@
 import { ApiError } from "./errors.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { logError } from "./log.mjs";
+import { HOLD_SQL } from "./status.mjs";
 import { deleteUser } from "./supabase.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { bearer, dayStart, iso, normalEmail, nowSeconds, randomToken, sha256Hex } from "./util.mjs";
+
+export { HOLD_SQL };
 
 /** The quotas an account has unless its row overrides one (the admin script's `quota`). */
 export const DEFAULTS = Object.freeze({ maxShareBytes: 3145728, sharesPerDay: 100, maxTotalBytes: 500000000, uploadsPerMinute: 10 });
@@ -43,18 +46,22 @@ export async function requireAccount(request, env) {
   return accountFor(env, claims);
 }
 
-/**
- * Keeps a status ("banned" or "suspended") for an address, by its hash. A ban is never weakened to a
- * suspension. The admin script (scripts/admin-core.mjs) writes the same row with the same rule.
- */
-export const HOLD_SQL =
-  "INSERT INTO held_addresses (hash, status, held_at) VALUES (?1, ?2, ?3) ON CONFLICT(hash) DO UPDATE SET status = CASE WHEN held_addresses.status = 'banned' THEN 'banned' ELSE excluded.status END";
-
 /** The status held for this address (lower case, trimmed), "banned" or "suspended", or null. Only its hash is kept. */
 export async function heldStatus(db, email) {
   const row = await db.prepare("SELECT status FROM held_addresses WHERE hash = ?1").bind(await sha256Hex(email)).first();
   return row ? row.status : null;
 }
+
+/**
+ * Stores an account's new address, with the status that is held for that address, and answers with the row as
+ * it is afterwards. One statement reads both the hold and the account's status: the owner may pause or ban
+ * the account while this request runs, and a status read before this would undo that (app #213).
+ */
+const MOVE_SQL = `UPDATE accounts SET email = ?2, status = CASE (SELECT h.status FROM held_addresses h WHERE h.hash = ?3)
+    WHEN 'banned' THEN 'banned'
+    WHEN 'suspended' THEN CASE status WHEN 'banned' THEN 'banned' ELSE 'suspended' END
+    ELSE status END
+  WHERE id = ?1 RETURNING *`;
 
 export async function accountFor(env, claims) {
   // The token is Supabase's, but what is stored and compared is held to an address's shape here.
@@ -77,11 +84,9 @@ export async function accountFor(env, claims) {
     // as it would be for a new row, and moving to a banned or suspended address brings that along
     // (a ban always; a suspension unless the account is banned already).
     if (isThrowaway(email)) throw new ApiError("throwaway_email");
-    const held = await heldStatus(env.DB, email);
-    const status = held === "banned" || (held === "suspended" && row.status !== "banned") ? held : row.status;
-    await env.DB.prepare("UPDATE accounts SET email = ?2, status = ?3 WHERE id = ?1").bind(claims.sub, email, status).run();
-    row.email = email;
-    row.status = status;
+    row = await env.DB.prepare(MOVE_SQL).bind(claims.sub, email, await sha256Hex(email)).first();
+    // Deleted since it was read: as for a deleted account above.
+    if (!row) throw new ApiError("unauthorized");
   }
   return row;
 }

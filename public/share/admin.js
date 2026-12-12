@@ -1,13 +1,17 @@
 // admin.js: the owner's page at /admin (src/pages/admin.astro; app issue #203). It mounts the sign-in parts
 // (signin.js), then asks the service for the stats (GET /v1/admin/stats) and, on request, for one address's
-// sign-ins and downloads (GET /v1/admin/activity). The service decides who the owner is: anyone else gets its
-// 403 and this page then shows one sentence and no data. Nothing here knows the owner's address. Everything
-// shown is set with `textContent`; the address looked up goes to the service in the request and is never put
-// in this page's own address or in storage. This page loads no analytics, and no script but the site's own
-// and Turnstile's.
+// sign-ins and downloads (GET /v1/admin/activity). The accounts list with its buttons (#208) is
+// admin-accounts.js, mounted here: the one part of this page that changes anything. The service decides who
+// the owner is: anyone else gets its 403 and this page then shows one sentence and no data. Nothing here
+// knows the owner's address. Everything shown is set with `textContent`; the address looked up goes to the
+// service in the request and is never put in this page's own address or in storage. This page loads no
+// analytics, and no script but the site's own and Turnstile's.
+import { STATUS_TEXT, minute, mountAccounts } from "./admin-accounts.js";
 import { ApiError, call, errorText } from "./api.js";
 import { currentAccount, sessionStore } from "./session.js";
 import { looksLikeEmail, mountSignIn } from "./signin.js";
+
+export { STATUS_TEXT, minute };
 
 export const TEXT = {
   checking: "Checking your sign-in.",
@@ -27,21 +31,25 @@ const byClient = (c) => c && count(c.total) && count(c.site) && count(c.app) && 
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
- * One read for the signed-in account: { value } or { signedOut: true }. The account is read first (session.js
+ * One request for the signed-in account: { value } or { signedOut: true }. The account is read first (session.js
  * renews a token that is nearly over, and once more after a 401), as download.js does for a release; a 401 on
- * the read itself ends the session here. Throws ApiError otherwise: `forbidden` is the answer to anyone who is
- * not the owner.
+ * the request itself ends the session here. Throws ApiError otherwise: `forbidden` is the answer to anyone who
+ * is not the owner. `sent.out` becomes true once the request itself goes out: an error after that may hide a
+ * change that was made, one before it cannot.
  */
-export async function adminRead(path, { store = sessionStore(), fetchImpl, now } = {}) {
+export async function adminCall(method, path, { store = sessionStore(), fetchImpl, now, sent = {} } = {}) {
   if (!(await currentAccount({ store, fetchImpl, now }))) return { signedOut: true };
   try {
-    return { value: await call("GET", path, { token: store.load()?.accessToken, fetchImpl }) };
+    sent.out = true;
+    return { value: await call(method, path, { token: store.load()?.accessToken, fetchImpl }) };
   } catch (e) {
     if (!(e instanceof ApiError) || e.code !== "unauthorized") throw e;
     store.clear();
     return { signedOut: true };
   }
 }
+
+export const adminRead = (path, opts) => adminCall("GET", path, opts);
 
 export const STATS_PATH = "/admin/stats";
 export const activityPath = (email) => `/admin/activity?email=${encodeURIComponent(email)}`;
@@ -73,14 +81,24 @@ export function checkedActivity(r) {
 export const accountsLine = (a) => `${plural(a.total, "account")}: ${a.pending} waiting for approval, ${a.approved} approved, ${a.suspended} paused, ${a.banned} banned.`;
 const clientsText = (c) => `${c.total} (${c.site} from the site, ${c.app} from the app, ${c.other} other)`;
 export const totalsLine = (s) => `In the last ${s.days} days: ${plural(s.totals.signups, "sign-up")}, sign-ins ${clientsText(s.totals.signins)}, downloads ${clientsText(s.totals.downloads)}.`;
-/** "2026-12-10 12:00 UTC" from the service's "2026-12-10T12:00:00Z". */
-export const minute = (iso) => `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC`;
-export const STATUS_TEXT = { pending: "waiting for approval", approved: "approved", suspended: "paused", banned: "banned" };
 
 /** What the page says when a read is refused or fails: { state, text }. */
 export function failure(err) {
   if (err instanceof ApiError && err.code === "forbidden") return { state: "refused", text: TEXT.notOwner };
   return { state: "error", text: errorText(err) };
+}
+
+/**
+ * A browser may keep this page as it was left and show it again on Back, with every address in it, after a
+ * sign-out on another page. A page that comes back so is emptied at once (`hide`) and starts over, as a new
+ * visit does, whoever is signed in by then. `persisted` is false on an ordinary load, which needs neither.
+ */
+export function startOverWhenRestored(win, hide) {
+  win.addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    hide();
+    win.location.reload();
+  });
 }
 
 /**
@@ -100,6 +118,9 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
   const store = sessionStore();
   let signin = null;
   let account = null;
+  let accounts = null;
+  /** The numbers behind the line above the accounts list: a change made there moves one account between them. */
+  let counts = null;
 
   const add =(parent, tag, text) => {
     const el = doc.createElement(tag);
@@ -113,6 +134,8 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
     activity.textContent = "";
     lookupStatus.textContent = "";
     q("[data-admin-email]").value = "";
+    counts = null;
+    accounts?.clear();
   };
   const show = (state, text) => {
     root.dataset.adminState = state;
@@ -123,7 +146,8 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
   };
 
   const render = (s) => {
-    q("[data-admin-accounts]").textContent = accountsLine(s.accounts);
+    counts = { ...s.accounts };
+    q("[data-admin-accounts]").textContent = accountsLine(counts);
     q("[data-admin-totals]").textContent = totalsLine(s);
     const daily = q("[data-admin-daily] tbody");
     daily.textContent = "";
@@ -174,6 +198,7 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
       const stats = checkedStats(r.value);
       if (!stats) throw new ApiError("server_error");
       render(stats);
+      accounts.load();
     } catch (err) {
       if (mine !== turn) return;
       const f = failure(err);
@@ -187,6 +212,34 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
     if (!account) return show("signedout", TEXT.signIn);
     load();
   }
+
+  accounts = mountAccounts(root, {
+    win,
+    store,
+    request: (method, path, opts) => adminCall(method, path, { ...opts, store }),
+    turn: () => turn,
+    owner: () => account,
+    over,
+    // The owner's account lost its place meanwhile: no data stays, the list included.
+    refused: (err) => {
+      const f = failure(err);
+      if (f.state !== "refused") return false;
+      show(f.state, f.text);
+      return true;
+    },
+    onStatus: (from, to) => {
+      if (!counts) return;
+      counts[from] = Math.max(0, counts[from] - 1);
+      counts[to] += 1;
+      q("[data-admin-accounts]").textContent = accountsLine(counts);
+    },
+  });
+
+  // A new turn too, so an answer that was on its way when the page was left draws nothing.
+  startOverWhenRestored(win, () => {
+    turn++;
+    show("checking", TEXT.checking);
+  });
 
   // Try again: the stats once more; when even the account could not be read, the page from its start.
   retry.addEventListener("click", () => (account ? load() : win.location.reload()));

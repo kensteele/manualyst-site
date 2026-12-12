@@ -1,6 +1,7 @@
 ---
 // admin.astro: the owner's page (app issue #203): how many accounts there are, and the sign-ups, sign-ins and
-// downloads of the last 30 days, with a lookup of one address's sign-ins and downloads. It is the sign-in of
+// downloads of the last 30 days, with a lookup of one address's sign-ins and downloads, and the accounts one by
+// one with a button to approve, pause or resume each (app issue #208). It is the sign-in of
 // /signin (src/components/SignIn.astro) and public/share/admin.js, which asks the service; the service alone
 // decides who the owner is, and anyone else reads one sentence and no data. As built, and without JavaScript,
 // the page holds no number and no address. It uses the bare layout, so it is noindex, has no site header and
@@ -25,6 +26,26 @@ import SignIn from "../components/SignIn.astro";
     <div data-admin-stats hidden>
       <h2>Accounts</h2>
       <p data-admin-accounts></p>
+      <form data-admin-code novalidate hidden aria-label="A new code">
+        <p data-admin-code-why></p>
+        <div class="check" data-admin-code-check></div>
+        <p class="notice" data-admin-code-status role="status" aria-live="polite"></p>
+        <div data-admin-code-entry hidden>
+          <div class="field">
+            <label for="admin-code">Code</label>
+            <input id="admin-code" data-admin-code-input type="text" name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="7" required />
+          </div>
+          <button class="go" type="submit">Continue</button>
+        </div>
+        <div class="row">
+          <button class="plain" type="button" data-admin-code-send>Email me a code</button>
+          <button class="plain" type="button" data-admin-code-cancel>Cancel</button>
+        </div>
+      </form>
+      <p class="notice" data-admin-list-status role="status" aria-live="polite"></p>
+      <ul data-admin-list></ul>
+      <p data-admin-list-more hidden>There are more accounts than this list shows. The admin script lists them all.</p>
+      <button type="button" class="plain" data-admin-list-again>Read the list again</button>
 
       <h2>The last 30 days</h2>
       <p data-admin-totals></p>
@@ -77,6 +98,17 @@ import SignIn from "../components/SignIn.astro";
   @media (max-width: 24rem) { [data-admin] th, [data-admin] td { font-size: 0.78rem; padding-inline: 0.2em; } }
   [data-admin] thead th { font-weight: 650; border-bottom-color: var(--rule-strong); }
   [data-admin] [data-admin-activity] li { overflow-wrap: anywhere; }
+  /* The accounts are a list and not a table: an address, seven facts and a button do not fit a phone's width
+     side by side in any font. */
+  [data-admin-list] { list-style: none; padding: 0; margin: var(--space-4) 0; }
+  [data-admin-list] > li { border-bottom: 1px solid var(--rule); padding-block: var(--space-4); overflow-wrap: anywhere; scroll-margin-top: var(--space-4); }
+  [data-admin-list] p { margin: 0 0 var(--space-2); }
+  [data-admin-list] [data-admin-who] { font-weight: 650; }
+  [data-admin-list] .danger, [data-admin-list] .notice { margin: var(--space-3) 0 0; }
+  [data-admin-list] .danger p { margin-bottom: var(--space-4); }
+  /* Lines above and below, and no box: Turnstile's widget is 300 px wide, so on a phone this step must be as
+     wide as the sign-in's. */
+  [data-admin] [data-admin-code] { margin-block: var(--space-4); padding-block: var(--space-4); border-block: 1.5px solid var(--rule-strong); overflow-wrap: anywhere; }
   [data-admin] form { margin-top: var(--space-4); }
   [data-admin] + [data-signin] { margin-top: var(--space-6); }
 </style>

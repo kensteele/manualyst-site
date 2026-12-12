@@ -5,7 +5,7 @@
 // the admin routes (D1's binding) and the admin script (wrangler d1 execute, which takes no bound
 // parameters) run the same statements and answer the same data. Every value that goes into a statement
 // here is therefore a number, or held to a narrow shape first and then quoted.
-import { SITE_ORIGINS, dayStart, iso, normalEmail } from "./util.mjs";
+import { ACCOUNT_ID, SITE_ORIGINS, dayStart, iso, normalEmail } from "./util.mjs";
 
 /** How long a sign-in or download row is kept: 12 months, as the privacy page says. */
 export const KEEP_DAYS = 365;
@@ -17,7 +17,6 @@ export const ACTIVITY_ROWS = 500;
 export const CLIENTS = Object.freeze(["site", "app", "other"]);
 
 const DAY = 86400;
-const ACCOUNT_ID = /^[A-Za-z0-9-]{1,64}$/;
 const quote = (value) => `'${String(value).replace(/'/g, "''")}'`;
 
 /**
