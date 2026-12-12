@@ -869,7 +869,7 @@ for review.
    stated as not offered upstream (app #13 is still unticked); the 2.148.0 to 2.151.1 figures are from app
    commit 2f35d83.
 6. **Comparison page** `/compare/notebooklm`: every Gemini Notebook fact is quoted or paraphrased from one of
-   Google's own pages, listed with its date and read on 2026-11-30, plus one quote from Anthropic's Claude Code
+   Google's own pages, listed with its date and read on 2026-11-30 and again on 2026-12-12 (app #207), plus one quote from Anthropic's Claude Code
    legal page. Prices are the US view of gemini.google/subscriptions.
 7. **Promises:** "A Windows version is planned", "a public source release is planned", and the comparison's and the
    home page's "where each is the better choice". Signing shipped in 0.1.1 and updates inside the app in 0.1.2, so
@@ -927,7 +927,7 @@ for review.
    CHUMBY™ name as the patents print it, with a line that the site is not affiliated with the assignee. Links go to
    Google Patents, never to a USPTO download link (those carry a session token). Reuse rests on the USPTO's own words
    (text and drawings "typically not subject to copyright restrictions"); neither patent carries a copyright or mask
-   work notice. The quotations Check sources lists (four words or more) were compared with Google Patents' text: 94 of 94 and 66 of 67 match word for word (the other is the front page's "1 Claim, 58 Drawing Sheets", which Google Patents does not print as text). Copy:
+   work notice. The quotations Check sources lists (four words or more) were compared with Google Patents' text: 94 of 94 and 65 of 66 match word for word (the other is the front page's "1 Claim, 58 Drawing Sheets", which Google Patents does not print as text; counted again on 2026-12-12, app #207: the 66 of 67 said here before split "WI-FI" into two words, which Check sources does not). "Quotations checked" leaves out the ones too short to check, on all six pages. Copy:
    a "Patents, claim by claim" section on Showcase, "Patents" in the home page's kinds, a patent item in the docs
    glossary, APP_VERSION 0.1.3 (`APP_RELEASED` 2026-12-01) with What's new from `desktop/release-notes/v0.1.3.md`, and
    the install doc re-synced from app 577f3f0. Two new card drawings (`boot`, `profiles` in Motif.astro).
