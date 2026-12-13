@@ -58,8 +58,7 @@ bill):
 
 The showcase rows are the build alone; each [showcase page](/showcase) lists every run behind it, fix
 turns included. Before it sends a guide or an explainer, the app says what such runs have taken (10 to 41
-minutes, $2.20 to $17.74; the note counts the longer patent build as 41 minutes, which its build record gives as
-2,425 seconds) and waits for **Send anyway**. A run that is building a page may take up to 45
+minutes, $2.20 to $17.74) and waits for **Send anyway**. A run that is building a page may take up to 45
 minutes. See [Your Claude plan](/docs/claude-plan) for what runs on what.
 
 ## Safe to open
@@ -96,9 +95,9 @@ question in the box without sending it.
 
 ## Questions
 
-### Can AI make a quick reference card from an owner's manual?
+### How do I make a quick reference card from an owner's manual?
 
-Yes. In a project with the manual, press **Create a Quick Card** in an empty chat: the assistant makes one
+In a project with the manual, press **Create a Quick Card** in an empty chat: the assistant makes one
 screen with the five to seven points that matter most, each opening to its detail and page. Measured on
 2 December 2026, a Quick Card took 5.4 to 8.9 minutes and $2.52 to $3.68 (API-equivalent).
 

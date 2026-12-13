@@ -18,7 +18,7 @@ if (md.includes("—")) throw new Error("install-macos.md has an em dash; fix it
 if (/asks\s+GitHub whether a newer release is out|Open Release Page/.test(md)) {
   throw new Error("install-macos.md still says updates ask GitHub (or Open Release Page); fix it upstream first, or the site's Updates section is lost");
 }
-// The one thing the site adds: the app's doc sends the reader to the site's download page, and only the
+// The first of three things the site adds (the other two are below): the app's doc sends the reader to the site's download page, and only the
 // site knows that this page asks for a sign-in first. It goes at the end of step 1; a doc whose step 1 no
 // longer ends as expected stops the sync, so the sentence is never dropped without a word.
 const STEP_ONE_END = /(\*\*Processor\*\* is Intel\.\))\n/;

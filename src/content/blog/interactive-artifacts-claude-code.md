@@ -22,8 +22,9 @@ not a claude.ai artifact, although it can be published to claude.ai as one (less
 
 Every Manualyst chat run starts Claude Code with its built-in tools off (`--tools ""`): no shell, no file edits.
 Only when you tick web lookup does the run get two built-in tools back, `WebSearch` and `WebFetch`. (Since
-0.1.5 your own chats also get the `Skill` tool, for the skills that ship in the app and none of yours; a
-guest's run does not.) What it gets are a few tools over the Model Context Protocol: read-only tools for the
+0.1.5 your own chats also get the `Skill` tool, for the skills that ship in the app and none of yours,
+unless Claude Code's settings hold an API key, a key helper or another `env` entry, or `MANUALYST_SKILLS=off`
+is set; a guest's run never does.) What it gets are a few tools over the Model Context Protocol: read-only tools for the
 project's documents, and for artifacts four more: read the artifact guide, write a file, patch a file, and
 check a page. Writes land only in the chat's own folder.
 

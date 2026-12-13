@@ -95,9 +95,10 @@ import, and two switches in a project's settings turn that off. More on each:
 
 ## What leaves your Mac
 
-- Your question and the pages the assistant reads go to the model Claude Code is set up with: Claude,
-  under your own plan or key, or the server `ANTHROPIC_BASE_URL` names. The text is sent as it is in the
-  document.
+- Your question, the project's profile (a set of documents calls it the context) and the pages the
+  assistant reads go to the model Claude Code is set up with: Claude, under your own plan or key, or the
+  server `ANTHROPIC_BASE_URL` names. The profile goes with every question. The text is sent as it is in
+  the document.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile; for
   a small document it also describes figures, translates pages that are not in English, names a
   recording's speakers and reads pages for a document graph, if you use those.

@@ -38,7 +38,7 @@ const CORRECTED = [
   ["/compare/notebooklm", /The Mac app is a free download\./, "The Mac app is a free download for a free Manualyst account."],
   // Making audio from sources and reading audio as a source are kept apart, without a stack of "update:" asides.
   ["/blog/manualyst-vs-gemini-notebook", /no audio or video, no phone app|update: from 0\.1\.4 it imports/, "It makes no audio or video overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the moment."],
-  ["/blog/recordings-cited-transcripts", null, "Updated December 12, 2026: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
+  ["/blog/recordings-cited-transcripts", null, "Since this post: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
   ["/signin", /Sharing a page through a private link needs an account/, "One free account for downloading Manualyst, updating it and sharing a page through a private link. Sharing also waits for approval."],

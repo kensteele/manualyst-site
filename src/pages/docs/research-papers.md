@@ -68,7 +68,7 @@ word for word on the cited page (the swimmer's other 2 ran over a page break).
 
 ## What leaves your Mac
 
-The same as in any project: your question and the pages the assistant reads go to Claude under your own
+The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own
 plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and
 describes the figures of a small document. The papers stay in your library on your Mac. See [Your
 Claude plan](/docs/claude-plan) for the whole list.
@@ -90,9 +90,9 @@ plan](/docs/claude-plan) has more.
 
 ## Questions
 
-### Can AI explain a research paper with citations to the page?
+### Which page does it cite in a journal article?
 
-Yes. In a project of the kind Research, every answer cites the page number the journal printed, such as
+The page number the journal printed. In a project of the kind Research, every answer cites it, such as
 "p. 251" or "p. e878", and a tap opens it. The assistant keeps a paper's claims apart from its evidence
 and reads the results, not only the abstract.
 

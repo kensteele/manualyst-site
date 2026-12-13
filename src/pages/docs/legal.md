@@ -54,8 +54,9 @@ conditions, amounts and deadlines, each with its page.
 The same as in any project, and court papers often hold names, addresses and other private facts, so it
 is worth saying plainly:
 
-- Your question and the pages the assistant reads go to Claude, under your own account. The text is
-  sent as it is in the document: names and numbers in it are not masked.
+- Your question, the project's context and the pages the assistant reads go to Claude with every
+  question, under your own account. The text is sent as it is in the document: names and numbers in it
+  are not masked.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile.
 - For a small document Claude also describes figures, translates pages that are not in English, names a
   recording's speakers and, with graphify installed, reads each page for the
@@ -93,9 +94,9 @@ document's own locator. It does not say what the law requires of you.
 
 ### Do my legal documents leave my Mac?
 
-The documents stay in your library on your Mac. Your question and the pages the assistant reads go to
-Claude under your own plan or key, as they are in the document: names and numbers in them are not
-masked.
+The documents are kept in your library on your Mac. With every question, the question, the project's
+context and the pages the assistant reads go to Claude under your own plan or key, as they are: names and
+numbers in them are not masked. Describing figures or translating pages sends those figures and pages too.
 
 ### Can it cite the page and line of pleading paper?
 

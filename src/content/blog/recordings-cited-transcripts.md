@@ -8,7 +8,7 @@ draft: false
 ogAlt: "Recordings you can cite: 11:39 of audio in 42 seconds, transcribed on your Mac"
 ---
 
-**Updated December 12, 2026:** from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up
+**Since this post:** from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up
 to 4 hours), transcribed in 15-minute parts so that memory no longer grows with its length, and speaker labels
 are set up from the app's setup screen. A caption file, a transcript with times or a YouTube video's own
 captions import without Whisper, so they work on an Intel Mac too. From 0.1.11 Manualyst can suggest the

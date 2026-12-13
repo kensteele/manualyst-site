@@ -50,8 +50,8 @@ right and still not be found: printed as a fraction in a table, rounded on the p
 prints in another alphabet.
 
 That wording came from measuring. An independent check of all 681 numbers on one explainer against the PDF
-found no wrong value, while the first version of Check sources found only 28 of its 54 values with a unit on
-the cited pages. Looking at the misses turned up real gaps in the reader, not in the page.
+found no wrong value, while Check sources, before the looser readings below, found only 28 of its 54 values with a
+unit on the cited pages. Looking at the misses turned up real gaps in the reader, not in the page.
 
 ## Reading numbers the way documents print them
 

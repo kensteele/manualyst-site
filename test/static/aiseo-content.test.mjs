@@ -5,9 +5,10 @@
 // the new Owner's manuals page is in the docs' navigation, the index, the footer, the sitemap, llms.txt and
 // llms-full.txt; one Person (@id) is the Organization's founder and every owner's post's author, on every page; and a
 // post's "Updated" date moved only where this review changed the post. Negatives on made-up HTML must each be caught.
+// Last, the fixes from the independent review of that work: what goes to Claude, when figures are described, and the rest.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "../lib/build.mjs";
 import { isIndexable, pages } from "../lib/site.mjs";
@@ -84,7 +85,7 @@ describe("questions on the page and in its FAQPage", () => {
   });
 
   test("llms-full.txt carries the docs' questions too", () => {
-    assert.ok(full().includes("### Can AI read my car's owner's manual and tell me the page?"));
+    assert.ok(full().includes("### Does it work with a scanned manual?"));
     assert.ok(full().includes("### Can I use my Claude subscription for my PDFs instead of an API key?"));
   });
 
@@ -111,7 +112,7 @@ describe("the corrected claims stay corrected", () => {
     ["/", null, "measured on 27 November 2026, these values were found on their cited pages"],
     ["/how-it-works", /A description of each figure by Claude/, "A description by Claude of every figure in a document with fewer than 20, else of those on pages with little text"],
     ["/how-it-works", null, "between 21 and 28 November 2026, with Docling 2.148.0 and 2.151.1"],
-    ["/compare/notebooklm", /figures are cut out of PDFs, described by Claude and searchable/, "Claude describes them for search: every figure of a document with fewer than 20, else those on pages with little text."],
+    ["/compare/notebooklm", /figures are cut out of PDFs, described by Claude and searchable/, "Claude describes them for search: every figure of a document with fewer than 20, else those on pages with little text;"],
     ["/compare/notebooklm", /graphify, on Apple silicon\)/, "graphify, set up from the app on Apple silicon"],
     ["/blog/check-sources", /46 of its 54/, "found only 28 of its 54 values with a unit on the cited pages"],
     ["/blog/check-sources", null, "in the translation, when the value is only in the page's stored machine translation into English"],
@@ -129,7 +130,7 @@ describe("the corrected claims stay corrected", () => {
     ["/docs/quick-start", /signed in with your Claude subscription/, "signed in with your Claude plan or set up with an Anthropic API key"],
     ["/docs/legal", /your Claude subscription/, "use your Claude plan or API key"],
     ["/docs/document-graphs", /Your Claude subscription/, "Your Claude plan or API key"],
-    ["/docs/interactive-pages", /with the network fenced off/, "A quick reference card: one screen to take in at a glance"],
+    ["/docs/interactive-pages", /with the network fenced off/, "with the network held to the page's own folder and a few public script and font hosts"],
     ["/whats-new", /Claude subscription \(a paid plan\)/, "signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key"],
     ["/whats-new", null, "and (until 0.1.13) the project's Publish setting turned on"],
     ["/whats-new", null, "From the source: install the web UI as an app"],
@@ -193,6 +194,7 @@ describe("the Owner's manuals page", () => {
   test("is linked from the home page and two posts", () => {
     assert.ok(page("/").root.querySelector(`section[aria-labelledby="try-h"] a[href="${path}"]`));
     assert.ok(page("/blog/building-on-docling").root.querySelector(`.post-body a[href="${path}"]`));
+    assert.ok(page("/blog/manualyst-vs-gemini-notebook").root.querySelector(`.post-body a[href="${path}"]`));
   });
 
   test("answers first, with question headings, five steps and a table of the item kinds", () => {
@@ -208,7 +210,7 @@ describe("the Owner's manuals page", () => {
     assert.deepEqual(kinds, ["Vehicle", "Appliance", "Electronics", "Tool"]);
   });
 
-  test("never says a VIN is sent, and states the figure rule as the app does", () => {
+  test("says a recall lookup never sends a VIN, and states the figure rule as the app does", () => {
     const t = textOf(path);
     assert.ok(t.includes("never a VIN or serial number"));
     assert.ok(t.includes("Claude describes every figure of a manual with fewer than 20"));
@@ -256,5 +258,89 @@ describe("Updated only where the content changed", () => {
       assert.doesNotMatch(front(slug), /^updated:/m, slug);
       assert.ok(!clean(page(`/blog/${slug}`).root.querySelector(".meta").text).includes("Updated"), slug);
     }
+  });
+});
+
+// The independent review of this lane's first commit (12 December 2026): what goes to Claude, when figures are
+// described, repetition on the manuals page, the Check sources split, and its nits. App evidence in the review.
+describe("the independent review's fixes", () => {
+  test("no page says only the question and the pages go to Claude: the profile or context goes with every question", () => {
+    for (const p of all.filter(isIndexable)) {
+      assert.doesNotMatch(clean(p.root.querySelector("main")?.text ?? ""), /your question,? and the pages/i, p.path);
+    }
+    const m = textOf("/docs/manuals");
+    assert.doesNotMatch(m, /your profile stay/);
+    assert.ok(m.includes("With every question, the question, your profile and the pages the assistant reads go to Claude"));
+    assert.ok(m.includes("so a serial number or vehicle identification number you type into the profile goes too"));
+    assert.ok(m.includes("describing figures or translating pages sends those figures and pages"));
+    const legal = textOf("/docs/legal");
+    assert.ok(legal.includes("Your question, the project's context and the pages the assistant reads go to Claude with every question"));
+    assert.ok(legal.includes("With every question, the question, the project's context and the pages the assistant reads go to Claude"));
+    assert.ok(textOf("/docs/claude-plan").includes("The profile goes with every question."));
+    for (const path of ["/", "/how-it-works", "/privacy", "/compare/notebooklm"]) assert.match(textOf(path), /Your question, the project's profile,? and the pages/, path);
+    for (const path of ["/docs/patents", "/docs/research-papers"]) assert.ok(textOf(path).includes("your question, the project's context and the pages"), path);
+  });
+
+  test("the figure rule says when: a large document waits for the owner's go", () => {
+    const m = textOf("/docs/manuals");
+    assert.ok(m.includes("For a manual of more than 40 pages or 120,000 characters of text, or with more than 40 figures to describe, such as a car's manual, that waits for your go"));
+    assert.ok(m.includes("In a long manual those descriptions are written only after you start them"));
+    assert.ok(m.includes("A large manual's translation waits for your go in the same way."));
+    assert.ok(textOf("/compare/notebooklm").includes("by themselves for a small document, and for one over 40 pages after your go, with an estimate"));
+    assert.ok(llms().includes("a larger one waits for the user's go, with an estimate"));
+  });
+
+  test("the manuals page says the figure rule once, and its questions are ones the page does not already answer", () => {
+    const m = textOf("/docs/manuals");
+    assert.equal(m.split("describes every figure of a manual with fewer than 20").length - 1, 1);
+    assert.deepEqual(visibleFaq(page("/docs/manuals")).map((f) => f.q), [
+      "Does it work with a scanned manual?",
+      "Can it find a part that only appears in a drawing?",
+      "Does it check my car or appliance for recalls?",
+      "Can I ask about a manual that is not in English?",
+    ]);
+  });
+
+  test("no Questions section opens with \"Can AI\"", () => {
+    for (const path of FAQ_PAGES) {
+      for (const { q } of visibleFaq(page(path))) assert.doesNotMatch(q, /^Can AI /, `${path}: ${q}`);
+    }
+  });
+
+  test("the Check sources docs ask how to use it, the post whether it uses AI: no question on both", () => {
+    const docs = visibleFaq(page("/docs/check-sources")).map((f) => f.q);
+    const post = visibleFaq(page("/blog/check-sources")).map((f) => f.q);
+    assert.deepEqual(docs.filter((q) => post.includes(q)), []);
+    assert.ok(docs.includes('What does "number only" mean in the report?'));
+    assert.ok(docs.includes("Can I check a guide or an explainer the assistant made?"));
+    for (const q of docs) assert.doesNotMatch(q, /call a model|use AI|wrong/, q);
+    assert.ok(post.includes("Does Check sources use AI to check the answer?"));
+  });
+
+  test("Interactive pages keeps no bookkeeping aside about the build records", () => {
+    assert.doesNotMatch(textOf("/docs/interactive-pages"), /2,425 seconds|the note counts/);
+  });
+
+  test("every test file a comment in src/ or scripts/ names exists", () => {
+    const files = [...readdirSync(join(ROOT, "src", "lib")).map((f) => join("src", "lib", f)), ...readdirSync(join(ROOT, "scripts")).filter((f) => /\.m?js$/.test(f)).map((f) => join("scripts", f))];
+    for (const f of files) {
+      for (const [name] of readFileSync(join(ROOT, f), "utf8").matchAll(/test\/static\/[\w-]+\.test\.mjs/g)) {
+        assert.ok(existsSync(join(ROOT, name)), `${f} names ${name}, which does not exist`);
+      }
+    }
+  });
+
+  test("nits: the 0.1.8 note after its bullet, a dated note on 0.1.4's opening, the 28 of 54 and one Updated", () => {
+    const r8 = textOf("/blog/release-0-1-8");
+    assert.ok(r8.includes("A code block with a line of 300 characters or more stays plain. Since then (December 12, 2026): the page fix came in 0.1.9."));
+    const r4 = clean(page("/blog/release-0-1-4").root.querySelectorAll(".post-body > p")[1].text);
+    assert.ok(r4.includes("may run up to one hour for now"));
+    assert.ok(r4.includes("Since then (December 12, 2026): from 0.1.5 a recording may run up to 9 hours 45 minutes, a YouTube video up to 4 hours."));
+    const cs = textOf("/blog/check-sources");
+    assert.doesNotMatch(cs, /the first version of Check sources found/);
+    assert.ok(cs.includes("while Check sources, before the looser readings below, found only 28 of its 54 values"));
+    assert.equal(clean(page("/blog/recordings-cited-transcripts").root.querySelector("main").text).split("Updated December 12, 2026").length - 1, 1);
+    assert.doesNotMatch(textOf("/"), /labelled only in a drawing/);
+    assert.ok(textOf("/blog/interactive-artifacts-claude-code").includes("or MANUALYST_SKILLS=off is set"));
   });
 });

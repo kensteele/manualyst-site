@@ -15,7 +15,8 @@ only under the pages the assistant writes.
 
 The numbers that decide whether it fits your Mac: recordings need Apple silicon and macOS 14 or later, and may
 run up to one hour for now. Docling is about 870 MB to download and about 2 GB on disk, which is why setup
-asks first. Check sources runs no model, so checking an answer starts no Claude run.
+asks first. Check sources runs no model, so checking an answer starts no Claude run. *Since then (December
+12, 2026): from 0.1.5 a recording may run up to 9 hours 45 minutes, a YouTube video up to 4 hours.*
 
 On 0.1.2 or 0.1.3, the app offers this release itself. The rest of this post is what each change does, what
 was measured on it, and what it does not do yet.

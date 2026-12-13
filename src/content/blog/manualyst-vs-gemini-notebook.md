@@ -47,7 +47,7 @@ The full, sourced table is on the [comparison page](/compare/notebooklm). This i
   and a legal paper's allegations apart from what a court ordered. Each answer cites the page.
 - **You own a specific variant.** A manual covers every trim and option. Manualyst keeps a profile of yours,
   drafted from your documents or the maker's published specs, each line naming its source and "unknown" where
-  nothing says.
+  nothing says. [Owner's manuals](/docs/manuals) shows how to set one up.
 - **You want a page to keep, with its sources.** An empty chat makes a Quick Card, an Interactive Guide or an
   Animated Explainer of a whole project, every value with its page, and Check sources checks it
   ([Interactive pages](/docs/interactive-pages)).

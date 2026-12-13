@@ -71,7 +71,7 @@ of its 30 quotations on the cited page and reported none as not found.
 
 ## What leaves your Mac
 
-The same as in any project: your question and the pages the assistant reads go to Claude under your own
+The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own
 plan or key; after an import Claude reads parts of the patent to draft the project's questions and
 describes the drawings of a small document. The patent stays in your library on your Mac. See [Your
 Claude plan](/docs/claude-plan) for the whole list.
@@ -93,9 +93,9 @@ plan these are usage, not a bill; [Your Claude plan](/docs/claude-plan) has more
 
 ## Questions
 
-### Can AI explain a patent's claims in plain English?
+### How do I get a patent's claims explained in plain English?
 
-Yes. In a project of the kind Patent, ask for the independent claims in plain words: the assistant keeps
+In a project of the kind Patent, ask for the independent claims in plain words: the assistant keeps
 the claims apart from the description, tells independent claims from the dependent ones that narrow them,
 quotes a claim's own words where its scope matters, and cites the page with the claim number, such as
 "(claim 15)".

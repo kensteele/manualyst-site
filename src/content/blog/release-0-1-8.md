@@ -104,9 +104,9 @@ On 0.1.1, download 0.1.8 once from the [download page](/download/mac) and replac
 ## Known limits
 
 - Voice input and transcribing a recording need an Apple silicon Mac with macOS 14 or later.
-- A page the assistant writes still opens page 2 for "p. 2-16", and its code is not colored. *Since then
-  (December 12, 2026): the page fix came in 0.1.9.* A code block
-  with a line of 300 characters or more stays plain.
+- A page the assistant writes still opens page 2 for "p. 2-16", and its code is not colored. A code block
+  with a line of 300 characters or more stays plain. *Since then (December 12, 2026): the page fix came in
+  0.1.9.*
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac.
 - An `env` block in your own Claude Code settings outranks the app's telemetry switches.
 - Windows and Linux come later.

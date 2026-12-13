@@ -69,10 +69,14 @@ when a problem may relate to past work or a recall.
 With [Docling](/docs/docling), installed by default, each figure in a PDF is cut out and kept with its page,
 and tables come out as rows. Claude describes every figure of a manual with fewer than 20, and in a larger
 one the figures on pages with little text, such as a page that is only a fuse box map, so a search finds a
-part that is labelled only in a drawing. The assistant can also look at any figure while it answers. A manual that is not in English has its pages translated into English after
-import, so an English question finds the page; quotes stay in the original language, with the
-translation marked as a machine translation. For a large manual the app shows the estimate first and
-waits for your go.
+part that is labelled only in a drawing. For a manual of more than 40 pages or 120,000 characters of text,
+or with more than 40 figures to describe, such as a car's manual, that waits for your go: the app shows
+an estimate first. A smaller manual's figures are described by themselves after the import. The
+assistant can also look at any figure while it answers.
+
+A manual that is not in English has its pages translated into English, so an English question finds the
+page; quotes stay in the original language, with the translation marked as a machine translation. A
+large manual's translation waits for your go in the same way.
 
 Ask for a quick reference card, a step-by-step guide or an explainer of a system and the assistant
 writes an [interactive page](/docs/interactive-pages) from the manual, with its drawings and a page
@@ -81,9 +85,11 @@ cites.
 
 ## What leaves your Mac
 
-The manual, its pages and your profile stay in your library on your Mac. Your question and the pages the
-assistant reads go to Claude under your own plan or key, and after an import Claude reads parts of the
-manual to draft the questions and the profile. [Your Claude plan](/docs/claude-plan) has the whole list.
+The manual, its pages and your profile are kept in your library on your Mac. With every question, the
+question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a
+serial number or vehicle identification number you type into the profile goes too. After an import Claude
+reads parts of the manual to draft the questions and the profile, and describing figures or translating
+pages sends those figures and pages. [Your Claude plan](/docs/claude-plan) has the whole list.
 
 ## Limits
 
@@ -95,23 +101,17 @@ manual to draft the questions and the profile. [Your Claude plan](/docs/claude-p
 
 ## Questions
 
-### Can AI read my car's owner's manual and tell me the page?
+### Does it work with a scanned manual?
 
-Yes. Import the owner's manual's PDF into a Manualyst project of the kind Vehicle and ask in plain
-words. Every answer cites the page number printed in the manual, such as "p. 251", so it matches the
-paper copy, and a tap opens that page in the app.
-
-### Does the page number match the paper manual?
-
-Yes, where the PDF carries the printed numbers. Manualyst uses the PDF's own page labels, else the
-numbers printed on the pages, so "p. 31" is the page printed 31 and "p. iv" a roman-numbered page. A
-page with no printed number is cited by its place in the file, such as "pdf-12".
+Yes, with Docling, which setup installs by default. When most pages of a PDF have no text of their own,
+Docling reads them with OCR on your Mac, so search and answers work on a scanned manual too. OCR can slip
+on small print, so read the cited page before you act on a number.
 
 ### Can it find a part that only appears in a drawing?
 
-Usually, with Docling installed, which it is by default. Claude describes every figure of a manual with
-fewer than 20, and in a larger one the figures on pages with little text, and search reads those
-descriptions, so a question about a fuse or a port can find the page whose drawing shows it.
+Often. Search reads the descriptions Claude writes of a manual's drawings, so a question about a fuse or a
+port can find the page whose drawing shows it. In a long manual those descriptions are written only after
+you start them, so until then a part named only in a drawing may not be found.
 
 ### Does it check my car or appliance for recalls?
 

@@ -1,7 +1,7 @@
 // faq.ts: a page's visible questions, read from its own rendered HTML, for its FAQPage JSON-LD. A docs page or a post
 // that has real questions ends with a "## Questions" section of "### <question>?" headings, each followed by its
 // answer; Doc.astro and blog/[slug].astro read that section back from the HTML they show, so the structured data
-// holds exactly the questions and answers on the page and nothing else (test/static/faq.test.mjs). Google shows FAQ
+// holds exactly the questions and answers on the page and nothing else (test/static/aiseo-content.test.mjs). Google shows FAQ
 // rich results only for some sites; the section is there for readers and for the engines that read the page.
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

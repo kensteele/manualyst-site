@@ -50,13 +50,14 @@ Press **Check sources** under an answer that cites a page. It lists each value n
 each quoted passage, and whether it is on the cited page, in a figure's description there, elsewhere in
 the project's documents, or not found, with a button that opens each page.
 
-### Does Check sources call a model?
+### What does "number only" mean in the report?
 
-No. It is plain code: no model reads anything, nothing is sent anywhere, and it costs nothing. It also
-changes nothing in the answer or the chat.
+The number is on the cited page, but without the unit next to it, as when a table prints its values plain
+and puts the unit, such as "%", in the column header. Open the page and check that the column is the one
+the answer means.
 
-### Why does it say "not found" instead of "wrong"?
+### Can I check a guide or an explainer the assistant made?
 
-Because it is a heuristic. A value can be right and still not be found, written another way than on the
-page or printed only in a drawing with no description, so it reports "not found on the cited page" and
-leaves the judgment to you.
+Yes. A page the assistant wrote for you has the same **Check sources** button in its viewer. It goes
+through the page value by value and quote by quote and reads its tables cell by cell, so a quick card or
+an explainer is checked the way an answer is.

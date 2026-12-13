@@ -163,7 +163,7 @@ minutes.
 
 ## Questions
 
-### Can AI answer questions about a YouTube video and cite the moment?
+### Can I ask about a YouTube video and get the moment cited?
 
 Yes. Paste the video's link into a Manualyst project: the audio is transcribed on your Mac, and every
 answer cites the moment, such as "12:47". The recording plays from there, and **Open on YouTube at 12:47**
