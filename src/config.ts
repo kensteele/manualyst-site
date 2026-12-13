@@ -46,11 +46,22 @@ export const github = GITHUB_ON
     }
   : null;
 
+/**
+ * What Manualyst costs and what its answers run on: one sentence, word for word the same on every page that
+ * says it (the home page, the download page, the comparison, the docs, llms.txt and the JSON-LD;
+ * test/static/requirements.test.mjs). Checked against the app's code (lib/claude.mjs runEnv passes an
+ * ANTHROPIC_API_KEY through to Claude Code, which uses it in -p mode; every run loads Claude Code's own
+ * settings) and against claude.com/pricing (Free has no Claude Code; Pro, Max and Ultra do), read 2026-12-12.
+ * /docs/claude-plan says what each setup takes; content/sources/claude-plan.md has the sources.
+ */
+export const REQUIREMENTS =
+  "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
+
 export const SITE = {
   name: "Manualyst",
   url: "https://manualyst.com",
   description:
-    "Manualyst answers from the manuals and documents you import and cites the page for every answer. It runs on your Mac with your own Claude subscription.",
+    "Manualyst is a free Mac app that answers from the manuals and documents you import and cites the page for every answer. Its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key.",
   owner: "Ken Steele",
   /** The support mailbox: the footer, Privacy and /signin name it. scripts/check-content.mjs lets this one address through. */
   support: "support@manualyst.com",

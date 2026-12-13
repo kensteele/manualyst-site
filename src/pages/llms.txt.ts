@@ -2,19 +2,24 @@
 // worth reading. Same facts as the pages; only approved blog posts are listed.
 import type { APIRoute } from "astro";
 import { publicPosts } from "../lib/drafts";
-import { APP_RELEASED, APP_VERSION, SITE } from "../config";
+import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { all as explainers, isPatent } from "../content/papers/papers";
 
 export const GET: APIRoute = async () => {
   const u = (p: string) => new URL(p, SITE.url).toString();
   const posts = await publicPosts();
+  const shown = explainers.map((p) => `- [${p.shortTitle}](${u(`/showcase/${p.slug}`)}): ${isPatent(p) ? `an explainer of the patent ${p.patent?.number}` : `an explainer of the paper "${p.title}" (arXiv ${p.arxiv})`}, made by Manualyst with ${p.model}`).join("\n");
   const body = `# Manualyst
 
-> Manualyst is a Mac app that answers questions from the manuals and documents you import. Every answer cites the page number printed in the document, and tapping a reference opens that page. It runs on your Mac with Claude Code signed in with your own paid Claude subscription.
+> Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan. Every answer cites the page number printed in the document, and tapping a reference opens that page.
 
 Facts:
+- Price: free. ${REQUIREMENTS} Manualyst has no subscription of its own.
 - Released: Manualyst ${APP_VERSION} for Mac (macOS 13 or later, Apple silicon and Intel), ${APP_RELEASED}, signed with an Apple Developer ID and notarized. The download page asks for a signed-in Manualyst account (free: an email address and the 6-digit code sent to it; a download needs no approval). Signed in to that account in the app, it checks for a newer version once a day, asking Manualyst's own service; when the user chooses Download and Install it downloads the update, checks its size, checksum and signature, and installs it on restart or at the next quit (the signed copy in Applications, on a macOS account that may replace it; any other copy gets the download page). Signed out, the app asks for no updates and says "Sign in to get updates"; apart from Share link, everything else works without an account. A copy at 0.1.10 or earlier asks GitHub and finds no newer version: download the current one once from the site and replace the app.
 - Share link (from 0.1.11; tested against stand-ins before that release, the live service is new): a page the assistant made can be shared with a private link, viewed at manualyst.com/s/<id>. The page is encrypted on the user's Mac and the key never goes to the service (it is in the link, and kept on the sharer's Mac), so the service cannot read the page. A link lasts 1, 7 or 30 days, can be limited to the first view, and can be revoked. Sharing needs an approved Manualyst account; from 0.1.13 it does not depend on the project's Publish setting.
-- Requires Claude Code signed in with the user's own paid Claude subscription. The app runs on the user's Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.
+- Requires: ${REQUIREMENTS} An API key reaches the Mac app only through Claude Code's own settings or sign-in, and a local model only through Claude Code's ANTHROPIC_BASE_URL; no local model has been tried with it (${u("/docs/claude-plan")}). The app runs on the user's Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.
+- Kinds of project: appliances, electronics, tools, vehicles and other items with their manuals; and sets of documents, research papers, patents, recordings and legal papers, each kind with its own rules (a paper's claims apart from its evidence; a patent's claims apart from its description, with the paragraph, claim or figure number; no legal opinion on patents or legal papers).
+- Interactive pages: an empty chat has three buttons, Quick Card (one screen), Interactive Guide (sections to explore) and Animated Explainer (scenes with a recap), each an HTML page written from the project's documents with page references, opened in a sandboxed viewer, checked in headless Chrome, and checkable with Check sources. Measured: a Quick Card 5.4 to 8.9 minutes and $2.52 to $3.68; an Animated Explainer 997 seconds to 40 minutes and $5.61 to $17.74 for its build, API-equivalent (${u("/docs/interactive-pages")}).
 - Imports PDF, Word, HTML, Markdown and text files, or links to them. Setup installs Docling (better tables, figures; needed for Word and HTML) after asking once; the user may decline.
 - Images: a PNG, JPEG, WebP or HEIC file imports as a document of one page. With Docling the page's text is OCR of the whole picture; the picture is the page's figure, which Claude can describe. The stored figure is a copy: upright, PNG or JPEG, at most 4 MB and 8,000 pixels on a side, without the file's metadata (place, time, camera, thumbnail) except its color profile; the imported file is kept beside it on the Mac. HEIC needs ffmpeg 9 or later, or macOS's sips. GIF files and links to images are not imported.
 - Recordings: audio and video files and YouTube links (audio only) are transcribed on the Mac with Whisper, up to 9 hours 45 minutes each (a YouTube video up to 4 hours), in 15-minute parts; speaker labels are optional, set up from the app's setup screen with a free Hugging Face account and one sign-in in Terminal; Apple silicon and macOS 14 or later. Caption files (.vtt, .srt) and timed text transcripts import as a recording's transcript without audio or Whisper, so they work on an Intel Mac too. Answers cite the moment (for example "12:47") and the viewer plays the recording from there. From 0.1.11 Manualyst can suggest who "Speaker 1" and "Speaker 2" are from what is said (a Claude run; a name is filled in by itself only when the transcript shows it plainly), and a YouTube video's comments can be read into a searchable document of their own, one thread to a page, only when the user asks.
@@ -29,15 +34,19 @@ Facts:
 - Use in other apps (an advanced option): a ready configuration lets Claude Code, Claude Desktop or another MCP client on the same Mac search and read one project's documents through read-only tools, without the project's profile or maintenance log.
 - Claude Code's telemetry: every run the app starts sets Claude Code's switches for no telemetry and no error reports, except the user's own chat with an advisor, which keeps telemetry on (the advisor needs it) and error reports off.
 - From the source only (not in the app yet; a public source release is planned): phone access through a private link; and, as a preview, an agent skill for the manualyst command line. The manualyst command line itself (--json on every command) comes with the source, and the app's Setup and Checks can install it on a click.
-- Not available: Windows (planned), phone apps, audio or video overviews, a free tier.
+- Not available: Windows (planned), phone apps, audio or video overviews.
 
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
 - [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-12-12
-- [Showcase](${u("/showcase")}): clips and screens of the real app
+- [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
+- [Running Manualyst on your Claude plan, the API or a local model](${u("/docs/claude-plan")}): which plans work, an API key, a local model, measured usage, what leaves the Mac, what a run may do
+- [Quick Card, Interactive Guide and Animated Explainer](${u("/docs/interactive-pages")}): what each makes, measured time and cost, the sandbox, the page check, Check sources, Share link and Print
+- [Research papers](${u("/docs/research-papers")}): the Research kind and its explainers
+- [Patents](${u("/docs/patents")}): the Patent kind and its explainers
 - [What's new](${u("/whats-new")}): what each version added
 - [Docs](${u("/docs")})
 - [Quick start from the terminal](${u("/docs/quick-start")}): running from the source
@@ -51,6 +60,10 @@ Facts:
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for
 - [Docling](${u("/docs/docling")}): what it adds to PDFs, and installing it
 - [Privacy](${u("/privacy")})
+- [llms-full.txt](${u("/llms-full.txt")}): the docs and the comparison as one Markdown file
+
+## Showcase explainers
+${shown}
 ${posts.length ? `\n## Blog\n${posts.map((p) => `- [${p.data.title}](${u(`/blog/${p.id}`)}): ${p.data.description}`).join("\n")}\n` : ""}`;
   return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
 };

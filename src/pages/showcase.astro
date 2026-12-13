@@ -29,8 +29,8 @@ const term = [
 ].filter((t) => media.term.has(t.name)).map((t) => ({ ...t, ...media.term.get(t.name)! }));
 ---
 <Base
-  title="Showcase"
-  description="Manualyst in use: research papers and patents turned into interactive explainers by the real app, with their costs and Check sources, then clips of citations, search, Check sources and the command line."
+  title="Paper and patent explainers made with Manualyst"
+  description="Research papers and patents turned into interactive explainers by the Manualyst Mac app, each with the model, time and measured cost of every run and its Check sources report, then clips of the real app: citations, search, Check sources and the command line."
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase: the real app on a phone"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }])]}
@@ -38,9 +38,10 @@ const term = [
   <div class="wrap page">
     <header class="head">
       <span class="eyebrow">Showcase</span>
-      <h1>The real app, recorded</h1>
+      <h1>Paper and patent explainers made with Manualyst</h1>
       <p class="lede">
         Manualyst itself, recorded: research papers and patents it turned into explainers you can drive, then the app on a phone, clip by clip.
+        Each explainer came from one button in an empty chat; <a href="/docs/interactive-pages">what the three buttons make, and what they cost</a>.
       </p>
     </header>
 

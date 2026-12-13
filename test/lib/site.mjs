@@ -223,6 +223,14 @@ const REQUIRED = {
   BlogPosting: ["headline", "description", "datePublished", "dateModified", "author.name", "publisher", "image", "mainEntityOfPage"],
   Offer: ["price", "priceCurrency"],
   Person: ["name"],
+  // A docs page (src/layouts/Doc.astro), with the git dates of src/lib/doc-dates.ts.
+  TechArticle: ["@id", "headline", "description", "url", "mainEntityOfPage", "datePublished", "dateModified", "author", "publisher"],
+  // The comparison: its dateModified is the day its sources were read.
+  WebPage: ["@id", "name", "url", "description", "dateModified"],
+  // A showcase explainer, and the patent it is about (both CreativeWork): a name and an address each.
+  CreativeWork: ["name", "url"],
+  // The paper a showcase explainer is about.
+  ScholarlyArticle: ["name", "identifier", "url", "author"],
 };
 const get = (o, path) => path.split(".").reduce((v, k) => (v == null ? undefined : v[k]), o);
 const present = (v) => v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "") && !(Array.isArray(v) && v.length === 0);

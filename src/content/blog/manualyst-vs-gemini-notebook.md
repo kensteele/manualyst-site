@@ -57,8 +57,8 @@ The full, sourced table is on the [comparison page](/compare/notebooklm). This i
 
 ## The trade-offs, plainly
 
-Manualyst needs a Mac with macOS 13 or later and Claude Code signed in with a paid Claude subscription; there is
-no free tier and no phone app (from the source, a private link reaches your phone). It makes no audio or video
+Manualyst needs a Mac with macOS 13 or later. Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+It has no phone app (from the source, a private link reaches your phone). It makes no audio or video
 overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the
 moment. Gemini Notebook needs a Google account, and the sources you add are uploaded to Google; its
 [privacy page](https://support.google.com/gemininotebook/answer/17004255) sets out how they are used.

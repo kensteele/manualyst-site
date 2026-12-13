@@ -2,6 +2,12 @@
 // the approved blog posts and their tags. Drafts are never listed, even in a preview build.
 import type { APIRoute } from "astro";
 import { publicPosts, tagSlug } from "../lib/drafts";
+import { DOC_DATES } from "../lib/doc-dates";
+import { CHECKED_ISO } from "../lib/compare";
+
+// lastmod only where a real content date is known: a docs page's last git change (src/lib/doc-dates.ts), the
+// comparison's last reading of its sources, a post's date. Other pages carry none rather than the build's date.
+const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(DOC_DATES).map(([p, d]) => [p, d.modified])), "/compare/notebooklm": CHECKED_ISO };
 
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)
@@ -12,7 +18,7 @@ const paths = Object.keys(files)
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = await publicPosts();
-  const entries: { loc: string; lastmod?: string }[] = paths.map((p) => ({ loc: new URL(p === "/" ? "/" : p, site).toString() }));
+  const entries: { loc: string; lastmod?: string }[] = paths.map((p) => ({ loc: new URL(p === "/" ? "/" : p, site).toString(), lastmod: LASTMOD[p] }));
   if (posts.length === 0) {
     const i = entries.findIndex((e) => e.loc.endsWith("/blog"));
     if (i >= 0) entries.splice(i, 1); // an empty blog is not worth a crawler's visit

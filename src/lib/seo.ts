@@ -1,7 +1,7 @@
 // seo.ts: structured data (JSON-LD) shared by the pages. Every value here is a fact about the site or
 // the released app (README of the app: APP_VERSION in src/config.ts, macOS 13 or later, which its Electron needs, Apple silicon and Intel,
 // signed and notarized).
-import { APP_RELEASED, APP_VERSION, SITE } from "../config";
+import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const APP_ID = `${SITE.url}/#app`;
@@ -37,10 +37,58 @@ export const softwareApplication = {
   url: SITE.url,
   description:
     "An assistant for the manuals and documents you import. Every answer cites the page number printed in the document, and Check sources looks up the numbers and quotes on the page they cite.",
-  softwareRequirements: "Claude Code signed in with your own paid Claude subscription",
+  softwareRequirements: REQUIREMENTS,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   publisher: { "@id": ORG_ID },
 };
+
+/**
+ * A docs page as a TechArticle: its dates are the git dates of its file (src/lib/doc-dates.ts, held to git log by
+ * test/static/docs-dates.test.mjs), never the build's.
+ */
+export function techArticle(p: { path: string; title: string; description: string; published: string; modified: string }) {
+  const url = new URL(p.path, SITE.url).toString();
+  return {
+    "@type": "TechArticle",
+    "@id": `${url}#article`,
+    headline: p.title,
+    description: p.description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: p.published,
+    dateModified: p.modified,
+    inLanguage: "en",
+    author: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+  };
+}
+
+/** A page whose content was last changed on `modified` (the comparison: the day its sources were read). */
+export function webPage(p: { path: string; name: string; description: string; modified: string }) {
+  const url = new URL(p.path, SITE.url).toString();
+  return { "@type": "WebPage", "@id": url, url, name: p.name, description: p.description, dateModified: p.modified, inLanguage: "en", publisher: { "@id": ORG_ID } };
+}
+
+/**
+ * A showcase explainer: the page Manualyst wrote about a paper or a patent. `about` is the work it explains;
+ * `created` is the day the explainer was built, from its build record (src/content/papers/<slug>.json).
+ */
+export function explainerWork(p: { path: string; name: string; description: string; created: string; about: object }) {
+  const url = new URL(p.path, SITE.url).toString();
+  return {
+    "@type": "CreativeWork",
+    "@id": `${url}#explainer`,
+    name: p.name,
+    description: p.description,
+    url,
+    dateCreated: p.created,
+    inLanguage: "en",
+    // Made in the app (Manualyst, the organization's one product) by one chat; the model is on the page.
+    creator: { "@id": ORG_ID },
+    publisher: { "@id": ORG_ID },
+    about: p.about,
+  };
+}
 
 export function breadcrumbs(items: { name: string; path: string }[]) {
   return {

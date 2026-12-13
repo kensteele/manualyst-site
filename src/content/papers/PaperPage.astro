@@ -10,7 +10,8 @@
 // they never reach this site's storage or pages. Its poster stands in until then, so the page itself stays
 // light (the explainers are 0.3 to 1.5 MB of script and inlined figures).
 import Base from "../../layouts/Base.astro";
-import { breadcrumbs } from "../../lib/seo";
+import { breadcrumbs, explainerWork } from "../../lib/seo";
+import { longDate } from "../../lib/doc-dates";
 import { mediaUrl } from "../../lib/media";
 import Motif from "./Motif.astro";
 import { all, isPatent, totalSeconds, totalUsd, usd, minutes, build } from "./papers";
@@ -30,15 +31,26 @@ const frame = `/showcase/${p.slug}/explainer.htm`;
 const clipBase = (t: string) => `/media/papers/${p.slug}-${t}`;
 const W = 280, H = Math.round((W * 874) / 402);
 const authors = list(pat ? pat.inventors : p.authors);
+const description = pat
+  ? `An interactive explainer of ${pat.number}, "${p.title}", written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`
+  : `An interactive explainer of "${p.title}" (arXiv ${p.arxiv}), written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`;
+// The day the explainer was built, from its build record (explainer.built in the JSON), never the site's build.
+const made = p.explainer.built;
+if (!/^\d{4}-\d{2}-\d{2}$/.test(made)) throw new Error(`${p.slug}: explainer.built is not a date`);
+// What the explainer is about: the paper (by its arXiv id) or the patent (by its number), with its authors.
+const about = pat
+  ? { "@type": "CreativeWork", name: p.title, identifier: pat.number, url: pat.url, author: pat.inventors.map((name) => ({ "@type": "Person", name })) }
+  : { "@type": "ScholarlyArticle", name: p.title, identifier: `arXiv:${p.arxiv}${p.version}`, url: abs, author: p.authors.map((name) => ({ "@type": "Person", name })) };
 ---
 <Base
   title={`${p.shortTitle}: a ${what} explainer`}
-  description={pat
-    ? `An interactive explainer of ${pat.number}, "${p.title}", written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`
-    : `An interactive explainer of "${p.title}" (arXiv ${p.arxiv}), written by Manualyst with ${p.model}, with its cost, a phone clip and its Check sources report.`}
+  description={description}
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase"
-  schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }])]}
+  schema={[
+    explainerWork({ path: `/showcase/${p.slug}`, name: `${p.shortTitle}: an explainer of ${pat ? pat.number : `"${p.title}"`}`, description, created: made, about }),
+    breadcrumbs([{ name: "Showcase", path: "/showcase" }, { name: p.shortTitle, path: `/showcase/${p.slug}` }]),
+  ]}
 >
   <div class="wrap page">
     <header class="paper-head">
@@ -58,6 +70,7 @@ const authors = list(pat ? pat.inventors : p.authors);
       <h2 id="made-h" class="visually-hidden">How it was made</h2>
       <dl class="facts">
         <div><dt>Made with</dt><dd>Manualyst{p.appBuild && <span class="adv">{p.appBuild}</span>}</dd></div>
+        <div><dt>Made on</dt><dd data-made-on><time datetime={made}>{longDate(made)}</time></dd></div>
         <div><dt>Model</dt><dd>{p.model}{p.effort ? `, ${p.effort} effort` : ""}{p.advisor && <span class="adv">{p.advisor}</span>}</dd></div>
         <div><dt>Build</dt><dd class="num">{minutes(b.seconds ?? 0)}, {usd(b.usd ?? 0)}</dd></div>
         <div><dt>All runs</dt><dd class="num">{minutes(totalSeconds(p))}, {usd(totalUsd(p))}</dd></div>

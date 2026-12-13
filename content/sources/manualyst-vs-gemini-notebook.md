@@ -48,7 +48,8 @@ first words.
 | Fact as written | Source | Status |
 | --- | --- | --- |
 | A Mac app, macOS 13 or later, Apple silicon and Intel | NOTES-0.1.12, "macOS 13 is the minimum" | verified in repo |
-| A paid Claude subscription; no free tier; a free Manualyst account to download, update and share | NOTES-0.1.11, "Updates through a Manualyst account"; ROW "Share link" | verified in repo |
+| Manualyst is free; answers run through Claude Code with a Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan has no Claude Code (12 December 2026, replacing "no free tier") | the site's requirements sentence, sourced in content/sources/claude-plan.md (app lib/claude.mjs runEnv; https://claude.com/pricing read 2026-12-12) | verified in repo and on the page |
+| A free Manualyst account to download, update and share | NOTES-0.1.11, "Updates through a Manualyst account"; ROW "Share link" | verified in repo |
 | Recordings and YouTube links transcribed on the Mac (Apple silicon, macOS 14 or later), cited by the moment and played from there; caption files without audio | NOTES-0.1.4; NOTES-0.1.5, "Transcripts without a recording", "Recordings over an hour" | verified in repo |
 | Up to 9 hours 45 minutes, a YouTube video up to 4 hours | NOTES-0.1.5, "Recordings over an hour" | verified in repo |
 | Speakers labeled after a one-time setup, and named | NOTES-0.1.5, "Speaker labels from the app"; NOTES-0.1.11, "Names for a recording's speakers" | verified in repo |

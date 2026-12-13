@@ -1,8 +1,15 @@
 # manualyst.com
 
-The public website for Manualyst (app repository issue #45): what it does, the download, a showcase and
-the docs. It is a static Astro site deployed on Vercel. The app itself never runs here: the site
-hosts no library, chats, profiles or keys and proxies to nobody's server.
+**Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents
+through your own Claude plan, and cites the page number printed in the document.** Tap a reference and that
+page opens; Check sources looks up the numbers and quotes of an answer on the pages they cite. Download it, read
+the docs and see explainers it made at **[manualyst.com](https://manualyst.com)**.
+
+This repository is the source of that website, not of the app: what it does, the download, a showcase and the
+docs. The rest of this file is the site's development notes.
+
+The public website for Manualyst (app repository issue #45) is a static Astro site deployed on Vercel. The app
+itself never runs here: the site hosts no library, chats, profiles or keys and proxies to nobody's server.
 
 ## Where it lives, and why
 
@@ -28,22 +35,25 @@ npm run build      # dist/, then scripts/check-content.mjs over it (fails the bu
 npm run preview    # serves dist/ on http://127.0.0.1:8830
 ```
 
-Vercel (team `ringzero`, project `manualyst-site`, created 2026-11-29 and linked to this folder).
-Always pass the folder explicitly, so a command run from anywhere else can never link or upload
-another folder:
+Vercel deploys it from a checkout linked to the Vercel project (`vercel link`; the team and project
+names are kept out of this public file). Deploy only from that linked checkout: a fresh worktree or clone
+is not linked, and a deploy from it creates a new, stray project. Always pass the folder explicitly, so a
+command run from anywhere else can never link or upload another folder:
 
 ```bash
-vercel deploy --cwd /path/to/manualyst-site --scope ringzero --environment preview   # a preview
-vercel deploy --cwd /path/to/manualyst-site --scope ringzero --prod                  # production: only with the owner's OK
+vercel deploy --cwd /path/to/manualyst-site --scope <team> --environment preview   # a preview
+vercel deploy --cwd /path/to/manualyst-site --scope <team> --prod                  # production: only with the owner's OK
 ```
 
-The project has production deployments (the first ones, 2026-11-29 and 2026-11-30), so previews work.
-Deploy a preview for review with `vercel deploy --cwd /path/to/manualyst-site --scope ringzero` (no
+Deploy a preview for review with `vercel deploy --cwd /path/to/manualyst-site --scope <team>` (no
 `--prod`); production only after the owner approves.
 
-Preview deployments in the team are protected by Vercel Authentication (`ssoProtection:
-all_except_custom_domains`): the owner sees them while logged in to Vercel; anyone else gets the
-Vercel login. The custom domains are not protected.
+Preview deployments are protected by Vercel Authentication: the owner sees them while logged in to
+Vercel; anyone else gets the Vercel login. The custom domains are not protected.
+
+After a production deploy, `node scripts/indexnow.mjs --since <the commit deployed before> --send` tells
+IndexNow which pages changed (without `--send` it prints what it would send). Its key is the one
+`public/<key>.txt` whose content is its own name; never run it for a preview.
 
 The framework preset is Astro; build command `npm run build`, output `dist`. No functions, no
 middleware, no storage. `.vercel/` (the link) is git-ignored.
@@ -51,9 +61,9 @@ middleware, no storage. `.vercel/` (the link) is git-ignored.
 ### Domains and DNS
 
 `manualyst.com` and `www.manualyst.com` are added to the project (www redirects to the apex with a
-308). The DNS records Vercel asked for are listed in [DNS](#dns) below. Set them in Cloudflare as **DNS only (grey cloud)**, not proxied, so
-Vercel can issue the certificates. `app.manualyst.com` is the owner's named Cloudflare tunnel (#21)
-and must never point at Vercel.
+308). Set the records Vercel lists for them (`vercel domains inspect`) in Cloudflare as **DNS only (grey
+cloud)**, not proxied, so Vercel can issue the certificates; see [DNS](#dns) below. A subdomain that the
+owner's tunnel uses (#21) must never point at Vercel.
 
 ## Settings (build-time switches)
 
@@ -125,8 +135,9 @@ the app's current one: with `PUBLIC_GITHUB_REPO=kensteele/bronco` the content ch
 `/` (landing), `/how-it-works`, `/showcase`, `/compare/notebooklm` (Manualyst vs Gemini Notebook, sourced; linked
 from the footer, the home page's FAQ and How it works, not the top nav),
 `/blog` with posts, tag pages and `/rss.xml`, `/whats-new` (a dated development log from the README's Status
-table; each release is three to five bullets and a link to its post), `/docs` with eleven pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
-text), a 404 page, `/sitemap.xml`, `/robots.txt` and `/llms.txt`. The header has a light and dark toggle
+table; each release is three to five bullets and a link to its post), `/docs` with fifteen pages in two groups (the app; from the source), `/download/mac`, `/download/windows`, `/privacy` (marked as a draft, not legal
+text), a 404 page, `/sitemap.xml`, `/robots.txt`, `/llms.txt` (linked from the footer), `/llms-full.txt` (the docs and the
+comparison as one Markdown file) and `/<key>.txt`, the IndexNow key (`scripts/indexnow.mjs`). The header has a light and dark toggle
 (stored in the browser as `manualyst-theme`; without it the system setting decides) and a menu
 button below 64em (Escape closes it).
 
@@ -286,6 +297,7 @@ The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identic
 | The site's text for 0.1.12 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name the labeled recording's graph (app #209), macOS 13 as the minimum and the two plugins of Claude Code (app #210). Every page that says what works without an account now leaves out Share link, which needs one. The Legal page names the runs that start by themselves for a small document and the two switches that stop them. |
 | The site's text for 0.1.13 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name Share link without the Publish setting (app #217), a video's comments in the document graph (app #215) and whole speaker names with the project page's note (app #216). Share link, `llms.txt` and the comparison no longer say sharing needs the Publish setting; Recordings and Document graphs say what 0.1.13 changed. |
 | The comparison, reframed and demoted (2026-12-12) | Written and pinned (`test/static/compare.test.mjs`, `review-copy.test.mjs`); Google's pages read again on 2026-12-12 | The owner's choice after the comparison's review: keep `/compare/notebooklm` and its title with both names, lead with Manualyst, and send to it only people already comparing. The top nav has no Compare entry (the footer keeps "Manualyst vs Gemini Notebook"); the home page has no comparison band, and its answer "How is it different from NotebookLM?" and How it works' "Is it the right tool for you?" open with Manualyst and link the page. On the page: "Choose Manualyst when you want" comes first, then "Choose Gemini Notebook when you want" (four bullets, each with its source); the table opens with Citations, Checking numbers and quotes and a new Recordings and video row (Google: only public YouTube videos with captions); the off-topic Google cells (chat styles, audio languages) are gone, and so are prices, per-plan counts beyond the free 50 and the Regulated work row (one bullet and one sentence instead, with Google's name "Standalone Gemini Notebook Enterprise"); the iOS 17 minimum cites Apple's App Store listing; Manualyst's side is at 0.1.13 (Quick Card, Interactive Guide and Animated Explainer, the Map of the documents, the Patent and Legal kinds, recordings and a video's comments); "no study features" became "study aids such as a quiz are pages you ask for, not built-in tools"; the FAQ has no "Many people will". The blog post `manualyst-vs-gemini-notebook` keeps its date, says Updated 12 December 2026 and has one trade-offs paragraph instead of three "update:" asides. Its facts ledger is `content/sources/manualyst-vs-gemini-notebook.md`. |
+| The site's text for AI search (2026-12-12, branch aiseo-fixes) | Written and pinned (`test/static/requirements.test.mjs`, `docs-dates.test.mjs`, `aiseo.test.mjs`); a Vercel preview for the owner, not in production | The audit's on-site fixes. **One requirements sentence** (`REQUIREMENTS` in `src/config.ts`: free, Claude Code with a Claude Pro, Max or Ultra plan or an Anthropic API key, Claude's free plan has no Claude Code) on the home page (hero note and two answers), the download page, the comparison's Cost row and answer, the docs index, llms.txt, the JSON-LD's `softwareRequirements` and the blog's closing card; no page says "no free tier" any more, and llms.txt has "Price: free". Four new docs pages: **Your Claude plan** (`/docs/claude-plan`: plans, the API key and a local model as the app's code handles them, measured usage, what leaves the Mac, what a run may do), **Interactive pages** (`/docs/interactive-pages`: the three buttons, measured time and cost, the look after 0.1.13 marked as not released), **Research papers** and **Patents**, each in the docs' navigation, the docs index, the footer, llms.txt and llms-full.txt. The home page's title and first sentence name the category; the showcase is titled "Paper and patent explainers made with Manualyst", and each explainer has a CreativeWork in its JSON-LD and a visible "Made on" from its build record. The download page says the version, date, price and requirements in its HTML and carries the SoftwareApplication. Docs pages carry a date from git and a TechArticle; the sitemap has `lastmod` for them and the comparison, which also has a WebPage with `dateModified` and "Mac" and "your own Claude plan" in its description and first answer. `/llms-full.txt` is new; llms.txt is linked from the footer and lists the six explainers. The IndexNow key file is in `public/`, with `scripts/indexnow.mjs` (run by hand after a production deploy; never by the build). This README no longer names the Vercel team and project or the DNS records. |
 | The install doc | Synced for 0.1.11 at app 8556256 | `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`, which says what the app does from 0.1.11 (the account, Manualyst's service, Sign in to get updates, Open Download Page, that a copy at 0.1.10 or earlier finds no newer version). `scripts/sync-docs.mjs` adds the site's one sentence (the download page asks for a sign-in first) and refuses an app doc from before #192. |
 
 **After the old GitHub releases were deleted** (a commit of its own, after 0.1.11 was out, **pushed only
@@ -457,6 +469,17 @@ together with them); a production build that links a draft fails the content che
 build has no browser, so the PNGs are committed).
 
 ## Docs pages
+
+- Every docs page shows when it was published, or "Updated" with the day its content last changed, and carries
+  a TechArticle and a BreadcrumbList in its JSON-LD; the sitemap gives the same day as `lastmod`. The dates are
+  `src/lib/doc-dates.ts`, written from `git log` (a deploy from the Vercel CLI has no history to read), and
+  `test/static/docs-dates.test.mjs` holds them to `git log`: **change a page's `modified` there in the same commit
+  as a real change to its text**, never for a typo or a redeploy.
+- `claude-plan.md`, `research-papers.md`, `patents.md` and `interactive-pages.md` (12 December 2026, the AI search
+  audit) are written from the app's code and README at main b5000f3 and from claude.com/pricing and Claude Code's
+  docs, read that day; their facts and sources are in `content/sources/<page>.md`. The API key and local model
+  sections say what the app's code does with them (`lib/claude.mjs` runEnv passes the environment through; every
+  run loads Claude Code's own settings) and that neither was run live.
 
 - `src/pages/docs/install-mac.md` is a copy of the app's `docs/install-macos.md`. When that file
   changes, run `MANUALYST_REPO=/path/to/app npm run sync:docs` (default `../bronco`) and commit.
@@ -990,23 +1013,14 @@ own login stays in the Vercel CLI, never in this folder.
 
 ## DNS
 
-From `vercel domains verify` on 2026-11-29, after adding both names to the project. Both show
-`verified: true` for the project (no TXT ownership record needed); they are misconfigured only
-because DNS still points at Namecheap's parking page (apex A 192.64.119.97, www CNAME
-parkingpage.namecheap.com, nameservers dns1/dns2.registrar-servers.com).
+How to set the domains up, in general (the record values themselves are the project's and are kept out of
+this public file):
 
-| Type | Name | Value | Cloudflare proxy |
-| --- | --- | --- | --- |
-| A | `@` (manualyst.com) | `216.150.1.1` | DNS only (grey cloud) |
-| A | `@` (manualyst.com) | `216.150.16.1` | DNS only (grey cloud) |
-| CNAME | `www` | `1852bb1fbf48ed70.vercel-dns-016.com` | DNS only (grey cloud) |
-
-**Do not point DNS at Vercel before a production deployment exists.** The domains are attached to a
-project with no deployment, so they would serve Vercel's "not found" page instead of the parking
-page.
-
-Vercel lists `76.76.21.21` (A) and `cname.vercel-dns.com` (CNAME) as second choices. Remove the
-parking records Namecheap set when the zone moves to Cloudflare, keep any MX and TXT records, and
-leave `app.manualyst.com` (the tunnel) alone. Then run
-`vercel domains verify manualyst.com --project manualyst-site --scope ringzero` (and the same for
-www) to see the certificate issued.
+1. Add `manualyst.com` and `www.manualyst.com` to the Vercel project; `vercel domains inspect <name>` lists
+   the records Vercel wants for each (A records for the apex, a CNAME for www).
+2. Set those records in Cloudflare as **DNS only (grey cloud)**. Keep any MX and TXT records, and leave
+   the records of the owner's tunnel alone.
+3. Do not point DNS at Vercel before a production deployment exists: a project with no deployment
+   serves Vercel's "not found" page.
+4. `vercel domains verify <name> --project <project> --scope <team>` (for each name) shows the
+   certificate issued.

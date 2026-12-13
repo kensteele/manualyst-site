@@ -171,8 +171,9 @@ manualyst outputs unshare <id> --yes
   `--reveal` prints the whole links. `unshare` takes the link's id, not the link, because the link
   holds the key.
 
-The account, the approval and the project setting that sharing needs are in
-[Share link and the Manualyst account](/docs/share-link).
+The account and the approval that sharing needs are in
+[Share link and the Manualyst account](/docs/share-link). From 0.1.13 sharing does not depend on the
+project's Publish setting.
 
 ## For scripts and agents
 

@@ -4,8 +4,8 @@ title: "Docs"
 description: "How to install, run and use Manualyst."
 ---
 
-Manualyst is an assistant for the manuals and documents you import. It runs on your own computer and
-answers through Claude Code with your own Claude subscription.
+Manualyst is an assistant for the manuals and documents you import. It runs on your own computer.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), signed in with a free
 Manualyst account, which the app's updates use too. The phone link works from
@@ -13,6 +13,10 @@ the source today and is not in the downloadable app yet; a public source release
 `manualyst` command comes with the source, and the app's **Setup and Checks** can install it too.
 
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
+- [Running Manualyst on your Claude plan, the API or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
+- [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.
+- [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.
+- [Patents](/docs/patents): the Patent kind, claims apart from the description, and its explainers.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
 - [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
@@ -41,7 +45,8 @@ the source today and is not in the downloadable app yet; a public source release
   description, the paragraph, claim or figure number next to the page, and each drawing tied to its
   numbered parts. It gives no opinion on infringement or validity. A US patent's pages are numbered
   by PDF page, since a granted patent prints column numbers, and a scanned one is read column by
-  column.
+  column. See [Patents](/docs/patents), and [Research papers](/docs/research-papers) for the Research
+  kind.
 - A **legal** project (from 0.1.10) keeps what a paper alleges apart from what a court ordered, and cites
   the page and the document's own locator. It gives no legal advice. See
   [Legal projects](/docs/legal).

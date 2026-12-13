@@ -5,6 +5,7 @@ import Screen from "../components/Screen.astro";
 import PhoneClip from "../components/PhoneClip.astro";
 import { breadcrumbs } from "../lib/seo";
 import { posts } from "../lib/drafts";
+import { REQUIREMENTS } from "../config";
 const shown = new Set((await posts()).map((p) => p.id));
 const post = (id: string, text: string) => (shown.has(id) ? { href: `/blog/${id}`, text } : null);
 const doclingPost = post("building-on-docling", "What Manualyst adds on top of Docling");
@@ -179,8 +180,7 @@ const stages = [
       <h2 id="fit-h">Is it the right tool for you?</h2>
       <p>
         Manualyst is for answers you will act on: the exact page of your own documents, the numbers and quotes
-        checked, your own model, on your Mac. It needs a Mac and Claude Code signed in with your own Claude
-        subscription (a paid plan). For audio or video overviews of a stack of sources, or a free start in a browser,
+        checked, your own model, on your Mac. It needs a Mac. {REQUIREMENTS} For audio or video overviews of a stack of sources, or a free start in a browser,
         look at Gemini Notebook (formerly NotebookLM).
       </p>
       <p><a href="/compare/notebooklm">Manualyst vs Gemini Notebook, side by side, with sources</a></p>

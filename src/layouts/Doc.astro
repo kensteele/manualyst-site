@@ -1,11 +1,22 @@
 ---
-// Doc.astro: layout for the Markdown pages under /docs, with the docs' own navigation.
+// Doc.astro: layout for the Markdown pages under /docs, with the docs' own navigation, the page's date and its
+// structured data (a TechArticle with the git dates of src/lib/doc-dates.ts, and a BreadcrumbList).
 import Base from "./Base.astro";
 import { APP_VERSION } from "../config";
+import { breadcrumbs, techArticle } from "../lib/seo";
+import { DOC_DATES, longDate } from "../lib/doc-dates";
 const { frontmatter } = Astro.props;
 // The Markdown names the released version as %APP_VERSION%, so a release changes one line (src/config.ts).
 const body = (await Astro.slots.render("default")).replaceAll("%APP_VERSION%", APP_VERSION);
 const path = Astro.url.pathname.replace(/\/$/, "");
+const dates = DOC_DATES[path];
+if (!dates) throw new Error(`${path}: no entry in src/lib/doc-dates.ts (its first and last git dates)`);
+// "Updated" only when the content changed after the page was first published; a new page says when it came out.
+const changed = dates.modified !== dates.published;
+const schema = [
+  techArticle({ path, title: frontmatter.title, description: frontmatter.description, ...dates }),
+  breadcrumbs(path === "/docs" ? [{ name: "Docs", path: "/docs" }] : [{ name: "Docs", path: "/docs" }, { name: frontmatter.title, path }]),
+];
 // Two groups: the Mac app, and running from the source (which the command line and phone access need today).
 const groups = [
   {
@@ -13,6 +24,10 @@ const groups = [
     pages: [
       { href: "/docs", label: "Overview" },
       { href: "/docs/install-mac", label: "Install on a Mac" },
+      { href: "/docs/claude-plan", label: "Your Claude plan" },
+      { href: "/docs/interactive-pages", label: "Interactive pages" },
+      { href: "/docs/research-papers", label: "Research papers" },
+      { href: "/docs/patents", label: "Patents" },
       { href: "/docs/recordings", label: "Recordings" },
       { href: "/docs/check-sources", label: "Check sources" },
       { href: "/docs/document-graphs", label: "Document graphs" },
@@ -32,7 +47,7 @@ const groups = [
   },
 ];
 ---
-<Base title={frontmatter.title} description={frontmatter.description}>
+<Base title={frontmatter.title} description={frontmatter.description} schema={schema}>
   <div class="wrap docs">
     <nav class="docs-nav" aria-label="Docs">
       {groups.map((g, i) => (
@@ -46,6 +61,12 @@ const groups = [
     </nav>
     <article class="prose">
       <h1>{frontmatter.title}</h1>
+      {/* A div, not a p: the page's own first paragraph stays its first (claims.test.mjs reads it). */}
+      <div class="small date" data-doc-date>
+        {changed
+          ? <Fragment>Updated <time datetime={dates.modified}>{longDate(dates.modified)}</time></Fragment>
+          : <Fragment>Published <time datetime={dates.published}>{longDate(dates.published)}</time></Fragment>}
+      </div>
       {frontmatter.source && <p class="small src">{frontmatter.source}</p>}
       <Fragment set:html={body} />
     </article>
@@ -64,6 +85,7 @@ const groups = [
   .prose :global(li) { margin-bottom: var(--space-2); }
   .prose :global(a) { overflow-wrap: anywhere; }
   .prose :global(blockquote) { margin: 0 0 var(--space-4); padding-left: var(--space-4); border-left: 3px solid var(--accent); color: var(--ink-soft); }
+  .date { margin: calc(-1 * var(--space-2)) 0 var(--space-4); color: var(--ink-soft); }
   .src { margin-top: calc(-1 * var(--space-2)); }
   @media (min-width: 60em) {
     .docs { grid-template-columns: 14rem 1fr; gap: var(--space-8); }

@@ -145,7 +145,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       <div class="wrap foot">
         <div class="foot-brand">
           <Logo size={26} />
-          <p class="small">Answers from your own manuals and documents, with the page for every answer. Runs on your Mac with your own Claude subscription.</p>
+          <p class="small">A free Mac app that answers from your own manuals and documents, with the page for every answer, through your own Claude plan.</p>
           <DownloadButton />
         </div>
         <nav class="foot-cols" aria-label="Footer">
@@ -171,6 +171,10 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
             <h2 class="foot-h">Docs</h2>
             <ul>
               <li><a href="/docs/install-mac">Install on a Mac</a></li>
+              <li><a href="/docs/claude-plan">Your Claude plan</a></li>
+              <li><a href="/docs/interactive-pages">Interactive pages</a></li>
+              <li><a href="/docs/research-papers">Research papers</a></li>
+              <li><a href="/docs/patents">Patents</a></li>
               <li><a href="/docs/recordings">Recordings</a></li>
               <li><a href="/docs/check-sources">Check sources</a></li>
               <li><a href="/docs/document-graphs">Document graphs</a></li>
@@ -188,6 +192,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
             <ul>
               <li><a href="/privacy">Privacy</a></li>
               <li><a href={`mailto:${SITE.support}`}>Support</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
               {GITHUB_ON && github && <li><a href={github.repo}>GitHub</a></li>}
               {GITHUB_ON && github && !DOWNLOADS_SIGNIN && <li><a href={github.releases}>Releases</a></li>}
               {GITHUB_ON && github && <li><a href={github.issues}>Issues</a></li>}
