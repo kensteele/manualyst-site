@@ -15,8 +15,13 @@ import { ROOT, runNode } from "../lib/build.mjs";
 
 const SKILL = join(ROOT, ".claude", "skills", "manualyst-blog");
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+// The skill names deployment details, so it is the owner's local, git-ignored file (test/static/aiseo.test.mjs
+// fails if it is tracked). A checkout without it (CI) skips the skill's own checks; the calendar and the
+// ledgers are checked either way.
+const HAS_SKILL = existsSync(join(SKILL, "SKILL.md"));
+const ifSkill = { skip: !HAS_SKILL && "the blog skill is a local file, absent here" };
 
-test("the skill loads: name, description and a body of the right size", () => {
+test("the skill loads: name, description and a body of the right size", ifSkill, () => {
   const text = readFileSync(join(SKILL, "SKILL.md"), "utf8");
   const [, fm, body] = text.split(/^---\s*$/m);
   assert.ok(fm && body, "SKILL.md has no front matter");
@@ -28,7 +33,7 @@ test("the skill loads: name, description and a body of the right size", () => {
   assert.ok(body.split("\n").length < 500, "the body is 500 lines or more");
 });
 
-test("every reference and script it names exists, every one it ships is named, and references are one level deep", () => {
+test("every reference and script it names exists, every one it ships is named, and references are one level deep", ifSkill, () => {
   const skill = readFileSync(join(SKILL, "SKILL.md"), "utf8");
   // `references/...` is always the skill's own; `scripts/...` may also be the site's (scripts/make-og.mjs).
   const named = new Set([...skill.matchAll(/\b((?:references|scripts)\/[\w.-]+)/g)].map((m) => m[1]));
@@ -59,9 +64,9 @@ function contentCheck(paths, plant = {}) {
   }
 }
 
-const WRITTEN = () => [...walk(SKILL), join(ROOT, "content", "calendar.md"), ...walk(join(ROOT, "content", "sources"))];
+const WRITTEN = () => [...(HAS_SKILL ? walk(SKILL) : []), join(ROOT, "content", "calendar.md"), ...walk(join(ROOT, "content", "sources"))];
 
-test("the skill, the calendar and the facts ledgers pass the site's content rules", () => {
+test("the skill (where it is), the calendar and the facts ledgers pass the site's content rules", () => {
   const paths = WRITTEN();
   assert.ok(paths.length >= 7, "the skill or the calendar is missing");
   const r = contentCheck(paths);

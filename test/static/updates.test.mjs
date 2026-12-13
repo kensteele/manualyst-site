@@ -11,7 +11,7 @@
 // then stand over the old page.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, runNode } from "../lib/build.mjs";
@@ -124,7 +124,9 @@ describe("the old GitHub releases are deleted: nothing links them", () => {
     says(textOf("/blog/recordings-cited-transcripts"), ["It shipped in the 0.1.4 release; the release post covers the rest of it."], "the recordings post");
   });
 
-  test("the blog skill tells the next release post to link the download page, and where a release's record is", () => {
+  // The blog skill is the owner's local, git-ignored file: a checkout without it (CI) skips this.
+  const noSkill = !existsSync(join(ROOT, ".claude", "skills", "manualyst-blog", "SKILL.md")) && "the blog skill is a local file, absent here";
+  test("the blog skill tells the next release post to link the download page, and where a release's record is", { skip: noSkill }, () => {
     const skill = (...p) => readFileSync(join(ROOT, ".claude", "skills", "manualyst-blog", ...p), "utf8");
     for (const f of [["SKILL.md"], ["references", "post-kinds.md"], ["references", "sources.md"]]) assert.doesNotMatch(skill(...f), /manualyst-releases|gh release view|github\.com\/[^ `)]*\/releases|public releases repository/, f.join("/"));
     assert.match(skill("references", "post-kinds.md"), /Link `\/download\/mac`, `\/whats-new` and the docs page of each feature\. There is no release page to link/);

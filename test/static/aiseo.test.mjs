@@ -4,8 +4,8 @@
 // explainer has a CreativeWork and a visible "Made on" from its build record; the download page says its facts without
 // script and has a SoftwareApplication; the comparison names the Mac and the Claude plan and has a dateModified;
 // llms.txt is linked from the footer and lists the explainers; the command line page's sharing note is current; the
-// README keeps no deployment identifiers; and the IndexNow key file is served, with a script that is never run by the
-// build.
+// README and every other tracked file keep no deployment identifiers, and the owner's blog skill stays untracked; and
+// the IndexNow key file is served, with a script that is never run by the build.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -13,6 +13,9 @@ import { join } from "node:path";
 import { ROOT } from "../lib/build.mjs";
 import { pages } from "../lib/site.mjs";
 import { changedUrls, indexNowKey, payload } from "../../scripts/indexnow.mjs";
+import { PRIVATE_TOKENS, findPrivate } from "../../scripts/private-tokens.mjs";
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const DIST = join(ROOT, "dist");
 const all = pages(DIST);
@@ -205,8 +208,111 @@ describe("the public README", () => {
   });
 
   test("names no deployment identifier: Vercel team or project ids, DNS record values, the tunnel host", () => {
-    for (const re of [/ringzero/i, /\bprj_[A-Za-z0-9]/, /\bteam_[A-Za-z0-9]/, /vercel-dns-\d/, /\b216\.150\.\d/, /\b76\.76\.21\.21\b/, /\b192\.64\.119/, /namecheap/i, /app\.manualyst\.com/, /--scope (?!<team>)\S+/, /--project (?!<project>)\S+/]) {
-      assert.doesNotMatch(readme, re, String(re));
+    assert.deepEqual(identifiers(readme), []);
+    for (const re of [/\b76\.76\.21\.21\b/, /--scope (?!<team>)\S+/, /--project (?!<project>)\S+/]) assert.doesNotMatch(readme, re, String(re));
+  });
+});
+
+// Every tracked file of this public repository, not only the README: no deployment identifier (Vercel team or
+// project names and ids, preview or deployment addresses, DNS values, a Supabase project's ref, tunnel hosts),
+// no address but the public ones and the tests' invented ones, no personal path. The private values themselves
+// are compared by hash (scripts/private-tokens.mjs), so this file does not name them. An untracked file (the
+// owner's local blog skill) is not read; a tracked one is, wherever it is.
+const IDENTIFIERS = [
+  [/\bprj_[A-Za-z0-9]{6,}/, "a Vercel project id"],
+  [/\bteam_[A-Za-z0-9]{6,}/, "a Vercel team id"],
+  [/\b[a-z0-9-]+\.vercel\.app\b/i, "a Vercel preview or deployment address", (m) => m === "example-abc123.vercel.app"],
+  [/vercel-dns(?:-\d+)?\.com/i, "a Vercel DNS value"],
+  [/\b[a-z]{20}\.supabase\.co\b/, "a Supabase project's address"],
+  [/supabase\.com\/dashboard\/project\/[a-z]/, "a Supabase project's dashboard"],
+  [/--scope (?!<)[\w-]+/, "a Vercel team in a command"],
+  [/\bvercel [a-z][^\n"'`]*--project (?!<)[\w-]+/, "a Vercel project in a command"],
+  [/[a-z0-9-]+\.trycloudflare\.com/i, "a tunnel link"],
+  [/\bcfargotunnel\.com/i, "a tunnel's DNS value"],
+  [/\/Users\/[A-Za-z]|\/home\/[a-z][\w-]*\/|\/private\/(?:tmp|var)\/[\w-]/, "a personal path"],
+  // Public on purpose: the support mailbox the site prints and the sender of its emails. Invented ones: the
+  // reserved example and test domains, the throwaway-mail fixtures, a common provider for "not throwaway"
+  // (workers/api/test/node/files.test.mjs) and a look-alike of the support address (test/static/support.test.mjs).
+  [/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/, "an email address", (m) =>
+    ["support@manualyst.com", "no-reply@mail.manualyst.com", "a@gmail.com", "support@manualyst.org"].includes(m) ||
+    /@(?:[\w-]+\.)*(?:example\.(?:com|org|net)|example|invalid|test|mailinator\.com|yopmail\.com)$/i.test(m)],
+];
+
+/**
+ * Every identifier in `text`, as "what: excerpt" (the private tokens without an excerpt). `file` is the path:
+ * package-lock.json, which npm writes, may name the packages' authors' addresses.
+ */
+function identifiers(text, file = "") {
+  const out = [];
+  for (const [re, what, allowed] of IDENTIFIERS) {
+    if (file === "package-lock.json" && what === "an email address") continue;
+    for (const m of text.matchAll(new RegExp(re.source, re.flags + "g"))) {
+      if (allowed?.(m[0])) continue;
+      out.push(`${what}: ${m[0].slice(0, 80)}`);
+      break;
+    }
+  }
+  for (const hit of findPrivate(text)) out.push(`${hit.what} (at character ${hit.index})`);
+  // A value spelled as a regular expression (/\bname\b/, /host\.example\.com/) counts too.
+  if (!out.some((x) => x.includes(" (at character "))) {
+    const hit = findPrivate(text.replace(/\\[bBsSwWdD]/g, " ").replace(/\\(?=[^\s])/g, ""))[0];
+    if (hit) out.push(`${hit.what} (in a regular expression)`);
+  }
+  return out;
+}
+
+const tracked = () => execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 }).split("\0").filter(Boolean);
+
+describe("no deployment identifier in any tracked file", () => {
+  test("every tracked text file is clean", () => {
+    const problems = [];
+    let read = 0;
+    for (const f of tracked()) {
+      const p = join(ROOT, f);
+      if (!existsSync(p)) continue;
+      const bytes = readFileSync(p);
+      if (bytes.subarray(0, 8000).includes(0)) continue; // a binary file
+      read++;
+      for (const x of identifiers(bytes.toString("utf8"), f)) problems.push(`${f}: ${x}`);
+    }
+    assert.ok(read > 200, `only ${read} tracked text files were read`);
+    assert.deepEqual(problems, []);
+  });
+
+  test("the owner's blog skill is not tracked, and is ignored, so it stays a local file", () => {
+    assert.deepEqual(tracked().filter((f) => f.startsWith(".claude/skills/manualyst-blog/")), []);
+    assert.match(src(".gitignore"), /^\.claude\/skills\/manualyst-blog\/$/m);
+  });
+
+  test("negatives: each kind is found, and the private values by their hashes", () => {
+    // Written backwards, so this file does not hold what the scan above refuses.
+    const planted = [
+      "654321fEdCbA_jrp", "654321fEdCbA_maet", "ppa.lecrev.maet-3z2y1x-etis-emos//:sptth", "moc.610-snd-lecrev.cba",
+      "oc.esabapus.tsrqponmlkjihgfedcba//:sptth", "maetemos epocs-- yolped lecrev", "tcejorpemos tcejorp-- knil lecrev",
+      "moc.eralfduolcyrt.c-b-a//:sptth", "moc.lennutografc.x", "x/enoemos/sresU/", "x/pmt/etavirp/", "x/enoemos/emoh/",
+      "moc.liamg@enoemos",
+    ].map((s) => [...s].reverse().join(""));
+    for (const s of planted) assert.notDeepEqual(identifiers(s), [], s);
+    // npm's lock file may name a package author's address, and nothing else.
+    assert.deepEqual(identifiers(planted.at(-1), "package-lock.json"), []);
+    assert.notDeepEqual(identifiers(planted[0], "package-lock.json"), []);
+    // Not found: placeholders, the invented ones, the public addresses.
+    for (const s of ["--scope <team>", "vercel link --project <project>", "https://<project>.supabase.co", "https://project.supabase.test",
+      "https://example-abc123.vercel.app/", "support@manualyst.com", "person@example.com", "a `/Users/` path", "manualyst manual graph --project kitchen"]) {
+      assert.deepEqual(identifiers(s), [], s);
+    }
+    // The hashed list finds a listed value whole, inside a longer host and in any case, and in a regular
+    // expression's spelling; the hashes below are of invented values, put in the list for this check only.
+    const fake = (v) => [createHash("sha256").update(v).digest("hex"), v.length, "a planted value", false];
+    PRIVATE_TOKENS.push(fake("zzqtest"), fake("zzq.qzz.org"));
+    try {
+      for (const s of ["zzqtest", "a ZZQTEST b", "https://x-zzqtest.example.org", "/x/zzqtest/", "zzqtest.example.org", "https://a.zzq.qzz.org/"]) assert.equal(findPrivate(s)[0]?.what, "a planted value", s);
+      for (const s of ["zzqtests", "xzzqtest", "zzq test", "zzq.qzz.org2"]) assert.deepEqual(findPrivate(s), [], s);
+      for (const s of ["[/\\bzzqtest\\b/i, \"x\"]", "/zzq\\.qzz\\.org/"]) assert.match(identifiers(s).join(), /a planted value/, s);
+      assert.match(identifiers("/zzq\\.qzz\\.org/").join(), /in a regular expression/);
+      assert.deepEqual(findPrivate("zzqtest", { build: true }), []);
+    } finally {
+      PRIVATE_TOKENS.splice(-2);
     }
   });
 });

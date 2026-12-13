@@ -44,8 +44,8 @@ describe("public/analytics.js", () => {
     for (const href of ["https://manualyst.com/", "https://www.manualyst.com/privacy", "https://manualyst.com/download/mac", "https://manualyst.com/blog/release-0-1-10?utm=x#notes", "https://manualyst.com/showcase/bee-code/full"]) {
       assert.equal(counted(at(href), TOKEN), true, href);
     }
-    // A preview, a developer's machine, the tests' own servers, a look-alike host, plain http.
-    for (const href of ["http://127.0.0.1:8830/", "http://localhost:4321/privacy", "https://manualyst-site-abc123.vercel.app/", "https://manualyst.com.example.org/", "https://app.manualyst.com/", "http://manualyst.com/", "https://api.manualyst.com/"]) {
+    // A preview, a developer's machine, the tests' own servers, a look-alike host, another subdomain, plain http.
+    for (const href of ["http://127.0.0.1:8830/", "http://localhost:4321/privacy", "https://example-abc123.vercel.app/", "https://manualyst.com.example.org/", "https://other.manualyst.com/", "http://manualyst.com/", "https://api.manualyst.com/"]) {
       assert.equal(counted(at(href), TOKEN), false, href);
     }
     assert.deepEqual([...COUNTED_HOSTS], ["manualyst.com", "www.manualyst.com"]);

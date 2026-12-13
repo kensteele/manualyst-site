@@ -1,4 +1,5 @@
-# .gitignore: build output, dependencies, local env files, test output and the Vercel link folder stay out of git.
+# .gitignore: build output, dependencies, local env files, test output, the Vercel link folder and the owner's
+# local blog skill (it names deployment details, so it is kept out of this public repository) stay out of git.
 node_modules/
 dist/
 .astro/
@@ -10,3 +11,4 @@ dist/
 review/
 test-results/
 .lighthouseci/
+.claude/skills/manualyst-blog/

@@ -5,6 +5,7 @@
 import { readdirSync, readFileSync, statSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { createHash } from "node:crypto";
+import { findPrivate } from "./private-tokens.mjs";
 
 const root = "dist";
 // The one address the site prints: the support mailbox (SITE.support in src/config.ts). Any other fails the build.
@@ -17,16 +18,13 @@ const rules = [
   // "VIN" may appear only in the sentences that say one is never sent
   [/\bVIN\b/g, "VIN outside a 'never sent' sentence", (text, i) => /never/i.test(text.slice(Math.max(0, i - 60), i + 20))],
   [/\/Users\//, "a local path"],
-  [/\bwerd\b/i, "a username"],
   [/trycloudflare\.com/i, "a tunnel link"],
   [/[?&]k=[A-Za-z0-9_-]{16,}/, "a key in a link"],
   [/\u2014/, "an em dash"],
   [/&mdash;|&#8212;|&#x2014;/i, "an em dash entity"],
   [/\u2013[a-z]/, "an en dash before a word (a command flag that smart punctuation rewrote?)"],
-  [/\bwerdz?\b/i, "the owner's handle"],
   [/[A-Za-z0-9._%+-]+@(?!media\b|font-face\b|keyframes\b|import\b|supports\b|layer\b|property\b|container\b)[A-Za-z0-9-]+\.[A-Za-z]{2,}\b/, "an email address", (text, i) => text.startsWith(SUPPORT, i) && !/^(?:[A-Za-z0-9-]|\.[A-Za-z0-9])/.test(text.slice(i + SUPPORT.length, i + SUPPORT.length + 2))],
   [/attacker\.url|curl[^\n<]{0,40}\|\s*(ba)?sh\b/i, "an attack command"],
-  [/app\.manualyst\.com/i, "the owner's tunnel host"],
   [/claude\.ai\/(?:artifact|public|code\/artifact)\//i, "a claude.ai publish link"],
   [/a\.co\/d\//, "a personal shopping link"],
   [/\/private\/tmp\/|scratchpad/i, "a local scratch path"],
@@ -49,6 +47,10 @@ function walk(dir) {
         break;
       }
     }
+    // The username, the handle and the tunnel host, by their hashes (scripts/private-tokens.mjs). The excerpt
+    // is left out so the build log does not print them either.
+    const hit = findPrivate(text, { build: true })[0];
+    if (hit) problems.push(`${p}: ${hit.what} (at character ${hit.index})`);
   }
 }
 walk(root);

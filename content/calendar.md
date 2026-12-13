@@ -2,8 +2,8 @@
 
 The schedule and the record of every post on manualyst.com's blog (app issue #93). The coordinator's loop
 reads it at each wake-up; a site agent writes posts with the `manualyst-blog` skill
-(`.claude/skills/manualyst-blog/`) and updates the post's row. `test/static/calendar.test.mjs` checks this
-file on every `npm test`.
+(`.claude/skills/manualyst-blog/`, the owner's local copy, not in this repository) and updates the post's
+row. `test/static/calendar.test.mjs` checks this file on every `npm test`.
 
 ## Cadence (the owner's policy, 2026-12-02)
 
@@ -36,7 +36,8 @@ One entry per table row, in order of target date. Cells never hold a "|"; an emp
   - in review: sent to the owner with the preview link.
   - approved: the owner said yes; still `draft: true` until it is published.
   - published: `draft: false`, live on manualyst.com.
-- **branch**, **preview**, **post**: the branch it was written on, the Vercel preview URL, and the live URL
+- **branch**, **preview**, **post**: the branch it was written on, `yes` once a Vercel preview of it exists
+  (its address goes to the coordinator, never into this file: the repository is public), and the live URL
   (published only).
 - **notes**: blockers (open issues that must close first) and anything the next agent needs.
 
@@ -67,4 +68,4 @@ One entry per table row, in order of target date. Cells never hold a "|"; an emp
 | docling-real-world-manual | series | floor; article 1 of the series on #6 | #6; #14; #11; #13 | 2027-02-03 | idea | - | - | - | Blocked by #11 (unverified numbers) and #13 (upstream checks). Rework with building-on-docling, which covers part of it. |
 | one-manual-to-500-documents | series | floor; article 2 of the series on #6 | #6; #15; #7; #11 | 2027-02-10 | idea | - | - | - | Blocked by #11. `npm run bench:scale -- --docs 500` reproduces its numbers. |
 | series-opener | series | floor; the series opener on #6 | #6; #8; #10 | 2027-02-17 | idea | - | - | - | Blocked by #8 (owner decisions) and #10 (visuals). |
-| graphify-code-and-document-graphs | deep-dive | feature shipped in 0.1.4 (#61 part 1) | #61 and its comments; app 2645b16 README Status row for #61; app CLAUDE.md code graphs item | 2027-02-24 | drafted | site-blog | https://manualyst-site-9ofzp8bbt-ringzero.vercel.app | - | Held (coordinator, 2026-12-02) until the release that ships document graphs (#61 part 2), so the post covers both; move this date to that release's. 2027-02-24 is a placeholder after the backlog. Ledger: content/sources/graphify-code-and-document-graphs.md. |
+| graphify-code-and-document-graphs | deep-dive | feature shipped in 0.1.4 (#61 part 1) | #61 and its comments; app 2645b16 README Status row for #61; app CLAUDE.md code graphs item | 2027-02-24 | drafted | site-blog | yes | - | Held (coordinator, 2026-12-02) until the release that ships document graphs (#61 part 2), so the post covers both; move this date to that release's. 2027-02-24 is a placeholder after the backlog. Ledger: content/sources/graphify-code-and-document-graphs.md. |

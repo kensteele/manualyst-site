@@ -1,5 +1,6 @@
 // calendar.test.mjs: the content calendar (content/calendar.md, app issue #93) that the coordinator's loop reads.
-// It must parse (one entry per table row, the fixed columns), use only the five statuses and four kinds, and
+// It must parse (one entry per table row, the fixed columns), use only the five statuses and four kinds, hold no
+// preview address (the preview cell is "yes" or "-", since the repository is public), and
 // agree with the posts in both directions: a published entry has a post with `draft: false` and its pubDate,
 // an entry being drafted or reviewed has a post with `draft: true` that is not in the production build, an
 // idea has no post yet, and every post has an entry. The floor (no gap of more than 14 days from the newest
@@ -75,7 +76,8 @@ export function calendarProblems(text, posts) {
     if (!validDate(e.target)) problems.push(`${at} target "${e.target}" is not a date (YYYY-MM-DD)`);
     else if (e.target < last) problems.push(`${at} out of order: ${e.target} after ${last}`);
     else last = e.target;
-    if (e.preview !== "-" && !/^https:\/\/[a-z0-9-]+\.vercel\.app\/?$/.test(e.preview)) problems.push(`${at} preview "${e.preview}" is not a Vercel preview URL`);
+    // The repository is public: a preview's address goes to the coordinator, and the cell only says one exists.
+    if (e.preview !== "-" && e.preview !== "yes") problems.push(`${at} preview "${e.preview}" is not "yes" or "-" (a preview's address never goes in this public file)`);
     const post = posts.get(e.slug);
     const live = `https://manualyst.com/blog/${e.slug}`;
     if (e.status === "published") {
@@ -144,6 +146,8 @@ test("negatives: each broken rule is caught", () => {
   has(TEXT.replace(row(published.slug), row(published.slug).replace(`| ${published.kind} |`, "| essay |")), /kind "essay" is not one of/);
   has(TEXT.replace(row(published.slug), row(published.slug).replace(`| ${published.target} |`, "| 2026-13-40 |")), /is not a date/);
   has(TEXT.replace(/\| notes \|/, "|"), /does not parse: the columns are/);
+  // A preview's address in its cell.
+  has(TEXT.replace(row(published.slug), row(published.slug).replace(/\| - \| https:\/\/manualyst\.com\/blog\//, "| https://example-abc123.vercel.app | https://manualyst.com/blog/")), /preview "https:\/\/example-abc123\.vercel\.app" is not "yes" or "-"/);
   // A published entry whose post is missing, or is still a draft.
   const gone = new Map(posts);
   gone.delete(published.slug);

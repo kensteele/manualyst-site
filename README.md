@@ -432,7 +432,9 @@ under a policy that allows no other host's script, and Report's address holds a 
 
 **Writing a post (app issue #93).** The procedure is the `manualyst-blog` skill in
 `.claude/skills/manualyst-blog/` (voice, sources and facts, post kinds, the template, and
-`scripts/rehearse.mjs`, a publish rehearsal of one draft). The schedule and record of every post is
+`scripts/rehearse.mjs`, a publish rehearsal of one draft). The skill is the owner's local file: it names
+deployment details, so it is git-ignored and not in this public repository, and a checkout without it skips its
+tests. The schedule and record of every post is
 `content/calendar.md`, which the coordinator's loop reads; each post's facts ledger is
 `content/sources/<slug>.md`. Neither folder is built into the site.
 
@@ -531,8 +533,8 @@ before production (list below).
   leads (printed page, Check sources, exact model, drawings and languages, on your Mac) are the five numbered
   sections of the home page, each with a clip of the real app. Interactive pages (artifacts) are a second tier,
   framed by the checks around them, as the positioning note asks.
-- **Held to the reference site (2026-11-30 redesign).** The owner's Emptor site (its marketing source and the
-  signed-in product, crawled read-only) set the bar; its patterns were reused, not its branding: an eyebrow over
+- **Held to the reference site (2026-11-30 redesign).** Another site of the owner's (its marketing source and
+  the signed-in product, crawled read-only) set the bar; its patterns were reused, not its branding: an eyebrow over
   every section heading, fluid display type, sections in alternating tinted bands with fluid padding, a dark
   closing band, cards with one radius and three shadow steps, a sticky translucent header that stays on one
   line with a menu button below 64em, a CSS-only staggered reveal in the hero (420 ms, 80 ms steps), colour-only
@@ -640,7 +642,8 @@ foreground process stopped by its PID) and stops it at the end.
   no gap after the newest published post is over 14 days; negatives on mutated copies;
 - the blog skill (`test/static/blog-skill.test.mjs`): `.claude/skills/manualyst-blog/` loads (name, description,
   size), names every reference and script it ships, and, with the calendar and the facts ledgers, passes
-  `scripts/check-content.mjs`'s rules; a planted em dash and a planted forbidden word fail;
+  `scripts/check-content.mjs`'s rules; a planted em dash and a planted forbidden word fail; skipped where the
+  local skill is absent (CI), and `test/static/aiseo.test.mjs` fails if any file of it is tracked;
 - negatives (`test/static/negatives.test.mjs`): each check above fails on a mutated copy of `dist/` (a typo
   link, a missing anchor, image or srcset entry, a second canonical, broken or non-canonical JSON-LD, a
   sitemap missing a page or listing a noindex one, broken RSS);
@@ -847,10 +850,10 @@ showcase was 95 on mobile.
 
 ## Held to the reference site
 
-The owner named emptor-ochre.vercel.app as the bar. On 2026-11-30 it was crawled read-only while signed in
+The owner named another of the owner's sites as the bar. On 2026-11-30 it was crawled read-only while signed in
 (an own tab in the owner's browser over the DevTools protocol; only the phone menu toggle was clicked, no form,
-setting or account action), and its marketing source (`apartment-hunter/emptor`) and product source
-(`apartment-hunter/ringhunt`) were read, read-only. The owner allowed reusing its patterns; its name, palette
+setting or account action), and its marketing source and product source were read, read-only. The owner
+allowed reusing its patterns; its name, palette
 and text were not used. What was taken is listed under Design decisions ("Held to the reference site"). Where
 the reference has a flaw, the site does better: the header never wraps a label to two lines, the current page
 is marked with `aria-current`, Escape closes the phone menu, and the menu icon animates.
