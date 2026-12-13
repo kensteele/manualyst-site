@@ -35,7 +35,6 @@ test("every page that states the requirements states them in the one sentence", 
     "/docs": ["article.prose"],
     "/docs/claude-plan": ["article.prose"],
     "/how-it-works": ["main section.fit"],
-    "/blog/manualyst-vs-gemini-notebook": ["main"],
   };
   for (const [path, sels] of Object.entries(where)) for (const sel of sels) {
     const el = page(path).root.querySelector(sel);

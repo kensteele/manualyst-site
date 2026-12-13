@@ -122,7 +122,6 @@ describe("the corrected claims stay corrected", () => {
     ["/blog/interactive-artifacts-claude-code", null, "Since 0.1.11 a page can also be passed on without claude.ai"],
     ["/blog/building-on-docling", /has not been measured on a real scanned manual yet/, "Docling read the 91 pages in 69 seconds"],
     ["/blog/building-on-docling", /After an import, Manualyst asks Claude to describe the figures/, "After a small document is imported, Manualyst asks Claude to describe its figures by itself"],
-    ["/blog/manualyst-vs-gemini-notebook", /using your own Claude subscription/, "using your own Claude plan or API key"],
     ["/docs/document-graphs", /the app has no setting to pick Sonnet/, "from the command line, manualyst manual graph takes --model"],
     ["/docs/share-link", /before this release/, "before 0.1.11, sharing was tested against stand-ins only"],
     ["/docs/share-link", /Share link is beside Publish in the viewer/, "beside Publish, when the project offers it"],
@@ -191,10 +190,10 @@ describe("the Owner's manuals page", () => {
     assert.ok(full().includes(`Source: https://manualyst.com${path}\n`));
   });
 
-  test("is linked from the home page and two posts", () => {
+  test("is linked from the home page, a post and the comparison (which took the folded comparison post's link)", () => {
     assert.ok(page("/").root.querySelector(`section[aria-labelledby="try-h"] a[href="${path}"]`));
     assert.ok(page("/blog/building-on-docling").root.querySelector(`.post-body a[href="${path}"]`));
-    assert.ok(page("/blog/manualyst-vs-gemini-notebook").root.querySelector(`.post-body a[href="${path}"]`));
+    assert.ok(page("/compare/notebooklm").root.querySelector(`table.cmp a[href="${path}"]`));
   });
 
   test("answers first, with question headings, five steps and a table of the item kinds", () => {
@@ -244,7 +243,7 @@ describe("the author and the organization are one entity each", () => {
 
 describe("Updated only where the content changed", () => {
   // The posts this review changed carry its day; the others keep theirs (none, or an earlier one).
-  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-6", "release-0-1-7", "release-0-1-8", "release-0-1-11", "manualyst-vs-gemini-notebook"];
+  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-6", "release-0-1-7", "release-0-1-8", "release-0-1-11"];
   const UNCHANGED = ["docling-mlx-whisper", "release-0-1-9", "release-0-1-10", "release-0-1-12", "release-0-1-13"];
   const front = (slug) => /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${slug}.md`), "utf8"))[1];
   test("a changed post shows Updated December 12, 2026 and has it as dateModified; an unchanged one has no Updated", () => {

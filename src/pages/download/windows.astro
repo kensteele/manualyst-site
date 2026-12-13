@@ -1,9 +1,12 @@
 ---
-// download/windows.astro: Windows is not built yet (the app's README: "not run on Windows").
+// download/windows.astro: Windows is not built yet (the app's README: "not run on Windows"). Hidden from search until
+// the owner launches Windows (2026-12-12): noindex, out of the sitemap (src/pages/sitemap.xml.ts) and the llms files,
+// and no link from the nav, the footer or the home page. It stays at its address, and robots.txt does not disallow it
+// (a crawler that may not fetch the page never sees its noindex).
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 ---
-<Base title="Windows" description="Manualyst for Windows is coming later.">
+<Base title="Windows" description="Manualyst for Windows is coming later." noindex>
   <div class="wrap win">
     <p class="tag">Coming later</p>
     <h1>Manualyst for Windows</h1>

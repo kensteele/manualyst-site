@@ -12,8 +12,9 @@ const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(D
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)
   .map((f) => f.replace(/^\.\//, "/").replace(/\.(astro|md)$/, "").replace(/\/index$/, "") || "/")
-  // The sharing service's pages (the viewer, Report, sign-in) and the owner's page are noindex: never listed.
-  .filter((p) => !["/404", "/s", "/report", "/signin", "/admin"].includes(p) && !p.includes("["))
+  // The sharing service's pages (the viewer, Report, sign-in) and the owner's page are noindex: never listed. So is
+  // /download/windows until Windows launches.
+  .filter((p) => !["/404", "/s", "/report", "/signin", "/admin", "/download/windows"].includes(p) && !p.includes("["))
   .sort();
 
 export const GET: APIRoute = async ({ site }) => {

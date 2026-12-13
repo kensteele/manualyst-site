@@ -106,3 +106,7 @@ With **Show advanced options** on, the details of a running build also show the 
 
 On the command line, `manualyst manual graph` does the same: see
 [Command line](/docs/cli#document-graphs).
+
+How Manualyst builds document graphs and code graphs with graphify, the checks around every Claude call, and
+what a build measured are in the post
+[Graphify in Manualyst: code graphs with no model, document graphs that cite each page](/blog/graphify-code-and-document-graphs).

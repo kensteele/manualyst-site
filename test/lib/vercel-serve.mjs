@@ -1,10 +1,12 @@
 // vercel-serve.mjs: a stand-in for Vercel's static hosting, for the tests of the pages whose behaviour depends
-// on vercel.json (the viewer at /s/<id>, /report, /signin). `astro preview` applies neither the headers nor the
-// rewrites, so a test against it could never show that the viewer's policy reaches the shared page's frame, or
-// that /s/<id> is served at all. This serves a dist/ folder the way the project is configured: a path's file
-// first, then the rewrites, then 404.html; a trailing slash redirects (trailingSlash: false); and every header
-// entry whose source matches the request's own path (before any rewrite) is applied, a later entry replacing an
-// earlier one's key. What the deployed site does with the same file is a live check (the README lists it).
+// on vercel.json (the viewer at /s/<id>, /report, /signin, a folded post's redirect). `astro preview` applies
+// neither the headers, the redirects nor the rewrites, so a test against it could never show that the viewer's
+// policy reaches the shared page's frame, or that /s/<id> is served at all. This serves a dist/ folder the way
+// the project is configured: a trailing slash redirects first (trailingSlash: false), then the redirects (a
+// fixed destination; 308 when permanent, else 307, or the entry's statusCode), then a path's file, then the
+// rewrites, then 404.html; and every header entry whose source matches the request's own path (before any
+// rewrite) is applied, a later entry replacing an earlier one's key. What the deployed site does with the same
+// file is a live check (the README lists it).
 // A source in a syntax this does not model throws, so a new pattern can never pass by being ignored.
 import { createServer } from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -87,6 +89,17 @@ export function rewriteFor(config, path) {
   return null;
 }
 
+/** The first redirect that matches a path, as { status, location }, or null. Only a fixed destination is modelled. */
+export function redirectFor(config, path) {
+  for (const r of config.redirects ?? []) {
+    if (r.has || r.missing) throw new Error(`vercel-serve: has/missing is not modelled: ${r.source}`);
+    if (/[:$(]/.test(r.destination)) throw new Error(`vercel-serve: a destination with parameters is not modelled: ${r.destination}`);
+    if (!sourceToRegExp(r.source).test(path)) continue;
+    return { status: r.statusCode ?? (r.permanent === false ? 307 : 308), location: r.destination };
+  }
+  return null;
+}
+
 function fileFor(dist, path) {
   if (path.includes("..") || path.includes("\0")) return null;
   const rel = path.replace(/^\/+/, "");
@@ -104,9 +117,9 @@ function fileFor(dist, path) {
  */
 export async function startSite({ dist = join(ROOT, "dist"), config = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8")) } = {}) {
   if (config.trailingSlash !== false) throw new Error("vercel-serve: only trailingSlash: false is modelled");
-  if (config.cleanUrls || config.redirects || config.routes) throw new Error("vercel-serve: cleanUrls, redirects and routes are not modelled");
+  if (config.cleanUrls || config.routes) throw new Error("vercel-serve: cleanUrls and routes are not modelled");
   // Every pattern is compiled once here, so a source this cannot read fails the start, not one request.
-  for (const e of [...(config.headers ?? []), ...(config.rewrites ?? [])]) sourceToRegExp(e.source);
+  for (const e of [...(config.headers ?? []), ...(config.redirects ?? []), ...(config.rewrites ?? [])]) sourceToRegExp(e.source);
   const requests = [];
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
@@ -123,6 +136,11 @@ export async function startSite({ dist = join(ROOT, "dist"), config = JSON.parse
       return;
     }
     const headers = Object.fromEntries(headersFor(config, path).map((h) => [h.key, h.value]));
+    const moved = redirectFor(config, path);
+    if (moved) {
+      res.writeHead(moved.status, { ...headers, Location: moved.location + url.search }).end();
+      return;
+    }
     let status = 200;
     let file = fileFor(dist, path);
     if (!file) {

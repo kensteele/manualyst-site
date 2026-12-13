@@ -36,8 +36,6 @@ const CORRECTED = [
   ["/compare/notebooklm", /no audio, video or study features|Slides, YouTube and web pages as sources|has no study features/, "it makes no audio or video overviews; study aids such as a quiz are pages you ask for, not built-in tools."],
   ["/compare/notebooklm", /From the source today; a public/, "gives Claude Code, Claude Desktop or another MCP client read-only tools for a project"],
   ["/compare/notebooklm", /The Mac app is a free download\./, "The Mac app is a free download for a free Manualyst account."],
-  // Making audio from sources and reading audio as a source are kept apart, without a stack of "update:" asides.
-  ["/blog/manualyst-vs-gemini-notebook", /no audio or video, no phone app|update: from 0\.1\.4 it imports/, "It makes no audio or video overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the moment."],
   ["/blog/recordings-cited-transcripts", null, "Since this post: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],

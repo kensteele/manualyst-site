@@ -5,6 +5,9 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/blog/manualyst-vs-gemini-notebook", "destination": "/compare/notebooklm", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/_astro/(.*)",

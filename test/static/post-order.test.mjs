@@ -102,7 +102,8 @@ describe("the production build", () => {
     // 0.1.7 and 0.1.8 went out on 2026-12-04, 0.1.5 and 0.1.6 on 2026-12-03: by date alone each pair was the wrong way round.
     assert.deepEqual(releases.slice(-5), ["release-0-1-8", "release-0-1-7", "release-0-1-6", "release-0-1-5", "release-0-1-4"]);
     const others = index.filter((id) => !releaseVersion(id));
-    assert.deepEqual(others.slice(-6), ["recordings-cited-transcripts", "building-on-docling", "check-sources", "docling-mlx-whisper", "interactive-artifacts-claude-code", "manualyst-vs-gemini-notebook"]);
+    // The comparison post of 2026-11-30 was folded into /compare/notebooklm on 2026-12-12, so four posts of that day are left.
+    assert.deepEqual(others.slice(-5), ["recordings-cited-transcripts", "building-on-docling", "check-sources", "docling-mlx-whisper", "interactive-artifacts-claude-code"]);
     assert.ok(index.indexOf("recordings-cited-transcripts") < index.indexOf("release-0-1-4"), "the recordings post is no longer above the 0.1.4 post of the same day");
   });
 

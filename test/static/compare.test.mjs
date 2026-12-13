@@ -3,8 +3,8 @@
 // footer keeps the link, the home page has no comparison band and its answer about NotebookLM opens with
 // Manualyst, How it works does too, and on the page Manualyst's card comes first, the table opens with the
 // differences that matter, has a Recordings and video row, no off-topic Google cells and none of the rows and
-// details that were cut (prices, per-plan counts, Regulated work). The blog post's trade-offs say it once,
-// without a stack of updates.
+// details that were cut (prices, per-plan counts, Regulated work). Making audio stays apart from reading it, as
+// the blog post that was folded into the page (12 December 2026) said it.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -142,14 +142,14 @@ describe("reframed: Manualyst leads the comparison", () => {
   });
 });
 
-describe("the blog post", () => {
-  test("its trade-offs say it once, without a stack of updates, and keep making audio apart from reading it", () => {
-    const p = page("/blog/manualyst-vs-gemini-notebook");
-    const text = clean(p.root.querySelector("main").text);
+describe("the page keeps making audio apart from reading it", () => {
+  // Said once in the folded blog post's trade-offs; the page says both halves (test/static/owner-decisions.test.mjs has the fold).
+  test("no audio or video overviews, and recordings and YouTube read as sources", () => {
+    const main = page(COMPARE).root.querySelector("main");
+    const text = clean(main.text);
     assert.doesNotMatch(text, /\(update:/i);
-    assert.ok(text.includes("It makes no audio or video overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the moment."));
-    assert.ok(text.includes("public YouTube videos that have captions"));
-    assert.match(text, /Updated 12 December 2026|Updated December 12, 2026/);
-    assert.ok(p.root.querySelector('time[datetime="2026-11-30"]'), "the post keeps its date");
+    assert.ok(text.includes("it makes no audio or video overviews"));
+    const rec = main.querySelectorAll("table.cmp tbody tr").find((tr) => clean(tr.querySelector("th").text) === "Recordings and video");
+    assert.ok(clean(rec.querySelectorAll("td")[0].text).includes("transcribed on your Mac"));
   });
 });

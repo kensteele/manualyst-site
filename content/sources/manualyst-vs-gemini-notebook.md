@@ -1,5 +1,26 @@
 # Facts ledger: manualyst-vs-gemini-notebook
 
+**Folded (2026-12-12).** The post is gone: on the owner's call ("fold or drop"; the coordinator chose fold) it
+was folded into the comparison page, `/compare/notebooklm` (`src/lib/compare.ts`), and its address
+`/blog/manualyst-vs-gemini-notebook` answers a permanent redirect (308) there (`vercel.json` `redirects`). Every
+line of the post was read against the page; what the page did not already say and still holds moved there:
+
+| What moved | Where it is now | Source |
+| --- | --- | --- |
+| "A study notebook for a course fits Gemini Notebook well; the owner's manuals of your car, your dishwasher and your drill, and the answers you will act on, fit Manualyst." (the post's "Using both") | the FAQ answer "Can I use both?" (and so the page's FAQPage) | the post as approved on 2026-11-30; a judgment of fit, no new fact about either product |
+| Manualyst has no phone app (the post's trade-offs) | the "Where it runs" row: "with no phone app" | the post's own line ("It has no phone app (from the source, a private link reaches your phone)"); site `src/pages/llms.txt.ts` ("Not available: Windows (planned), phone apps, ..."); site `/docs/phone` (phone access is a private link, from the source) |
+| How to set up a profile: Owner's manuals (the link e062be4 added to the post) | the "Your exact item" row links `/docs/manuals` | site `src/pages/docs/manuals.md` |
+| Interactive pages and Check sources, each linked (the post linked `/docs/interactive-pages` and the Check sources post) | the "What it makes from your sources" row links `/docs/interactive-pages`; the "Checking numbers and quotes" row links `/docs/check-sources` | site docs pages |
+
+Everything else in the post the page already said, in its cards, table, prose or FAQ (citations by printed page,
+Check sources with no model call, recordings and YouTube transcribed on the Mac, papers, patents and court
+papers, the profile, interactive pages, other languages and drawings, the library on the Mac, the requirements
+sentence, no audio or video overviews; and on Google's side the Studio list, 80+ languages, interactive sites,
+Google Docs, Slides and Sheets, Drive sync, public YouTube videos with captions, the free start in a browser and
+on Android and iPhone, the HIPAA listing, uploads to Google and the privacy page). Not moved: the post's own
+reading dates (the page keeps its own, `CHECKED`). The post's calendar row is gone with it; the calendar's
+"Folded posts" note keeps the record. The tables below are the post's ledger as it was.
+
 The post was written and approved on 2026-11-30, before it had a ledger; its sources then were the links in
 the post. This ledger covers the update of 2026-12-12, when the post and the comparison page
 (`src/pages/compare/notebooklm.astro`) were brought up to 0.1.13 and the page was reframed so Manualyst leads
