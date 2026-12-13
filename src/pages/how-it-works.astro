@@ -52,7 +52,8 @@ const stages = [
       <li id="describe" data-reveal>
         <h2>Describe and translate</h2>
         <p>
-          After the import, Manualyst describes what the figures show, and translates the pages of a document that is not
+          After the import, Manualyst describes what the figures show (every figure of a document with fewer than 20, and in
+          a larger one the figures on pages with little text), and translates the pages of a document that is not
           in English. Search then finds a label printed only in a drawing, and an English question finds a page printed in
           Ukrainian. Page numbers and citations do not change. These runs have no tools at all: one picture or one page in,
           one description or translation out.
@@ -129,12 +130,12 @@ const stages = [
       </ol>
       <div class="table-wrap" data-reveal tabindex="0" role="region" aria-label="What Docling gives and what Manualyst adds">
         <table class="table dl-table">
-          <caption>Measured numbers are from the app's own test runs; the larger ones from a 643-page owner's manual.</caption>
+          <caption>Measured numbers are from the app's own test runs between 21 and 28 November 2026, with Docling 2.148.0 and 2.151.1; the larger ones from a 643-page owner's manual.</caption>
           <thead><tr><th scope="col">Docling gives</th><th scope="col">Manualyst adds</th></tr></thead>
           <tbody>
             <tr><td>Each page's text in reading order, with headers and footers marked</td><td>Page ids from the labels printed in the manual ("iv", "251"), journal pages ("e878") only as a run of three or more, else <code>pdf-N</code>; sections of Word and HTML files as <code>sec-N</code>, split the same way in Python and JavaScript</td></tr>
             <tr><td>A box around every picture</td><td>Each picture cropped at twice the PDF's resolution, icons told apart from figures by size, stored once by content hash: 1,515 pictures in 9 s (610 figures, 905 icons)</td></tr>
-            <tr><td>Picture captions</td><td>A description of each figure by Claude, with no tools, cached by image, prompt and model, and searchable with its page; a page that is only a drawing becomes findable</td></tr>
+            <tr><td>Picture captions</td><td>A description by Claude of every figure in a document with fewer than 20, else of those on pages with little text, with no tools, cached by image, prompt and model, and searchable with its page; a page that is only a drawing becomes findable</td></tr>
             <tr><td>Text in the document's language</td><td>Language detected without a model; pages of a non-English document translated after import and searched as a fifth index column, quotes kept in the original</td></tr>
             <tr><td>Tables as rows (Markdown pipe tables)</td><td>Check sources reads them cell by cell: a cell under a "%" header, the share in "n (p)", a rate as a fraction</td></tr>
             <tr><td>The PDF's metadata</td><td>A title rule that rejects producer strings and placeholders, then the first page's heading, then the file name: on a 20-document library it proposed 4 new titles, none wrong</td></tr>

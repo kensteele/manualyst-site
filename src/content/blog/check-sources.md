@@ -2,7 +2,7 @@
 title: "Check sources: verifying every number on a page without another model call"
 description: "When the assistant writes you a guide, Check sources looks up each value and quote on the page it cites, with plain code and no second model. What it checks, how it reads tables, and how often it is right."
 pubDate: 2026-11-30
-updated: 2026-12-02
+updated: 2026-12-12
 tags: ["Check sources", "Citations"]
 draft: false
 ogAlt: "Check sources: every number looked up on the page it cites"
@@ -22,6 +22,8 @@ For each value with a unit, it says whether it was found:
 
 - **on the cited page**;
 - **in a figure's description** on that page, when the number is printed only in a drawing;
+- **in the translation**, when the value is only in the page's stored machine translation into English;
+- **number only**, when the number is on the page without the unit the guide gives it;
 - **elsewhere** in your documents, and where;
 - or **not found**.
 
@@ -38,7 +40,7 @@ its first page.
 
 <figure>
 <img src="/media/stills/check-sources-light.webp" alt="The Check sources report on a phone: 67 references, 41 values, 23 found on the cited page, 13 in a figure's description, 3 not found; each value listed under its page." width="402" height="874" loading="lazy" style="width:min(100%,320px);height:auto">
-<figcaption>Check sources on a guide the assistant wrote for a laptop whose manual is printed in Ukrainian. "3 hours" is reported not found; on p. 4 the manual's text reads the 3 as the Cyrillic letter "З".</figcaption>
+<figcaption>Check sources on a guide the assistant wrote for a laptop whose manual is printed in Ukrainian. "3 hours" was reported not found when this was captured: on p. 4 the manual's text reads the 3 as the Cyrillic letter "З". Since 0.1.5 a value found only in the page's machine translation, as this one is, is reported as in the translation.</figcaption>
 </figure>
 
 ## It says "not found", never "wrong"
@@ -47,9 +49,9 @@ A heuristic should sound like one. The report says "not found on the cited page"
 right and still not be found: printed as a fraction in a table, rounded on the page, with a unit the page
 prints in another alphabet.
 
-That wording came from measuring. An independent reading of one page found all its values correct, while the
-first version of Check sources found only 46 of its 54. Looking at the misses turned up real gaps in the
-reader, not in the page.
+That wording came from measuring. An independent check of all 681 numbers on one explainer against the PDF
+found no wrong value, while the first version of Check sources found only 28 of its 54 values with a unit on
+the cited pages. Looking at the misses turned up real gaps in the reader, not in the page.
 
 ## Reading numbers the way documents print them
 
@@ -65,13 +67,16 @@ Most of the work is in reading numbers as a document prints them:
   is more precise and the unit agrees, never for a range's bounds, and they are reported as rounded.
 - **Appendices.** A reference such as "appendix p 25" is looked for only in the appendix document, by its
   printed page label.
+- **Compound units.** From 0.1.5 "100 lb-ft" is a torque, never "100 lb", and "5 amp hours" is 5 Ah, never
+  5 A, on the page and in the guide alike.
 
 Each of these looser readings runs only after an exact match fails, is reported as what it is, and has a
 negative test: the same shape with a wrong value must stay "not found".
 
 ## How often it is right
 
-All of these are measured on real pages the assistant wrote, with no model involved:
+All of these were measured between 27 and 29 November 2026 on real pages the assistant wrote, with no model
+involved:
 
 - On three guides, 142 of 144, 103 of 117 and 116 of 122 values were found on the cited pages.
 - On an explainer of a 50-page research paper, the looser readings took values found on their pages from 28
@@ -90,10 +95,32 @@ Reports are kept for the same file, version and documents, so opening one again 
 ## What it does not do
 
 *Updated December 2, 2026:* from the 0.1.4 release, Check sources also checks chat answers. A **Check
-sources** button under any answer that cites a page lists each value and quote beside a citation and where it
-was found, the same way as for a page the assistant writes. The [Check sources docs](/docs/check-sources)
-show both.
+sources** button under any answer that cites a page or a moment in a recording lists each value and quote
+beside a citation and where it was found, the same way as for a page the assistant writes. The [Check sources
+docs](/docs/check-sources) show both.
 
 It checks values with a unit, statistics and quotes next to a page reference; a bare number with no unit is
-not checked. Finding a value on the cited page says the page supports that number, not that the sentence
-around it is right. Treat the report as a list of places to look, which is what it is for.
+not checked. Quotes are compared with the document's original text only, so a quote taken from a machine
+translation is not reported as found. On a very large page the check stops at a set amount of work and says
+how many references it checked. Finding a value on the cited page says the page supports that number, not
+that the sentence around it is right. Treat the report as a list of places to look, which is what it is for.
+
+## Questions
+
+### Does Check sources use AI to check the answer?
+
+No. Check sources is ordinary code: it finds each value and quotation next to a page reference, opens the
+cited page in your library and looks for it there. No model is called, so a check costs nothing and gives the
+same answer every time.
+
+### Can Check sources tell me an answer is wrong?
+
+No, and it does not try. It reports "not found on the cited page", never "wrong", because a value can be right
+and still not be found: printed in a table without its unit, rounded on the page, or in another alphabet.
+Treat a value it did not find as a page to read yourself.
+
+### How often does it find the values on the cited page?
+
+On three guides the assistant wrote, measured in November 2026, it found 142 of 144, 103 of 117 and 116 of
+122 values on their cited pages. Every value that the looser readings turned into "found" was opened on its
+page by hand, and none was false.

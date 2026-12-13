@@ -44,3 +44,10 @@ Short names below: NOTES is `desktop/release-notes/v0.1.7.md` at d767ae9; ROW-13
 | Known limits: "2-16" read as pages 2 to 16, page button opens page 2; Apple silicon and macOS 14 for transcription; Hugging Face account and Terminal sign-in; graphify offered on Apple silicon, by hand on Intel; voice input; Windows and Linux later | NOTES, Known limits | verified in repo |
 | Not yet checked live: the update from 0.1.6 in the app; Set up document graphs opening the setup screen, the Recommended row with its buttons, the chat bar's progress and Stop during a real Build graph, the still-building answer, the screen reader's phase changes, the app's start with the new health check | CHECKS, "Still needs a device or the owner (0.1.7)"; #19 comment 7395689973 (the list of live checks for #131 and #114) | verified in repo |
 | Document graphs arrived in 0.1.5 | site src/pages/whats-new.astro, 0.1.5 entry; published post /blog/release-0-1-5 | verified in repo |
+
+## Since then: the dated notes of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Note as written in the post | Source | Status |
+| --- | --- | --- |
+| "2-16": fixed in 0.1.8 for Check sources and the page buttons under an answer, and in 0.1.9 for pages the assistant writes | desktop/release-notes/v0.1.8.md, Fixes, first item; desktop/release-notes/v0.1.9.md, Fixes | verified in repo |
+| Voice input came in 0.1.8 | desktop/release-notes/v0.1.8.md, What's new (dictation) | verified in repo |

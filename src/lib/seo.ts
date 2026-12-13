@@ -5,6 +5,21 @@ import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const APP_ID = `${SITE.url}/#app`;
+/** The one person behind the app and the blog: the posts' author and the organization's founder are this node. */
+export const PERSON_ID = `${SITE.url}/#founder`;
+
+/**
+ * The owner as an entity, the same everywhere: a post's byline names him, its BlogPosting's author is this node, and
+ * the Organization's founder points to it. Only what the site itself states: his name, that he founded Manualyst
+ * and writes its blog. No profile links: the site names none of his accounts.
+ */
+export const person = {
+  "@type": "Person",
+  "@id": PERSON_ID,
+  name: SITE.owner,
+  url: `${SITE.url}/blog`,
+  worksFor: { "@id": ORG_ID },
+};
 
 export const organization = {
   "@type": "Organization",
@@ -12,7 +27,7 @@ export const organization = {
   name: "Manualyst",
   url: SITE.url,
   logo: `${SITE.url}/apple-touch-icon.png`,
-  founder: { "@type": "Person", name: SITE.owner },
+  founder: { "@id": PERSON_ID },
 };
 
 export const website = {

@@ -2,13 +2,18 @@
 title: "Recordings you can cite: 11:39 of audio in 42 seconds, transcribed on your Mac"
 description: "Manualyst turns an audio or video file or a YouTube link into a transcript on your Mac, and answers cite the moment. What you do, what was measured, and what it does not do yet."
 pubDate: 2026-12-02
+updated: 2026-12-12
 tags: ["Recordings", "Citations", "Apple silicon"]
 draft: false
 ogAlt: "Recordings you can cite: 11:39 of audio in 42 seconds, transcribed on your Mac"
 ---
 
-**Updated:** from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up to 4 hours), and
-speaker labels are set up from the app's setup screen. The rest of this post is as it was for 0.1.4.
+**Updated December 12, 2026:** from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up
+to 4 hours), transcribed in 15-minute parts so that memory no longer grows with its length, and speaker labels
+are set up from the app's setup screen. A caption file, a transcript with times or a YouTube video's own
+captions import without Whisper, so they work on an Intel Mac too. From 0.1.11 Manualyst can suggest the
+speakers' names from what is said, and read a YouTube video's comments into a document of their own. The rest
+of this post is as it was for 0.1.4; the [recordings docs](/docs/recordings) are kept current.
 
 Manualyst now reads recordings. Import an audio or video file, or paste a YouTube link, and it becomes a
 transcript in your project that you can search and ask about. An answer cites the moment it comes from,
@@ -16,7 +21,7 @@ such as "Talk 12:47", and a click plays the recording from there.
 
 The numbers, measured on an Apple silicon Mac: an 11:39 recording with speaker labels took 42 seconds to
 import, and a 3:43 NASA video took 29 seconds from its YouTube link. Transcription runs on your Mac. Nothing
-is sent anywhere, and no Claude run is spent on it. A recording may run up to one hour for now.
+is sent anywhere, and no Claude run is spent on it. In 0.1.4 a recording could run up to one hour.
 
 This post walks through what you do, step by step, then what was measured and what it does not do yet. It
 shipped in the 0.1.4 release; the [release post](/blog/release-0-1-4) covers the rest of it.
@@ -34,7 +39,7 @@ it?", with Start and Cancel. While it runs, the row says how far it got: "Transc
 
 Words come from Whisper (large-v3-turbo through mlx-whisper), and speaker labels from pyannote's
 community-1 model. Setup installs both, checks every download against a pinned sha256, and the models then
-load offline. That is why recordings need Apple silicon and macOS 14 or later: the PyTorch, NumPy and SciPy
+load offline. That is why transcribing needs Apple silicon and macOS 14 or later: the PyTorch, NumPy and SciPy
 builds they run on require it. An Intel Mac is told so before anything is downloaded.
 
 ## A citation names the moment, and the player starts there
@@ -90,16 +95,16 @@ Import times, end to end, on an Apple silicon Mac, on the code that shipped:
 - an 11:39 recording with speaker labels: 42 seconds, in 4 segments. An earlier run took 68 seconds, of which
   Whisper took 28 and pyannote 20.5.
 
-Memory sets the one-hour limit. Whisper holds the whole recording in memory. On an hour of audio it took
+Memory set the one-hour limit of 0.1.4: Whisper held the whole recording in memory. On an hour of audio it took
 136 seconds and peaked at 7.7 GB; on four hours, 513 seconds and 16.2 GB, more than a 16 GB Mac has.
 pyannote stayed lower: 5.4 GB for an hour and 7.5 GB for four.
 
 ## What it does not do yet
 
-Recordings stop at one hour. Going past it means transcribing in chunks that overlap and joining the words
-at a pause, with speakers kept the same person from chunk to chunk; that is planned, measured against the
-figures above. Speaker labels cannot be set up from the Mac app yet: the setup screen offers Fix for
-ffmpeg, yt-dlp and Whisper, but speaker labels need a free Hugging Face account, accepting the speaker
-model's terms, and `manualyst setup fix speakers` from Manualyst's source checkout. Playback was checked in
+In 0.1.4, recordings stopped at one hour, and speaker labels could not be set up from the Mac app: they
+needed a free Hugging Face account, the speaker model's terms and `manualyst setup fix speakers` from
+Manualyst's source checkout. Both were lifted in 0.1.5. A recording of an hour or more is now transcribed in
+15-minute parts that overlap by 50 seconds and are joined at a pause, with one label per speaker across them,
+and the setup screen has **Set up speaker labels**. Playback was checked in
 Chrome and in Playwright's WebKit; Safari on a real iPhone is still to check. The
 [recordings docs](/docs/recordings) have the setup steps.

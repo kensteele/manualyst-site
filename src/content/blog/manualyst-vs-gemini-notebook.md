@@ -48,12 +48,15 @@ The full, sourced table is on the [comparison page](/compare/notebooklm). This i
 - **You own a specific variant.** A manual covers every trim and option. Manualyst keeps a profile of yours,
   drafted from your documents or the maker's published specs, each line naming its source and "unknown" where
   nothing says.
+- **You want a page to keep, with its sources.** An empty chat makes a Quick Card, an Interactive Guide or an
+  Animated Explainer of a whole project, every value with its page, and Check sources checks it
+  ([Interactive pages](/docs/interactive-pages)).
 - **The manual is in another language, or the answer is in a drawing.** Pages printed in another language are
   translated after import and searchable in English, and quotes stay in the original. Figures are described and
   searchable, so a label printed only in a drawing can be found.
 - **You want the library on your own computer.** Documents, index, chats and profiles stay in one folder on
-  your Mac. The assistant reads them through tools that cannot run commands, using your own Claude
-  subscription.
+  your Mac. The assistant reads them through tools that cannot run commands, using your own Claude plan
+  or API key.
 
 ## The trade-offs, plainly
 

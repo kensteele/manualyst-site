@@ -70,7 +70,7 @@ to prefer the legislature's and the courts' own sites, and to give the date of w
 
 The kind adds no Claude run of its own. As in any project, questions, the drafts after an import, and
 the figure descriptions, translations, speaker names and document graph of a small document use your
-Claude subscription. A large document waits for your go.
+Claude plan or API key. A large document waits for your go.
 
 ## Limits
 
@@ -82,6 +82,26 @@ Claude subscription. A large document waits for your go.
   missing, not to guess. Do not take a deadline from it: check it against the court's papers and the
   official rules.
 - Check anything you file against the official sources first.
+
+## Questions
+
+### Does Manualyst give legal advice?
+
+No. The Legal kind changes how the assistant reads and words court papers, contracts and law: it keeps
+what a paper alleges apart from what a court ordered, gives each date and cites the page and the
+document's own locator. It does not say what the law requires of you.
+
+### Do my legal documents leave my Mac?
+
+The documents stay in your library on your Mac. Your question and the pages the assistant reads go to
+Claude under your own plan or key, as they are in the document: names and numbers in them are not
+masked.
+
+### Can it cite the page and line of pleading paper?
+
+Yes. It cites the page, as in every project, and then the document's own locator where it has one: the
+page and lines of pleading paper, such as "(3:12-14)", a paragraph, a section, a rule or the item of a
+form.
 
 ## Legal sources, for developers
 

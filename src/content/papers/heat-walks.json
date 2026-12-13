@@ -157,5 +157,5 @@
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. One walk jumps from circle to circle until its time runs out, then walks play automatically while the estimate builds, and a longer time budget changes the answer.",
   "excluded": "Kept out of the explainer on purpose: the paper's figures of the ITER divertor model (third-party geometry).",
   "motif": "walks",
-  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns"
+  "advisor": "with a Fable 5.2 advisor (set in the owner's Claude Code settings, which the app's runs use), consulted 6 times over the build and fix turns"
 }

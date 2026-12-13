@@ -1,11 +1,12 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Use in other apps"
-description: "Let Claude Code, Claude Desktop or another MCP client on your Mac search and read one project's documents through Manualyst's own read-only tools: how to set it up, and what that app can see."
+description: "Let Claude Code, Claude Desktop or another MCP client on your Mac search and read one project's documents through Manualyst's own read-only MCP server: how to set it up, and what that app can see."
 ---
 
 From 0.1.5, Claude Code, Claude Desktop or another MCP client on your Mac can search and read a
-project's documents with the tools Manualyst's own chats use. Use it when you work in one of those apps and want it to
+project's documents with the tools Manualyst's own chats use, served by Manualyst's read-only MCP server on your
+Mac. Use it when you work in one of those apps and want it to
 answer from your documents, with the page. MCP is the protocol such apps use to reach tools.
 
 ## What you need
@@ -68,3 +69,23 @@ Manualyst starts no Claude run for it. The questions you ask in the other app us
 - It works on the Mac that holds the library, not over the network.
 - It was run for real with Claude Code, from the source. The setup the Mac app shows, and Claude
   Desktop, have not been tried by hand yet.
+
+## Questions
+
+### Can Claude Code search my PDF documents through a read-only MCP server?
+
+Yes. Import the PDFs into a Manualyst project, then copy the setup from **Use in other apps** in the
+project's settings. Claude Code then gets six read-only tools for that project: list the documents, show
+their sections, search, search by pattern, read pages and look at a figure, with the printed page
+numbers.
+
+### Can Claude Code change my documents or see my profile through it?
+
+Not through these tools: all six only read, and none offers the project's profile or maintenance log.
+Claude Code's own tools are another matter: it can read files on your Mac by itself, as any program of
+yours can, so use this with an app you would let read your files.
+
+### Does this cost anything in Manualyst?
+
+No. Manualyst starts no Claude run for it. The questions you ask in Claude Code or Claude Desktop use
+that app's plan.

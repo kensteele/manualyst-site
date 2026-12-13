@@ -62,3 +62,16 @@ question on claude-sonnet-5-5, web off ("What does the recording say about the t
 0:00 to 3:43). Clicking 1:48 opened the viewer titled "At 1:48", the player at 1:48 / 3:43, with Play from
 1:48 and Open on YouTube at 1:48. Captured with Playwright and Chrome at 402 x 874 and 800 x 500, scale 2,
 light and dark. Only screenshots are on the site; the audio is not.
+
+## Update of 2026-12-12 (the content review for AI search)
+
+App commit: 528bfb3 (main; 0.1.13 released 2026-12-12). Read on 2026-12-12. The post stays as it was for 0.1.4; the
+note at the top and the limits section say what later releases changed.
+
+| Fact as written in the post | Source | Status |
+| --- | --- | --- |
+| From 0.1.5 up to 9 hours 45 minutes (a YouTube video up to 4 hours), in 15-minute parts that overlap by 50 seconds and are joined at a pause, one label per speaker across them, so memory no longer grows | desktop/release-notes/v0.1.5.md, "Recordings over an hour"; README.md "Recordings" (l. 553-557); app lib/media.mjs MAX_SECONDS | verified in repo |
+| From 0.1.5 the setup screen has Set up speaker labels | desktop/release-notes/v0.1.5.md, "Speaker labels from the app" | verified in repo |
+| Caption files, timed transcripts and a YouTube video's own captions import without Whisper, on an Intel Mac too | desktop/release-notes/v0.1.5.md (caption files); README.md "Transcripts without a recording" (l. 562-572) | verified in repo |
+| From 0.1.11 names suggested from what is said, and a YouTube video's comments as a document of their own | desktop/release-notes/v0.1.11.md, What's new | verified in repo |
+| "That is why transcribing needs Apple silicon and macOS 14 or later" | as above: captions need no transcriber | verified in repo |

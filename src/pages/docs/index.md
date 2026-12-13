@@ -14,6 +14,7 @@ the source today and is not in the downloadable app yet; a public source release
 
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Running Manualyst on your Claude plan, the API or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
+- [Owner's manuals](/docs/manuals): ask about a car, an appliance, electronics or a tool and get the page printed in its manual; your model's profile, recalls, drawings and other languages.
 - [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.
 - [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.
 - [Patents](/docs/patents): the Patent kind, claims apart from the description, and its explainers.
@@ -22,7 +23,7 @@ the source today and is not in the downloadable app yet; a public source release
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
 - [Legal projects](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account that sharing, downloads and updates use.
-- [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents.
+- [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
 - [Phone access](/docs/phone): reaching the web UI from your own phone through a private link (from the source).

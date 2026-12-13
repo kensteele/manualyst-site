@@ -62,3 +62,10 @@ first words.
 | Share link: encrypted on the Mac, 1, 7 or 30 days, revocable, an approved account, not the Publish setting from 0.1.13, tested against stand-ins | NOTES-0.1.11; NOTES-0.1.13, "Share link works with Publish turned off"; ROW "Share link" ("nothing has run against the real service yet") | verified in repo |
 | Check sources looks up each value with a unit and each quote on the page it cites, with no model call | NOTES-0.1.4; ROW "Check sources for chat answers (#49)" | verified in repo |
 | From the source, a private link reaches your phone | the site's `/docs/phone` | verified in repo |
+
+## Update of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Fact as written in the post | Source | Status |
+| --- | --- | --- |
+| "using your own Claude plan or API key" | site src/config.ts REQUIREMENTS and its ledger content/sources/claude-plan.md | verified in repo |
+| An empty chat makes a Quick Card, an Interactive Guide or an Animated Explainer of a whole project, every value with its page, and Check sources checks it | README.md Status "Patent kind, and the Quick Card, Interactive Guide and Animated Explainer buttons (#80)"; site docs/interactive-pages.md and its ledger | verified in repo |

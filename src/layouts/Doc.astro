@@ -3,8 +3,9 @@
 // structured data (a TechArticle with the git dates of src/lib/doc-dates.ts, and a BreadcrumbList).
 import Base from "./Base.astro";
 import { APP_VERSION } from "../config";
-import { breadcrumbs, techArticle } from "../lib/seo";
+import { breadcrumbs, faqPage, techArticle } from "../lib/seo";
 import { DOC_DATES, longDate } from "../lib/doc-dates";
+import { faqFromHtml } from "../lib/faq";
 const { frontmatter } = Astro.props;
 // The Markdown names the released version as %APP_VERSION%, so a release changes one line (src/config.ts).
 const body = (await Astro.slots.render("default")).replaceAll("%APP_VERSION%", APP_VERSION);
@@ -17,6 +18,9 @@ const schema = [
   techArticle({ path, title: frontmatter.title, description: frontmatter.description, ...dates }),
   breadcrumbs(path === "/docs" ? [{ name: "Docs", path: "/docs" }] : [{ name: "Docs", path: "/docs" }, { name: frontmatter.title, path }]),
 ];
+// A page that ends with a "Questions" section gets an FAQPage of exactly those questions (src/lib/faq.ts).
+const faq = faqFromHtml(body);
+if (faq.length) schema.push(faqPage(faq));
 // Two groups: the Mac app, and running from the source (which the command line and phone access need today).
 const groups = [
   {
@@ -25,6 +29,7 @@ const groups = [
       { href: "/docs", label: "Overview" },
       { href: "/docs/install-mac", label: "Install on a Mac" },
       { href: "/docs/claude-plan", label: "Your Claude plan" },
+      { href: "/docs/manuals", label: "Owner's manuals" },
       { href: "/docs/interactive-pages", label: "Interactive pages" },
       { href: "/docs/research-papers", label: "Research papers" },
       { href: "/docs/patents", label: "Patents" },

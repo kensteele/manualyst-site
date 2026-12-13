@@ -50,3 +50,9 @@ Short names below: NOTES is `desktop/release-notes/v0.1.5.md` at 463a27c; README
 | Download and Install in the app; both Mac builds and checksums on the release | NOTES, Download; releases v0.1.5 assets (two .dmg, SHA256SUMS.txt) | verified in repo |
 | Known limits: Apple silicon and macOS 14 for transcription; Hugging Face account and Terminal sign-in; graphify on Apple silicon; voice input; Windows and Linux later | NOTES, Known limits | verified in repo |
 | Not yet checked live in the app: Build graph (Library and project), the map on iPhone or iPad, Claude Desktop, Set up speaker labels, a real recording over an hour with people talking, a caption import on an Intel Mac | CHECKS, "Still needs a device or the owner (0.1.5)" | verified in repo |
+
+## Since then: the dated note of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Note as written in the post | Source | Status |
+| --- | --- | --- |
+| Voice input came in 0.1.8 | desktop/release-notes/v0.1.8.md, What's new (dictation) | verified in repo |

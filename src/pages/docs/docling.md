@@ -49,7 +49,7 @@ A PNG, JPEG, WebP or HEIC file is imported like any document: drop it on the imp
 it in the file picker. It becomes a document of one page. The page's text is Docling's reading
 (OCR) of the whole picture, so even the few words of a rating plate can be searched. The picture
 is also the page's figure, and Claude can describe it like a figure from a PDF. As for any
-document, a description is the step that uses your Claude subscription, and nothing new starts it
+document, a description is the step that uses your Claude plan or API key, and nothing new starts it
 by itself. Measured on an Apple silicon Mac with generated pictures of printed text, an import
 took 6 to 15 seconds, nearly all of it Docling, and OCR read every word. The first import after
 the app starts takes longer while Docling loads: about 45 seconds in the signed app, and about 7

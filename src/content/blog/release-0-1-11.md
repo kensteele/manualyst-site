@@ -2,6 +2,7 @@
 title: "0.1.11: updates through a free account, private links to a page, and names for speakers"
 description: "The 0.1.11 release moves downloads and updates behind a free Manualyst account, shares a page through an encrypted link that expires, works out who is speaking in a recording, and reads a YouTube video's comments."
 pubDate: 2026-12-11
+updated: 2026-12-12
 tags: ["Releases", "Artifacts", "Citations"]
 draft: false
 ogAlt: "0.1.11: updates through a free account, private links to a page, and names for speakers"
@@ -53,6 +54,8 @@ asks the service to delete the stored copy, and deleting the chat or the project
 Sharing needs more than a download does: an account that has been approved, and the project's Publish
 setting turned on, which is off by default. A page is checked exactly as Publish checks it, so one that
 holds an identifier from the project's profile is refused. [Share link](/docs/share-link) has the details.
+*Since then (December 12, 2026): from 0.1.13 Share link works with the project's Publish setting off. It still
+needs an approved account, and the page checks are the same.*
 
 ## A speaker gets a name by itself only when the transcript shows it plainly
 

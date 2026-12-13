@@ -38,7 +38,7 @@ const CORRECTED = [
   ["/compare/notebooklm", /The Mac app is a free download\./, "The Mac app is a free download for a free Manualyst account."],
   // Making audio from sources and reading audio as a source are kept apart, without a stack of "update:" asides.
   ["/blog/manualyst-vs-gemini-notebook", /no audio or video, no phone app|update: from 0\.1\.4 it imports/, "It makes no audio or video overviews. It does read recordings and YouTube videos as sources, transcribed on your Mac and cited by the moment."],
-  ["/blog/recordings-cited-transcripts", null, "Updated: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
+  ["/blog/recordings-cited-transcripts", null, "Updated December 12, 2026: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
   ["/signin", /Sharing a page through a private link needs an account/, "One free account for downloading Manualyst, updating it and sharing a page through a private link. Sharing also waits for approval."],
@@ -178,7 +178,7 @@ describe("docs for what had none (#207, item 29)", () => {
       "The kind adds no Claude run of its own.",
       // The runs that start by themselves, and both switches that stop them.
       "For a small document Claude also describes figures, translates pages that are not in English, names a recording's speakers and, with graphify installed, reads each page for the document graph, without asking. Two switches in the project's settings turn this off: Describe, translate and name speakers and Build a document graph of new documents.",
-      "the figure descriptions, translations, speaker names and document graph of a small document use your Claude subscription. A large document waits for your go.",
+      "the figure descriptions, translations, speaker names and document graph of a small document use your Claude plan or API key. A large document waits for your go.",
       "The change applies to new chats; questions already drafted stay as they are.",
       "The assistant is told not to predict a ruling",
       "The app reads only a server entry named cafamcode, with a fixed list of tools",

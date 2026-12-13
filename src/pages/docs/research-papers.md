@@ -87,3 +87,23 @@ plan](/docs/claude-plan) has more.
 - Without web lookup the assistant knows only the papers in the project, so it cannot tell whether a
   preprint was published, corrected or retracted. With it, it says which statements came from the web.
 - Check sources finds values and quotations; it does not judge whether a method is sound.
+
+## Questions
+
+### Can AI explain a research paper with citations to the page?
+
+Yes. In a project of the kind Research, every answer cites the page number the journal printed, such as
+"p. 251" or "p. e878", and a tap opens it. The assistant keeps a paper's claims apart from its evidence
+and reads the results, not only the abstract.
+
+### Can it check the numbers in its answer?
+
+Check sources looks up each value with a unit and each quoted passage on the page it cites, with plain
+code and no model, and reads whole statistics such as an estimate with its interval. It reports "not
+found on the cited page", never "wrong"; it does not judge whether a method is sound.
+
+### Can it make an interactive explainer of a paper?
+
+Yes. The Animated Explainer button of an empty chat makes one from the paper, with every value and quote
+cited to its page. The four papers on the showcase took 29 to 38 minutes and $7.45 to $12.62 each to
+build on Opus 5.5 at high effort (API-equivalent).

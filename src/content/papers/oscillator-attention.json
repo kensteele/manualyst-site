@@ -159,6 +159,6 @@
   },
   "clip": "The project's chat on an emulated phone (402 x 874, recorded at 3x): View opens the explainer in the app's sandboxed viewer. In the lab, free oscillators restart at random on the circle and settle under the anchors' pull, then on the sphere; shuffled anchors change the weights, compared with softmax below.",
   "motif": "oscillators",
-  "advisor": "with a Fable 5.2 advisor (the Claude Code setting the app runs with), consulted 6 times over the build and fix turns",
+  "advisor": "with a Fable 5.2 advisor (set in the owner's Claude Code settings, which the app's runs use), consulted 6 times over the build and fix turns",
   "aside": "Not in the table: a first start of this build, stopped after about 16 seconds (two advisor calls, about 96,000 input tokens mostly from cache and under 1,000 output tokens) so the app could run more chats at once; its cost was not recorded. The request was then sent again in a new chat."
 }

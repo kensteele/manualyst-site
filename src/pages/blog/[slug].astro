@@ -5,7 +5,8 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { posts, readingMinutes, tagSlug, type Post } from "../../lib/drafts";
-import { breadcrumbs, ORG_ID } from "../../lib/seo";
+import { breadcrumbs, faqPage, ORG_ID, PERSON_ID } from "../../lib/seo";
+import { faqFromHtml } from "../../lib/faq";
 import { APP_VERSION, REQUIREMENTS, SITE } from "../../config";
 
 export async function getStaticPaths() {
@@ -23,6 +24,10 @@ const url = new URL(`/blog/${post.id}`, SITE.url).toString();
 // update now: no copy at 0.1.10 or earlier finds an update by itself (app issue #207).
 const release = /^release-(\d+)-(\d+)-(\d+)$/.exec(post.id)?.slice(1).join(".");
 const older = release !== undefined && release.localeCompare(APP_VERSION, "en", { numeric: true }) < 0;
+// The owner's posts name the site's one Person node (src/lib/seo.ts), the Organization's founder.
+const byOwner = d.author === SITE.owner;
+// A post that ends with a "Questions" section gets an FAQPage of exactly those questions (src/lib/faq.ts).
+const faq = faqFromHtml(post.rendered?.html ?? "");
 const schema = [
   {
     "@type": "BlogPosting",
@@ -30,7 +35,7 @@ const schema = [
     description: d.description,
     datePublished: d.pubDate.toISOString(),
     dateModified: (d.updated ?? d.pubDate).toISOString(),
-    author: { "@type": "Person", name: d.author },
+    author: byOwner ? { "@type": "Person", "@id": PERSON_ID, name: d.author } : { "@type": "Person", name: d.author },
     publisher: { "@id": ORG_ID },
     image: new URL(og, SITE.url).toString(),
     mainEntityOfPage: url,
@@ -38,6 +43,7 @@ const schema = [
     wordCount: (post.body ?? "").split(/\s+/).filter(Boolean).length,
   },
   breadcrumbs([{ name: "Blog", path: "/blog" }, { name: d.title, path: `/blog/${post.id}` }]),
+  ...(faq.length ? [faqPage(faq)] : []),
 ];
 ---
 <Base title={d.title} description={d.description} ogImage={og} ogAlt={d.ogAlt ?? d.title} ogType="article" published={d.pubDate} modified={d.updated} noindex={d.draft} schema={schema}>

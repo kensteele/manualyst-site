@@ -41,3 +41,22 @@ page's machine translation has is found there, and the report says so.
 
 On a very large page the check stops after a fixed amount of work, so it never holds up the app,
 and says how many references it checked.
+
+## Questions
+
+### How do I check that an AI answer's numbers are on the cited page?
+
+Press **Check sources** under an answer that cites a page. It lists each value next to a citation and
+each quoted passage, and whether it is on the cited page, in a figure's description there, elsewhere in
+the project's documents, or not found, with a button that opens each page.
+
+### Does Check sources call a model?
+
+No. It is plain code: no model reads anything, nothing is sent anywhere, and it costs nothing. It also
+changes nothing in the answer or the chat.
+
+### Why does it say "not found" instead of "wrong"?
+
+Because it is a heuristic. A value can be right and still not be found, written another way than on the
+page or printed only in a drawing with no description, so it reports "not found on the cited page" and
+leaves the judgment to you.

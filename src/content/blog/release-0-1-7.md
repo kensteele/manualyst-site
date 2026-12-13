@@ -2,6 +2,7 @@
 title: "0.1.7: document graphs you can find, and a graph build you can watch and stop"
 description: "The 0.1.7 release shows document graphs before graphify is installed, recommends graphify on the setup screen, and puts a graph build's progress and a graph-only Stop in the chat bar."
 pubDate: 2026-12-04
+updated: 2026-12-12
 tags: ["Releases", "Apple silicon"]
 draft: false
 ogAlt: "0.1.7: document graphs you can find, and a graph build you can watch and stop"
@@ -96,12 +97,12 @@ once from the [download page](/download/mac) and replace the app; from then on, 
 ## Known limits
 
 - A citation to a chapter-page label such as "2-16" is read by Check sources as the pages 2 to 16, and its
-  page button opens page 2.
+  page button opens page 2. *Since then (December 12, 2026): fixed in 0.1.8 for Check sources and the page buttons under an answer, and in 0.1.9 for pages the assistant writes.*
 - Transcribing a recording needs an Apple silicon Mac with macOS 14 or later. Speaker labels need a free
   Hugging Face account and one sign-in in Terminal.
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac; on an
   Intel Mac it is installed by hand.
-- Voice input does not work in the app, and Windows and Linux come later.
+- Voice input does not work in the app, and Windows and Linux come later. *Since then (December 12, 2026): voice input came in 0.1.8.*
 
 Not yet checked live in the app, as of December 3, 2026: the update from 0.1.6 in the app, **Set up document
 graphs** opening the setup screen, the Recommended row and its buttons, the chat bar's progress and Stop

@@ -2,6 +2,7 @@
 title: "0.1.6: the graph skill, measured, and its citing rules in every chat"
 description: "The 0.1.6 release gives Manualyst's graph skill its full text, measured on public documents and code, puts its citing rules in every chat, and fixes what the setup screen says about Docling and Whisper."
 pubDate: 2026-12-03
+updated: 2026-12-12
 tags: ["Releases", "Citations", "Claude Code"]
 draft: false
 ogAlt: "0.1.6: the graph skill, measured, and its citing rules in every chat"
@@ -75,7 +76,7 @@ check with Claude Code 2.1.336. A 17-second spoken clip became a searchable tran
 them in Whisper. Stopped with SIGTERM, the app had no process left 0.12 seconds later. Both disk images are signed
 and notarized. The checks also found that when the setup window opened and took focus while someone was typing
 in another app, a stray key could start an install. A fix is under way so the window does not take focus on its
-own and installs need a click.
+own and installs need a click. *Since then (December 12, 2026): fixed in 0.1.8.*
 
 ## Fixed
 
@@ -95,11 +96,11 @@ once from the [download page](/download/mac) and replace the app; from then on, 
 ## Known limits
 
 - A citation to a chapter-page label such as "2-16" is read by Check sources as the pages 2 to 16, and its
-  page button opens page 2.
+  page button opens page 2. *Since then (December 12, 2026): fixed in 0.1.8 for Check sources and the page buttons under an answer, and in 0.1.9 for pages the assistant writes.*
 - Transcribing a recording needs an Apple silicon Mac with macOS 14 or later. Speaker labels need a free
   Hugging Face account and one sign-in in Terminal.
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac.
-- Voice input does not work in the app, and Windows and Linux come later.
+- Voice input does not work in the app, and Windows and Linux come later. *Since then (December 12, 2026): voice input came in 0.1.8.*
 
 Not yet checked live in the app, as of December 3, 2026: the update from 0.1.5 in the app, the setup screen's
 Whisper and Docling lines and its no-click rule by hand, the project menu without Install as an app, and the

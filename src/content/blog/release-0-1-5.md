@@ -2,6 +2,7 @@
 title: "0.1.5: document graphs, transcripts from caption files, a project in other MCP clients"
 description: "The 0.1.5 release draws a cited graph of a project's documents, imports caption files as transcripts with no audio, and lets Claude Code or Claude Desktop read a project through Manualyst's own read-only tools."
 pubDate: 2026-12-03
+updated: 2026-12-12
 tags: ["Releases", "Recordings", "Claude Code"]
 draft: false
 ogAlt: "0.1.5: document graphs, transcripts from caption files, a project in other MCP clients"
@@ -106,7 +107,7 @@ it once from the [download page](/download/mac) and replace the app; from then o
 - Transcribing a recording needs an Apple silicon Mac with macOS 14 or later. Speaker labels need a free
   Hugging Face account and one sign-in in Terminal.
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac.
-- Voice input does not work in the app, and Windows and Linux come later.
+- Voice input does not work in the app, and Windows and Linux come later. *Since then (December 12, 2026): voice input came in 0.1.8.*
 
 Not yet checked live in the app, as of December 3, 2026: Build graph from the Library and for a whole project,
 Map of the documents on an iPhone or iPad, the configuration in Claude Desktop, Set up speaker labels from

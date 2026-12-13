@@ -58,3 +58,9 @@ Short names below: NOTES is `desktop/release-notes/v0.1.11.md` at d5c231a; the r
 | These changes are checked by the test suite, and naming speakers was run for real on a 57-minute podcast | NOTES, Fixes (closing paragraph) | verified in repo |
 | Known limits: a long recording named in several parts, and the forms in the signed Mac app, have not been tried by hand | ROW-NAMES ("Not live yet: a long chunked recording, a YouTube import keeping its details, and the form in the Mac app (#19)"); ROW-184 ("Not live yet: a recording and a YouTube link added from the Mac app's New project dialog with the box ticked") | verified in repo |
 | Known limits: reading comments has not been run against YouTube itself yet, only against a recorded answer | ROW-COMMENTS ("no fetch from YouTube yet") | verified in repo |
+
+## Since then: the dated note of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Note as written in the post | Source | Status |
+| --- | --- | --- |
+| From 0.1.13 Share link works with the project's Publish setting off; it still needs an approved account, and the page checks are the same | desktop/release-notes/v0.1.13.md, Fixes, first item ("It no longer looks at that setting. Every other check stays") | verified in repo |

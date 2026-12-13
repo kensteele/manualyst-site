@@ -8,7 +8,7 @@
 import "../styles/global.css";
 import Logo from "../components/Logo.astro";
 import { SITE } from "../config";
-import { graph, organization, website } from "../lib/seo";
+import { graph, organization, person, website } from "../lib/seo";
 
 interface Props {
   title: string;
@@ -54,7 +54,7 @@ const ogAlt = "Manualyst: ask your manuals, get the page.";
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={og} />
     <meta name="twitter:image:alt" content={ogAlt} />
-    <script type="application/ld+json" set:html={JSON.stringify(graph([organization, website]))} />
+    <script type="application/ld+json" set:html={JSON.stringify(graph([organization, person, website]))} />
     <slot name="head" />
   </head>
   <body>

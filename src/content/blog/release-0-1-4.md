@@ -2,6 +2,7 @@
 title: "0.1.4: recordings cited to the moment, Docling by default, Check sources for answers"
 description: "The 0.1.4 release turns recordings and YouTube links into transcripts that answers cite by the moment, installs Docling after asking once, and checks the numbers in chat answers against their pages."
 pubDate: 2026-12-02
+updated: 2026-12-12
 tags: ["Releases", "Citations", "Check sources", "Docling"]
 draft: false
 ogAlt: "0.1.4: recordings cited to the moment, Docling by default, Check sources for answers"
@@ -100,8 +101,10 @@ it once at the next launch.
 Recordings need an Apple silicon Mac with macOS 14 or later, and stop at one hour for now: Whisper holds the
 whole recording in memory, which peaked at 7.7 GB for an hour of audio, so longer recordings wait for
 transcription in parts. Speaker labels are set up from Manualyst's command line in a source checkout, since
-the app's setup screen does not offer them yet, and they need a free Hugging Face account.
+the app's setup screen does not offer them yet, and they need a free Hugging Face account. *Since then
+(December 12, 2026): from 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up to 4 hours),
+transcribed in 15-minute parts, and the setup screen has Set up speaker labels.*
 
 Check sources for answers ties a value to the citation on its own line, so a value with no citation on its
 line is not checked: 17 of the 123 values in those ten answers. Voice input does not work in the app, and
-Windows and Linux come later.
+Windows and Linux come later. *Since then (December 12, 2026): voice input came in 0.1.8.*

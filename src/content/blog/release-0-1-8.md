@@ -2,6 +2,7 @@
 title: "0.1.8: dictate your question, replies drawn in place, web pages without their menus"
 description: "The 0.1.8 release adds voice input through the Whisper on your Mac, draws a reply in place as it is written, reads a web page without its site's navigation, and turns Claude Code's telemetry off in the app's runs."
 pubDate: 2026-12-04
+updated: 2026-12-12
 tags: ["Releases", "Apple silicon", "Claude Code"]
 draft: false
 ogAlt: "0.1.8: dictate your question, replies drawn in place, web pages without their menus"
@@ -103,7 +104,8 @@ On 0.1.1, download 0.1.8 once from the [download page](/download/mac) and replac
 ## Known limits
 
 - Voice input and transcribing a recording need an Apple silicon Mac with macOS 14 or later.
-- A page the assistant writes still opens page 2 for "p. 2-16", and its code is not colored. A code block
+- A page the assistant writes still opens page 2 for "p. 2-16", and its code is not colored. *Since then
+  (December 12, 2026): the page fix came in 0.1.9.* A code block
   with a line of 300 characters or more stays plain.
 - Document graphs and code graphs need graphify, which the setup screen offers on an Apple silicon Mac.
 - An `env` block in your own Claude Code settings outranks the app's telemetry switches.

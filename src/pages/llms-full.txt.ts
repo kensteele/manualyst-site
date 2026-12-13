@@ -9,7 +9,7 @@ import { CHECKED, choose, faq, rows, sources } from "../lib/compare";
 const raw = import.meta.glob<string>("./docs/*.md", { query: "?raw", import: "default", eager: true });
 
 // The docs' navigation order (src/layouts/Doc.astro); a page not listed here comes after, by name.
-const ORDER = ["index", "install-mac", "claude-plan", "interactive-pages", "research-papers", "patents", "recordings", "check-sources", "document-graphs", "legal", "share-link", "other-apps", "docling", "quick-start", "phone", "cli"];
+const ORDER = ["index", "install-mac", "claude-plan", "manuals", "interactive-pages", "research-papers", "patents", "recordings", "check-sources", "document-graphs", "legal", "share-link", "other-apps", "docling", "quick-start", "phone", "cli"];
 
 /** A docs file as { path, title, body }: its frontmatter off, the version filled in, site links made absolute. */
 function doc(file: string, text: string) {

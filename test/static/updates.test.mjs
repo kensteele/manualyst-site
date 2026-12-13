@@ -221,7 +221,7 @@ describe("What's new has 0.1.13 first, then 0.1.12 and 0.1.11, from the app's re
       "Updates through a Manualyst account. Updates need a free Manualyst account: an email address and the 6-digit code sent to it.",
       "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
       "Share link. A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days.",
-      "Sharing needs an account that has been approved, and the project's Publish setting turned on.",
+      "Sharing needs an account that has been approved, and (until 0.1.13) the project's Publish setting turned on.",
       "Names for a recording's speakers.",
       "Names you set are never changed.",
       "A YouTube video's comments.",
@@ -262,7 +262,7 @@ describe("the pages for what 0.1.11 added", () => {
     says(textOf("/docs/share-link", "article.prose"), [
       "The page is encrypted on your Mac before it is uploaded, and the key never goes to Manualyst's service: it is in the link, and in the app on your Mac so that Copy link can give you the link again. The service cannot read the page.",
       "In the app, the sign-in is kept in the macOS keychain, or else in a file only your macOS account can read.",
-      "The live service is new: before this release, sharing was tested against stand-ins only.",
+      "The live service is new: before 0.1.11, sharing was tested against stand-ins only.",
       "A Manualyst account that has been approved.",
       "From 0.1.13, nothing else. Share link does not depend on the project's Offer Publish to claude.ai setting, which is off by default: it is the way to share a page without claude.ai.",
       "How long it lasts: 1 day, 7 days (the default) or 30 days.",
@@ -277,7 +277,7 @@ describe("the pages for what 0.1.11 added", () => {
 
   test("the comparison's Sharing row describes Share link, and no longer says there is no sharing in the Mac app", () => {
     const row = textOf("/compare/notebooklm");
-    says(row, ["Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account (from 0.1.13, not the project's Publish setting), and was tested against stand-ins before that release. Documents, chats and projects are not shared."], "/compare/notebooklm");
+    says(row, ["Share link, from 0.1.11: a page the assistant made, through a private link that is encrypted on your Mac, lasts 1, 7 or 30 days and can be revoked. It needs an approved Manualyst account (from 0.1.13, not the project's Publish setting), and was tested against stand-ins before 0.1.11. Documents, chats and projects are not shared."], "/compare/notebooklm");
     assert.doesNotMatch(row, /Not in the Mac app yet\. From the source, a private/);
   });
 
@@ -287,12 +287,12 @@ describe("the pages for what 0.1.11 added", () => {
       "A name is filled in by itself only when the transcript shows it plainly: the speaker says it, or another speaker says it to them or introduces them, and nothing contradicts it.",
       "Names you set are never changed.",
       "Working out speakers' names sends the transcript to Claude. That run may also read the project's documents for how names are spelled and, for a YouTube video, its description, chapters and tags.",
-      "This step uses your Claude subscription, unlike transcription.",
+      "This step uses your Claude plan or API key, unlike transcription.",
       "all three names were right: the host was named by itself and both guests were suggested, in 6.8 seconds, for what would be $0.17 at API prices",
       "Nothing is read unless you ask: tick Read its comments when you import the video, or choose Get the comments",
       "A video with at most 10,000 comments is read whole. One with more asks first, and at most 100,000 are read",
       "Reading the comments again replaces the earlier copy, and asks first.",
-      "Reading comments was tested against a stand-in before this release, not yet against YouTube itself.",
+      "Reading comments has been tested against a stand-in, not yet against YouTube itself.",
       "From 0.1.11 it is also there for recordings and YouTube links added while creating a project, or from a project's settings.",
     ], "/docs/recordings");
     // The sentence the page had while names were typed by hand only.
@@ -379,7 +379,13 @@ describe("scripts/sync-docs.mjs", () => {
     assert.ok(!r.written.includes("# Installing Manualyst on a Mac"), "the title comes from the frontmatter");
     // The site's one sentence goes at the end of step 1, and a comment names the app commit when given.
     assert.ok(r.written.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first: it is free, an email address and the 6-digit code sent to it, and a download needs\n   no approval.\n2. Open the `.dmg`."));
-    assert.match(r.written, /^# From the app's docs\/install-macos\.md; the sign-in sentence at step 1 is the site's\.\nsource: "Checked against Apple's pages on 29 November 2026\."$/m);
+    assert.match(r.written, /^# From the app's docs\/install-macos\.md; the sign-in sentence at step 1 is the site's\.\n# The opening sentence and the Questions before Sources are the site's too \(scripts\/sync-docs\.mjs\)\.\nsource: "Checked against Apple's pages on 29 November 2026\."$/m);
+    // The site's other two additions (the content review of 2026-12-12): the requirement before step 1, and the
+    // Questions, at the end when the app's doc has no Sources, else just before them.
+    assert.ok(r.written.includes("---\n\nManualyst needs a Mac with macOS 13 or later, with Apple silicon or Intel. Installing it takes three steps,\nand its updates then install from the app:\n\n1. Download the `.dmg`"));
+    assert.match(r.written, /\n## Questions\n\n### Is Manualyst signed and notarized by Apple\?\n[\s\S]*### How do I update from 0\.1\.10 or earlier\?\n[\s\S]*are kept, since they are not inside the app\.\n$/);
+    const sourced = sync(`${head}## Updates\n\nText.\n\n## Sources\n\n- Apple.\n`);
+    assert.match(sourced.written, /are kept, since they are not inside the app\.\n\n## Sources\n\n- Apple\.\n$/);
     const named = sync(`${head}## Updates\n\nText.\n`, { MANUALYST_REV: "8556256" });
     assert.match(named.written, /^# From the app's docs\/install-macos\.md \(app 8556256\); the sign-in sentence at step 1 is the site's\.$/m);
     assert.notEqual(sync(`${head}Text.\n`, { MANUALYST_REV: "main; rm" }).status, 0);

@@ -3,6 +3,7 @@ title: "Building on Docling: page labels, figures and tables for real manuals"
 description: "Docling turns a PDF into clean structure. Here is what Manualyst adds on top so an answer can cite the page printed in the manual, find a label in a drawing and check a table cell."
 pubDate: 2026-11-30
 tags: ["Docling", "PDF", "Search"]
+updated: 2026-12-12
 draft: false
 ogAlt: "Building on Docling: page labels, figures and tables for real manuals"
 ---
@@ -30,10 +31,12 @@ So every page in Manualyst gets an id, chosen in this order:
 3. a journal's electronic page ("e878"), kept only as a run of at least three pages that agree on one offset,
    so a stray "e5" printed on one page is never taken for a label;
 4. otherwise `pdf-N`, and for a document without pages (Word, HTML, Markdown, text) `sec-N`, one per section.
+   (Since 0.1.9 a photo or screenshot imports as one page, `pdf-1`, its text read by Docling's OCR.)
 
 Docling's footer items feed step 2 and 3; `pdftotext` always runs first and supplies the printed numbers and
 running headers for Docling's pages to borrow. With several documents in one project, a reference also names
-the document: `Guide:12`.
+the document: `Guide:12`. [Owner's manuals](/docs/manuals) shows how to set up a project for one car,
+appliance or tool and ask it.
 
 Word and HTML files have no pages, so they are split at their headings into sections of at most about 1,200
 words. The same rule exists twice, in the Python that drives Docling and in the JavaScript that reads Markdown
@@ -54,7 +57,8 @@ On a 643-page owner's manual this cut 1,515 pictures in 9 seconds: 610 figures a
 A drawing of a laptop's ports labels port 2 "Thunderbolt 5 Type-C (100W PD)". That text is in the picture,
 not in the text layer, so a search for it finds nothing.
 
-After an import, Manualyst asks Claude to describe the figures, one picture per run, with no tools at all:
+After a small document is imported, Manualyst asks Claude to describe its figures by itself (for a larger one
+it shows the estimate first and waits for your go), one picture per run, with no tools at all:
 an image in, a description out, every label in the picture transcribed. The description is cached by the
 image's hash, the prompt's version and the model asked for, so re-extracting a manual, or a newer Docling,
 does not pay for the same picture twice. Descriptions are indexed with the page, and a page that is only a
@@ -106,9 +110,10 @@ from 364 seconds to 1.0 second, byte for byte the same output.
 Some limits, plainly:
 
 - Docling is optional. Without it, a PDF is read with `pdftotext`: page labels still work, but there are no
-  rebuilt tables and no figures. Word and HTML need Docling.
-- OCR runs through Docling when most pages have no text layer, but it has not been measured on a real scanned
-  manual yet.
+  rebuilt tables and no figures. Word and HTML need Docling, and so does reading the text in a photo.
+- OCR runs through Docling when most pages have no text layer. It was measured on two scanned US patents of
+  91 and 85 pages (30 November 2026): with full-page OCR every passage checked read in order, and Docling read
+  the 91 pages in 69 seconds. A scanned owner's manual has not been measured yet.
 - Upgrading Docling from 2.148.0 to 2.151.1 changed 116 of the manual's 643 pages, mostly for the better
   (warnings it had missed, 7 more figures), with one regression: a heading lost and a warning moved to the page
   before. The stored extraction stays on 2.148.0 for now.

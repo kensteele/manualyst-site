@@ -54,3 +54,10 @@ and `CLAUDE.md` at 4674e23.
 Not used, on purpose: the #19 runs' project kinds and the larger projects' page counts (they describe the
 owner's library; only the research paper's 31 pages are named, by shape), and the Animated Explainer, which
 #19 did not run on 0.1.4.
+
+## Since then: the dated notes of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Note as written in the post | Source | Status |
+| --- | --- | --- |
+| From 0.1.5 a recording may run up to 9 hours 45 minutes (a YouTube video up to 4 hours), transcribed in 15-minute parts, and the setup screen has Set up speaker labels | desktop/release-notes/v0.1.5.md, "Recordings over an hour" and "Speaker labels from the app" | verified in repo |
+| Voice input came in 0.1.8 | desktop/release-notes/v0.1.8.md, What's new (dictation) | verified in repo |

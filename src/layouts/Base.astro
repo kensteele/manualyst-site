@@ -12,7 +12,7 @@ import DownloadButton from "../components/DownloadButton.astro";
 // DOWNLOADS_SIGNIN: once downloads need an account (#192) no release is on GitHub, so the footer's Releases
 // link to the source repository's releases is left out; its GitHub and Issues links stay.
 import { SITE, YEAR, github, GITHUB_ON, DOWNLOADS_SIGNIN } from "../config";
-import { graph, organization, website } from "../lib/seo";
+import { graph, organization, person, website } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
 interface Props {
@@ -25,7 +25,7 @@ interface Props {
   ogType?: "website" | "article";
   published?: Date;
   modified?: Date;
-  /** Extra JSON-LD nodes for this page (Organization and WebSite are always present). */
+  /** Extra JSON-LD nodes for this page (Organization, its founder the Person, and WebSite are always present). */
   schema?: object[];
   /**
    * Whether a visit to this page is counted (public/analytics.js, Cloudflare Web Analytics, #203). Off for
@@ -49,7 +49,7 @@ const fullTitle = title ? `${title} | Manualyst` : "Manualyst: ask your manuals,
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(path, SITE.url).toString();
 const ogUrl = new URL(ogImage, SITE.url).toString();
-const ld = graph([organization, website, ...schema]);
+const ld = graph([organization, person, website, ...schema]);
 // The blog is linked only when this build has a post to show (production before the first approval has none).
 const blogOn = (await posts()).length > 0;
 const nav = [
@@ -172,6 +172,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
             <ul>
               <li><a href="/docs/install-mac">Install on a Mac</a></li>
               <li><a href="/docs/claude-plan">Your Claude plan</a></li>
+              <li><a href="/docs/manuals">Owner's manuals</a></li>
               <li><a href="/docs/interactive-pages">Interactive pages</a></li>
               <li><a href="/docs/research-papers">Research papers</a></li>
               <li><a href="/docs/patents">Patents</a></li>

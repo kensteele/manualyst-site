@@ -55,3 +55,9 @@ Short names below: NOTES is `desktop/release-notes/v0.1.8.md` at bdc884c; CHECKS
 | Known limits: an env block in your own Claude Code settings outranks the app's telemetry switches | NOTES ("Not covered: an `env` block in your own ..."); ROW-TEL ("an `env` block in the owner's user settings or in managed settings outranks the process environment on lines that load them") | verified in repo |
 | Known limits: Windows and Linux come later | NOTES, Known limits (its last item, "Windows and Linux come later.") | verified in repo |
 | Still to check by hand, as of December 4, 2026: the update from the Applications folder, the microphone prompt and a dictated sentence, Install the manualyst command, a chat with an advisor, a network capture during an answer, a launch from Finder or the Dock, the 3-second rule with a real key, Check sources and read aloud on a chapter-page label, code coloring in Safari, the stop where an organization blocks local MCP servers | CHECKS, "Still needs a device or the owner (0.1.8)" (its first six items, the #136 item and the #122 item) | verified in repo |
+
+## Since then: the dated note of 2026-12-12 (the content review for AI search), app commit 528bfb3
+
+| Note as written in the post | Source | Status |
+| --- | --- | --- |
+| The page fix for "p. 2-16" came in 0.1.9 | desktop/release-notes/v0.1.9.md, Fixes ("A page the assistant writes (an artifact) now opens the right page for a chapter-page label") | verified in repo |

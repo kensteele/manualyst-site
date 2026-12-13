@@ -23,8 +23,8 @@ manualyst.com, without installing anything.
 
 ## Sharing a page
 
-**Share link** is beside **Publish** in the viewer of a page the assistant made, and on the page's row
-in the Artifacts gallery. Signed out, the dialog first asks for your email address and the code.
+**Share link** is in the viewer of a page the assistant made (beside **Publish**, when the project offers
+it), and on the page's row in the Artifacts gallery. Signed out, the dialog first asks for your email address and the code.
 
 - **How long it lasts:** 1 day, 7 days (the default) or 30 days.
 - **Only the first view:** tick it, and the link opens once.
@@ -70,7 +70,7 @@ you close it. Sign out, and **Delete my account**, are on [the sign-in page](/si
 
 ## Limits for now
 
-- The live service is new: before this release, sharing was tested against stand-ins only.
+- The live service is new: before 0.1.11, sharing was tested against stand-ins only.
 - Only pages the assistant made (HTML) can be shared, not a document, a chat or a project.
 - A page can be up to 3 MB, and an account can make 100 links a day.
 - A link lasts 30 days at most. Only an account we have allowed to can make a link that stays.

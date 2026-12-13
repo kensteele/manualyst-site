@@ -3,6 +3,7 @@ title: "Interactive artifacts with Claude Code: what we learned"
 description: "Manualyst has a locked-down headless Claude Code run write interactive pages from your documents, check them in a fenced browser and patch them. Eight lessons, with the measurements behind them."
 pubDate: 2026-11-30
 tags: ["Claude Code", "Artifacts"]
+updated: 2026-12-12
 draft: false
 ogAlt: "Interactive artifacts with Claude Code: what we learned"
 ---
@@ -10,7 +11,9 @@ ogAlt: "Interactive artifacts with Claude Code: what we learned"
 Ask Manualyst for "an interactive guide" and the assistant writes one: tabs, step-throughs, calculators, a
 drawing you can tap, every value with its page reference. The page opens under the answer in a sandboxed viewer.
 Behind it is a headless `claude -p` run with almost every power taken away. These are the lessons from making
-that work, each with what we measured.
+that work, each with what we measured. (An empty chat also has three buttons that ask for such a page of a
+whole project, Quick Card, Interactive Guide and Animated Explainer; [Interactive pages](/docs/interactive-pages)
+has what each takes, measured.)
 
 A note on words: in Manualyst an artifact is a local HTML file in your library, shown in its own viewer. It is
 not a claude.ai artifact, although it can be published to claude.ai as one (lesson 8).
@@ -18,7 +21,9 @@ not a claude.ai artifact, although it can be published to claude.ai as one (less
 ## 1. A run with no built-in tools can still build things
 
 Every Manualyst chat run starts Claude Code with its built-in tools off (`--tools ""`): no shell, no file edits.
-Only when you tick web lookup does the run get two built-in tools back, `WebSearch` and `WebFetch`. What it gets are a few tools over the Model Context Protocol: read-only tools for the
+Only when you tick web lookup does the run get two built-in tools back, `WebSearch` and `WebFetch`. (Since
+0.1.5 your own chats also get the `Skill` tool, for the skills that ship in the app and none of yours; a
+guest's run does not.) What it gets are a few tools over the Model Context Protocol: read-only tools for the
 project's documents, and for artifacts four more: read the artifact guide, write a file, patch a file, and
 check a page. Writes land only in the chat's own folder.
 
@@ -66,8 +71,9 @@ if a flag ever regresses.
 
 ## 5. Sandbox the viewer twice, and never with allow-same-origin
 
-The viewer's frame has `sandbox="allow-scripts"` and the server sends the same sandbox in the page's Content
-Security Policy. Never `allow-same-origin`: that would give a model-written page the app's origin and the owner's
+The viewer's frame is sandboxed to scripts, forms, dialogs, popups and downloads (`sandbox="allow-scripts
+allow-forms allow-modals allow-popups allow-downloads"`), and the server sends the same sandbox in the page's
+Content Security Policy. Never `allow-same-origin`: that would give a model-written page the app's origin and the owner's
 session. Checked in Chrome: the framed page's origin is `null`, reading its cookie or `localStorage` throws, and
 its requests to the app's API fail.
 
@@ -107,7 +113,9 @@ context.
 Measured from the command line: when the model read the page first, the cost grew with the page. Asked not to read
 it, pages of 200 KB and 391 KB published with zero reads, at the same small cost each, and the 391 KB page landed
 byte for byte. The Artifact tool reads the file itself. (Publishing is off by default and per project; the button in
-the app was so far only checked with a stand-in for Claude.)
+the app was so far only checked with a stand-in for Claude.) Since 0.1.11 a page can also be passed on without
+claude.ai: [Share link](/docs/share-link) makes a private link to it, encrypted on your Mac before it is
+uploaded, that expires after 1, 7 or 30 days.
 
 ## What we would tell anyone building on `claude -p`
 

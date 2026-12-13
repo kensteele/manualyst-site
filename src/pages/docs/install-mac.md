@@ -2,9 +2,13 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 69782e6); the sign-in sentence at step 1 is the site's.
+# From the app's docs/install-macos.md (app 528bfb3); the sign-in sentence at step 1 is the site's.
+# The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
+
+Manualyst needs a Mac with macOS 13 or later, with Apple silicon or Intel. Installing it takes three steps,
+and its updates then install from the app:
 
 1. Download the `.dmg` for your Mac from manualyst.com/download/mac: `arm64` for Apple silicon
    (M1 and later), `x64` for Intel. (Apple menu > About This Mac: a **Chip** is Apple silicon, a
@@ -98,6 +102,31 @@ If your Mac said 0.1.0 "is damaged and can't be opened", that came from the "qua
 your Mac puts on everything downloaded with a web browser, on an app that was not signed by a
 known developer. Download the newest version instead. A signed and notarized Manualyst never needs
 the mark removed; if it says it is damaged, the download is broken: delete it and download it again.
+
+## Questions
+
+### Is Manualyst signed and notarized by Apple?
+
+Yes, from version 0.1.1. It is signed with an Apple Developer ID and notarized by Apple, so it opens
+with a double-click. The first time, macOS may ask whether to open an app downloaded from the Internet;
+click **Open**.
+
+### Does Manualyst run on an Intel Mac?
+
+Yes. There is a build for Apple silicon (`arm64`) and one for Intel (`x64`), both for macOS 13 or later.
+Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later.
+
+### Do I need an account to use Manualyst?
+
+Downloading it and getting its updates need a free Manualyst account: an email address and the 6-digit
+code sent to it. Apart from Share link, everything else works without one, and your library and chats stay
+on your Mac.
+
+### How do I update from 0.1.10 or earlier?
+
+Download the newest version once from the download page and replace the app in Applications. Those
+versions look for updates where they are no longer published, so they find none. Your library and chats
+are kept, since they are not inside the app.
 
 ## Sources
 

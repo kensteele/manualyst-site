@@ -22,7 +22,7 @@ yourself in the **Map of the documents**. A project works without one.
 - **On an Intel Mac** setup cannot install graphify. A project's settings have a **Document graph**
   section there with one button, **Set up document graphs**, which shows the steps to install it
   yourself.
-- **Your Claude subscription**, since Claude reads the pages.
+- **Your Claude plan or API key** ([Your Claude plan](/docs/claude-plan)), since Claude reads the pages.
 
 None of this needs **Show advanced options**.
 
@@ -82,8 +82,8 @@ the pages it reads do.
 A build is one Claude run for each page. On a subscription it uses your plan. Before your own builds
 give the app an average, it counts with rates we measured: about $0.058 a page at API prices on Opus
 5.5 and about $0.037 on Sonnet 5.5, at about 7 seconds a page. So 100 pages is about $5.80 and 13
-minutes on Opus. The build uses your default Claude model; the app has no setting to pick Sonnet for
-it.
+minutes on Opus. The build uses your default Claude model. The Mac app has no switch to pick Sonnet for it; from the
+command line, `manualyst manual graph` takes `--model`.
 
 With **Show advanced options** on, the details of a running build also show the cost so far.
 

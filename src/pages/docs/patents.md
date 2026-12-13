@@ -90,3 +90,24 @@ plan these are usage, not a bill; [Your Claude plan](/docs/claude-plan) has more
   knows only the documents in the project.
 - These are instructions to a model, not a guarantee: an answer can still misread a claim or a scanned
   column. Read the cited page, and the claim itself, before you rely on it.
+
+## Questions
+
+### Can AI explain a patent's claims in plain English?
+
+Yes. In a project of the kind Patent, ask for the independent claims in plain words: the assistant keeps
+the claims apart from the description, tells independent claims from the dependent ones that narrow them,
+quotes a claim's own words where its scope matters, and cites the page with the claim number, such as
+"(claim 15)".
+
+### Can it show which drawing shows each part?
+
+Yes. It uses the reference numerals, such as "housing 120", to tie each drawing to the text that
+describes it, and cites the figure, such as "(FIG. 3)". With Docling the drawings are cut out and
+described, so a search finds a part by what a drawing shows.
+
+### Does it say whether a patent is infringed or valid?
+
+No. The Patent kind gives no opinion on infringement, validity or patentability; those are for a patent
+attorney or agent. It says what the documents state, and notes that a patent's status, owner and term
+change after publication.

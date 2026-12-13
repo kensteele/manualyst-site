@@ -37,7 +37,7 @@ const releases: { version: string; date?: string; points: Point[] }[] = [
   ] },
   { version: "0.1.11", date: "2026-12-11", points: [
     ["Updates through a Manualyst account.", "Updates need a free Manualyst account: an email address and the 6-digit code sent to it. Apart from Share link, everything else works without one. Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days."],
-    ["Share link.", "A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days. Sharing needs an account that has been approved, and the project's Publish setting turned on."],
+    ["Share link.", "A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days. Sharing needs an account that has been approved, and (until 0.1.13) the project's Publish setting turned on."],
     ["Names for a recording's speakers.", "Manualyst can work out who \"Speaker 1\" and \"Speaker 2\" are from what is said. Names you set are never changed."],
     ["A YouTube video's comments.", "Tick Read its comments when you import a video, and they become a searchable document, cited like any other."],
   ] },
@@ -114,7 +114,7 @@ const entries: { date: string; items: Item[] }[] = [
   {
     date: "2026-11-30",
     items: [
-      { title: "What to know before you install it", text: "It needs Claude Code signed in with your own Claude subscription (a paid plan). From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.11 on, updates install from the app once you are signed in to a free Manualyst account; an older copy needs one fresh download. The phone link and guest links are not in the app yet; they work from the source, which is not public yet. The manualyst command can be installed from Setup and Checks. Windows comes later." },
+      { title: "What to know before you install it", text: "It needs Claude Code on your Mac, signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key. From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.11 on, updates install from the app once you are signed in to a free Manualyst account; an older copy needs one fresh download. The phone link and guest links are not in the app yet; they work from the source, which is not public yet. The manualyst command can be installed from Setup and Checks. Windows comes later." },
     ],
   },
   {
@@ -138,7 +138,7 @@ const entries: { date: string; items: Item[] }[] = [
     date: "2026-11-27",
     items: [
       { title: "Guest links", text: "The tunnel prints a second link for someone who should read and ask but not change anything." },
-      { title: "Install it as an app, read offline", text: "Install the web UI as an app from Chrome or Edge (or Add to Home Screen on an iPhone); chats, pages and figures you have opened stay readable without a connection. Checked in desktop Chrome; a real phone is still to check." },
+      { title: "Install it as an app, read offline", text: "From the source: install the web UI as an app from Chrome or Edge (or Add to Home Screen on an iPhone); chats, pages and figures you have opened stay readable without a connection. Checked in desktop Chrome; a real phone is still to check." },
       { title: "From a paper to an animated explainer", text: "The assistant checks the pages it writes in a headless browser and fixes what breaks, with the documents' own figures inlined." },
       { title: "Publish to claude.ai", text: "Off by default, owner only and confirmed each time: send one page to your claude.ai account as a private artifact. A page that holds a serial number or cites a document marked not for publishing is refused." },
     ],

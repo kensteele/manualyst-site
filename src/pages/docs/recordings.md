@@ -90,7 +90,7 @@ the app checks every quote against its moment and against whose line it is.
   button that opens **Name speakers**, and naming asks for a quote with the speaker's whole name,
   so a name the recording says plainly is filled in instead of waiting as a suggestion.
 - Names you set are never changed.
-- This step uses your Claude subscription, unlike transcription. It runs by itself after an import
+- This step uses your Claude plan or API key, unlike transcription. It runs by itself after an import
   only for a transcript that fits one run (up to 120,000 characters), under the project's switch
   **Describe, translate and name speakers**; a longer transcript is offered with an estimate first.
 
@@ -119,12 +119,11 @@ row in the Library for a video you already have.
 - Reading the comments uses no Claude run. Comment ids, channel ids, channel addresses and avatar
   addresses are never kept.
 - From 0.1.13, in a project with a [document graph](/docs/document-graphs), the comments are added
-  to the graph after they are read. That step uses your Claude subscription: a short set of
+  to the graph after they are read. That step uses your Claude plan or API key: a short set of
   comments is read by itself, a long one is offered first with its estimated cost. Comments are
   never described, translated or labeled with speakers.
 
-Reading comments was tested against a stand-in before this release, not yet against YouTube
-itself. Comment dates are approximate, as YouTube shows them ("2 years ago").
+Reading comments has been tested against a stand-in, not yet against YouTube itself. Comment dates are approximate, as YouTube shows them ("2 years ago").
 
 ## Speaking a question
 
@@ -161,3 +160,22 @@ minutes.
 - Transcribing needs Apple silicon and macOS 14 or later; importing captions does not.
 - Speaker labels need a free Hugging Face account and one sign-in in Terminal.
 - One video at a time: no playlists, no live streams.
+
+## Questions
+
+### Can AI answer questions about a YouTube video and cite the moment?
+
+Yes. Paste the video's link into a Manualyst project: the audio is transcribed on your Mac, and every
+answer cites the moment, such as "12:47". The recording plays from there, and **Open on YouTube at 12:47**
+opens the video at that moment. A YouTube video may run up to 4 hours.
+
+### Does the video need captions?
+
+No. Whisper transcribes the audio on your Mac, so a video without captions works. If you have a caption
+file (.vtt or .srt) or a transcript with times, or the video has its own captions, those import without
+Whisper, on an Intel Mac too.
+
+### Is my audio sent anywhere to be transcribed?
+
+No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. Your questions and
+the parts of the transcript the assistant reads go to Claude, as in any project.
