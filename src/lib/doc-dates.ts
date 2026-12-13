@@ -6,7 +6,7 @@
 // without its date here fails the suite, and a date moved without a change to the page fails it too.
 export const DOC_DATES: Record<string, { published: string; modified: string }> = {
   "/docs": { published: "2026-11-29", modified: "2026-12-13" },
-  "/docs/check-sources": { published: "2026-12-02", modified: "2026-12-12" },
+  "/docs/check-sources": { published: "2026-12-02", modified: "2026-12-13" },
   "/docs/claude-plan": { published: "2026-12-12", modified: "2026-12-13" },
   "/docs/cli": { published: "2026-11-29", modified: "2026-12-12" },
   "/docs/docling": { published: "2026-12-02", modified: "2026-12-12" },

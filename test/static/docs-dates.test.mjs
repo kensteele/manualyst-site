@@ -72,11 +72,11 @@ describe("the built docs pages carry them", () => {
     }
   });
 
-  test("the sitemap gives each docs page's modified day as lastmod, the comparison its reading day, and no other page a made-up one", () => {
+  test("the sitemap gives each docs page's modified day as lastmod, the comparison the day its content last changed, and no other page a made-up one", () => {
     const xml = readFileSync(join(DIST, "sitemap.xml"), "utf8");
     const lastmod = Object.fromEntries([...xml.matchAll(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [m[1], m[2]]));
     for (const path of docPaths()) assert.equal(lastmod[`https://manualyst.com${path}`], dates[path].modified, path);
-    assert.equal(lastmod["https://manualyst.com/compare/notebooklm"], "2026-12-12");
+    assert.equal(lastmod["https://manualyst.com/compare/notebooklm"], "2026-12-13");
     for (const path of ["/", "/how-it-works", "/showcase", "/privacy", "/download/mac"]) assert.equal(lastmod[`https://manualyst.com${path === "/" ? "/" : path}`], undefined, path);
   });
 });

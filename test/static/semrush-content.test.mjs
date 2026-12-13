@@ -7,6 +7,8 @@
 // both ways and with its facts ledger; and the site audit's items: titles of at most 70 characters, thin tag pages
 // noindex and out of the sitemap, no link whose text is its own address (the install page, through
 // scripts/sync-docs.mjs), and the full-screen explainers kept noindex while their showcase pages stay indexable.
+// Last, the final review's fixes: Elephas's two prices, "number only" by a case the check reports so, the profile or
+// context in what goes to Claude, and no heading that says Manualyst cannot use a local model.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -82,7 +84,10 @@ describe("the home page answers \"Which AI is best at reading PDFs?\" without cl
     assert.ok(a.includes("cites the page number printed in the PDF"), a);
     assert.ok(a.includes("Check sources then looks up each number and quote of the answer on the page it cites"), a);
     assert.ok(a.includes("measured on 27 November 2026, 142 of 144, 103 of 117 and 116 of 122 values were found on their cited pages."), a);
-    assert.doesNotMatch(a, /\bbest\b/i);
+    // The final review (13 December 2026): the question keeps the searchers' "best", and the answer's only "best" is
+    // the one that says no tool has been shown to be it.
+    assert.ok(a.startsWith("No single tool has been shown to be best at reading PDFs, and Manualyst has not been measured against the others."), a);
+    assert.equal(a.match(/\bbest\b/gi).length, 1, a);
     assert.ok(div.querySelector('dd a[href="/docs/check-sources"]'));
     assert.ok(ldFaq(page("/")).some((f) => f.q === "Which AI is best at reading PDFs?"));
   });
@@ -124,10 +129,10 @@ describe("the docs pages own their questions", () => {
     assert.ok(answer("/docs/interactive-pages", "How do I make a quick reference card from a manual?").a.startsWith("Import the manual into a project"));
   });
 
-  test("Research papers: the heading over the four paper explainers", () => {
+  test("Research papers: the heading over the four paper explainers, written for a reader", () => {
     const body = page("/docs/research-papers").root.querySelector("article.prose");
     const kids = body.childNodes.filter((n) => n.nodeType === 1);
-    const at = kids.findIndex((n) => n.tagName === "H2" && clean(n.text) === "Explain a research paper with AI, cited to the page");
+    const at = kids.findIndex((n) => n.tagName === "H2" && clean(n.text) === "Explainers of a paper, each cited to its pages");
     assert.ok(at >= 0, "no such heading");
     const list = kids.slice(at + 1).find((n) => n.tagName === "UL");
     assert.deepEqual(list.querySelectorAll("a").map((a) => a.getAttribute("href")), ["/showcase/purcell-swimmer", "/showcase/oscillator-attention", "/showcase/bee-code", "/showcase/heat-walks"]);
@@ -183,7 +188,7 @@ describe("the post comparing NotebookLM alternatives", () => {
     const h2 = body.querySelectorAll("h2").map((h) => clean(h.text));
     assert.ok(h2.includes("Where the others are better"));
     assert.ok(h2.includes("What this comparison does not do"));
-    assert.ok(h2.includes("Three can answer with a model on your own computer; Manualyst cannot"));
+    assert.ok(h2.includes("Three can answer with a model on your own computer; Manualyst has no setting for one"));
     assert.doesNotMatch(textOf(P), /\bbest\b/i);
     assert.deepEqual(questions(P).map((f) => f.q), ["Is there a free NotebookLM alternative for a Mac?", "Which NotebookLM alternative keeps my documents on my Mac?", "Which one cites the page number of a PDF?"]);
   });
@@ -200,6 +205,44 @@ describe("the post comparing NotebookLM alternatives", () => {
       assert.ok(ledger.toLowerCase().includes(q), `the ledger has no line for ${quote}`);
     }
     assert.doesNotMatch(ledger, /\| unverified \|/);
+  });
+});
+
+describe("the final review's fixes (13 December 2026)", () => {
+  const P = "/blog/notebooklm-alternatives-mac";
+  const ledger = () => readFileSync(join(ROOT, "content", "sources", "notebooklm-alternatives-mac.md"), "utf8");
+  const row = (name) => page(P).root.querySelectorAll(".post-body table tbody tr").map((r) => r.querySelectorAll("td").map((d) => clean(d.text))).find((c) => c[0] === name);
+
+  test("Elephas's price is both of its Personal prices, as its pricing page and the ledger give them, with its Mac requirement", () => {
+    const elephas = row("Elephas");
+    assert.ok(elephas[1].startsWith("Desktop app for macOS 14 or later on Apple silicon, and Windows"), elephas[1]);
+    assert.ok(elephas[2].startsWith("$19 a month, or $15 a month billed yearly;"), elephas[2]);
+    assert.ok(textOf(P).includes("Elephas costs $19 a month, or $15 a month billed yearly, after a 7-day trial"));
+    assert.doesNotMatch(textOf(P), /(?:from|starts at) \$19/i);
+    assert.ok(ledger().includes('Personal "$19 / month", or "$15 / month" "billed $180 yearly"'));
+    assert.ok(ledger().includes('Elephas on a Mac: "macOS 14 or later on Apple Silicon.'));
+  });
+
+  test("\"number only\" is explained with a unit the check does not read from a header, and says a % header counts as found", () => {
+    const a = answer("/docs/check-sources", 'What does "number only" mean in the report?').a;
+    assert.ok(a.includes('puts the unit in the column header, "Torque (lb-ft)", and the answer says "150 lb-ft"'), a);
+    assert.ok(a.includes("A percentage is the exception: in a table whose column or row is headed with %, a plain cell counts as found."), a);
+    assert.doesNotMatch(a, /unit, such as "%", in the column header/);
+  });
+
+  test("what goes to Claude names the profile or the project's context in the post's FAQ and on Recordings", () => {
+    const keep = "Which NotebookLM alternative keeps my documents on my Mac?";
+    const a = answer(P, keep).a;
+    assert.ok(a.includes("with every question Manualyst sends the question, the project's profile and the pages it reads to Claude"), a);
+    assert.equal(ldFaq(page(P)).find((f) => f.q === keep).a, a);
+    const R = "/docs/recordings";
+    assert.ok(textOf(R).includes("When you ask a question, your question, the project's context and the parts of the transcript the assistant reads go to Claude"));
+    assert.ok(answer(R, "Is my audio sent anywhere to be transcribed?").a.includes("With every question, the question, the project's context and the parts of the transcript the assistant reads go to Claude"));
+  });
+
+  test("no heading says Manualyst cannot use a local model, which /docs/claude-plan says may work untried", () => {
+    assert.ok(page(P).root.querySelectorAll(".post-body h2").every((h) => !/Manualyst cannot/.test(h.text)));
+    assert.ok(textOf("/docs/claude-plan").includes("Manualyst has no local-model setting for its answers."));
   });
 });
 

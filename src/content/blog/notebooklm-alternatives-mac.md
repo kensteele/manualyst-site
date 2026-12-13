@@ -15,8 +15,9 @@ guessed.
 
 The pages were read on 13 December 2026, and Google's on 12 December. Gemini Notebook starts free with 50
 sources per notebook. AnythingLLM's desktop app is a free download, Open Notebook is MIT-licensed software you
-run with Docker, Claude Projects come with every Claude plan (five on the free one), Elephas starts at $19 a
-month after a 7-day trial, and Manualyst is a free app whose answers need a paid Claude plan or an API key.
+run with Docker, Claude Projects come with every Claude plan (five on the free one), Elephas costs $19 a month,
+or $15 a month billed yearly, after a 7-day trial, and Manualyst is a free app whose answers need a paid Claude
+plan or an API key.
 
 Manualyst is this site's app, so its row comes from its source code and tests, and a section below says where
 the others are better. The two findings that separate the tools most: what a citation names, and where the
@@ -28,7 +29,7 @@ model runs.
 | --- | --- | --- | --- | --- |
 | Manualyst | Mac app, macOS 13 or later, Apple silicon and Intel | Free app; answers need a Claude Pro, Max or Ultra plan or an API key | Kept on your Mac; the question, the project's profile and the pages read go to Claude | The page number printed in the document, one tap from the page |
 | [Gemini Notebook](/compare/notebooklm) | Browser, and apps for Android, iPhone and iPad | "Sign up at no charge"; 50 sources per notebook free | Uploaded to Google under your account | "Direct quotes, text, and images"; page numbers not mentioned |
-| [Elephas](https://elephas.app/) | Desktop app for Mac and Windows | From $19 a month; a 7-day trial, "No card needed" | "Your files stay stored on your computer"; with a cloud model, the question and selected passages go to it | "The quoted passage and the page, slide, or sheet it came from" |
+| [Elephas](https://elephas.app/) | Desktop app for macOS 14 or later on Apple silicon, and Windows | $19 a month, or $15 a month billed yearly; a 7-day trial, "No card needed" | "Your files stay stored on your computer"; with a cloud model, the question and selected passages go to it | "The quoted passage and the page, slide, or sheet it came from" |
 | [Open Notebook](https://github.com/lfnovo/open-notebook) | Self-hosted with Docker | MIT-licensed open source | Your own install, with a model from "20+ providers", Ollama included | "Proper source citations"; page numbers not mentioned |
 | [AnythingLLM](https://anythingllm.com/) | Desktop app for macOS 13.3 or later, Windows and Linux | "Download Free"; MIT-licensed | "No data leaving your device" with its own model | Not stated on the pages read |
 | [Claude Projects](https://support.claude.com/en/articles/9517075-what-are-projects) | claude.ai and Claude's apps, macOS included | Every plan; the free plan holds five projects | Uploaded to Claude | Not stated on the page read |
@@ -47,7 +48,7 @@ and each quoted passage on the page it cites, with plain code and no second mode
 not find there. On three guides the assistant wrote, measured on 27 November 2026, it found 142 of 144, 103 of
 117 and 116 of 122 values on their cited pages. None of the other pages read describes such a check.
 
-## Three can answer with a model on your own computer; Manualyst cannot
+## Three can answer with a model on your own computer; Manualyst has no setting for one
 
 Elephas offers a model that runs on your computer, and then "Nothing is sent anywhere". AnythingLLM calls itself
 "a private AI assistant that runs entirely on your computer", with "No cloud API key needed". Open Notebook can
@@ -95,7 +96,8 @@ is a free app, but its answers need a paid Claude plan or an API key; Elephas ha
 
 Manualyst, Elephas and AnythingLLM keep the documents on your computer, and Open Notebook on your own install.
 Where the answer is written differs: Elephas, AnythingLLM and Open Notebook can use a model on your computer,
-while Manualyst sends the question and the pages it reads to Claude.
+while with every question Manualyst sends the question, the project's profile and the pages it reads to
+Claude.
 
 ### Which one cites the page number of a PDF?
 

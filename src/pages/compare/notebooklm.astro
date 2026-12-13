@@ -8,12 +8,12 @@
 // from the app's README Status table and release notes; Built-only items are marked "preview", source-only ones
 // "from the source". Re-check the pages before changing a date or a claim. /llms.txt names the same day (a test
 // ties them). A page whose own date could not be seen on the last reading says when it was seen. The facts
-// themselves are in src/lib/compare.ts, which /llms-full.txt renders too; CHECKED_ISO is the page's dateModified.
+// themselves are in src/lib/compare.ts, which /llms-full.txt renders too; MODIFIED_ISO is the page's dateModified.
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { breadcrumbs, faqPage, webPage } from "../../lib/seo";
 import { APP_VERSION } from "../../config";
-import { ALTERNATIVES_POST, CHECKED, CHECKED_ISO, DESCRIPTION, HEADING, TITLE, choose, faq, rows, sources, sup } from "../../lib/compare";
+import { ALTERNATIVES_POST, CHECKED, DESCRIPTION, HEADING, MODIFIED_ISO, TITLE, choose, faq, rows, sources, sup } from "../../lib/compare";
 import { publicPosts } from "../../lib/drafts";
 
 // The post on other NotebookLM alternatives, linked only while this build shows it as published.
@@ -25,7 +25,7 @@ const [lead, tail] = HEADING.split(": ");
   description={DESCRIPTION}
   ogImage="/og/compare-notebooklm.png"
   ogAlt={`${HEADING}, a sourced comparison`}
-  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: CHECKED_ISO }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
+  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: MODIFIED_ISO }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
 >
   <div class="wrap page">
     <header class="head intro">

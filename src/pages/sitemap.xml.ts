@@ -4,11 +4,11 @@ import type { APIRoute } from "astro";
 import { publicPosts, tagSlug } from "../lib/drafts";
 import { thinTag } from "../lib/tags";
 import { DOC_DATES } from "../lib/doc-dates";
-import { CHECKED_ISO } from "../lib/compare";
+import { MODIFIED_ISO } from "../lib/compare";
 
 // lastmod only where a real content date is known: a docs page's last git change (src/lib/doc-dates.ts), the
-// comparison's last reading of its sources, a post's date. Other pages carry none rather than the build's date.
-const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(DOC_DATES).map(([p, d]) => [p, d.modified])), "/compare/notebooklm": CHECKED_ISO };
+// comparison's last change (MODIFIED_ISO), a post's date. Other pages carry none rather than the build's date.
+const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(DOC_DATES).map(([p, d]) => [p, d.modified])), "/compare/notebooklm": MODIFIED_ISO };
 
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)

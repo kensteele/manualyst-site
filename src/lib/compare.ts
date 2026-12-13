@@ -7,8 +7,13 @@
 import { REQUIREMENTS } from "../config";
 
 export const CHECKED = "12 December 2026";
-/** CHECKED as a date: the page's dateModified, since the page's content last changed the day it was read again. */
+/** CHECKED as a date: the day Google's pages were last read, which the page shows. */
 export const CHECKED_ISO = "2026-12-12";
+/**
+ * The day the page's content last changed: its dateModified and the sitemap's lastmod. The title, heading and three
+ * questions changed on 2026-12-13 without Google's pages being read again, so it is a day after CHECKED_ISO.
+ */
+export const MODIFIED_ISO = "2026-12-13";
 // The page's heading and its <title>. People search for "NotebookLM alternative" (US, about 1,600 a month across its
 // forms, Semrush, 13 December 2026), so both carry it once; the title stays short, the heading keeps both names.
 export const TITLE = "Manualyst: a NotebookLM alternative for Mac";

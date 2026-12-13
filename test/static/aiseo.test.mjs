@@ -142,6 +142,7 @@ describe("the download page says its facts without script", () => {
 
 describe("the comparison", () => {
   const CHECKED_ISO = /CHECKED_ISO = "([\d-]+)"/.exec(src("src", "lib", "compare.ts"))[1];
+  const MODIFIED_ISO = /MODIFIED_ISO = "([\d-]+)"/.exec(src("src", "lib", "compare.ts"))[1];
 
   test("its description and its first answer say Mac app, on your Mac and your own Claude plan", () => {
     const c = page("/compare/notebooklm");
@@ -151,10 +152,13 @@ describe("the comparison", () => {
     for (const w of ["Mac app", "on your Mac", "your own Claude plan"]) assert.ok(first.includes(w), `first answer: ${w}`);
   });
 
-  test("its WebPage has the day its sources were read as dateModified, the day the page shows", () => {
+  test("its WebPage has the day its content last changed as dateModified, and the page shows the day its sources were read", () => {
     const web = ld("/compare/notebooklm").find((n) => n["@type"] === "WebPage");
     assert.ok(web);
-    assert.equal(web.dateModified, CHECKED_ISO);
+    // The title, heading and questions changed on 2026-12-13 (the final review); Google's pages were read on the 12th.
+    assert.equal(MODIFIED_ISO, "2026-12-13");
+    assert.equal(CHECKED_ISO, "2026-12-12");
+    assert.equal(web.dateModified, MODIFIED_ISO);
     assert.ok(clean(page("/compare/notebooklm").root.querySelector("main").text).includes(`Checked against Google's own pages on ${long(CHECKED_ISO)}`));
   });
 

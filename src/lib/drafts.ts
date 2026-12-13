@@ -29,4 +29,4 @@ export function readingMinutes(body: string | undefined): number {
   return Math.max(1, Math.round(words / 230));
 }
 
-export const tagSlug =(t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export const tagSlug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

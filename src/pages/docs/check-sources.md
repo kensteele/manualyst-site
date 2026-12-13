@@ -52,9 +52,10 @@ the project's documents, or not found, with a button that opens each page.
 
 ### What does "number only" mean in the report?
 
-The number is on the cited page, but without the unit next to it, as when a table prints its values plain
-and puts the unit, such as "%", in the column header. Open the page and check that the column is the one
-the answer means.
+The number is on the cited page, but without the unit next to it, as when a torque table prints its values
+plain and puts the unit in the column header, "Torque (lb-ft)", and the answer says "150 lb-ft". Open the
+page and check that the number is the one the answer means. A percentage is the exception: in a table
+whose column or row is headed with %, a plain cell counts as found.
 
 ### Can I check a guide or an explainer the assistant made?
 

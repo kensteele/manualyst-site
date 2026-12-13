@@ -50,7 +50,7 @@ A [document graph](/docs/document-graphs) of a research project maps claims and 
 them, methods, datasets, measures, populations, interventions, limitations and cited works, each relation
 with its page.
 
-## Explain a research paper with AI, cited to the page
+## Explainers of a paper, each cited to its pages
 
 The three buttons of an empty chat make a [Quick Card, an Interactive Guide or an Animated
 Explainer](/docs/interactive-pages) of a paper, covering the question, the method, each key result with

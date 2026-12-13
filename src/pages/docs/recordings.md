@@ -150,8 +150,8 @@ minutes.
 - Working out speakers' names sends the transcript to Claude. That run may also read the project's
   documents for how names are spelled and, for a YouTube video, its description, chapters and tags.
 - Setup downloads the tools and models once.
-- When you ask a question, the parts of the transcript the assistant reads go to Claude to write
-  the answer, as a manual's pages do.
+- When you ask a question, your question, the project's context and the parts of the transcript the
+  assistant reads go to Claude to write the answer, as a manual's pages do.
 
 ## Limits for now
 
@@ -168,8 +168,9 @@ minutes.
 Yes. Paste the video's link into a Manualyst project: the audio is transcribed on your Mac, or choose
 **Use YouTube's captions** to import the video's own captions instead. Every answer cites the moment,
 such as "12:47", and **Open on YouTube at 12:47** opens the video at that moment; when the audio was
-transcribed, the app also plays it from there. Tick **Read its comments** and the comments become a document too, one thread a page, which an
-answer cites like any page. A YouTube video may run up to 4 hours, one video at a time.
+transcribed, the app also plays it from there. Tick **Read its comments** and the comments become a
+document too, one thread a page, which an answer cites like any page. A YouTube video may run up to 4
+hours, one video at a time.
 
 ### Does the video need captions?
 
@@ -179,5 +180,6 @@ Whisper, on an Intel Mac too.
 
 ### Is my audio sent anywhere to be transcribed?
 
-No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. Your questions and
-the parts of the transcript the assistant reads go to Claude, as in any project.
+No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. With every question,
+the question, the project's context and the parts of the transcript the assistant reads go to Claude, as
+in any project.
