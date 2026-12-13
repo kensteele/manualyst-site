@@ -64,7 +64,7 @@ describe("reframed: Manualyst leads the comparison", () => {
   const row = (topic) => rows().find((r) => r.topic === topic) ?? assert.fail(`no row ${topic}`);
 
   test("the title keeps both names, the intro opens with Manualyst, and the trademark line stays", () => {
-    assert.equal(clean(main().querySelector("h1").text), "Manualyst vs Gemini Notebook (NotebookLM)");
+    assert.equal(clean(main().querySelector("h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
     assert.match(clean(main().querySelector(".intro p").text), /^Manualyst answers from your documents with the page number printed in them/);
     assert.ok(clean(main().text).includes("Gemini Notebook and NotebookLM are trademarks of Google LLC; this page is not affiliated with Google."));
   });
@@ -137,7 +137,7 @@ describe("reframed: Manualyst leads the comparison", () => {
     assert.deepEqual(heads, ["Manualyst", "Gemini Notebook"]);
     const faq = clean(main().querySelector(".faq").text);
     assert.doesNotMatch(faq, /Many people will/);
-    assert.match(faq, /Is Manualyst a NotebookLM alternative\?\s*Yes, when you need the answer's page and its numbers checked/);
+    assert.match(faq, /Is there an alternative to NotebookLM that runs on a Mac\?\s*Yes, when you need the answer's page and its numbers checked/);
     assert.doesNotMatch(clean(main().text), /has no study features/);
   });
 });

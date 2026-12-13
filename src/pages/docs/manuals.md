@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Owner's manuals: ask about a car, an appliance or a tool, and get the page"
+title: "Ask your owner's manual a question and get the page"
 description: "How to ask questions about an owner's manual and get the page number printed in it: the item kinds (vehicle, appliance, electronics, tool), your model's profile, recalls, drawings and manuals in other languages."
 ---
 

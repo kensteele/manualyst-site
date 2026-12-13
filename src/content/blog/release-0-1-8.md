@@ -1,5 +1,6 @@
 ---
 title: "0.1.8: dictate your question, replies drawn in place, web pages without their menus"
+metaTitle: "0.1.8: dictate your question, replies in place"
 description: "The 0.1.8 release adds voice input through the Whisper on your Mac, draws a reply in place as it is written, reads a web page without its site's navigation, and turns Claude Code's telemetry off in the app's runs."
 pubDate: 2026-12-04
 updated: 2026-12-12

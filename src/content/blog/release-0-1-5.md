@@ -1,5 +1,6 @@
 ---
 title: "0.1.5: document graphs, transcripts from caption files, a project in other MCP clients"
+metaTitle: "0.1.5: document graphs and caption transcripts"
 description: "The 0.1.5 release draws a cited graph of a project's documents, imports caption files as transcripts with no audio, and lets Claude Code or Claude Desktop read a project through Manualyst's own read-only tools."
 pubDate: 2026-12-03
 updated: 2026-12-12

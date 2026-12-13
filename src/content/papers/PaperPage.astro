@@ -43,7 +43,7 @@ const about = pat
   : { "@type": "ScholarlyArticle", name: p.title, identifier: `arXiv:${p.arxiv}${p.version}`, url: abs, author: p.authors.map((name) => ({ "@type": "Person", name })) };
 ---
 <Base
-  title={`${p.shortTitle}: a ${what} explainer`}
+  title={`${p.topic}: a ${what} explainer`}
   description={description}
   ogImage="/og/showcase.png"
   ogAlt="Manualyst showcase"

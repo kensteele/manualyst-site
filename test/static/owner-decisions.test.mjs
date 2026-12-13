@@ -40,8 +40,9 @@ describe("the comparison post, folded into the comparison", () => {
     assert.equal(existsSync(join(ROOT, "src", "content", "blog", `${SLUG}.md`)), false);
     assert.equal(existsSync(join(ROOT, "public", "og", `${SLUG}.png`)), false);
     assert.equal(existsSync(join(DIST, "blog", SLUG)), false);
-    // It was the Comparison tag's only post, so that tag page is gone with it.
-    assert.equal(existsSync(join(DIST, "blog", "tags", "comparison")), false);
+    // It was the Comparison tag's only post. The tag came back on 13 December 2026 with the post on NotebookLM
+    // alternatives (test/static/semrush-content.test.mjs), and its page does not name the folded post.
+    assert.ok(!existsSync(join(DIST, "blog", "tags", "comparison")) || !built("blog/tags/comparison/index.html").includes(SLUG));
   });
 
   test("no built file names it: blog index, tags, RSS, sitemap, llms.txt, llms-full.txt and every link", () => {

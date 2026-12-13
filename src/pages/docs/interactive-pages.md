@@ -4,8 +4,11 @@ title: "Quick Card, Interactive Guide and Animated Explainer"
 description: "The three buttons of an empty chat turn a manual, a paper, a patent or a whole project into an interactive page: what each makes, how long it takes and what it costs, measured, and how the page is sandboxed, checked, shared and printed."
 ---
 
-An empty chat in Manualyst has three buttons. Each asks the assistant for an interactive page of the whole
-project, built from its documents with their own figures, every value and quote with its page reference.
+An empty chat in Manualyst has three buttons. **Create a Quick Card** makes a one-screen quick reference
+card, **Create an Interactive Guide** a step-by-step guide built from the manual (or the papers, patents or
+other documents of the project), and **Create an Animated Explainer** a story in scenes. Each asks the
+assistant for an interactive page of the whole project, built from its documents with their own figures,
+every value and quote with its page reference.
 The page opens under the answer in a sandboxed viewer. They came in 0.1.3, and work in every kind of
 project, worded for its kind: a manual, research papers, patents, recordings, legal papers or other
 documents.
@@ -95,10 +98,11 @@ question in the box without sending it.
 
 ## Questions
 
-### How do I make a quick reference card from an owner's manual?
+### How do I make a quick reference card from a manual?
 
-In a project with the manual, press **Create a Quick Card** in an empty chat: the assistant makes one
-screen with the five to seven points that matter most, each opening to its detail and page. Measured on
+Import the manual into a project, then press **Create a Quick Card** in an empty chat: the assistant makes
+one screen with a headline and the five to seven points that matter most, each opening to its detail and
+page, around one diagram or chart. It is sent at once, with no note first. Measured on
 2 December 2026, a Quick Card took 5.4 to 8.9 minutes and $2.52 to $3.68 (API-equivalent).
 
 ### Can it turn a manual or a paper into an interactive step-by-step guide?

@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Running Manualyst on your Claude plan, the API or a local model"
+title: "Your Claude plan, an API key or a local model"
 description: "Manualyst is free; its answers run through Claude Code on your Mac. Which Claude plans work, how an Anthropic API key and a local model reach a run, what a question or an explainer costs, what leaves your Mac, and what a run may do."
 ---
 
@@ -129,17 +129,26 @@ Every run starts Claude Code locked down, whatever it is signed in with:
 
 ## Questions
 
-### Can I use my Claude subscription for my PDFs instead of an API key?
+### Is Claude Code free?
 
-Yes. Manualyst runs every answer through Claude Code on your Mac, so a Claude Pro, Max or Ultra plan that
-Claude Code is signed in with pays for it, and no API key is needed. An answer counts against the plan's
-usage limits; nothing is billed per answer.
+Not on Claude's free plan. Claude's pricing page lists Claude Code in the Pro, Max and Ultra plans and in
+Team and Enterprise seats, and lists none in the free plan (read on 12 December 2026). Claude Code also
+runs on an Anthropic API key, billed per token. Manualyst itself is free, and needs one of those for its
+answers.
 
-### Does Manualyst work with Claude's free plan?
+### Can I use Claude Code with a Pro subscription instead of an API key?
 
-No. Claude's pricing page lists no Claude Code in the free plan (read on 12 December 2026), and Manualyst
-needs Claude Code for every answer. Manualyst itself is free; a Pro, Max or Ultra plan, a Team or
-Enterprise seat, or an Anthropic API key runs it.
+Yes. Manualyst runs every answer about your PDFs through Claude Code on your Mac, so a Claude Pro, Max or
+Ultra plan that Claude Code is signed in with pays for it, and no API key is needed. An answer counts
+against the plan's usage limits; nothing is billed per answer. Sign in with `claude auth login`, or with
+**Sign in to Claude** on the app's setup screen.
+
+### Can Claude Code read PDFs?
+
+In Manualyst it reads them through the app's own read-only tools, for the one project the question is in:
+search the imported documents, read a page by the number printed on it, such as "p. 251", and look at a
+figure. A run has no built-in tools, so it never opens or edits a file on your Mac itself, and its
+answers cite the pages it read.
 
 ### Can the Mac app use an Anthropic API key?
 
@@ -154,8 +163,3 @@ Measured on a Claude subscription, API-equivalent: two questions about a researc
 $0.20, and the first question about a 31-page paper, which read many pages, $1.21 in 119 seconds. On a plan
 these count against its usage limits; with an API key they are what the API bills.
 
-### Can Manualyst answer with a local model?
-
-Manualyst has no local-model setting. Claude Code can send its requests to a local server that speaks the
-Anthropic API through `ANTHROPIC_BASE_URL`, and that reaches Manualyst's runs, but no local model has been
-tried with Manualyst, and a message with web lookup cannot reach one.

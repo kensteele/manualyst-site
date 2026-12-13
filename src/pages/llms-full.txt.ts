@@ -4,7 +4,7 @@
 // same facts its page renders, with each source as a numbered link.
 import type { APIRoute } from "astro";
 import { APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
-import { CHECKED, choose, faq, rows, sources } from "../lib/compare";
+import { CHECKED, HEADING, choose, faq, rows, sources } from "../lib/compare";
 
 const raw = import.meta.glob<string>("./docs/*.md", { query: "?raw", import: "default", eager: true });
 
@@ -53,7 +53,7 @@ export const GET: APIRoute = async () => {
     .sort((a, b) => (ORDER.indexOf(a.name) + 1 || 99) - (ORDER.indexOf(b.name) + 1 || 99) || a.name.localeCompare(b.name));
   const u = (p: string) => new URL(p, SITE.url).toString();
   const compare = [
-    `# Manualyst vs Gemini Notebook (NotebookLM)`,
+    `# ${HEADING}`,
     `Source: ${u("/compare/notebooklm")}. Gemini Notebook as of ${CHECKED}, from Google's own pages; Manualyst as of version ${APP_VERSION}.`,
     `## Choose Manualyst when you want\n${choose.manualyst.map((t) => `- ${cellText(t)}`).join("\n")}`,
     `## Choose Gemini Notebook when you want\n${choose.gemini.map((t) => `- ${cellText(t)}`).join("\n")}`,

@@ -1,5 +1,6 @@
 ---
 title: "Recordings you can cite: 11:39 of audio in 42 seconds, transcribed on your Mac"
+metaTitle: "Recordings you can cite, transcribed on your Mac"
 description: "Manualyst turns an audio or video file or a YouTube link into a transcript on your Mac, and answers cite the moment. What you do, what was measured, and what it does not do yet."
 pubDate: 2026-12-02
 updated: 2026-12-12

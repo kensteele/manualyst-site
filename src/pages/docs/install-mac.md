@@ -87,7 +87,7 @@ A Manualyst opened from anywhere else (a disk image, Downloads), or one your acc
 replace, offers **Open Download Page** instead, which opens the download page in your browser
 after showing you the address; download the new `.dmg` and replace the app as above. A
 Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds
-no newer version: download the newest one once from https://manualyst.com/download/mac and replace
+no newer version: download the newest one once from [the download page](/download/mac) and replace
 the app.
 
 ## If you still have Manualyst 0.1.0
@@ -130,13 +130,12 @@ are kept, since they are not inside the app.
 
 ## Sources
 
-- Apple Support, "Safely open apps on your Mac" (published May 27, 2026):
-  https://support.apple.com/en-us/102445 (notarized apps from identified developers; the
+- Apple Support, "[Safely open apps on your Mac](https://support.apple.com/en-us/102445)" (published May 27, 2026):
+  (notarized apps from identified developers; the
   confirmation the first time an app downloaded from the internet opens; Open Anyway for apps
   that are not).
-- Apple, Mac User Guide for macOS Tahoe 26, "Open a Mac app from an unknown developer":
-  https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/26/mac/26
+- Apple, Mac User Guide for macOS Tahoe 26, "[Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/26/mac/26)":
   (the Open Anyway steps for 0.1.0 and the malware warning quoted above).
-- Apple Developer News, "Updates to runtime protection in macOS Sequoia" (August 6, 2024):
-  https://developer.apple.com/news/?id=saqachfa (no Control-click override on macOS 15 and later
+- Apple Developer News, "[Updates to runtime protection in macOS Sequoia](https://developer.apple.com/news/?id=saqachfa)" (August 6, 2024):
+  (no Control-click override on macOS 15 and later
   for software that is not signed correctly or notarized).

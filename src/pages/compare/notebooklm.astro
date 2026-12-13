@@ -13,19 +13,24 @@ import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { breadcrumbs, faqPage, webPage } from "../../lib/seo";
 import { APP_VERSION } from "../../config";
-import { CHECKED, CHECKED_ISO, DESCRIPTION, choose, faq, rows, sources, sup } from "../../lib/compare";
+import { ALTERNATIVES_POST, CHECKED, CHECKED_ISO, DESCRIPTION, HEADING, TITLE, choose, faq, rows, sources, sup } from "../../lib/compare";
+import { publicPosts } from "../../lib/drafts";
+
+// The post on other NotebookLM alternatives, linked only while this build shows it as published.
+const alternatives = (await publicPosts()).some((p) => `/blog/${p.id}` === ALTERNATIVES_POST);
+const [lead, tail] = HEADING.split(": ");
 ---
 <Base
-  title="Manualyst vs Gemini Notebook (NotebookLM)"
+  title={TITLE}
   description={DESCRIPTION}
   ogImage="/og/compare-notebooklm.png"
-  ogAlt="Manualyst vs Gemini Notebook (NotebookLM): a sourced comparison"
-  schema={[webPage({ path: "/compare/notebooklm", name: "Manualyst vs Gemini Notebook (NotebookLM)", description: DESCRIPTION, modified: CHECKED_ISO }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
+  ogAlt={`${HEADING}, a sourced comparison`}
+  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: CHECKED_ISO }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
 >
   <div class="wrap page">
     <header class="head intro">
       <span class="eyebrow">Compare</span>
-      <h1>Manualyst vs Gemini Notebook <span class="aka">(NotebookLM)</span></h1>
+      <h1>{lead}: <span class="aka">{tail}</span></h1>
       <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. It is for documents where you need the exact page: manuals, papers, patents, court papers and recordings. Gemini Notebook, renamed from NotebookLM in July 2026,<Fragment set:html={sup("g-rename")} /> is Google's notebook for research and study, in the browser and on phones. Here is how they differ, with Google's own pages as sources.</p>
       <p class="small">Checked against Google's own pages on {CHECKED}. Gemini Notebook changes often; every claim below links to its source.</p>
     </header>
@@ -97,7 +102,7 @@ import { CHECKED, CHECKED_ISO, DESCRIPTION, choose, faq, rows, sources, sup } fr
         lists Standalone Gemini Notebook Enterprise among services that "aren't authorized for FedRAMP High or
         IL4".<Fragment set:html={sup("g-hipaa", "g-gov")} />
       </p>
-      <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.</p>
+      <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.{alternatives && <> Elephas, Open Notebook, AnythingLLM and Claude Projects are set beside both in <a href={ALTERNATIVES_POST}>NotebookLM alternatives for a Mac, compared</a>.</>}</p>
 
       <h2 id="faq-h">Questions</h2>
       <dl class="faq" data-reveal>

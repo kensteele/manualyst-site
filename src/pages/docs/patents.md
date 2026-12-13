@@ -93,12 +93,15 @@ plan these are usage, not a bill; [Your Claude plan](/docs/claude-plan) has more
 
 ## Questions
 
-### How do I get a patent's claims explained in plain English?
+### What are the claims in a patent, and how does Manualyst explain them?
 
-In a project of the kind Patent, ask for the independent claims in plain words: the assistant keeps
-the claims apart from the description, tells independent claims from the dependent ones that narrow them,
-quotes a claim's own words where its scope matters, and cites the page with the claim number, such as
-"(claim 15)".
+The claims are the numbered sentences that define what a patent covers; the description and the drawings
+explain it. In a project of the kind Patent, ask for the independent claims in plain words: the assistant
+keeps the claims apart from the description, tells independent claims from the dependent ones that narrow
+them, quotes a claim's own words where its scope matters, and cites the page with the claim number, such
+as "(claim 15)". Two explainers on the showcase walk through what a granted patent's claims cover:
+[Boot, update, try, retry](/showcase/patent-self-update) and [Profiles from the
+server](/showcase/patent-widget-profiles).
 
 ### Can it show which drawing shows each part?
 

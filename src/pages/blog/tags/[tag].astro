@@ -3,6 +3,7 @@
 import Base from "../../../layouts/Base.astro";
 import PostCard from "../../../components/PostCard.astro";
 import { posts, tagSlug, type Post } from "../../../lib/drafts";
+import { thinTag } from "../../../lib/tags";
 import { breadcrumbs } from "../../../lib/seo";
 
 export async function getStaticPaths() {
@@ -14,9 +15,10 @@ export async function getStaticPaths() {
 interface Props { name: string; list: Post[] }
 const { name, list } = Astro.props;
 const { tag } = Astro.params;
-const drafts = list.every((p) => p.data.draft);
+// A tag of drafts only, or of one or two published posts (thin), is noindex; sitemap.xml.ts leaves the same ones out.
+const noindex = thinTag(list.filter((p) => !p.data.draft).length);
 ---
-<Base title={`Posts tagged ${name}`} description={`Manualyst blog posts about ${name}.`} noindex={drafts} ogImage="/og/blog.png" ogAlt="The Manualyst blog" schema={[breadcrumbs([{ name: "Blog", path: "/blog" }, { name, path: `/blog/tags/${tag}` }])]}>
+<Base title={`Posts tagged ${name}`} description={`Manualyst blog posts about ${name}.`} noindex={noindex} ogImage="/og/blog.png" ogAlt="The Manualyst blog" schema={[breadcrumbs([{ name: "Blog", path: "/blog" }, { name, path: `/blog/tags/${tag}` }])]}>
   <div class="wrap page">
     <nav class="crumbs small" aria-label="Breadcrumb"><a href="/blog">Blog</a> /</nav>
     <h1>{name}</h1>

@@ -1,5 +1,6 @@
 ---
 title: "0.1.4: recordings cited to the moment, Docling by default, Check sources for answers"
+metaTitle: "0.1.4: cited recordings and Docling by default"
 description: "The 0.1.4 release turns recordings and YouTube links into transcripts that answers cite by the moment, installs Docling after asking once, and checks the numbers in chat answers against their pages."
 pubDate: 2026-12-02
 updated: 2026-12-12

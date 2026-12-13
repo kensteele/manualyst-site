@@ -13,7 +13,7 @@ the source today and is not in the downloadable app yet; a public source release
 `manualyst` command comes with the source, and the app's **Setup and Checks** can install it too.
 
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
-- [Running Manualyst on your Claude plan, the API or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
+- [Your Claude plan, an API key or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
 - [Owner's manuals](/docs/manuals): ask about a car, an appliance, electronics or a tool and get the page printed in its manual; your model's profile, recalls, drawings and other languages.
 - [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.
 - [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.

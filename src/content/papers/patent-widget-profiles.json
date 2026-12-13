@@ -4,6 +4,7 @@
   "field": "Connected devices",
   "title": "Configurable Personal Audiovisual Device for Use in Application-Sharing System",
   "shortTitle": "Profiles from the server",
+  "topic": "Device app profiles from a server",
   "authors": [
     "Steven M. Adler",
     "Joseph B. Grand",

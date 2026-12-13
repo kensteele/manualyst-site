@@ -4,6 +4,7 @@
   "field": "Graphics and numerical methods",
   "title": "Grid-Free Monte Carlo for Time-Dependent Diffusion",
   "shortTitle": "Heat, solved by random walks",
+  "topic": "Monte Carlo heat diffusion",
   "authors": [
     "Zihong Zhou",
     "Rohan Sawhney",

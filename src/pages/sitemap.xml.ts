@@ -2,6 +2,7 @@
 // the approved blog posts and their tags. Drafts are never listed, even in a preview build.
 import type { APIRoute } from "astro";
 import { publicPosts, tagSlug } from "../lib/drafts";
+import { thinTag } from "../lib/tags";
 import { DOC_DATES } from "../lib/doc-dates";
 import { CHECKED_ISO } from "../lib/compare";
 
@@ -25,7 +26,9 @@ export const GET: APIRoute = async ({ site }) => {
     if (i >= 0) entries.splice(i, 1); // an empty blog is not worth a crawler's visit
   }
   for (const p of posts) entries.push({ loc: new URL(`/blog/${p.id}`, site).toString(), lastmod: (p.data.updated ?? p.data.pubDate).toISOString().slice(0, 10) });
-  for (const t of new Set(posts.flatMap((p) => p.data.tags))) entries.push({ loc: new URL(`/blog/tags/${tagSlug(t)}`, site).toString() });
+  // A thin tag page (one or two posts) is noindex, so it is not listed (src/lib/tags.ts, THIN_TAG).
+  const thin = (t: string) => thinTag(posts.filter((p) => p.data.tags.includes(t)).length);
+  for (const t of new Set(posts.flatMap((p) => p.data.tags))) if (!thin(t)) entries.push({ loc: new URL(`/blog/tags/${tagSlug(t)}`, site).toString() });
   const urls = entries.map((e) => `  <url><loc>${e.loc}</loc>${e.lastmod ? `<lastmod>${e.lastmod}</lastmod>` : ""}</url>`).join("\n");
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`, {
     headers: { "Content-Type": "application/xml; charset=utf-8" },

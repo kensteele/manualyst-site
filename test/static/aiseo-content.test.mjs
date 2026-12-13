@@ -36,6 +36,8 @@ const FAQ_PAGES = [
   "/docs/recordings",
   "/docs/check-sources",
   "/blog/check-sources",
+  // The comparison of NotebookLM alternatives (13 December 2026, test/static/semrush-content.test.mjs).
+  "/blog/notebooklm-alternatives-mac",
 ];
 const OWN_LISTS = ["/", "/compare/notebooklm"];
 
@@ -86,7 +88,7 @@ describe("questions on the page and in its FAQPage", () => {
 
   test("llms-full.txt carries the docs' questions too", () => {
     assert.ok(full().includes("### Does it work with a scanned manual?"));
-    assert.ok(full().includes("### Can I use my Claude subscription for my PDFs instead of an API key?"));
+    assert.ok(full().includes("### Can I use Claude Code with a Pro subscription instead of an API key?"));
   });
 
   test("negatives: the reader of the HTML stops at the next section, decodes entities, and finds nothing without the heading", () => {

@@ -1,5 +1,6 @@
 ---
 title: "0.1.10: a Legal kind for court papers and contracts, and a chat that holds its place"
+metaTitle: "0.1.10: a Legal kind for court papers"
 description: "The 0.1.10 release adds a Legal kind that keeps what a paper alleges apart from what a court ordered, a chat that stays put while a reply streams, and a fix that keeps the app's skills on beside Claude Code's plugins."
 pubDate: 2026-12-06
 tags: ["Releases", "Citations", "Claude Code"]

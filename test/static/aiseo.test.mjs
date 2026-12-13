@@ -184,7 +184,7 @@ describe("llms.txt and llms-full.txt", () => {
     const t = full();
     const docs = readdirSync(join(ROOT, "src", "pages", "docs")).filter((f) => f.endsWith(".md")).map((f) => (f === "index.md" ? "/docs" : `/docs/${f.replace(/\.md$/, "")}`));
     for (const path of docs) assert.ok(t.includes(`Source: https://manualyst.com${path}\n`), path);
-    assert.ok(t.includes("# Manualyst vs Gemini Notebook (NotebookLM)"));
+    assert.ok(t.includes("# Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac"));
     assert.match(t, /^\| Cost \| Manualyst is free, /m);
     assert.match(t, /^1\. \[NotebookLM is now Gemini Notebook\]\(https:\/\/blog\.google\//m);
     assert.doesNotMatch(t, /%APP_VERSION%|<a |<strong>|<sup>/);

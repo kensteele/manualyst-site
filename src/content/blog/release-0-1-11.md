@@ -1,5 +1,6 @@
 ---
 title: "0.1.11: updates through a free account, private links to a page, and names for speakers"
+metaTitle: "0.1.11: updates, private links, speaker names"
 description: "The 0.1.11 release moves downloads and updates behind a free Manualyst account, shares a page through an encrypted link that expires, works out who is speaking in a recording, and reads a YouTube video's comments."
 pubDate: 2026-12-11
 updated: 2026-12-12

@@ -9,6 +9,12 @@ import { REQUIREMENTS } from "../config";
 export const CHECKED = "12 December 2026";
 /** CHECKED as a date: the page's dateModified, since the page's content last changed the day it was read again. */
 export const CHECKED_ISO = "2026-12-12";
+// The page's heading and its <title>. People search for "NotebookLM alternative" (US, about 1,600 a month across its
+// forms, Semrush, 13 December 2026), so both carry it once; the title stays short, the heading keeps both names.
+export const TITLE = "Manualyst: a NotebookLM alternative for Mac";
+export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac";
+// The blog post that compares more alternatives than this page does; the page links it and it links the page.
+export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
 export const DESCRIPTION = `A fair, sourced comparison of Manualyst, a Mac app that answers on your Mac through your own Claude plan, and Google's Gemini Notebook (formerly NotebookLM): page-exact citations, checked numbers, recordings, and where Google's notebook fits better. Checked ${CHECKED}.`;
 // In the order they are first cited on the page, so the numbers read 1, 2, 3 from the top.
 export const sources = [
@@ -74,7 +80,8 @@ export const rows: Row[] = [
 ];
 
 export const faq = [
-  { q: "Is Manualyst a NotebookLM alternative?", a: "Yes, when you need the answer's page and its numbers checked: Manualyst is a Mac app for manuals, papers, patents, court papers and recordings, which keeps them on your Mac and answers through your own Claude plan. If you want a free start, audio or video overviews, or Google Drive sources, Gemini Notebook (formerly NotebookLM) fits better." },
+  { q: "Is there an alternative to NotebookLM that runs on a Mac?", a: "Yes, when you need the answer's page and its numbers checked: Manualyst is a Mac app (macOS 13 or later, Apple silicon and Intel) for manuals, papers, patents, court papers and recordings, which keeps them on your Mac, answers through your own Claude plan and cites the page number printed in the document. If you want a free start, audio or video overviews, or Google Drive sources, Gemini Notebook (formerly NotebookLM) fits better, in the browser on a Mac too." },
+  { q: "Is Manualyst a free NotebookLM alternative?", a: `The app is; the answers are not. The Mac app is a free download for a free Manualyst account. Manualyst has no subscription of its own. ${REQUIREMENTS} On a Claude plan an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.` },
+  { q: "Is NotebookLM free?", a: `Gemini Notebook, as NotebookLM has been called since July 2026, says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook, and paid Google AI plans raise the limits, which Google marks "Subject to Change" (Google's plans page, read ${CHECKED}).` },
   { q: "Can I use both?", a: "Yes. They do not share anything, so each keeps its own copy of the sources you add. A study notebook for a course fits Gemini Notebook well; the owner's manuals of your car, your dishwasher and your drill, and the answers you will act on, fit Manualyst." },
-  { q: "What does Manualyst cost?", a: `The Mac app is a free download for a free Manualyst account. ${REQUIREMENTS}` },
 ];

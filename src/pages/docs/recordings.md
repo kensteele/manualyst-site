@@ -163,11 +163,13 @@ minutes.
 
 ## Questions
 
-### Can I ask about a YouTube video and get the moment cited?
+### Can I ask questions about a YouTube video and get the timestamp?
 
-Yes. Paste the video's link into a Manualyst project: the audio is transcribed on your Mac, and every
-answer cites the moment, such as "12:47". The recording plays from there, and **Open on YouTube at 12:47**
-opens the video at that moment. A YouTube video may run up to 4 hours.
+Yes. Paste the video's link into a Manualyst project: the audio is transcribed on your Mac, or choose
+**Use YouTube's captions** to import the video's own captions instead. Every answer cites the moment,
+such as "12:47", and **Open on YouTube at 12:47** opens the video at that moment; when the audio was
+transcribed, the app also plays it from there. Tick **Read its comments** and the comments become a document too, one thread a page, which an
+answer cites like any page. A YouTube video may run up to 4 hours, one video at a time.
 
 ### Does the video need captions?
 

@@ -59,6 +59,14 @@ versions look for updates where they are no longer published, so they find none.
 are kept, since they are not inside the app.
 
 `;
+// The last of the site's additions (Semrush's site audit, 13 December 2026): no bare address as a link's only text.
+// The app's doc writes its sources as `"Title" (date):` with the address on the next line, and once sends the reader to
+// the download page by its address. Here a source's title becomes its link and the address goes; the download page's
+// address becomes "the download page". An address left bare after that stops the sync, so a new one is named here first.
+md = md.replace(/"([^"\n]+)"([^\n]*):\n(\s+)(https:\/\/[^\s)]+)\s*/g, (_, title, rest, indent, url) => `"[${title}](${url})"${rest}:\n${indent}`);
+md = md.replace(/https:\/\/manualyst\.com\/download\/mac\b/g, "[the download page](/download/mac)");
+const bare = md.match(/(?<!\]\()https?:\/\/[^\s)]+/);
+if (bare) throw new Error(`install-macos.md: ${bare[0]} would be a link with its address for text; name it in scripts/sync-docs.mjs`);
 md = OPENING + md.trim() + "\n";
 md = /\n## Sources\n/.test(md) ? md.replace(/\n## Sources\n/, `\n${QUESTIONS}## Sources\n`) : `${md}\n${QUESTIONS}`;
 

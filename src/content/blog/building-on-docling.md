@@ -1,5 +1,6 @@
 ---
 title: "Building on Docling: page labels, figures and tables for real manuals"
+metaTitle: "Building on Docling: page labels and figures"
 description: "Docling turns a PDF into clean structure. Here is what Manualyst adds on top so an answer can cite the page printed in the manual, find a label in a drawing and check a table cell."
 pubDate: 2026-11-30
 tags: ["Docling", "PDF", "Search"]

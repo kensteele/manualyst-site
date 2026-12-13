@@ -4,6 +4,7 @@
   "field": "Robotics and fluid physics",
   "title": "Optimal control of a swimming robot based on Purcell's microswimmer model",
   "shortTitle": "A robot that swims in syrup",
+  "topic": "Purcell's microswimmer robot",
   "authors": [
     "Noam Berkovich Lahav",
     "Oren Wiezel",

@@ -1,5 +1,6 @@
 ---
 title: "Graphify in Manualyst: code graphs with no model, document graphs that cite each page"
+metaTitle: "Graphify in Manualyst: code and document graphs"
 description: "Manualyst runs Graphify two ways: a code graph of each cloned repository, built with no model, and from 0.1.5 a graph of a project's documents where every relation quotes its page. What each measured, and the limits."
 pubDate: 2026-12-13
 tags: ["Document graphs", "Code graphs", "Claude Code", "Open source"]

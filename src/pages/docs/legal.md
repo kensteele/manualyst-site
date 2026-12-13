@@ -92,11 +92,13 @@ No. The Legal kind changes how the assistant reads and words court papers, contr
 what a paper alleges apart from what a court ordered, gives each date and cites the page and the
 document's own locator. It does not say what the law requires of you.
 
-### Do my legal documents leave my Mac?
+### Can I use AI to review court documents privately on a Mac?
 
-The documents are kept in your library on your Mac. With every question, the question, the project's
-context and the pages the assistant reads go to Claude under your own plan or key, as they are: names and
-numbers in them are not masked. Describing figures or translating pages sends those figures and pages too.
+Partly, and it is worth knowing which part. The documents, their search index and your chats stay in your
+library on your Mac, and the Legal kind keeps what a paper alleges apart from what a court ordered. But the
+answers are written by Claude. With every question, the question, the project's context and the pages the
+assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not
+masked. Describing figures or translating pages sends those figures and pages too.
 
 ### Can it cite the page and line of pleading paper?
 

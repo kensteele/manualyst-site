@@ -1,5 +1,6 @@
 ---
 title: "0.1.9: photos and screenshots become documents, read by OCR, stored without place or time"
+metaTitle: "0.1.9: photos and screenshots become documents"
 description: "The 0.1.9 release imports PNG, JPEG, WebP and HEIC files as one-page documents. Docling reads the text in the picture, and the stored copy is upright and carries no place, time or camera data."
 pubDate: 2026-12-06
 tags: ["Releases", "Docling", "Artifacts"]

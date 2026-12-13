@@ -39,11 +39,11 @@ Facts:
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
-- [Manualyst vs Gemini Notebook (NotebookLM)](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-12-12
+- [Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-12-12
 - [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
-- [Running Manualyst on your Claude plan, the API or a local model](${u("/docs/claude-plan")}): which plans work, an API key, a local model, measured usage, what leaves the Mac, what a run may do
+- [Your Claude plan, an API key or a local model](${u("/docs/claude-plan")}): which plans work, an API key, a local model, measured usage, what leaves the Mac, what a run may do
 - [Owner's manuals](${u("/docs/manuals")}): asking about a car, an appliance, electronics or a tool and getting the page printed in its manual; the item kinds, the profile, recalls, drawings and other languages
 - [Quick Card, Interactive Guide and Animated Explainer](${u("/docs/interactive-pages")}): what each makes, measured time and cost, the sandbox, the page check, Check sources, Share link and Print
 - [Research papers](${u("/docs/research-papers")}): the Research kind and its explainers

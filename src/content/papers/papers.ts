@@ -35,6 +35,8 @@ export interface Paper {
   field: string;
   title: string;
   shortTitle: string;
+  /** What the paper or patent is about, in the words people search with: it leads the page's <title>. */
+  topic: string;
   authors: string[];
   arxiv?: string;
   version?: string;

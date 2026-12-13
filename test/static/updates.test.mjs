@@ -146,7 +146,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   const WHERE = {
     "/": "A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
     "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy cannot find a newer version: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
-    "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from https://manualyst.com/download/mac and replace the app.",
+    "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
     "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.13 once from the site and replace the app; from then on, updates install from the app once you are signed in.",

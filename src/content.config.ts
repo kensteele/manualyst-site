@@ -8,6 +8,9 @@ const blog = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/blog" }),
   schema: z.object({
     title: z.string().max(90),
+    // A shorter title for the page's <title> and link cards only, where `title` would run past about 60 characters
+    // with " | Manualyst" (Semrush's site audit, 13 December 2026); the heading and the JSON-LD keep `title`.
+    metaTitle: z.string().max(48).optional(),
     description: z.string().min(50).max(220),
     pubDate: z.coerce.date(),
     updated: z.coerce.date().optional(),

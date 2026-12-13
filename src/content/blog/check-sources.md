@@ -1,5 +1,6 @@
 ---
 title: "Check sources: verifying every number on a page without another model call"
+metaTitle: "Check sources: every number, no model call"
 description: "When the assistant writes you a guide, Check sources looks up each value and quote on the page it cites, with plain code and no second model. What it checks, how it reads tables, and how often it is right."
 pubDate: 2026-11-30
 updated: 2026-12-12

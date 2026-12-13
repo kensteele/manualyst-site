@@ -46,7 +46,7 @@ const schema = [
   ...(faq.length ? [faqPage(faq)] : []),
 ];
 ---
-<Base title={d.title} description={d.description} ogImage={og} ogAlt={d.ogAlt ?? d.title} ogType="article" published={d.pubDate} modified={d.updated} noindex={d.draft} schema={schema}>
+<Base title={d.metaTitle ?? d.title} description={d.description} ogImage={og} ogAlt={d.ogAlt ?? d.title} ogType="article" published={d.pubDate} modified={d.updated} noindex={d.draft} schema={schema}>
   <article class="wrap post">
     <nav class="crumbs small" aria-label="Breadcrumb"><a href="/blog">Blog</a> <span aria-hidden="true">/</span></nav>
     {d.draft && <p class="draft small" role="note" data-draft>Draft for the owner's review. Not published on manualyst.com.</p>}

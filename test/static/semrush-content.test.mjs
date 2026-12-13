@@ -1,0 +1,296 @@
+// semrush-content.test.mjs: the content changes from the Semrush research of 13 December 2026, on the production
+// build. Each question or heading people search for is on the page that owns it, said once and true to the app:
+// "NotebookLM alternative for Mac" in the comparison's title and heading, with Google's own answer to "Is NotebookLM
+// free?"; "Which AI is best at reading PDFs?" on the home page without a claim to be best; Claude Code's questions on
+// Your Claude plan; the manuals, recordings, interactive pages, papers, patents and legal headings and questions; the
+// showcase's titles led by their topic; a published post comparing NotebookLM alternatives, linked with the comparison
+// both ways and with its facts ledger; and the site audit's items: titles of at most 70 characters, thin tag pages
+// noindex and out of the sitemap, no link whose text is its own address (the install page, through
+// scripts/sync-docs.mjs), and the full-screen explainers kept noindex while their showcase pages stay indexable.
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { ROOT, runNode } from "../lib/build.mjs";
+import { isIndexable, isNoindex, pages } from "../lib/site.mjs";
+import { THIN_TAG, thinTag } from "../../src/lib/tags.ts";
+
+const DIST = join(ROOT, "dist");
+const all = pages(DIST);
+const page = (path) => all.find((p) => p.path === path) ?? assert.fail(`no page ${path}`);
+const clean = (s) => s.replace(/\s+/g, " ").trim();
+const textOf = (path) => clean(page(path).root.querySelector("main").text);
+const titleOf = (path) => clean(page(path).root.querySelector("title").text);
+const graphOf = (p) => JSON.parse(p.root.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
+const ldFaq = (p) => graphOf(p).find((n) => n["@type"] === "FAQPage")?.mainEntity.map((q) => ({ q: q.name, a: clean(q.acceptedAnswer.text) })) ?? [];
+const sitemap = () => readFileSync(join(DIST, "sitemap.xml"), "utf8");
+/** The questions of a docs page or post: each h3 after the "Questions" h2, with the text up to the next heading. */
+function questions(path) {
+  const body = page(path).root.querySelector("article.prose") ?? page(path).root.querySelector(".post-body");
+  const kids = body.childNodes.filter((n) => n.nodeType === 1);
+  const start = kids.findIndex((n) => n.tagName === "H2" && clean(n.text) === "Questions");
+  const out = [];
+  for (const n of kids.slice(start + 1)) {
+    if (n.tagName === "H2") break;
+    if (n.tagName === "H3") out.push({ q: clean(n.text), a: "", el: [] });
+    else if (out.length) {
+      out.at(-1).a = clean(`${out.at(-1).a} ${n.text}`);
+      out.at(-1).el.push(n);
+    }
+  }
+  return out;
+}
+const answer = (path, q) => questions(path).find((f) => f.q === q) ?? assert.fail(`${path} has no question "${q}"`);
+
+describe("the comparison carries \"NotebookLM alternative for Mac\"", () => {
+  const C = "/compare/notebooklm";
+  test("in its title and its heading, which keeps both of Google's names", () => {
+    assert.equal(titleOf(C), "Manualyst: a NotebookLM alternative for Mac | Manualyst");
+    assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
+    assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
+  });
+
+  test("its questions are the ones people ask, in its FAQPage too", () => {
+    const faq = page(C).root.querySelectorAll(".faq dt").map((d) => clean(d.text));
+    assert.deepEqual(faq, ["Is there an alternative to NotebookLM that runs on a Mac?", "Is Manualyst a free NotebookLM alternative?", "Is NotebookLM free?", "Can I use both?"]);
+    assert.deepEqual(ldFaq(page(C)).map((f) => f.q), faq);
+  });
+
+  test("\"Is NotebookLM free?\" is answered from Google's dated plans page, and Manualyst's own cost names the paid plan", () => {
+    const dd = (q) => clean(page(C).root.querySelectorAll(".faq div").find((d) => clean(d.querySelector("dt").text) === q).querySelector("dd").text);
+    const google = dd("Is NotebookLM free?");
+    assert.ok(google.includes('says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook'), google);
+    assert.ok(google.includes("(Google's plans page, read 12 December 2026)"), google);
+    assert.ok(page(C).root.querySelector("#src-g-limits a[href='https://support.google.com/gemininotebook/answer/16213268']"));
+    const ours = dd("Is Manualyst a free NotebookLM alternative?");
+    assert.ok(ours.startsWith("The app is; the answers are not."), ours);
+    assert.ok(ours.includes("Claude's free plan does not include Claude Code."), ours);
+  });
+
+  test("it links the post on other alternatives, and the post links it", () => {
+    assert.ok(page(C).root.querySelector('section.more a[href="/blog/notebooklm-alternatives-mac"]'));
+    assert.ok(page("/blog/notebooklm-alternatives-mac").root.querySelectorAll('.post-body a[href="/compare/notebooklm"]').length >= 2);
+  });
+});
+
+describe("the home page answers \"Which AI is best at reading PDFs?\" without claiming to be best", () => {
+  test("with the printed page, Check sources and the dated measurement, linked to Check sources", () => {
+    const div = page("/").root.querySelectorAll(".faq div").find((d) => clean(d.querySelector("dt").text) === "Which AI is best at reading PDFs?");
+    assert.ok(div, "no such question on the home page");
+    const a = clean(div.querySelector("dd").text);
+    assert.ok(a.includes("cites the page number printed in the PDF"), a);
+    assert.ok(a.includes("Check sources then looks up each number and quote of the answer on the page it cites"), a);
+    assert.ok(a.includes("measured on 27 November 2026, 142 of 144, 103 of 117 and 116 of 122 values were found on their cited pages."), a);
+    assert.doesNotMatch(a, /\bbest\b/i);
+    assert.ok(div.querySelector('dd a[href="/docs/check-sources"]'));
+    assert.ok(ldFaq(page("/")).some((f) => f.q === "Which AI is best at reading PDFs?"));
+  });
+});
+
+describe("the docs pages own their questions", () => {
+  test("Your Claude plan: Is Claude Code free, a Pro subscription, and reading PDFs, in five questions", () => {
+    const P = "/docs/claude-plan";
+    assert.deepEqual(questions(P).map((f) => f.q), [
+      "Is Claude Code free?",
+      "Can I use Claude Code with a Pro subscription instead of an API key?",
+      "Can Claude Code read PDFs?",
+      "Can the Mac app use an Anthropic API key?",
+      "How much of my plan does one question use?",
+    ]);
+    const free = answer(P, "Is Claude Code free?").a;
+    assert.ok(free.startsWith("Not on Claude's free plan."), free);
+    assert.ok(free.includes("lists none in the free plan (read on 12 December 2026)"), free);
+    assert.ok(free.includes("Claude Code also runs on an Anthropic API key"), free);
+    assert.ok(answer(P, "Can Claude Code read PDFs?").a.includes('read a page by the number printed on it, such as "p. 251"'));
+    assert.equal(titleOf(P), "Your Claude plan, an API key or a local model | Manualyst");
+  });
+
+  test("Owner's manuals is headed by the question people ask, and says the owner imports the PDF", () => {
+    assert.equal(clean(page("/docs/manuals").root.querySelector("main h1").text), "Ask your owner's manual a question and get the page");
+    assert.match(textOf("/docs/manuals"), /To ask about an owner's manual and get the page, import the manual's PDF/);
+    assert.doesNotMatch(textOf("/docs/manuals"), /finds? (?:the|your) manual/i);
+  });
+
+  test("Recordings: a YouTube video's timestamp, as the app does it", () => {
+    const a = answer("/docs/recordings", "Can I ask questions about a YouTube video and get the timestamp?").a;
+    for (const s of ["Use YouTube's captions", "Open on YouTube at 12:47", "Read its comments", "one thread a page", "up to 4 hours, one video at a time"]) assert.ok(a.includes(s), s);
+  });
+
+  test("Interactive pages names a one-screen quick reference card and a step-by-step guide first, and asks how to make the card", () => {
+    const first = clean(page("/docs/interactive-pages").root.querySelector("article.prose > p").text);
+    assert.ok(first.includes("Create a Quick Card makes a one-screen quick reference card"), first);
+    assert.ok(first.includes("Create an Interactive Guide a step-by-step guide built from the manual"), first);
+    assert.ok(answer("/docs/interactive-pages", "How do I make a quick reference card from a manual?").a.startsWith("Import the manual into a project"));
+  });
+
+  test("Research papers: the heading over the four paper explainers", () => {
+    const body = page("/docs/research-papers").root.querySelector("article.prose");
+    const kids = body.childNodes.filter((n) => n.nodeType === 1);
+    const at = kids.findIndex((n) => n.tagName === "H2" && clean(n.text) === "Explain a research paper with AI, cited to the page");
+    assert.ok(at >= 0, "no such heading");
+    const list = kids.slice(at + 1).find((n) => n.tagName === "UL");
+    assert.deepEqual(list.querySelectorAll("a").map((a) => a.getAttribute("href")), ["/showcase/purcell-swimmer", "/showcase/oscillator-attention", "/showcase/bee-code", "/showcase/heat-walks"]);
+  });
+
+  test("Patents: what the claims are, from the Patent kind's own rule, with the two patent explainers", () => {
+    const f = answer("/docs/patents", "What are the claims in a patent, and how does Manualyst explain them?");
+    assert.ok(f.a.startsWith("The claims are the numbered sentences that define what a patent covers; the description and the drawings explain it."));
+    const links = f.el.flatMap((n) => n.querySelectorAll("a").map((a) => a.getAttribute("href")));
+    assert.deepEqual(links, ["/showcase/patent-self-update", "/showcase/patent-widget-profiles"]);
+  });
+
+  test("Legal: reviewing court documents privately, true to what goes to Claude", () => {
+    const a = answer("/docs/legal", "Can I use AI to review court documents privately on a Mac?").a;
+    assert.ok(a.startsWith("Partly, and it is worth knowing which part."), a);
+    assert.ok(a.includes("The documents, their search index and your chats stay in your library on your Mac"), a);
+    assert.ok(a.includes("With every question, the question, the project's context and the pages the assistant reads go to Claude"), a);
+    assert.ok(a.includes("names and numbers in them are not masked"), a);
+  });
+});
+
+describe("the showcase's titles lead with their topic", () => {
+  const dir = join(ROOT, "src", "content", "papers");
+  const papers = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  test("each explainer page's title is its topic, then what it is; the heading stays the paper's own title", () => {
+    assert.equal(papers.length, 6);
+    for (const p of papers) {
+      assert.ok(p.topic && p.topic !== p.shortTitle, p.slug);
+      const what = p.kind === "patent" ? "patent" : "paper";
+      assert.equal(titleOf(`/showcase/${p.slug}`), `${p.topic}: a ${what} explainer | Manualyst`, p.slug);
+      assert.equal(clean(page(`/showcase/${p.slug}`).root.querySelector("main h1").text), p.title, p.slug);
+    }
+  });
+});
+
+describe("the post comparing NotebookLM alternatives", () => {
+  const P = "/blog/notebooklm-alternatives-mac";
+  const SLUG = "notebooklm-alternatives-mac";
+  test("is published, with its own title (the plural), a short title for search, and its Open Graph image", () => {
+    const front = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${SLUG}.md`), "utf8"))[1];
+    assert.match(front, /^draft: false$/m);
+    assert.equal(clean(page(P).root.querySelector("main h1").text), "NotebookLM alternatives for a Mac, compared from their own pages");
+    assert.equal(titleOf(P), "NotebookLM alternatives for a Mac, compared | Manualyst");
+    assert.notEqual(titleOf(P), titleOf("/compare/notebooklm"));
+    assert.ok(readFileSync(join(ROOT, "public", "og", `${SLUG}.png`)).length > 10000);
+    assert.ok(sitemap().includes(`<loc>https://manualyst.com${P}</loc>`));
+  });
+
+  test("sets six tools side by side, says where the others are better and what it does not do, and claims no best", () => {
+    const body = page(P).root.querySelector(".post-body");
+    const rows = body.querySelectorAll("table tbody tr").map((r) => clean(r.querySelector("td").text));
+    assert.deepEqual(rows, ["Manualyst", "Gemini Notebook", "Elephas", "Open Notebook", "AnythingLLM", "Claude Projects"]);
+    const h2 = body.querySelectorAll("h2").map((h) => clean(h.text));
+    assert.ok(h2.includes("Where the others are better"));
+    assert.ok(h2.includes("What this comparison does not do"));
+    assert.ok(h2.includes("Three can answer with a model on your own computer; Manualyst cannot"));
+    assert.doesNotMatch(textOf(P), /\bbest\b/i);
+    assert.deepEqual(questions(P).map((f) => f.q), ["Is there a free NotebookLM alternative for a Mac?", "Which NotebookLM alternative keeps my documents on my Mac?", "Which one cites the page number of a PDF?"]);
+  });
+
+  test("every page it links outside the site, and every tool's claim, is in its facts ledger with the day it was read", () => {
+    const ledger = readFileSync(join(ROOT, "content", "sources", `${SLUG}.md`), "utf8");
+    assert.match(ledger, /^# Facts ledger: notebooklm-alternatives-mac\n\nApp commit: 528bfb3/);
+    const external = page(P).root.querySelectorAll(".post-body a").map((a) => a.getAttribute("href")).filter((h) => /^https?:/.test(h));
+    assert.ok(external.length >= 4);
+    for (const href of external) assert.ok(ledger.includes(href), `${href} is not in the ledger`);
+    for (const quote of ['"Sign up at no charge"', "the page, slide, or sheet it came from", "20+ providers", "no data leaving your device", "five projects","142 of 144"]) {
+      const q = quote.replace(/^"|"$/g, "").toLowerCase();
+      assert.ok(textOf(P).toLowerCase().includes(q), `the post does not say ${quote}`);
+      assert.ok(ledger.toLowerCase().includes(q), `the ledger has no line for ${quote}`);
+    }
+    assert.doesNotMatch(ledger, /\| unverified \|/);
+  });
+});
+
+describe("the site audit's items", () => {
+  test("no indexable page's title runs past 70 characters, and a post's short title leaves its heading whole", () => {
+    for (const p of all.filter(isIndexable)) assert.ok(titleOf(p.path).length <= 70, `${p.path}: ${titleOf(p.path).length} characters: ${titleOf(p.path)}`);
+    const r9 = page("/blog/release-0-1-9");
+    assert.equal(titleOf("/blog/release-0-1-9"), "0.1.9: photos and screenshots become documents | Manualyst");
+    assert.equal(clean(r9.root.querySelector("main h1").text), "0.1.9: photos and screenshots become documents, read by OCR, stored without place or time");
+    assert.equal(graphOf(r9).find((n) => n["@type"] === "BlogPosting").headline, "0.1.9: photos and screenshots become documents, read by OCR, stored without place or time");
+  });
+
+  test("a tag page with one or two posts is noindex and out of the sitemap, but still linked from its posts", () => {
+    const published = readdirSync(join(ROOT, "src", "content", "blog"))
+      .map((f) => readFileSync(join(ROOT, "src", "content", "blog", f), "utf8"))
+      .filter((t) => /^draft: false$/m.test(t))
+      .map((t) => JSON.parse(/^tags: (\[.*\])$/m.exec(t)[1]));
+    const count = new Map();
+    for (const tags of published) for (const t of tags) count.set(t, (count.get(t) ?? 0) + 1);
+    const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    let thin = 0;
+    let full = 0;
+    for (const [t, n] of count) {
+      const path = `/blog/tags/${slug(t)}`;
+      const listed = sitemap().includes(`<loc>https://manualyst.com${path}</loc>`);
+      if (n <= THIN_TAG) {
+        thin++;
+        assert.ok(isNoindex(page(path)), `${path} (${n} posts) is not noindex`);
+        assert.ok(!listed, `${path} (${n} posts) is in the sitemap`);
+        assert.ok(all.some((p) => p.path.startsWith("/blog/") && p.root.querySelector(`a[href="${path}"]`)), `${path} is linked from nowhere`);
+      } else {
+        full++;
+        assert.ok(isIndexable(page(path)), `${path} (${n} posts) is noindex`);
+        assert.ok(listed, `${path} (${n} posts) is not in the sitemap`);
+      }
+    }
+    assert.ok(thin > 0 && full > 0, `${thin} thin and ${full} other tags`);
+    assert.equal(thinTag(2), true);
+    assert.equal(thinTag(3), false);
+  });
+
+  test("no link on an indexable page has its own address, or nothing, for its text", () => {
+    for (const p of all.filter(isIndexable)) {
+      for (const a of p.root.querySelectorAll("main a[href]")) {
+        const text = clean(a.text) || clean(a.getAttribute("aria-label") ?? "");
+        assert.ok(text, `${p.path}: a link to ${a.getAttribute("href")} has no text`);
+        assert.doesNotMatch(text, /^https?:\/\//, `${p.path}: a link whose text is its address: ${text}`);
+      }
+    }
+    // The install page's four were the app's doc's bare addresses: its sources now link their titles.
+    const install = page("/docs/install-mac").root.querySelector("article.prose");
+    assert.equal(clean(install.querySelector('a[href="https://support.apple.com/en-us/102445"]').text), "Safely open apps on your Mac");
+    assert.ok(install.querySelector('a[href="/download/mac"]'));
+  });
+
+  test("scripts/sync-docs.mjs names a source's link by its title, and stops on an address it cannot name", () => {
+    const dir = mkdtempSync(join(tmpdir(), "manualyst-site-sync-names-"));
+    try {
+      mkdirSync(join(dir, "app", "docs"), { recursive: true });
+      mkdirSync(join(dir, "site", "src", "pages", "docs"), { recursive: true });
+      const doc = (tail) => `<!-- x -->\n\n# Installing Manualyst on a Mac\n\n1. Download the \`.dmg\` (a **Chip** is Apple silicon, a\n   **Processor** is Intel.)\n2. Open it.\n\nGet it from https://manualyst.com/download/mac now.\n\n## Sources\n\n- Apple, "A page" (May 1, 2026):\n  https://example.com/a (what it says).\n${tail}`;
+      const run = (text) => {
+        writeFileSync(join(dir, "app", "docs", "install-macos.md"), text);
+        return runNode(join(dir, "site"), [join(ROOT, "scripts", "sync-docs.mjs")], { ...process.env, MANUALYST_REV: "", MANUALYST_REPO: join(dir, "app") });
+      };
+      const ok = run(doc(""));
+      assert.equal(ok.status, 0, ok.out);
+      const out = readFileSync(join(dir, "site", "src", "pages", "docs", "install-mac.md"), "utf8");
+      assert.ok(out.includes('- Apple, "[A page](https://example.com/a)" (May 1, 2026):\n  (what it says).'), out);
+      assert.ok(out.includes("Get it from [the download page](/download/mac) now."), out);
+      const bad = run(doc("\nSee also https://example.com/b for more.\n"));
+      assert.notEqual(bad.status, 0);
+      assert.match(bad.out, /https:\/\/example\.com\/b would be a link with its address for text/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  test("the full-screen explainers stay noindex and out of the sitemap on purpose, and each showcase page is indexable with its CreativeWork", () => {
+    const fulls = all.filter((p) => /^\/showcase\/[a-z-]+\/full$/.test(p.path));
+    assert.equal(fulls.length, 6);
+    for (const f of fulls) {
+      assert.ok(isNoindex(f), f.path);
+      assert.ok(!sitemap().includes(`https://manualyst.com${f.path}<`), f.path);
+      const main = page(f.path.replace(/\/full$/, ""));
+      assert.ok(isIndexable(main), main.path);
+      assert.ok(sitemap().includes(`<loc>https://manualyst.com${main.path}</loc>`), main.path);
+      assert.ok(graphOf(main).some((n) => n["@type"] === "CreativeWork" && n["@id"] === `https://manualyst.com${main.path}#explainer`), main.path);
+    }
+    // robots.txt blocks neither, so a crawler can read the full pages' noindex.
+    const robots = readFileSync(join(DIST, "robots.txt"), "utf8");
+    assert.doesNotMatch(robots, /Disallow: \/showcase/);
+  });
+});

@@ -13,7 +13,7 @@ export function getStaticPaths() {
 const { p } = Astro.props as { p: Paper };
 ---
 <Base
-  title={`${p.shortTitle}: the explainer, full screen`}
+  title={`${p.topic}: the explainer, full screen`}
   description={`The interactive explainer of "${p.title}" on its own, as Manualyst wrote it, in a sandboxed frame.`}
   noindex
   ogImage="/og/showcase.png"
