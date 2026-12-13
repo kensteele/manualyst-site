@@ -17,6 +17,11 @@ import { posts } from "../lib/drafts";
 
 interface Props {
   title?: string;
+  /**
+   * The whole <title>, for the home page only: there the site's name comes first ("Manualyst: ..."), as Google
+   * reads the home page's title for the site's name; every other page is "<title> | Manualyst".
+   */
+  homeTitle?: string;
   description?: string;
   noindex?: boolean;
   /** Path under public/ of a 1200 x 630 PNG; the site's default otherwise. */
@@ -35,6 +40,7 @@ interface Props {
 }
 const {
   title,
+  homeTitle,
   description = SITE.description,
   noindex = false,
   ogImage = "/og.png",
@@ -45,7 +51,7 @@ const {
   schema = [],
   analytics = true,
 } = Astro.props;
-const fullTitle = title ? `${title} | Manualyst` : "Manualyst: ask your manuals, get the page";
+const fullTitle = homeTitle ?? (title ? `${title} | Manualyst` : "Manualyst: ask your manuals, get the page");
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(path, SITE.url).toString();
 const ogUrl = new URL(ogImage, SITE.url).toString();

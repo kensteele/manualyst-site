@@ -9,7 +9,7 @@ import PhoneClip from "../components/PhoneClip.astro";
 import Screen from "../components/Screen.astro";
 import TermClip from "../components/TermClip.astro";
 import Icon from "../components/Icon.astro";
-import { APP_VERSION, GITHUB_ON, REQUIREMENTS, github } from "../config";
+import { APP_VERSION, DEFINITION, GITHUB_ON, REQUIREMENTS, github } from "../config";
 import { faqPage, softwareApplication } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
@@ -27,6 +27,9 @@ const deep = [
 const meters = [{ found: 142, total: 144 }, { found: 103, total: 117 }, { found: 116, total: 122 }];
 
 const faq = [
+  // The plain definition, first: the lede's sentence, and the name's spelling once, since a search for the name
+  // was read as a misspelling of the dictionary word (Google, 2026-12-12).
+  { q: "What is Manualyst?", a: `${DEFINITION} Tap a reference and that page opens. The name is spelled with a y; it is not the word "manualist".` },
   { q: "What do I need to run Manualyst?", a: `A Mac with macOS 13 or later (Apple silicon or Intel). ${REQUIREMENTS} The app's setup screen checks for Claude Code and its sign-in and says how to fix what is missing. It also installs Docling, for better tables and the figures in PDFs, after asking once; you can say no. Recordings need Apple silicon and macOS 14 or later.`, link: { href: "/docs/claude-plan", text: "Your Claude plan, an API key or a local model: what each takes." } },
   { q: "Does it cost anything?", a: `${REQUIREMENTS} The app is a free download, for a free Manualyst account: an email address and the 6-digit code sent to it. Manualyst has no subscription of its own. On a Claude plan, answers count against your plan's usage limits; with an API key they are billed at the API's rates. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.` },
   { q: "Where do my documents go?", a: "Your documents, search index, chats and profiles stay in one folder on your Mac. Your question and the pages the assistant reads go to Claude, under your own account, to write the answer. Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go. A recall lookup sends at most the maker, model and year, never a serial number or VIN." },
@@ -40,7 +43,7 @@ const faq = [
 ] as { q: string; a: string; link?: { href: string; text: string } }[];
 ---
 <Base
-  title="Ask your manuals and documents, get the page: a free Mac app"
+  homeTitle="Manualyst: a free Mac app to ask your manuals and documents"
   description="Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document, one tap from the page itself."
   schema={[softwareApplication, faqPage(faq)]}
 >
@@ -50,8 +53,7 @@ const faq = [
         <span class="eyebrow reveal">For Mac · Version {APP_VERSION}</span>
         <h1 id="hero-h" class="reveal d1"><span>Ask your manuals.</span> <span>Get the page.</span></h1>
         <p class="lede reveal d2">
-          Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents
-          through your own Claude plan, and cites the page number printed in the document. Tap it, and that page opens.
+          {DEFINITION} Tap it, and that page opens.
           The dishwasher, a drill, a laptop, the car, or a folder of papers.
         </p>
         <div class="cta-row reveal d3">

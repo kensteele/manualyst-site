@@ -57,6 +57,16 @@ export const github = GITHUB_ON
 export const REQUIREMENTS =
   "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
 
+/**
+ * What Manualyst is, in one sentence: the home page's lede opens with it, and the home page's "What is
+ * Manualyst?", the Organization's and the app's JSON-LD descriptions, llms.txt and llms-full.txt say the same
+ * words, so a search engine that reads the name finds one definition of the app and not the dictionary word
+ * "manualist" (Google, 2026-12-12; test/static/brand.test.mjs).
+ */
+export const APP_IS =
+  "a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document";
+export const DEFINITION = `Manualyst is ${APP_IS}.`;
+
 export const SITE = {
   name: "Manualyst",
   url: "https://manualyst.com",

@@ -2,7 +2,7 @@
 // worth reading. Same facts as the pages; only approved blog posts are listed.
 import type { APIRoute } from "astro";
 import { publicPosts } from "../lib/drafts";
-import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { APP_RELEASED, APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
 import { all as explainers, isPatent } from "../content/papers/papers";
 
 export const GET: APIRoute = async () => {
@@ -11,7 +11,7 @@ export const GET: APIRoute = async () => {
   const shown = explainers.map((p) => `- [${p.shortTitle}](${u(`/showcase/${p.slug}`)}): ${isPatent(p) ? `an explainer of the patent ${p.patent?.number}` : `an explainer of the paper "${p.title}" (arXiv ${p.arxiv})`}, made by Manualyst with ${p.model}`).join("\n");
   const body = `# Manualyst
 
-> Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan. Every answer cites the page number printed in the document, and tapping a reference opens that page.
+> ${DEFINITION} Tapping a reference opens that page.
 
 Facts:
 - Price: free. ${REQUIREMENTS} Manualyst has no subscription of its own.

@@ -1,7 +1,7 @@
 // seo.ts: structured data (JSON-LD) shared by the pages. Every value here is a fact about the site or
 // the released app (README of the app: APP_VERSION in src/config.ts, macOS 13 or later, which its Electron needs, Apple silicon and Intel,
 // signed and notarized).
-import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { APP_IS, APP_RELEASED, APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
 
 export const ORG_ID = `${SITE.url}/#organization`;
 export const APP_ID = `${SITE.url}/#app`;
@@ -27,14 +27,22 @@ export const organization = {
   name: "Manualyst",
   url: SITE.url,
   logo: `${SITE.url}/apple-touch-icon.png`,
+  // The same definition as the home page's lede (src/config.ts DEFINITION), said of the maker.
+  description: `The maker of Manualyst, ${APP_IS}.`,
   founder: { "@id": PERSON_ID },
 };
 
+/**
+ * The site's name for Google's site names (developers.google.com/search/docs/appearance/site-names): one WebSite
+ * node on the home page (and every other page, which does no harm) whose name is the one the home page's title,
+ * lede and og:site_name use, with alternateName in order of preference and url the home page's canonical address.
+ */
 export const website = {
   "@type": "WebSite",
   "@id": `${SITE.url}/#website`,
   name: "Manualyst",
-  url: SITE.url,
+  alternateName: ["Manualyst app", "Manualyst for Mac"],
+  url: `${SITE.url}/`,
   publisher: { "@id": ORG_ID },
   inLanguage: "en",
 };
@@ -50,8 +58,8 @@ export const softwareApplication = {
   downloadUrl: `${SITE.url}/download/mac`,
   installUrl: `${SITE.url}/docs/install-mac`,
   url: SITE.url,
-  description:
-    "An assistant for the manuals and documents you import. Every answer cites the page number printed in the document, and Check sources looks up the numbers and quotes on the page they cite.",
+  alternateName: "Manualyst for Mac",
+  description: `${DEFINITION} Check sources looks up the numbers and quotes on the page they cite.`,
   softwareRequirements: REQUIREMENTS,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   publisher: { "@id": ORG_ID },

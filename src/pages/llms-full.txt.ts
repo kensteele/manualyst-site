@@ -3,7 +3,7 @@
 // in the docs' navigation order, with %APP_VERSION% filled in; the comparison is written from src/lib/compare.ts, the
 // same facts its page renders, with each source as a numbered link.
 import type { APIRoute } from "astro";
-import { APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
 import { CHECKED, choose, faq, rows, sources } from "../lib/compare";
 
 const raw = import.meta.glob<string>("./docs/*.md", { query: "?raw", import: "default", eager: true });
@@ -63,7 +63,7 @@ export const GET: APIRoute = async () => {
   ].join("\n\n");
   const body = [
     `# Manualyst: the docs and the comparison, in full`,
-    `> Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document. ${REQUIREMENTS}`,
+    `> ${DEFINITION} ${REQUIREMENTS}`,
     `The short version, with the site's pages: ${u("/llms.txt")}. Each section below is one page of ${SITE.url}, named by its address.`,
     ...docs.map((d) => `---\n\n# ${d.title}\n\nSource: ${u(d.path)}\n\n${demote(d.body)}`),
     `---\n\n${compare}`,
