@@ -7,11 +7,17 @@
 // earlier is here because that copy asks GitHub for updates and is never offered a release of the service.
 // The facts line under the heading is static, from src/config.ts (APP_VERSION, APP_RELEASED, REQUIREMENTS), so the
 // page says what it offers without JavaScript and before the service answers; the script then names the live release.
+// The inline script at the top of the section sets data-dl-session while the page is parsed, before the first
+// paint: "held" when this tab holds a session (the layout's own shape check for the header's link), "none"
+// otherwise. public/share/download.css then keeps the place of what that state will show, unseen, so nothing
+// moves when it does (the page's layout shift, CLS p75 0.22 on 2026-12-14). Without JavaScript the attribute is
+// never set and nothing is reserved. Its hash is in the page's policy in vercel.json.
 import SignIn from "./SignIn.astro";
 import { APP_RELEASED, APP_VERSION, REQUIREMENTS } from "../config";
 import { longDate } from "../lib/doc-dates";
 ---
 <section aria-labelledby="dl-h" id="dl-signin" data-downloads="signin" data-dl-state="loading">
+  <script is:inline>var held;try{var s=JSON.parse(sessionStorage.getItem("manualyst-session")||"null");held=!!(s&&typeof s.accessToken==="string"&&typeof s.refreshToken==="string"&&Number.isFinite(s.expiresAt))}catch(e){held=false}document.currentScript.parentNode.setAttribute("data-dl-session",held?"held":"none")</script>
   <h1 id="dl-h">Download Manualyst for Mac</h1>
   <p data-dl-facts>Manualyst {APP_VERSION} for Mac, released <time datetime={APP_RELEASED}>{longDate(APP_RELEASED)}</time>: free, for macOS 13 or later on Apple silicon and Intel, signed with an Apple Developer ID and notarized by Apple.</p>
   <p class="lede" data-dl-status role="status" aria-live="polite">Checking your sign-in.</p>

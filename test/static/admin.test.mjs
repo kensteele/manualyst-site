@@ -360,7 +360,7 @@ describe("the built page", () => {
     assert.deepEqual(scripts.map((s) => s.getAttribute("src")), [TURNSTILE_SRC, "/share/admin.js"]);
     for (const s of scripts) assert.equal(s.text.trim(), "", "an inline script, which the page's policy refuses");
     assert.doesNotMatch(admin.html, /\son[a-z]+\s*=\s*["']/i);
-    assert.ok(!admin.html.includes("analytics.js"));
+    assert.ok(!/analytics\.[\w.]*js/.test(admin.html));
     assert.doesNotMatch(admin.html, /cloudflareinsights/);
     assert.doesNotMatch(admin.html, /@font-face|\.woff2/);
     // The script it loads is the file in public/, as it is.

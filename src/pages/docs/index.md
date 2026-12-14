@@ -12,6 +12,7 @@ Manualyst account, which the app's updates use too. The phone link works from
 the source today and is not in the downloadable app yet; a public source release is planned. The
 `manualyst` command comes with the source, and the app's **Setup and Checks** can install it too.
 
+- [What Manualyst does, and its limits](/docs/limits): short answers on what it reads, what it costs, where documents are kept, how a citation names the page and the limits that apply.
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Your Claude plan, an API key or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
 - [Owner's manuals](/docs/manuals): ask about a car, an appliance, electronics or a tool and get the page printed in its manual; your model's profile, recalls, drawings and other languages.
@@ -21,7 +22,7 @@ the source today and is not in the downloadable app yet; a public source release
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
 - [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
-- [Legal projects](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
+- [Legal document review](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account that sharing, downloads and updates use.
 - [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.

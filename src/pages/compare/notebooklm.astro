@@ -11,6 +11,8 @@
 // themselves are in src/lib/compare.ts, which /llms-full.txt renders too; MODIFIED_ISO is the page's dateModified.
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
+import Byline from "../../components/Byline.astro";
+import AuthorNote from "../../components/AuthorNote.astro";
 import { breadcrumbs, faqPage, webPage } from "../../lib/seo";
 import { APP_VERSION } from "../../config";
 import { ALTERNATIVES_POST, CHECKED, DESCRIPTION, HEADING, MODIFIED_ISO, TITLE, choose, faq, rows, sources, sup } from "../../lib/compare";
@@ -25,14 +27,15 @@ const [lead, tail] = HEADING.split(": ");
   description={DESCRIPTION}
   ogImage="/og/compare-notebooklm.png"
   ogAlt={`${HEADING}, a sourced comparison`}
-  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: MODIFIED_ISO }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
+  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: MODIFIED_ISO, byFounder: true }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
 >
   <div class="wrap page">
     <header class="head intro">
       <span class="eyebrow">Compare</span>
       <h1>{lead}: <span class="aka">{tail}</span></h1>
-      <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. It is for documents where you need the exact page: manuals, papers, patents, court papers and recordings. Gemini Notebook, renamed from NotebookLM in July 2026,<Fragment set:html={sup("g-rename")} /> is Google's notebook for research and study, in the browser and on phones. Here is how they differ, with Google's own pages as sources.</p>
-      <p class="small">Checked against Google's own pages on {CHECKED}. Gemini Notebook changes often; every claim below links to its source.</p>
+      <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. It is for documents where you need the exact page: manuals, papers, patents, court papers and recordings. Gemini Notebook, renamed from NotebookLM in July 2026,<Fragment set:html={sup("g-rename")} /> is Google's research tool,<Fragment set:html={sup("g-rename")} /> free to start, in the browser and on phones. Both build a knowledge base from the sources you add and answer source-grounded, from those sources.<Fragment set:html={sup("g-chat")} /> Here is how they differ, with Google's own pages as sources.</p>
+      <p class="small">Checked against Google's own pages on {CHECKED}. Gemini Notebook changes often; every claim below links to its source. <a href="/docs/limits">What Manualyst does, and its limits</a>.</p>
+      <Byline updated={MODIFIED_ISO} />
     </header>
 
     <section class="pick" aria-label="The short answer">
@@ -122,6 +125,8 @@ const [lead, tail] = HEADING.split(": ");
       </ol>
       <p class="small">Manualyst facts are from its own README, release notes and tests. Gemini Notebook and NotebookLM are trademarks of Google LLC; this page is not affiliated with Google.</p>
     </section>
+
+    <AuthorNote checked={CHECKED} subject="this comparison" />
   </div>
 </Base>
 

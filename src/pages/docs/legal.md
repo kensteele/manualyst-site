@@ -1,11 +1,11 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Legal projects"
-description: "The Legal kind, for court papers, contracts and law: what it changes in the answers, how to choose it, what leaves your Mac, and what it does not do. It gives no legal advice."
+title: "Legal document review with page citations"
+description: "Legal document review on your Mac with the Legal kind: court papers, contracts and law, answers that cite the page and line, what leaves your Mac, and no legal advice."
 ---
 
-From 0.1.10 a project can be of the kind **Legal**: for court papers, orders, contracts, statutes, court
-rules, forms and opinions. It changes how the assistant reads and words things. It does not make it a
+For legal document review on your Mac, from 0.1.10 a project can be of the kind **Legal**: for court
+papers, orders, contracts, statutes, court rules, forms and opinions. It changes how the assistant reads and words things. It does not make it a
 lawyer, and **it gives no legal advice**.
 
 ## What it changes
@@ -99,6 +99,20 @@ library on your Mac, and the Legal kind keeps what a paper alleges apart from wh
 answers are written by Claude. With every question, the question, the project's context and the pages the
 assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not
 masked. Describing figures or translating pages sends those figures and pages too.
+
+### Will Manualyst review a contract for me?
+
+It can help you read one. Put the contract in a Legal project and ask what it says about a term, a date or a
+party's obligation: the answer quotes the clause, gives the date as the contract prints it and cites the page
+and the section. It does not tell you whether a term is fair or enforceable, or what to sign: that is legal
+advice, which it does not give.
+
+### Which AI is best for litigation?
+
+No tool has been shown to be best, and Manualyst has not been measured against legal AI products. What it gives a
+person reading their own case papers is an answer they can check: what each paper alleges kept apart from what a
+court ordered, each date as printed and which date it is, and the page and lines cited, with Check sources looking
+the values and quotes up on those pages.
 
 ### Can it cite the page and line of pleading paper?
 

@@ -76,7 +76,9 @@ describe("the built docs pages carry them", () => {
     const xml = readFileSync(join(DIST, "sitemap.xml"), "utf8");
     const lastmod = Object.fromEntries([...xml.matchAll(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g)].map((m) => [m[1], m[2]]));
     for (const path of docPaths()) assert.equal(lastmod[`https://manualyst.com${path}`], dates[path].modified, path);
-    assert.equal(lastmod["https://manualyst.com/compare/notebooklm"], "2026-12-13");
+    assert.equal(lastmod["https://manualyst.com/compare/notebooklm"], "2026-12-14");
+    // A question page (src/layouts/Guide.astro) gives its frontmatter's `updated` as lastmod.
+    assert.equal(lastmod["https://manualyst.com/compare/is-notebooklm-free"], "2026-12-14");
     for (const path of ["/", "/how-it-works", "/showcase", "/privacy", "/download/mac"]) assert.equal(lastmod[`https://manualyst.com${path === "/" ? "/" : path}`], undefined, path);
   });
 });

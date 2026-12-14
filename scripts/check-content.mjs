@@ -125,8 +125,10 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
       if (missing.length) problems.push(`${page}: ${missing.length} script(s) the page's policy in vercel.json refuses. Add to script-src of the /download/mac entry: ${[...new Set(missing)].join(" ")}`);
       // The analytics loader (public/analytics.js, #203) is a file of the site's own, so the markup shows
       // only 'self': the script it adds and the address that script reports to are named in the loader. A
-      // page that carries the loader must allow both, or the live page logs a refusal on every visit.
-      if (/<script\b[^>]*\bsrc\s*=\s*["']?\/analytics\.js\b/i.test(html)) {
+      // page that carries the loader must allow both, or the live page logs a refusal on every visit. The
+      // pages load it minified under a hashed name in /_astro/ (scripts/fingerprint-assets.mjs), built from
+      // the same source as dist/analytics.js, which is read here.
+      if (/<script\b[^>]*\bsrc\s*=\s*["']?\/(?:_astro\/site-analytics\.[A-Za-z0-9]+|analytics)\.js\b/i.test(html)) {
         const loader = existsSync(join(root, "analytics.js")) ? readFileSync(join(root, "analytics.js"), "utf8") : "";
         const named = (name) => loader.match(new RegExp(`\\b${name}\\s*=\\s*"(https://[^"/]+)`))?.[1];
         const connect = new Set((csp.split(";").map((d) => d.trim().split(/\s+/)).find((d) => d[0] === "connect-src") ?? []).slice(1));

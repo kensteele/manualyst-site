@@ -1,0 +1,30 @@
+---
+// AuthorNote.astro: the end of a comparison, "About the author and how this was compared": who wrote it, that
+// Manualyst is itself one of the tools in the field, and how the facts were gathered (each vendor's own pages on a
+// stated day, not a hands-on test). Only what the site already states: the founder founded Manualyst and writes
+// its blog, and added MLX Whisper support to Docling, released in Docling 2.58.0 (/blog/docling-mlx-whisper).
+// Semrush's audit held back EEAT points for a method and an author note it could not find (14 December 2026).
+import { SITE } from "../config";
+interface Props { checked: string; subject: string }
+const { checked, subject } = Astro.props;
+---
+<section class="author-note" aria-labelledby="author-note-h" data-author-note>
+  <h2 id="author-note-h">About the author and how this was compared</h2>
+  <p>
+    {SITE.owner} founded Manualyst and writes this blog. Before Manualyst, {SITE.owner} added MLX Whisper support to
+    Docling's speech pipeline, released in Docling 2.58.0: <a href="/blog/docling-mlx-whisper">the record of that change</a>.
+  </p>
+  <p>
+    A disclosure: Manualyst is itself one of the tools in this field, so {subject} is written by the maker of one of
+    them. Where another tool fits a job better, it says so.
+  </p>
+  <p>
+    How it was compared: each tool's facts come from its maker's own pages, read on {checked} and linked where they
+    are used. Manualyst's come from its release notes and documentation. It is a reading of each vendor's
+    documentation, not a hands-on benchmark: prices, limits and features change, so check them on the vendor's page
+    before you rely on them.
+  </p>
+</section>
+<style>
+  .author-note { margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--rule); max-width: 42rem; }
+</style>

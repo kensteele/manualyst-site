@@ -60,16 +60,17 @@ test("JSON-LD that does not parse, lacks a required property or has a non-canoni
   ld("showcase/index.html", (j) => j.slice(0, -2));
   ld("index.html", (j) => {
     const d = JSON.parse(j);
-    const app = d["@graph"].find((n) => n["@type"] === "SoftwareApplication");
-    delete app.operatingSystem;
-    app.downloadUrl = "https://manualyst.com/download/mac/";
+    const org = d["@graph"].find((n) => n["@type"] === "Organization");
+    delete org.logo;
+    const site = d["@graph"].find((n) => n["@type"] === "WebSite");
+    site.url = "https://manualyst.com/download/mac/";
     return JSON.stringify(d);
   });
   ld("how-it-works/index.html", (j) => j.replace('"item":"https://manualyst.com/how-it-works"', '"item":"https://manualyst.com/how-it-works?ref=x"'));
   const { problems } = checkJsonLd(dist);
   hasProblem(problems, /^\/showcase: JSON-LD does not parse/);
-  hasProblem(problems, /^\/: .*SoftwareApplication.*missing operatingSystem/);
-  hasProblem(problems, /^\/: .*downloadUrl https:\/\/manualyst\.com\/download\/mac\/: has a trailing slash/);
+  hasProblem(problems, /^\/: .*Organization.*missing logo/);
+  hasProblem(problems, /^\/: .*url https:\/\/manualyst\.com\/download\/mac\/: has a trailing slash/);
   hasProblem(problems, /^\/how-it-works: .*has a query string/);
 });
 

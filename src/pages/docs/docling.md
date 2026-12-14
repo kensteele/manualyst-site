@@ -50,7 +50,9 @@ it in the file picker. It becomes a document of one page. The page's text is Doc
 (OCR) of the whole picture, so even the few words of a rating plate can be searched. The picture
 is also the page's figure, and Claude can describe it like a figure from a PDF. As for any
 document, a description is the step that uses your Claude plan or API key, and nothing new starts it
-by itself. Measured on an Apple silicon Mac with generated pictures of printed text, an import
+by itself.
+
+Measured on an Apple silicon Mac with generated pictures of printed text, an import
 took 6 to 15 seconds, nearly all of it Docling, and OCR read every word. The first import after
 the app starts takes longer while Docling loads: about 45 seconds in the signed app, and about 7
 seconds for each of the next two. No real phone photo has been imported in the signed app yet.
@@ -71,7 +73,9 @@ A HEIC photo, a picture stored on its side and one past those limits are convert
 later) or with macOS's own sips. As measured on generated photos, ffmpeg 7.1 and 8.0 wrote one
 tile of a HEIC stored as a grid of tiles and reported success, so a HEIC goes to ffmpeg only
 when its version names release 9 or later; a snapshot build, which names no release, counts as
-too old. A converted copy is also checked against the photo's own size before it is kept, and is
+too old.
+
+A converted copy is also checked against the photo's own size before it is kept, and is
 never scaled up. With neither converter, a HEIC photo and a picture past the limits are
 refused, and a picture stored on its side is kept as stored. A file over 40 MB or 100 megapixels
 is always refused. GIF files and a link to an image are not imported.

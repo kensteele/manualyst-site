@@ -498,7 +498,7 @@ describe("the owner's page", () => {
     try {
       const { page, res, errors } = await open();
       assert.equal(res.status(), 200);
-      assert.equal(res.headers()["content-security-policy"], "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'unsafe-inline'; img-src 'self'; connect-src https://api.manualyst.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
+      assert.equal(res.headers()["content-security-policy"], "default-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src https://api.manualyst.com; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'");
       assert.equal(res.headers()["x-robots-tag"], "noindex, nofollow, noarchive");
       assert.equal(res.headers()["referrer-policy"], "strict-origin");
       await state(page, "signedout");

@@ -3,6 +3,8 @@
 import type { APIRoute } from "astro";
 import { publicPosts } from "../lib/drafts";
 import { APP_RELEASED, APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
+import { CHECKED_ISO } from "../lib/compare";
+import { GUIDES } from "../lib/guides";
 import { all as explainers, isPatent } from "../content/papers/papers";
 
 export const GET: APIRoute = async () => {
@@ -40,7 +42,7 @@ Facts:
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
-- [Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac](${u("/compare/notebooklm")}): a sourced comparison, checked 2026-12-12
+- [Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac](${u("/compare/notebooklm")}): a sourced comparison, checked ${CHECKED_ISO}
 - [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
@@ -51,18 +53,23 @@ Facts:
 - [Patents](${u("/docs/patents")}): the Patent kind and its explainers
 - [What's new](${u("/whats-new")}): what each version added
 - [Docs](${u("/docs")})
+- [What Manualyst does, and its limits](${u("/docs/limits")}): short, dated answers on what it reads, what it costs, where documents are kept, citations and limits
+- [Pricing](${u("/pricing.md")}): what Manualyst costs, as plain Markdown
 - [Quick start from the terminal](${u("/docs/quick-start")}): running from the source
 - [Phone access](${u("/docs/phone")}): a private link to your own phone, from the source
 - [Command line](${u("/docs/cli")}): the manualyst command, its JSON output and exit codes
 - [Recordings](${u("/docs/recordings")}): audio, video and YouTube links as cited transcripts
 - [Check sources](${u("/docs/check-sources")}): checking an answer against its pages
 - [Document graphs and the Map of the documents](${u("/docs/document-graphs")}): how a project's documents connect; building a graph and what it costs
-- [Legal projects](${u("/docs/legal")}): the Legal kind, what it changes and what it does not do
+- [Legal document review](${u("/docs/legal")}): the Legal kind, what it changes and what it does not do
 - [Use in other apps](${u("/docs/other-apps")}): a project's documents in Claude Code, Claude Desktop or another MCP client
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for
 - [Docling](${u("/docs/docling")}): what it adds to PDFs, and installing it
 - [Privacy](${u("/privacy")})
 - [llms-full.txt](${u("/llms-full.txt")}): the docs and the comparison as one Markdown file
+
+## Guides and comparisons
+${GUIDES.map((g) => `- [${g.label}](${u(g.path)}): ${g.summary}`).join("\n")}
 
 ## Showcase explainers
 ${shown}

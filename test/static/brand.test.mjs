@@ -65,12 +65,10 @@ describe("the home page's structured data", () => {
     assert.equal(sites[0].url, "https://manualyst.com/");
   });
 
-  test("the Organization and the app describe it with the same definition", () => {
+  test("the Organization describes it with the definition the home page's lede opens with", () => {
     const [org] = node(home(), "Organization");
     assert.equal(org.description, `The maker of Manualyst, ${APP_IS}.`);
-    const [app] = node(home(), "SoftwareApplication");
-    assert.equal(app.alternateName, "Manualyst for Mac");
-    assert.ok(app.description.startsWith(DEFINITION), app.description);
+    assert.ok(home().root.querySelector(".hero .lede").text.replace(/\s+/g, " ").trim().startsWith(DEFINITION));
   });
 });
 

@@ -21,7 +21,8 @@ test("every page shows the released version and no unsigned-app wording outside 
   assert.deepEqual(problems, [], list(problems));
   const home = readFileSync(join(DIST, "index.html"), "utf8");
   assert.ok(home.includes(`Version ${want}`), `the home page does not say Version ${want}`);
-  assert.ok(home.includes(`"softwareVersion":"${want}"`), "the JSON-LD softwareVersion is not the release");
+  // No JSON-LD carries a softwareVersion since the SoftwareApplication went (Semrush checklist P1-6, 14 December 2026).
+  assert.ok(!home.includes('"softwareVersion"'), "a JSON-LD softwareVersion is back without its SoftwareApplication");
   assert.ok(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8").includes("Still on 0.1.0?"), "the download page lost its note for 0.1.0");
 });
 
@@ -45,7 +46,8 @@ test("negatives: a stale version, old wording, a stale JSON-LD version and a raw
     const dist = join(dir, "dist");
     cpSync(DIST, dist, { recursive: true });
     const edit = (f, fn) => writeFileSync(join(dist, f), fn(readFileSync(join(dist, f), "utf8")));
-    edit("index.html", (s) => s.replace(`Version ${want}`, "Version 0.1.0").replace(`"softwareVersion":"${want}"`, '"softwareVersion":"0.1.0"'));
+    // A page whose JSON-LD names a stale softwareVersion is still caught, should a SoftwareApplication come back.
+    edit("index.html", (s) => s.replace(`Version ${want}`, "Version 0.1.0").replace('"@type":"FAQPage"', '"softwareVersion":"0.1.0","@type":"FAQPage"'));
     edit("compare/notebooklm/index.html", (s) => s.replace("</main>", "<p>The first time, confirm it with Open Anyway in System Settings.</p></main>"));
     edit("docs/index.html", (s) => s.replace("</main>", "<p>Manualyst %APP_VERSION% is out.</p></main>"));
     edit("how-it-works/index.html", (s) => s.replace("</main>", "<p>Manualyst 0.9.0 is out.</p></main>"));

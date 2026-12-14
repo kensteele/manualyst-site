@@ -14,6 +14,8 @@ const blog = defineCollection({
     description: z.string().min(50).max(220),
     pubDate: z.coerce.date(),
     updated: z.coerce.date().optional(),
+    // A comparison post: the day its vendors' pages were read, for its closing note (src/components/AuthorNote.astro).
+    checked: z.string().optional(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(true),
     author: z.string().default("Ken Steele"),

@@ -64,7 +64,7 @@ export const REQUIREMENTS =
  * "manualist" (Google, 2026-12-12; test/static/brand.test.mjs).
  */
 export const APP_IS =
-  "a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document";
+  "a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document";
 export const DEFINITION = `Manualyst is ${APP_IS}.`;
 
 export const SITE = {

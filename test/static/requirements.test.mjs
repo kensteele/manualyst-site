@@ -53,12 +53,13 @@ test("every page that states the requirements states them in the one sentence", 
   }
 });
 
-test("the JSON-LD's softwareRequirements is the sentence, on the home page and the download page", () => {
+// The SoftwareApplication that carried the sentence as softwareRequirements is gone (Semrush checklist P1-6): the
+// sentence is in the visible text of the home page and the download page instead, and in /llms.txt (next test).
+test("the requirement sentence is in the visible text of the home page and the download page", () => {
   for (const path of ["/", "/download/mac"]) {
-    const app = ld(path).find((n) => n["@type"] === "SoftwareApplication");
-    assert.ok(app, `${path}: no SoftwareApplication`);
-    assert.equal(app.softwareRequirements, REQUIREMENTS, path);
-    assert.equal(app.offers.price, "0", path);
+    const p = pages(DIST).find((x) => x.path === path);
+    assert.ok(p.root.querySelector("main").text.replace(/\s+/g, " ").includes(REQUIREMENTS), path);
+    assert.equal(ld(path).find((n) => n["@type"] === "SoftwareApplication"), undefined, path);
   }
 });
 

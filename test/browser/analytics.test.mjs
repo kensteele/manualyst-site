@@ -16,6 +16,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT } from "../lib/build.mjs";
+import { fingerprinted } from "../lib/site.mjs";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { errorAnswer, eventually, SAMPLE_ID } from "../lib/share.mjs";
@@ -26,6 +27,8 @@ const LIVE = "https://manualyst.com";
 const WWW = "https://www.manualyst.com";
 const KEY = "k".repeat(43);
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
+// The pages load the loader minified under a hashed name in /_astro/ (scripts/fingerprint-assets.mjs).
+const LOADER_SRC = fingerprinted(join(ROOT, "dist"), "site-analytics", ".js");
 
 // The loader loads nothing while its token is the placeholder, so while the file still holds it the tests'
 // copy of the live site serves the same file with a made-up token in its place, and with the real token
@@ -61,7 +64,8 @@ async function live(browser, site) {
     if (url.origin === LIVE || url.origin === WWW || url.origin === site.url) {
       if (url.origin === site.url) return route.continue();
       const response = await route.fetch({ url: site.url + url.pathname + url.search, maxRedirects: 0 });
-      if (HELD && url.pathname === "/analytics.js") return route.fulfill({ response, body: (await response.text()).replace(`"${ANALYTICS_TOKEN}"`, `"${TEST_TOKEN}"`) });
+      // The minifier may quote the token with backquotes, so both quotes are replaced.
+      if (HELD && url.pathname === LOADER_SRC) return route.fulfill({ response, body: (await response.text()).replace(new RegExp(`(["\`])${ANALYTICS_TOKEN}\\1`), `"${TEST_TOKEN}"`) });
       return route.fulfill({ response });
     }
     if (/^(data|blob|about):/.test(req.url())) return route.continue();
@@ -227,10 +231,10 @@ describe("never counted", () => {
     try {
       const { page } = await open(LIVE + "/signin");
       // The page's policy lets it load a file of the site's own; the loader then decides for itself.
-      const mounted = await page.evaluate(async () => {
-        const m = await import("/analytics.js");
+      const mounted = await page.evaluate(async (src) => {
+        const m = await import(src);
         return [m.mountAnalytics(), m.counted(location), m.counted({ protocol: "https:", hostname: "manualyst.com", pathname: "/privacy", search: "", hash: "" })];
-      });
+      }, LOADER_SRC);
       assert.deepEqual(mounted, [false, false, true]);
       await settle(page);
       assert.deepEqual(seen.beacons, []);
@@ -278,7 +282,7 @@ describe("on any other host", () => {
     try {
       for (const path of ["/", "/privacy", "/download/mac"]) {
         const { page } = await open(site.url + path);
-        assert.equal(await page.evaluate(() => document.querySelectorAll('script[src="/analytics.js"]').length), 1, path);
+        assert.equal(await page.evaluate((src) => document.querySelectorAll(`script[src="${src}"]`).length, LOADER_SRC), 1, path);
         await settle(page);
         assert.equal(await page.evaluate(() => document.querySelectorAll("script[data-cf-beacon]").length), 0, path);
         await page.close();

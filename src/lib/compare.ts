@@ -6,17 +6,20 @@
 // its facts the page lacked are in the rows and answers, and its address redirects here (vercel.json).
 import { REQUIREMENTS } from "../config";
 
-export const CHECKED = "12 December 2026";
+export const CHECKED = "14 December 2026";
 /** CHECKED as a date: the day Google's pages were last read, which the page shows. */
-export const CHECKED_ISO = "2026-12-12";
+export const CHECKED_ISO = "2026-12-14";
 /**
- * The day the page's content last changed: its dateModified and the sitemap's lastmod. The title, heading and three
- * questions changed on 2026-12-13 without Google's pages being read again, so it is a day after CHECKED_ISO.
+ * The day the page's content last changed: its dateModified and the sitemap's lastmod. On 2026-12-14 every Google
+ * page in the sources was read again and every quote still matched (the Semrush checklist's research), and the
+ * title, two questions, the byline and the author note changed (checklist P1-1 and P2-3), so both dates are that day.
  */
-export const MODIFIED_ISO = "2026-12-13";
+export const MODIFIED_ISO = "2026-12-14";
 // The page's heading and its <title>. People search for "NotebookLM alternative" (US, about 1,600 a month across its
-// forms, Semrush, 13 December 2026), so both carry it once; the title stays short, the heading keeps both names.
-export const TITLE = "Manualyst: a NotebookLM alternative for Mac";
+// forms, Semrush, 13 December 2026), and since the July 2026 rename for "gemini notebook" (Google Keyword Planner,
+// 368,000 in November 2026), so the title carries both of Google's names once and "Manualyst" only in its suffix
+// (checklist P2-3: the old title said Manualyst twice); the heading keeps both names too.
+export const TITLE = "NotebookLM / Gemini Notebook alternative for Mac";
 export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac";
 // The blog post that compares more alternatives than this page does; the page links it and it links the page.
 export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
@@ -29,11 +32,11 @@ export const sources = [
   { id: "a-ios", title: "Gemini Notebook", pub: "Apple App Store", url: "https://apps.apple.com/us/app/gemini-notebook/id6737527615", date: "no date shown" },
   { id: "g-studio", title: "Create a notebook in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16206563", date: "no date shown" },
   { id: "g-sources", title: "Add or discover new sources for your notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16215270", date: "no date shown" },
-  { id: "g-share", title: "Use public notebooks and featured notebooks in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16322204", date: "no date shown" },
+  { id: "g-share", title: "Use public notebooks & featured notebooks in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16322204", date: "no date shown" },
   { id: "g-hipaa", title: "HIPAA compliance on Google Cloud and Google Workspace", pub: "Google Cloud documentation", url: "https://docs.cloud.google.com/docs/security/compliance/hipaa", date: "list updated 11 November 2026" },
   { id: "g-chat", title: "Use chat in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16179559", date: "no date shown" },
   { id: "g-slides", title: "Generate Slide Decks in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16757456", date: "no date shown" },
-  { id: "g-audio", title: "Generate Audio Overview in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16212820", date: "no date shown" },
+  { id: "g-audio", title: "Generate Audio Overviews in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/16212820", date: "no date shown" },
   { id: "g-sites", title: "Turn Gemini Notebook sources into interactive sites", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/interactive-sites/", date: "16 November 2026" },
   { id: "g-comic", title: "Create comics with Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/comic/", date: "8 December 2026" },
   { id: "g-privacy", title: "Privacy and Terms of Use in Gemini Notebook", pub: "Gemini Notebook Help", url: "https://support.google.com/gemininotebook/answer/17004255", date: "no date shown" },
@@ -88,5 +91,7 @@ export const faq = [
   { q: "Is there an alternative to NotebookLM that runs on a Mac?", a: "Yes, when you need the answer's page and its numbers checked: Manualyst is a Mac app (macOS 13 or later, Apple silicon and Intel) for manuals, papers, patents, court papers and recordings, which keeps them on your Mac, answers through your own Claude plan and cites the page number printed in the document. If you want a free start, audio or video overviews, or Google Drive sources, Gemini Notebook (formerly NotebookLM) fits better, in the browser on a Mac too." },
   { q: "Is Manualyst a free NotebookLM alternative?", a: `The app is; the answers are not. The Mac app is a free download for a free Manualyst account. Manualyst has no subscription of its own. ${REQUIREMENTS} On a Claude plan an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.` },
   { q: "Is NotebookLM free?", a: `Gemini Notebook, as NotebookLM has been called since July 2026, says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook, and paid Google AI plans raise the limits, which Google marks "Subject to Change" (Google's plans page, read ${CHECKED}).` },
+  { q: "Is NotebookLM now called Gemini Notebook?", a: "Yes. Google renamed NotebookLM to Gemini Notebook on 16 July 2026, and says it is the same product, with every existing notebook still there. The old notebooklm.google address forwards to notebook.google. People still search for NotebookLM, so this page uses both names." },
+  { q: "What are the Gemini Notebook alternatives?", a: "For answers from your own documents that cite the printed page, with the library kept on a Mac, Manualyst. The blog's comparison of NotebookLM alternatives sets Elephas, AnythingLLM, Open Notebook, Claude Projects, ChatGPT Projects, Perplexity Projects, Elicit and SciSpace beside Gemini Notebook from their own pages; Open Notebook and AnythingLLM are open source, MIT licensed. ChatPDF has a comparison of its own on this site." },
   { q: "Can I use both?", a: "Yes. They do not share anything, so each keeps its own copy of the sources you add. A study notebook for a course fits Gemini Notebook well; the owner's manuals of your car, your dishwasher and your drill, and the answers you will act on, fit Manualyst." },
 ];

@@ -1,0 +1,94 @@
+---
+layout: ../../layouts/Doc.astro
+title: "What Manualyst does, and its limits"
+description: "Manualyst in short answers: what it reads, what it costs, where documents are kept, how a citation names the page, and the limits that apply, with links to each detail."
+---
+
+Manualyst is a free Mac app that answers questions about the documents you import and cites the page number printed
+in the document; a tap opens that page. These are short answers about what it does and where it stops, for
+Manualyst %APP_VERSION%. Each links the page with the detail.
+
+## What does Manualyst do?
+
+It imports your documents into a library on your Mac, grouped into projects, and answers questions about one project
+at a time through Claude Code. Every answer cites the pages it relies on, by the page label printed in the document,
+and Check sources looks each value and quote of an answer up on the page it cites. [How it works](/how-it-works).
+
+## Which files and sources can it read?
+
+- **Documents:** PDF, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling, which the
+  setup screen installs after asking once.
+- **Pictures:** a PNG, JPEG, WebP or HEIC file is one page; with Docling its text is read from the picture.
+- **Recordings:** audio and video files and YouTube links, transcribed on the Mac. [Recordings](/docs/recordings).
+- **Websites:** from 0.1.14, a site's address is crawled into one document, 25 pages unless you choose more; an
+  address with a path imports that one page.
+
+## What does it cost?
+
+The app is free, and Manualyst has no subscription of its own. Its answers run through Claude Code on your Mac with
+your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a
+plan, an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.
+[Your Claude plan](/docs/claude-plan).
+
+## Where are my documents kept?
+
+Your documents, search index, chats and profiles stay in one folder on your Mac. Your question, the project's profile
+and the pages the assistant reads go to Claude, under your own account, to write the answer. After an import, Claude
+also reads parts of a small document to draft the project's questions and profile, describe its figures and
+translate its pages; for a large document these wait for your go. [Privacy](/privacy).
+
+## How does a citation name the page?
+
+By the page label printed in the document, for example "p. 251", "p. iv" or "p. e878". A page with no printed
+number is "pdf-N", its place in the file, and a section of a web page or a crawled site is "sec-N". When a project
+holds several documents, the reference names the document too. A recording is cited by the moment, such as 12:47.
+
+## What does Check sources report?
+
+It looks up each value and quote of an answer, or of a page the assistant wrote, on the page it cites, with plain
+code and no second model. It reports a value as found on the cited page, found elsewhere in the documents, or not
+found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/check-sources).
+
+## What are the limits?
+
+| Limit | What applies |
+| --- | --- |
+| Mac | macOS 13 or later, Apple silicon or Intel |
+| Recordings and voice input | Apple silicon and macOS 14 or later |
+| A recording | Up to 9 hours 45 minutes; a YouTube video up to 4 hours |
+| A spoken question | One clip, up to 5 minutes |
+| A website | 25 pages unless you choose more; the site's robots.txt is honored |
+| Figures described by themselves | Only for a small document; a large one waits for your go |
+| Answers | Read one project's documents; the web only when you tick the box for that message |
+| Documents per project | The documentation gives no number |
+| Windows and phone apps | Not available; a Windows version is planned |
+
+## What does it not do?
+
+It gives no legal or medical advice, and no legal texts come with the app. It does not make audio or video overviews.
+Its answers come from Claude, not from a model on your Mac: a local model is only reachable through Claude Code's
+own setting, untried with Manualyst. Phone access is from the source only, not in the app yet.
+
+## Questions
+
+### Is Manualyst free?
+
+The app is free to download for a free Manualyst account, and it has no subscription of its own. The answers are not
+free: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's
+free plan does not include Claude Code. If you already pay for Claude, Manualyst adds no cost of its own.
+
+### Does Manualyst need an internet connection?
+
+To answer, yes: each question goes to Claude through Claude Code, with your Claude sign-in. Your documents, the search
+index and your chats are kept in a folder on your Mac, and recordings are transcribed there with Whisper.
+
+### Is there a limit on the number of documents?
+
+The documentation gives no number of documents per project or per library. The limits that do apply are in the table
+above, such as 9 hours 45 minutes per recording and 25 pages per website crawl unless you choose more, and the usage
+limits of your Claude plan.
+
+### Which languages does it read?
+
+A document that is not in English has its pages translated into English for search after import, so an English
+question finds the page. Quotes stay in the original language, with the translation marked as a machine translation.

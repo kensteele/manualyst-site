@@ -22,6 +22,17 @@ export function files(dir) {
   return out.sort();
 }
 
+/**
+ * The address the pages load a fingerprinted page asset from (scripts/fingerprint-assets.mjs): the one file
+ * `/_astro/<name>.<hash><ext>` in `dist`. Throws unless there is exactly one, so a stale copy is never picked.
+ */
+export function fingerprinted(dist, name, ext) {
+  const re = new RegExp(`^${name}\\.[A-Za-z0-9]{8}${ext.replace(".", "\\.")}$`);
+  const found = readdirSync(join(dist, "_astro")).filter((f) => re.test(f));
+  if (found.length !== 1) throw new Error(`${found.length} files ${name}.<hash>${ext} in ${dist}/_astro`);
+  return `/_astro/${found[0]}`;
+}
+
 /** The URL path a built HTML file is served at: index.html is "/", a/b/index.html is "/a/b", 404.html "/404". */
 export function pagePath(file) {
   if (file === "index.html") return "/";
@@ -223,6 +234,8 @@ const REQUIRED = {
   BlogPosting: ["headline", "description", "datePublished", "dateModified", "author.name", "publisher", "image", "mainEntityOfPage"],
   Offer: ["price", "priceCurrency"],
   Person: ["name"],
+  // A question page (src/layouts/Guide.astro): its author is the founder, its dates its frontmatter's.
+  Article: ["@id", "headline", "description", "url", "mainEntityOfPage", "datePublished", "dateModified", "author", "publisher"],
   // A docs page (src/layouts/Doc.astro), with the git dates of src/lib/doc-dates.ts.
   TechArticle: ["@id", "headline", "description", "url", "mainEntityOfPage", "datePublished", "dateModified", "author", "publisher"],
   // The comparison: its dateModified is the day its sources were read.

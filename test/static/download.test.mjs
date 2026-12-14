@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
 import { ROOT, buildSignin, runNode } from "../lib/build.mjs";
-import { checkLinks, checkMeta, checkSitemap, pages } from "../lib/site.mjs";
+import { checkLinks, checkMeta, checkSitemap, fingerprinted, pages } from "../lib/site.mjs";
 import { headersFor, sourceToRegExp } from "../lib/vercel-serve.mjs";
 import { directives, DOWNLOAD_FIXTURE as FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, refusal } from "../lib/download.mjs";
 import { ApiError } from "../../public/share/api.js";
@@ -303,9 +303,10 @@ describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is bui
     assert.ok(section.querySelector("[data-signin]"));
     // The page mounts the parts itself, with its own wording: they must not mount themselves as on /signin.
     assert.equal(section.querySelector("[data-signin]").getAttribute("data-auto"), undefined);
-    assert.equal(section.querySelectorAll('script[type="module"][src="/share/download.js"]').length, 1);
+    // The page's script and styles are fingerprinted copies in /_astro/ (scripts/fingerprint-assets.mjs).
+    assert.equal(section.querySelectorAll(`script[type="module"][src="${fingerprinted(build.dist, "site-download", ".js")}"]`).length, 1);
     assert.equal(root.querySelectorAll('head script[src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"]').length, 1);
-    assert.equal(root.querySelectorAll('head link[rel="stylesheet"][href="/share/download.css"]').length, 1);
+    assert.equal(root.querySelectorAll(`head link[rel="stylesheet"][href="${fingerprinted(build.dist, "site-download", ".css")}"]`).length, 1);
     assert.match(section.querySelector("noscript").text, /Downloading needs JavaScript, to sign in\./);
     // The download buttons are buttons, hidden until the script has an answer; no link stands in for them.
     assert.equal(section.querySelector("[data-dl-ready]").getAttribute("hidden"), "");
@@ -363,7 +364,7 @@ describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is bui
     assert.deepEqual(pages(build.dist).filter((p) => p.html.includes("challenges.cloudflare.com/turnstile")).map((p) => p.path).sort(), ["/admin", "/download/mac", "/report", "/signin"]);
     // The page with the switch counts its visits as every page of the layout does, and its build passed the
     // content check, which holds the loader's two hosts to the page's policy (test/static/analytics.test.mjs).
-    assert.equal(html.match(/<script type="module" src="\/analytics\.js"><\/script>/g)?.length, 1);
+    assert.equal(html.split(`<script type="module" src="${fingerprinted(build.dist, "site-analytics", ".js")}"></script>`).length - 1, 1);
     assert.ok(!text.includes("The Mac download page asks GitHub's public API"));
     assert.ok(!text.includes("the download itself comes from GitHub"));
   });
@@ -379,9 +380,14 @@ describe("the build with PUBLIC_DOWNLOADS=signin (dist/, as the live site is bui
     // A missing hash stops a script of the page (the theme, the menu, the old page's download); an unused one
     // allows a script the site no longer has. After a change to an inline script, put this list in vercel.json.
     assert.equal(list(hashes), list(wanted), `script-src must carry exactly: ${list(wanted)}`);
-    // The three of the layout and no fourth: the old GitHub page's own script went with that page.
-    assert.equal(hashes.length, 3);
-    assert.deepEqual(inlineScriptHashes(without).sort(), inlineScriptHashes(html).sort());
+    // The three of the layout, and the sign-in section's own: the mark of the tab's session, set before the first
+    // paint so the parts the page will show keep their place (src/components/DownloadSignin.astro). The old GitHub
+    // page's own script went with that page.
+    assert.equal(hashes.length, 4);
+    const own = inlineScriptHashes(html).filter((h) => !inlineScriptHashes(without).includes(h));
+    assert.equal(own.length, 1);
+    assert.match(html, /<section[^>]*id="dl-signin"[^>]*>\s*<script>[^<]*data-dl-session[^<]*<\/script>/);
+    assert.deepEqual(inlineScriptHashes(without).sort(), inlineScriptHashes(html).filter((h) => !own.includes(h)).sort());
   });
 });
 

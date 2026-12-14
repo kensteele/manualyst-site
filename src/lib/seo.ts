@@ -1,10 +1,9 @@
 // seo.ts: structured data (JSON-LD) shared by the pages. Every value here is a fact about the site or
 // the released app (README of the app: APP_VERSION in src/config.ts, macOS 13 or later, which its Electron needs, Apple silicon and Intel,
 // signed and notarized).
-import { APP_IS, APP_RELEASED, APP_VERSION, DEFINITION, REQUIREMENTS, SITE } from "../config";
+import { APP_IS, SITE } from "../config";
 
 export const ORG_ID = `${SITE.url}/#organization`;
-export const APP_ID = `${SITE.url}/#app`;
 /** The one person behind the app and the blog: the posts' author and the organization's founder are this node. */
 export const PERSON_ID = `${SITE.url}/#founder`;
 
@@ -47,23 +46,11 @@ export const website = {
   inLanguage: "en",
 };
 
-export const softwareApplication = {
-  "@type": "SoftwareApplication",
-  "@id": APP_ID,
-  name: "Manualyst",
-  applicationCategory: "UtilitiesApplication",
-  operatingSystem: "macOS 13 or later (Apple silicon and Intel)",
-  softwareVersion: APP_VERSION,
-  datePublished: APP_RELEASED,
-  downloadUrl: `${SITE.url}/download/mac`,
-  installUrl: `${SITE.url}/docs/install-mac`,
-  url: SITE.url,
-  alternateName: "Manualyst for Mac",
-  description: `${DEFINITION} Check sources looks up the numbers and quotes on the page they cite.`,
-  softwareRequirements: REQUIREMENTS,
-  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-  publisher: { "@id": ORG_ID },
-};
+// No SoftwareApplication node (Semrush checklist P1-6, 14 December 2026): Google's software rich result needs an
+// aggregateRating or a review, and Manualyst has neither yet, so the item was reported as invalid structured data
+// on / and /download/mac. Ratings are never made up; the node comes back only with real ones. The app's facts it
+// held (version, macOS 13 or later, Apple silicon and Intel, free, the requirement sentence) stay in the pages' text,
+// /llms.txt and /pricing.md.
 
 /**
  * A docs page as a TechArticle: its dates are the git dates of its file (src/lib/doc-dates.ts, held to git log by
@@ -86,10 +73,23 @@ export function techArticle(p: { path: string; title: string; description: strin
   };
 }
 
-/** A page whose content was last changed on `modified` (the comparison: the day its sources were read). */
-export function webPage(p: { path: string; name: string; description: string; modified: string }) {
+/**
+ * A page whose content was last changed on `modified` (the comparison: the day its sources were read). `byFounder`
+ * names its author as the Person #founder, as its visible byline does (src/components/Byline.astro).
+ */
+export function webPage(p: { path: string; name: string; description: string; modified: string; byFounder?: boolean }) {
   const url = new URL(p.path, SITE.url).toString();
-  return { "@type": "WebPage", "@id": url, url, name: p.name, description: p.description, dateModified: p.modified, inLanguage: "en", publisher: { "@id": ORG_ID } };
+  return {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: p.name,
+    description: p.description,
+    dateModified: p.modified,
+    inLanguage: "en",
+    ...(p.byFounder ? { author: { "@id": PERSON_ID } } : {}),
+    publisher: { "@id": ORG_ID },
+  };
 }
 
 /**

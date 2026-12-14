@@ -37,3 +37,39 @@
 #dl-signin .go.warn { background: #a32626; color: #fff; }
 #dl-signin .go.warn:hover { background: #861d1d; }
 #dl-signin .check { min-height: 65px; margin-bottom: var(--space-5); }
+
+/* No layout shift (CLS p75 was 0.22 on 2026-12-14). Until the page knows the account, the parts its answer will
+   show keep their place, laid out but unseen and not reachable: the section's inline script sets data-dl-session
+   before the first paint, "none" for a tab without a session (the sign-in step and the two- to four-line
+   sentence asking to sign in) and "held" for one with a session (the account, then the download block). Without
+   JavaScript the attribute is never set, so no space is held for parts that never come. */
+#dl-signin[data-dl-session="none"][data-dl-state="loading"] [data-dl-status] { min-height: 2lh; }
+#dl-signin[data-dl-session="none"][data-dl-state="loading"] [data-step="email"][hidden],
+#dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-step="account"][hidden],
+#dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { display: block !important; visibility: hidden; }
+/* The sign-in step's notice says "Waiting for the check that you are a person..." until Turnstile has a token,
+   a second or more, then nothing: its line keeps its place while the step shows, so the form never moves up. */
+#dl-signin[data-dl-session="none"] [data-signin]:is([data-state="email"], :not([data-state])) [data-signin-status]:empty {
+  display: block; visibility: hidden; box-sizing: content-box; min-height: 1lh;
+}
+/* The account's two lines are empty until the service answers; the download block's buttons, release line and
+   checksums too, and the checksums wrap more the narrower the page. */
+#dl-signin[data-dl-session="held"] [data-step="account"][hidden] :is([data-account-line], [data-account-detail]):empty { min-height: 1lh; }
+#dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { min-height: 18rem; }
+@media (max-width: 63.99em) {
+  #dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { min-height: 19.5rem; }
+}
+@media (max-width: 47.99em) {
+  #dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { min-height: 24rem; }
+}
+@media (max-width: 25.5em) {
+  #dl-signin[data-dl-session="none"] [data-signin]:is([data-state="email"], :not([data-state])) [data-signin-status]:empty { min-height: 2lh; }
+}
+@media (max-width: 29.99em) {
+  #dl-signin[data-dl-session="none"][data-dl-state="loading"] [data-dl-status] { min-height: 3lh; }
+  #dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { min-height: 27.5rem; }
+}
+@media (max-width: 21.24em) {
+  #dl-signin[data-dl-session="none"][data-dl-state="loading"] [data-dl-status] { min-height: 4lh; }
+  #dl-signin[data-dl-session="held"][data-dl-state="loading"] [data-dl-ready][hidden] { min-height: 30rem; }
+}

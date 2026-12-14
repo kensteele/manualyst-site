@@ -14,6 +14,7 @@ import DownloadButton from "../components/DownloadButton.astro";
 import { SITE, YEAR, github, GITHUB_ON, DOWNLOADS_SIGNIN } from "../config";
 import { graph, organization, person, website } from "../lib/seo";
 import { posts } from "../lib/drafts";
+import { GUIDES } from "../lib/guides";
 
 interface Props {
   title?: string;
@@ -151,7 +152,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       <div class="wrap foot">
         <div class="foot-brand">
           <Logo size={26} />
-          <p class="small">A free Mac app that answers from your own manuals and documents, with the page for every answer, through your own Claude plan.</p>
+          <p class="small">A free Mac app to <a href="/">chat with your PDFs and manuals</a> and other documents, with the page for every answer, through your own Claude plan.</p>
           <DownloadButton />
         </div>
         <nav class="foot-cols" aria-label="Footer">
@@ -170,11 +171,14 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
               <li><a href="/compare/notebooklm">Manualyst vs Gemini Notebook</a></li>
               {blogOn && <li><a href="/blog">Blog</a></li>}
               {blogOn && <li><a href="/rss.xml">RSS feed</a></li>}
+              {/* The question pages (src/lib/guides.ts): comparisons, Claude, guides and use cases. */}
+              {GUIDES.map((g) => <li><a href={g.path}>{g.label}</a></li>)}
             </ul>
           </div>
           <div>
             <h2 class="foot-h">Docs</h2>
             <ul>
+              <li><a href="/docs/limits">What it does, and limits</a></li>
               <li><a href="/docs/install-mac">Install on a Mac</a></li>
               <li><a href="/docs/claude-plan">Your Claude plan</a></li>
               <li><a href="/docs/manuals">Owner's manuals</a></li>
@@ -184,7 +188,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
               <li><a href="/docs/recordings">Recordings</a></li>
               <li><a href="/docs/check-sources">Check sources</a></li>
               <li><a href="/docs/document-graphs">Document graphs</a></li>
-              <li><a href="/docs/legal">Legal projects</a></li>
+              <li><a href="/docs/legal">Legal document review</a></li>
               <li><a href="/docs/share-link">Share link</a></li>
               <li><a href="/docs/other-apps">Use in other apps</a></li>
               <li><a href="/docs/docling">Docling</a></li>

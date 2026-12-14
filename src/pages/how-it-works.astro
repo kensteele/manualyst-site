@@ -22,12 +22,12 @@ const stages = [
   { k: "Search", t: "Page text, figure descriptions and translations, ranked together." },
 ];
 ---
-<Base title="How it works" description="From importing a document to an answer you can check: how Manualyst reads, searches, cites and checks, and what stays on your computer." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: import, describe and translate, search, ask, check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
+<Base title="AI document reader for Mac: how it works" description="How Manualyst, an AI document reader for Mac, reads, searches, cites and checks your documents, from import to an answer you can check, and what stays on your Mac." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: import, describe and translate, search, ask, check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
   <div class="wrap page">
     <header class="intro">
       <span class="eyebrow">How it works</span>
       <h1>From a PDF to an answer you can check</h1>
-      <p class="lede">Manualyst turns your documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
+      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
     </header>
 
     <ol class="flow">
@@ -84,7 +84,8 @@ const stages = [
           no file edits. Instead it gets read-only tools that search this project's documents, read their pages, look at a
           figure and read your profile, limited to the one project, and tools that write only the pages you ask for, into
           that chat's own folder. It reads the pages before it answers and cites
-          them, and where the documents are silent, it says so.
+          them, and where the documents are silent, it says so. That is AI document analysis held to the page: a comparison
+          across two manuals, the numbers in a paper's table or the dates in a contract each come back with the page they are on.
         </p>
         {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
         <p>
@@ -185,6 +186,7 @@ const stages = [
         look at Gemini Notebook (formerly NotebookLM).
       </p>
       <p><a href="/compare/notebooklm">Manualyst vs Gemini Notebook, side by side, with sources</a></p>
+      <p><a href="/docs/limits">What Manualyst does, and its limits, in short answers</a></p>
     </section>
 
     <div class="end">

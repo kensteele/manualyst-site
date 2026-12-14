@@ -548,7 +548,9 @@ describe("vercel.json", () => {
         "default-src": "'none'",
         "script-src": "'self' https://challenges.cloudflare.com",
         "frame-src": "https://challenges.cloudflare.com",
-        "style-src": "'unsafe-inline'",
+        // 'self' for the site's own stylesheet in /_astro/ (Astro serves the shared styles as a file since 14
+        // December 2026, the Semrush checklist's P2-2); nothing else of the site serves a user's file.
+        "style-src": "'self' 'unsafe-inline'",
         "img-src": "'self'",
         "connect-src": "https://api.manualyst.com",
         "form-action": "'none'",

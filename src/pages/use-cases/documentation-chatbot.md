@@ -1,0 +1,151 @@
+---
+layout: ../../layouts/Guide.astro
+title: "A documentation chatbot for your Mac: ask a product's manuals and docs site, with the page cited"
+metaTitle: "Documentation chatbot for Mac, pages cited"
+description: "A documentation chatbot for your Mac: Manualyst answers from the manuals and docs site you import and cites the page. It is not a widget for your own website."
+section: "Use cases"
+published: "2026-12-14"
+updated: "2026-12-14"
+---
+
+Manualyst is a free Mac app that works as a documentation chatbot for you, the reader: import a product's
+PDF manuals or crawl its docs site, then ask in plain words. Each answer cites the page or section it read,
+and runs through your own Claude plan. It is not a chatbot you embed on your own website.
+
+## What kind of documentation chatbot is this?
+
+It is a chat for the person reading the documentation, not for the company that publishes it. You
+import the manuals and documentation you rely on into a project on your Mac, and you ask that project.
+
+It is not a chatbot you put on your own website for your customers. Manualyst is a Mac app (macOS 13 or
+later, Apple silicon and Intel) with no phone app, and its web UI listens on your own computer only. The
+[comparison with Gemini Notebook](/compare/notebooklm) and [Phone access](/docs/phone) say where it runs.
+
+| You want | Manualyst |
+| --- | --- |
+| To ask a product's manuals and docs yourself, and see the page behind each answer | Yes: this is what it is for |
+| A chat widget on your own site that answers your customers | No: it is an app on your Mac, for you |
+| To let Claude Code or Claude Desktop read the same documents | Yes, from 0.1.5, through a read-only MCP server on your Mac |
+| A phone app | No. From the source, the web UI reaches your own phone through a private link; that is not in the downloadable app yet |
+
+## Which documentation can I chat with?
+
+PDF manuals and papers, Word, HTML, Markdown and text files, a link to one, photos and screenshots,
+recordings, and from 0.1.14 a website's crawled pages. Word and HTML files need
+[Docling](/docs/docling), which setup installs by default after asking once.
+
+A project can hold several documents, so a product's PDF manual, its release notes and its docs site
+can sit in one project and answer together. The [docs index](/docs) lists every kind.
+
+## How do I chat with a docs site?
+
+Paste the site's address and let Manualyst crawl it. This came with
+[the 0.1.14 release](/blog/release-0-1-14).
+
+1. **Install Manualyst** from the [download page](/download/mac) (version %APP_VERSION%), and set up
+   Claude Code with [your Claude plan or an API key](/docs/claude-plan).
+2. **Install the crawler.** Open **Setup and Checks** and download agent-browser, about 9 MB. It is not
+   part of the app's own download.
+3. **Paste the site's address** in the Library or in the New project dialog. A bare address, such as
+   example.com, crawls the site: 25 pages unless you choose more. An address with a path imports that one
+   page.
+4. **Add the PDFs** you have for the same product to the same project.
+5. **Ask.** Tap a reference in the answer to read the page it came from.
+6. **Press Crawl again** on the site's document when the site has changed.
+
+When the site has a sitemap, Claude picks the pages most worth reading. A crawl honors the site's
+robots.txt, stays within the start page's host and folder, and reads 500 pages at most.
+
+## How is an answer cited?
+
+By the place the assistant read it, in the form the document itself uses. A PDF keeps the page numbers
+printed in it, so "p. 251" matches the paper copy. A site has no printed pages, so it is cited by section.
+
+| Document | How an answer cites it | What a tap opens |
+| --- | --- | --- |
+| PDF manual | The page number printed in it, such as "p. 251" or "p. iv"; "pdf-N" where no number is printed | That page |
+| Crawled site | A section of the site's document (`sec-N`); each section starts with a Source line with the page's address | The section; the Source link asks before it opens the live page |
+| Word, HTML, Markdown or text file | A section, split at the file's headings (`sec-N`) | That section |
+| Recording | The moment, such as "Talk 12:47" | The recording, played from there |
+
+With several documents in a project, a reference names its document, such as "[Warranty p. 12]".
+[Check sources](/docs/check-sources) then looks up each value and quote of an answer on the page it
+cites, with plain code and no model.
+
+## What does a crawl keep from a documentation page?
+
+The page's own content, without the site around it. A web page is read with Docling as its main content,
+without the site's navigation, sidebars and footer. Notes and warnings, tables, code and tab panels are
+kept.
+
+A crawled site becomes one document in your project. Each page's sections stay together under the page's
+title. Adding pages later appends sections, so the references already saved in your chats still point at
+the same place.
+
+## What if the answer is on a page the crawl did not read?
+
+The chat can propose more pages, and you decide. Ask for something the crawled pages do not cover, and
+the assistant can look at the site's sitemap and propose pages to add. Nothing is added until you press
+**Add these pages**.
+
+A project made only of crawled sites is a Website project. Its instructions tell the assistant to say
+that a price or a version is as of the crawl, and to keep the site's own claims apart from what it
+documents. The three buttons of an empty chat, the
+[Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages), are worded for a site
+too.
+
+## What does it cost, and what leaves my Mac?
+
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or
+Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a plan, answers
+count against its usage limits. With a key, they are billed at the API's rates.
+
+Your documents, search index and chats stay in one folder on your Mac. Your question, the project's
+profile and the pages the assistant reads go to Claude, under your own account, to write the answer.
+[Your Claude plan](/docs/claude-plan) has the measured runs and the whole list of what leaves your Mac.
+
+## What are the limits?
+
+- An answer is written by a model: it can miss a page or misread a table. Read the cited page before you
+  act on a number.
+- The assistant knows only the documents in the project. A crawl of 25 pages will not hold everything a
+  large site says.
+- A crawled page reads as of the crawl. **Crawl again** brings it up to date, and refuses when the site
+  is rate limiting rather than shrink the document.
+
+## Questions
+
+### Can I put this documentation chatbot on my own website?
+
+No. Manualyst is a Mac app for the person who reads the documentation. It has no widget to embed and no
+hosted chat for your customers. Its web UI listens on your own computer only. What you can share is a
+page the assistant made, such as a guide or an explainer, through a private
+[Share link](/docs/share-link) that lasts 1, 7 or 30 days and can be revoked. Documents, chats and
+projects are not shared.
+
+### Can I chat with documentation that is only online, not in a PDF?
+
+Yes, from 0.1.14. Paste the site's address in the Library or the New project dialog, and Manualyst
+crawls its pages into your project: 25 pages unless you choose more. The crawler, agent-browser, is offered in Setup and Checks and is about 9 MB. Each crawled
+page keeps its address, so an answer points at the page it came from.
+
+### Does the chatbot cite where each answer comes from?
+
+Yes. An answer about a PDF cites the page number printed in it, such as "p. 251", and a tap opens that
+page. An answer about a crawled site cites the section it read, and each section starts with the
+address of its page. Where the documents say nothing, the assistant says so instead of filling the gap.
+Check sources then looks up each value and quote on the page it cites.
+
+### Can other people ask my documentation chatbot?
+
+Not from the downloadable app. From the source, a tunnel can print a guest link that can read and ask
+but not change anything. A guest's questions run on your Claude subscription, and whether that fits
+Anthropic's terms for a plan is an open question, so the site does not recommend handing one out.
+[Phone access](/docs/phone) has the details.
+
+### Does it keep up when the documentation changes?
+
+Only when you ask. A crawled site is read once, and its answers are as of that crawl. Press **Crawl
+again** on the site's document to bring it up to date. When the site is rate limiting, or a crawl comes
+back much smaller than the document, Crawl again refuses and the document stays as it was. With web
+lookup ticked for a message, the assistant can also search and fetch public pages.

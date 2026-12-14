@@ -1,0 +1,79 @@
+---
+// Guide.astro: layout for the Markdown pages that answer one question people search for (Semrush checklist P2-5 to
+// P2-8 and P3, 14 December 2026): /compare/<question>, /claude/<question>, /use-cases/<topic> and /guides/<topic>.
+// Each page leads with a direct answer, says who wrote it and when it last changed (the founder, as the JSON-LD
+// Person #founder; src/components/Byline.astro), cites every outside fact to the maker's own page in its body and in
+// its facts ledger (content/sources/<slug>.md, held to the page by test/static/guides.test.mjs), and ends with a
+// "Questions" section that becomes its FAQPage (src/lib/faq.ts), as the docs and posts do. A page that weighs tools
+// against each other sets `checked` (the day the vendors' pages were read) and gets the author note and its method.
+//
+// Frontmatter: title (the H1), metaTitle (the <title> before " | Manualyst", at most 48 characters), description,
+// section ("Compare", "Claude", "Use cases" or "Guides"), published and updated (YYYY-MM-DD; "updated" moves only
+// with a real change to the text), checked (optional, as a sentence's date, e.g. "14 December 2026").
+import Base from "./Base.astro";
+import Byline from "../components/Byline.astro";
+import AuthorNote from "../components/AuthorNote.astro";
+import DownloadButton from "../components/DownloadButton.astro";
+import { APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { breadcrumbs, faqPage, ORG_ID, PERSON_ID } from "../lib/seo";
+import { faqFromHtml } from "../lib/faq";
+import { focusableTables } from "../lib/tables";
+const { frontmatter } = Astro.props;
+const { title, metaTitle, description, section, published, updated, checked } = frontmatter;
+for (const [k, v] of Object.entries({ title, metaTitle, description, section, published, updated }))
+  if (!v) throw new Error(`${Astro.url.pathname}: no ${k} in the frontmatter (src/layouts/Guide.astro)`);
+if (metaTitle.length > 48) throw new Error(`${Astro.url.pathname}: metaTitle is ${metaTitle.length} characters, more than 48`);
+const body = focusableTables((await Astro.slots.render("default")).replaceAll("%APP_VERSION%", APP_VERSION));
+const path = Astro.url.pathname.replace(/\/$/, "");
+const url = new URL(path, SITE.url).toString();
+const faq = faqFromHtml(body);
+const schema = [
+  {
+    "@type": "Article",
+    "@id": `${url}#article`,
+    headline: title,
+    description,
+    url,
+    mainEntityOfPage: url,
+    datePublished: published,
+    dateModified: updated,
+    inLanguage: "en",
+    author: { "@id": PERSON_ID },
+    publisher: { "@id": ORG_ID },
+  },
+  breadcrumbs([{ name: title, path }]),
+  ...(faq.length ? [faqPage(faq)] : []),
+];
+---
+<Base title={metaTitle} description={description} ogType="article" published={new Date(published)} modified={new Date(updated)} schema={schema}>
+  <article class="wrap guide">
+    <header class="guide-head">
+      <span class="eyebrow">{section}</span>
+      <h1>{title}</h1>
+      <Byline updated={updated} label={updated === published ? "Published" : "Updated"} />
+    </header>
+    <div class="prose guide-body" data-guide-body>
+      <Fragment set:html={body} />
+    </div>
+    {checked && <AuthorNote checked={checked} subject="this page" />}
+    <aside class="end card" aria-label="Try Manualyst">
+      <div>
+        <h2 class="end-h">Ask your manuals. Get the page.</h2>
+        <p class="small">Manualyst {APP_VERSION} for Mac. {REQUIREMENTS} <a href="/docs/limits">What it does, and its limits</a>.</p>
+      </div>
+      <DownloadButton />
+    </aside>
+  </article>
+</Base>
+<style>
+  .guide { padding-block: var(--space-6) var(--space-8); max-width: 46rem; }
+  .guide-head { margin-bottom: var(--space-6); }
+  .guide-head h1 { font-size: clamp(2rem, 1.5rem + 2.4vw, 3.2rem); }
+  .prose :global(h2) { font-size: var(--step-2); margin-top: var(--space-7); }
+  .prose :global(h3) { margin-top: var(--space-5); }
+  .prose :global(li) { margin-bottom: var(--space-2); }
+  .end { display: grid; gap: var(--space-4); align-items: center; padding: var(--space-5); margin-top: var(--space-7); }
+  .end-h { font-size: var(--step-2); margin-bottom: var(--space-2); }
+  .end p { margin: 0; }
+  @media (min-width: 40em) { .end { grid-template-columns: 1fr auto; } }
+</style>

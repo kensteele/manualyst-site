@@ -35,7 +35,7 @@ describe("production build", () => {
   test("JSON-LD parses, has the required properties per type, and its URLs are canonical", () => {
     const { problems, types } = checkJsonLd(DIST);
     assert.deepEqual(problems, [], list(problems));
-    for (const t of ["Organization", "WebSite", "SoftwareApplication", "FAQPage", "BreadcrumbList"]) assert.ok(types.get(t), `no ${t} anywhere`);
+    for (const t of ["Organization", "WebSite", "FAQPage", "BreadcrumbList", "Article"]) assert.ok(types.get(t), `no ${t} anywhere`);
   });
 
   test("the sitemap lists every indexable page and no draft or noindex page", () => {

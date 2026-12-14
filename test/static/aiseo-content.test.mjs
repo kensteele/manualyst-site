@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { ROOT } from "../lib/build.mjs";
 import { isIndexable, pages } from "../lib/site.mjs";
 import { faqFromHtml, htmlText } from "../../src/lib/faq.ts";
+import { GUIDES } from "../../src/lib/guides.ts";
 
 const DIST = join(ROOT, "dist");
 const all = pages(DIST);
@@ -38,12 +39,17 @@ const FAQ_PAGES = [
   "/blog/check-sources",
   // The comparison of NotebookLM alternatives (13 December 2026, test/static/semrush-content.test.mjs).
   "/blog/notebooklm-alternatives-mac",
+  // The Semrush checklist of 14 December 2026: the capabilities-and-limits page, the post on adjacent tools, and every
+  // question page (src/lib/guides.ts), each ending with its Questions.
+  "/docs/limits",
+  "/blog/apple-intelligence-notion-evernote-alternatives-mac",
+  ...GUIDES.map((g) => g.path),
 ];
 const OWN_LISTS = ["/", "/compare/notebooklm"];
 
 /** The questions a reader sees: each h3 of the "Questions" section and the text after it, up to the next heading. */
 function visibleFaq(p) {
-  const body = p.root.querySelector("article.prose") ?? p.root.querySelector(".post-body");
+  const body = p.root.querySelector("article.prose") ?? p.root.querySelector(".post-body") ?? p.root.querySelector("[data-guide-body]");
   if (!body) return [];
   const kids = body.childNodes.filter((n) => n.nodeType === 1);
   const start = kids.findIndex((n) => n.tagName === "H2" && clean(n.text) === "Questions");

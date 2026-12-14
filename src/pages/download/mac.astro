@@ -10,12 +10,12 @@ import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
 import DownloadSignin from "../../components/DownloadSignin.astro";
 import { APP_VERSION, DOWNLOADS_SIGNIN } from "../../config";
-import { breadcrumbs, softwareApplication } from "../../lib/seo";
+import { breadcrumbs } from "../../lib/seo";
 ---
 <Base
   title="Download for Mac"
   description={`Download Manualyst ${APP_VERSION} for Mac, free: macOS 13 or later, Apple silicon and Intel, signed and notarized. Its answers run through Claude Code with your own Claude plan or an Anthropic API key. How to open it the first time.`}
-  schema={[softwareApplication, breadcrumbs([{ name: "Download for Mac", path: "/download/mac" }])]}
+  schema={[breadcrumbs([{ name: "Download for Mac", path: "/download/mac" }])]}
 >
   {DOWNLOADS_SIGNIN && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>}
   {DOWNLOADS_SIGNIN && <link slot="head" rel="stylesheet" href="/share/download.css" />}

@@ -34,16 +34,26 @@ const NEW_DOCS = ["/docs/claude-plan", "/docs/interactive-pages", "/docs/researc
 const papers = readdirSync(join(ROOT, "src", "content", "papers")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(src("src", "content", "papers", f)));
 
 describe("the home page names the category", () => {
-  test("its title says Mac app and documents, and its first sentence is the category sentence", () => {
+  // Google read the site as a Mac app and not as PDF or manual software (Keyword Planner page themes, 14 December
+  // 2026), so the title and the category sentence name PDFs and manuals; "chat with pdf" is wording, not the target.
+  test("its title says PDFs and manuals on Mac, and its first sentence is the category sentence, which names PDFs", () => {
     const home = page("/");
     const title = home.root.querySelector("title").text;
-    assert.match(title, /free Mac app/);
-    assert.match(title, /manuals and documents/);
+    assert.equal(title, "Manualyst: chat with your PDFs and manuals on Mac");
+    assert.ok(title.length <= 60, `${title.length} characters`);
     assert.equal(
       clean(home.root.querySelector(".hero .lede").text).split(". ")[0] + ".",
-      "Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document.",
+      "Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document.",
     );
-    assert.match(home.root.querySelector('meta[name="description"]').getAttribute("content"), /^Manualyst is a free Mac app that answers questions about your manuals, papers, patents/);
+    assert.match(home.root.querySelector('meta[name="description"]').getAttribute("content"), /^Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents/);
+    // The H1 stays the slogan.
+    assert.equal(clean(home.root.querySelector("h1").text), "Ask your manuals. Get the page.");
+  });
+
+  test("every page of the layout links home with the words \"chat with your PDFs and manuals\"", () => {
+    const linked = all.filter((p) => p.root.querySelector(".site-footer")).map((p) => p.root.querySelectorAll('.site-footer a[href="/"]').map((a) => clean(a.text)));
+    assert.ok(linked.length > 50, `${linked.length} pages`);
+    for (const texts of linked) assert.deepEqual(texts, ["chat with your PDFs and manuals"]);
   });
 
   test("its section on interactive pages links the docs page for the three buttons", () => {
@@ -92,10 +102,13 @@ describe("the new docs pages", () => {
 });
 
 describe("the showcase", () => {
-  test("its title and heading say paper and patent explainers", () => {
+  // Content plan row 20 (Semrush, 14 December 2026): "animated explainer" is the phrase people search; the page says
+  // what one is, in the words of /docs/interactive-pages, which also lifts its text-to-HTML ratio (checklist P2-2).
+  test("its title and heading say animated explainers made from real documents, and it says what one is", () => {
     const s = page("/showcase");
-    assert.equal(s.root.querySelector("title").text, "Paper and patent explainers made with Manualyst | Manualyst");
-    assert.equal(clean(s.root.querySelector("main h1").text), "Paper and patent explainers made with Manualyst");
+    assert.equal(s.root.querySelector("title").text, "Animated explainers made from real documents | Manualyst");
+    assert.equal(clean(s.root.querySelector("main h1").text), "Interactive and animated explainers made from real documents");
+    assert.match(clean(s.root.querySelector("main .head").text), /An animated explainer here is a story in scenes that Manualyst writes from the documents you imported/);
     assert.ok(s.root.querySelector('main a[href="/docs/interactive-pages"]'));
   });
 
@@ -131,11 +144,11 @@ describe("the download page says its facts without script", () => {
     assert.ok(!facts.closest("noscript") && !facts.getAttribute("hidden"));
   });
 
-  test("it has a SoftwareApplication with the version and price 0, and a description with the version", () => {
-    const app = ld("/download/mac").find((n) => n["@type"] === "SoftwareApplication");
-    assert.ok(app);
-    assert.equal(app.softwareVersion, APP_VERSION);
-    assert.equal(app.offers.price, "0");
+  // Semrush checklist P1-6 (14 December 2026): no SoftwareApplication, since Google's software rich result needs a
+  // rating or a review the app does not have and the site never makes up; the version and price stay in the text.
+  test("it has no SoftwareApplication, and its description names the version and says free", () => {
+    for (const path of ["/", "/download/mac"]) assert.equal(ld(path).find((n) => n["@type"] === "SoftwareApplication"), undefined, path);
+    assert.ok(all.every((p) => !p.html.includes('"SoftwareApplication"')), "a page still carries a SoftwareApplication");
     assert.match(page("/download/mac").root.querySelector('meta[name="description"]').getAttribute("content"), new RegExp(`Manualyst ${APP_VERSION.replaceAll(".", "\\.")} for Mac, free`));
   });
 });
@@ -155,9 +168,10 @@ describe("the comparison", () => {
   test("its WebPage has the day its content last changed as dateModified, and the page shows the day its sources were read", () => {
     const web = ld("/compare/notebooklm").find((n) => n["@type"] === "WebPage");
     assert.ok(web);
-    // The title, heading and questions changed on 2026-12-13 (the final review); Google's pages were read on the 12th.
-    assert.equal(MODIFIED_ISO, "2026-12-13");
-    assert.equal(CHECKED_ISO, "2026-12-12");
+    // Google's pages were read again on 2026-12-14 (every quote still matched), the day the title, two questions,
+    // the byline and the author note changed (Semrush checklist P1-1 and P2-3).
+    assert.equal(MODIFIED_ISO, "2026-12-14");
+    assert.equal(CHECKED_ISO, "2026-12-14");
     assert.equal(web.dateModified, MODIFIED_ISO);
     assert.ok(clean(page("/compare/notebooklm").root.querySelector("main").text).includes(`Checked against Google's own pages on ${long(CHECKED_ISO)}`));
   });

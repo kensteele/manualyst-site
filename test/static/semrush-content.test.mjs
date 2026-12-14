@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ROOT, runNode } from "../lib/build.mjs";
 import { isIndexable, isNoindex, pages } from "../lib/site.mjs";
-import { THIN_TAG, thinTag } from "../../src/lib/tags.ts";
+import { tagNoindex } from "../../src/lib/tags.ts";
 
 const DIST = join(ROOT, "dist");
 const all = pages(DIST);
@@ -48,14 +48,16 @@ const answer = (path, q) => questions(path).find((f) => f.q === q) ?? assert.fai
 describe("the comparison carries \"NotebookLM alternative for Mac\"", () => {
   const C = "/compare/notebooklm";
   test("in its title and its heading, which keeps both of Google's names", () => {
-    assert.equal(titleOf(C), "Manualyst: a NotebookLM alternative for Mac | Manualyst");
+    // Checklist P2-3 (14 December 2026): both of Google's names, and "Manualyst" once, in the suffix.
+    assert.equal(titleOf(C), "NotebookLM / Gemini Notebook alternative for Mac | Manualyst");
+    assert.ok(titleOf(C).length <= 60);
     assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
     assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
   });
 
   test("its questions are the ones people ask, in its FAQPage too", () => {
     const faq = page(C).root.querySelectorAll(".faq dt").map((d) => clean(d.text));
-    assert.deepEqual(faq, ["Is there an alternative to NotebookLM that runs on a Mac?", "Is Manualyst a free NotebookLM alternative?", "Is NotebookLM free?", "Can I use both?"]);
+    assert.deepEqual(faq, ["Is there an alternative to NotebookLM that runs on a Mac?", "Is Manualyst a free NotebookLM alternative?", "Is NotebookLM free?", "Is NotebookLM now called Gemini Notebook?", "What are the Gemini Notebook alternatives?", "Can I use both?"]);
     assert.deepEqual(ldFaq(page(C)).map((f) => f.q), faq);
   });
 
@@ -63,7 +65,7 @@ describe("the comparison carries \"NotebookLM alternative for Mac\"", () => {
     const dd = (q) => clean(page(C).root.querySelectorAll(".faq div").find((d) => clean(d.querySelector("dt").text) === q).querySelector("dd").text);
     const google = dd("Is NotebookLM free?");
     assert.ok(google.includes('says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook'), google);
-    assert.ok(google.includes("(Google's plans page, read 12 December 2026)"), google);
+    assert.ok(google.includes("(Google's plans page, read 14 December 2026)"), google);
     assert.ok(page(C).root.querySelector("#src-g-limits a[href='https://support.google.com/gemininotebook/answer/16213268']"));
     const ours = dd("Is Manualyst a free NotebookLM alternative?");
     assert.ok(ours.startsWith("The app is; the answers are not."), ours);
@@ -174,23 +176,30 @@ describe("the post comparing NotebookLM alternatives", () => {
   test("is published, with its own title (the plural), a short title for search, and its Open Graph image", () => {
     const front = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${SLUG}.md`), "utf8"))[1];
     assert.match(front, /^draft: false$/m);
-    assert.equal(clean(page(P).root.querySelector("main h1").text), "NotebookLM alternatives for a Mac, compared from their own pages");
-    assert.equal(titleOf(P), "NotebookLM alternatives for a Mac, compared | Manualyst");
+    // Rebuilt on 2026-12-14 (Semrush checklist P1-3): Google's new name in the heading, as people now search for it.
+    assert.equal(clean(page(P).root.querySelector("main h1").text), "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM) and 9 others");
+    assert.equal(titleOf(P), "NotebookLM alternatives for Mac, compared | Manualyst");
     assert.notEqual(titleOf(P), titleOf("/compare/notebooklm"));
     assert.ok(readFileSync(join(ROOT, "public", "og", `${SLUG}.png`)).length > 10000);
     assert.ok(sitemap().includes(`<loc>https://manualyst.com${P}</loc>`));
   });
 
-  test("sets six tools side by side, says where the others are better and what it does not do, and claims no best", () => {
+  test("sets ten tools side by side, with criteria as rows, a free-tier table and a trial scorecard, says where the others are better and what it does not do, and claims no best", () => {
     const body = page(P).root.querySelector(".post-body");
-    const rows = body.querySelectorAll("table tbody tr").map((r) => clean(r.querySelector("td").text));
-    assert.deepEqual(rows, ["Manualyst", "Gemini Notebook", "Elephas", "Open Notebook", "AnythingLLM", "Claude Projects"]);
+    const tables = body.querySelectorAll("table");
+    assert.ok(tables.length >= 4, `${tables.length} tables`);
+    // The side-by-side tables put the tools in the columns and the criteria in the rows.
+    const heads = tables.slice(0, 2).flatMap((t) => t.querySelectorAll("thead th").map((th) => clean(th.text)));
+    for (const tool of ["Gemini Notebook", "Manualyst", "Elephas", "AnythingLLM", "Open Notebook", "Claude Projects", "ChatGPT Projects", "Perplexity Projects", "Elicit", "SciSpace"]) assert.ok(heads.includes(tool), tool);
+    const h3 = body.querySelectorAll("h3").map((h) => clean(h.text));
+    for (const tool of ["Manualyst", "Elephas", "AnythingLLM", "Open Notebook", "Claude Projects", "ChatGPT Projects", "Perplexity Projects", "Elicit", "SciSpace"]) assert.ok(h3.some((h) => new RegExp(`^${tool}: an? `).test(h)), tool);
+    assert.ok(body.querySelectorAll("h2").some((h) => clean(h.text) === "Is Gemini Notebook (formerly NotebookLM) still the right choice?"));
     const h2 = body.querySelectorAll("h2").map((h) => clean(h.text));
     assert.ok(h2.includes("Where the others are better"));
     assert.ok(h2.includes("What this comparison does not do"));
     assert.ok(h2.includes("Three can answer with a model on your own computer; Manualyst has no setting for one"));
     assert.doesNotMatch(textOf(P), /\bbest\b/i);
-    assert.deepEqual(questions(P).map((f) => f.q), ["Is there a free NotebookLM alternative for a Mac?", "Which NotebookLM alternative keeps my documents on my Mac?", "Which one cites the page number of a PDF?"]);
+    assert.deepEqual(questions(P).map((f) => f.q), ["Is NotebookLM now called Gemini Notebook?", "What are Gemini Notebook alternatives?", "Is there a free NotebookLM alternative for a Mac?", "Which NotebookLM alternative keeps my documents on my Mac?", "Which one cites the page number of a PDF?"]);
   });
 
   test("every page it links outside the site, and every tool's claim, is in its facts ledger with the day it was read", () => {
@@ -255,33 +264,26 @@ describe("the site audit's items", () => {
     assert.equal(graphOf(r9).find((n) => n["@type"] === "BlogPosting").headline, "0.1.9: photos and screenshots become documents, read by OCR, stored without place or time");
   });
 
-  test("a tag page with one or two posts is noindex and out of the sitemap, but still linked from its posts", () => {
-    const published = readdirSync(join(ROOT, "src", "content", "blog"))
-      .map((f) => readFileSync(join(ROOT, "src", "content", "blog", f), "utf8"))
-      .filter((t) => /^draft: false$/m.test(t))
-      .map((t) => JSON.parse(/^tags: (\[.*\])$/m.exec(t)[1]));
-    const count = new Map();
-    for (const tags of published) for (const t of tags) count.set(t, (count.get(t) ?? 0) + 1);
-    const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    let thin = 0;
-    let full = 0;
-    for (const [t, n] of count) {
-      const path = `/blog/tags/${slug(t)}`;
-      const listed = sitemap().includes(`<loc>https://manualyst.com${path}</loc>`);
-      if (n <= THIN_TAG) {
-        thin++;
-        assert.ok(isNoindex(page(path)), `${path} (${n} posts) is not noindex`);
-        assert.ok(!listed, `${path} (${n} posts) is in the sitemap`);
-        assert.ok(all.some((p) => p.path.startsWith("/blog/") && p.root.querySelector(`a[href="${path}"]`)), `${path} is linked from nowhere`);
-      } else {
-        full++;
-        assert.ok(isIndexable(page(path)), `${path} (${n} posts) is noindex`);
-        assert.ok(listed, `${path} (${n} posts) is not in the sitemap`);
-      }
+  // Checklist P2-1 (14 December 2026): every tag page, not only the thin ones, is noindex and out of the sitemap; the
+  // seven that were indexable (apple-silicon, artifacts, citations, claude-code, docling, recordings, releases) too.
+  test("every tag page is noindex and out of the sitemap, and still linked from its posts", () => {
+    const tags = all.filter((p) => /^\/blog\/tags\/[^/]+$/.test(p.path));
+    assert.ok(tags.length >= 16, `${tags.length} tag pages`);
+    for (const p of tags) {
+      assert.ok(isNoindex(p), `${p.path} is not noindex`);
+      assert.ok(!sitemap().includes(`<loc>https://manualyst.com${p.path}</loc>`), `${p.path} is in the sitemap`);
+      assert.ok(all.some((q) => /^\/blog\/[^/]+$/.test(q.path) && q.root.querySelector(`a[href="${p.path}"]`)), `${p.path} is linked from no post`);
+      // noindex alone: its links are still followed, so the posts it lists are reached through it.
+      assert.equal(p.root.querySelector('meta[name="robots"]').getAttribute("content"), "noindex");
     }
-    assert.ok(thin > 0 && full > 0, `${thin} thin and ${full} other tags`);
-    assert.equal(thinTag(2), true);
-    assert.equal(thinTag(3), false);
+    for (const path of ["/blog/tags/apple-silicon", "/blog/tags/artifacts", "/blog/tags/citations", "/blog/tags/claude-code", "/blog/tags/docling", "/blog/tags/recordings", "/blog/tags/releases"]) {
+      assert.ok(tags.some((p) => p.path === path), `${path} is not built`);
+    }
+    assert.equal(tagNoindex(1), true);
+    assert.equal(tagNoindex(40), true);
+    // The blog index itself stays indexable and in the sitemap.
+    assert.ok(isIndexable(page("/blog")));
+    assert.ok(sitemap().includes("<loc>https://manualyst.com/blog</loc>"));
   });
 
   test("no link on an indexable page has its own address, or nothing, for its text", () => {

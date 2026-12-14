@@ -10,7 +10,7 @@ import Screen from "../components/Screen.astro";
 import TermClip from "../components/TermClip.astro";
 import Icon from "../components/Icon.astro";
 import { APP_VERSION, DEFINITION, GITHUB_ON, REQUIREMENTS, github } from "../config";
-import { faqPage, softwareApplication } from "../lib/seo";
+import { faqPage } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
 const kinds = ["Appliances", "Electronics", "Tools", "Vehicles", "Research papers", "Patents", "Recordings", "Court papers and law", "Contracts and policies", "Reports and work papers"];
@@ -47,9 +47,9 @@ const faq = [
 ] as { q: string; a: string; link?: { href: string; text: string } }[];
 ---
 <Base
-  homeTitle="Manualyst: a free Mac app to ask your manuals and documents"
-  description="Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document, one tap from the page itself."
-  schema={[softwareApplication, faqPage(faq)]}
+  homeTitle="Manualyst: chat with your PDFs and manuals on Mac"
+  description="Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document, one tap from the page itself."
+  schema={[faqPage(faq)]}
 >
   <section class="hero" aria-labelledby="hero-h">
     <div class="wrap hero-grid">
@@ -65,7 +65,7 @@ const faq = [
           <a class="btn btn-quiet btn-lg" href="#see">See it work</a>
         </div>
         <p class="small cta-note reveal d4">
-          {REQUIREMENTS} <a href="/docs/claude-plan">What each setup takes</a>. <a href="/docs/install-mac">Signed and notarized by Apple</a>.
+          {REQUIREMENTS} <a href="/docs/claude-plan">What each setup takes</a>. <a href="/docs/limits">What it does, and its limits</a>. <a href="/docs/install-mac">Signed and notarized by Apple</a>.
           The download and the app's updates need a free Manualyst account; apart from Share link, everything else works without one.
         </p>
       </div>

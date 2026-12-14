@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { ROOT, prodEnv, runNode } from "../lib/build.mjs";
 import { directives } from "../lib/download.mjs";
 import { SAMPLE_ID } from "../lib/share.mjs";
-import { files, pages } from "../lib/site.mjs";
+import { files, fingerprinted, pages } from "../lib/site.mjs";
 import { headersFor } from "../lib/vercel-serve.mjs";
 import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, COUNTED_HOSTS, NEVER_COUNTED, PLACEHOLDER_RE, TOKEN_RE, beaconConfig, counted, mountAnalytics } from "../../public/analytics.js";
 
@@ -37,7 +37,9 @@ const NOT_COUNTED = {
   "/admin": "the owner's page",
   "/404": "served for any address at all",
 };
-const LOADER = '<script type="module" src="/analytics.js"></script>';
+// The pages load the loader minified under a hashed name (scripts/fingerprint-assets.mjs).
+const LOADER_SRC = fingerprinted(DIST, "site-analytics", ".js");
+const LOADER = `<script type="module" src="${LOADER_SRC}"></script>`;
 
 describe("public/analytics.js", () => {
   test("counts the live site's pages, over https, and no other host", () => {
@@ -139,24 +141,30 @@ describe("the built pages", () => {
 
   test("every page of the site's layout carries the loader once, and exactly the listed pages do not", () => {
     assert.ok(all.length > 50, `only ${all.length} pages`);
-    const without = all.filter((p) => !p.html.includes("/analytics.js")).map((p) => p.path).sort();
+    const without = all.filter((p) => !p.html.includes(LOADER_SRC)).map((p) => p.path).sort();
     assert.deepEqual(without, Object.keys(NOT_COUNTED).sort());
     for (const p of all) {
       if (Object.hasOwn(NOT_COUNTED, p.path)) continue;
       assert.equal(p.html.split(LOADER).length - 1, 1, `${p.path}: the loader is not there exactly once`);
-      assert.equal(p.html.split("analytics.js").length - 1, 1, `${p.path}: the loader is named a second time`);
+      assert.equal(p.html.split("analytics.").length - 1, 1, `${p.path}: the loader is named a second time`);
+      assert.ok(!p.html.includes("/analytics.js"), `${p.path}: names the loader's unminified address`);
     }
-    // The file the pages name is the one in public/, as it is.
+    // The file the pages name is public/analytics.js minified: its settings as they are, and no comment left.
+    const shipped = readFileSync(join(DIST, LOADER_SRC), "utf8");
+    for (const value of [ANALYTICS_TOKEN, BEACON_SRC, BEACON_ENDPOINT, ...COUNTED_HOSTS]) assert.ok(shipped.includes(value), value);
+    assert.ok(!/\/\/ |\/\*/.test(shipped), "a comment is left in the minified loader");
+    assert.ok(shipped.length < readFileSync(join(ROOT, "public", "analytics.js"), "utf8").length / 2, `${shipped.length} bytes`);
+    // The copy under the old address stays as it is, for a page cached before the change.
     assert.equal(readFileSync(join(DIST, "analytics.js"), "utf8"), readFileSync(join(ROOT, "public", "analytics.js"), "utf8"));
   });
 
   test("no file of the build but the loader names Cloudflare's analytics hosts: the beacon is only ever added by it", () => {
     const naming = files(DIST).filter((f) => /\.(html?|js|css|json|txt|xml|svg)$/.test(f) && /cloudflareinsights/i.test(readFileSync(join(DIST, f), "utf8")));
-    assert.deepEqual(naming, ["analytics.js"]);
+    assert.deepEqual(naming, [LOADER_SRC.slice(1), "analytics.js"].sort());
     // The explainers in their sandboxed frames are files of their own (.htm) and carry no loader either.
     const explainers = files(DIST).filter((f) => f.endsWith(".htm"));
     assert.ok(explainers.length >= 6, `${explainers.length} explainers`);
-    for (const f of explainers) assert.ok(!readFileSync(join(DIST, f), "utf8").includes("analytics.js"), f);
+    for (const f of explainers) assert.ok(!/analytics\.[\w.]*js/.test(readFileSync(join(DIST, f), "utf8")), f);
   });
 
   test("the viewer and the other pages of the service load no script but their own and Turnstile's", () => {

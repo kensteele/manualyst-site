@@ -1,0 +1,19 @@
+---
+// Byline.astro: who wrote a page and when it last changed, for pages that weigh tools against each other (the
+// comparison) and the blog's posts. It names the founder as the site's JSON-LD does (src/lib/seo.ts, the Person
+// #founder) and links the blog, the Person's own address, since the site has no profile page; only facts the
+// site already states: the name and "founder of Manualyst". Semrush's content audit scored pages without a
+// byline 0 for EEAT (14 December 2026).
+import { SITE } from "../config";
+import { longDate } from "../lib/doc-dates";
+interface Props { updated: string; label?: "Updated" | "Published" }
+const { updated, label = "Updated" } = Astro.props;
+---
+<p class="byline small" data-byline>
+  <span>By <a href="/blog" rel="author">{SITE.owner}</a>, founder of Manualyst</span>
+  <span aria-hidden="true">·</span>
+  <span>{label} <time datetime={updated}>{longDate(updated)}</time></span>
+</p>
+<style>
+  .byline { display: flex; flex-wrap: wrap; gap: var(--space-2); color: var(--ink-soft); }
+</style>

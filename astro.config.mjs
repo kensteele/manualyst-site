@@ -3,6 +3,7 @@
 // prose into an en dash, which would misprint command flags.
 import { defineConfig } from "astro/config";
 import { satteri } from "@astrojs/markdown-satteri";
+import fingerprintAssets from "./scripts/fingerprint-assets.mjs";
 
 /** A Shiki transformer that lifts the theme's comment colour to one that passes WCAG AA on its background. */
 function commentContrast() {
@@ -19,8 +20,10 @@ export default defineConfig({
   site: "https://manualyst.com",
   output: "static",
   trailingSlash: "never",
-  build: { format: "directory", inlineStylesheets: "always" },
+  build: { format: "directory", inlineStylesheets: "auto" },
   devToolbar: { enabled: false },
+  // The hand-written page assets in public/ go out minified and content-hashed (scripts/fingerprint-assets.mjs).
+  integrations: [fingerprintAssets()],
   markdown: {
     processor: satteri({ features: { smartPunctuation: false } }),
     // Shiki's github-dark prints comments in #6a737d on #24292e, 3.0:1; GitHub's own lighter grey is 5.3:1

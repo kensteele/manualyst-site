@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
 import { ROOT } from "../lib/build.mjs";
-import { pages } from "../lib/site.mjs";
+import { fingerprinted, pages } from "../lib/site.mjs";
 import { NEVER_COUNTED } from "../../public/analytics.js";
 import { CLIENTS, KEEP_DAYS, KEEP_SECONDS } from "../../workers/api/src/stats.mjs";
 
@@ -161,12 +161,12 @@ describe("how page visits are counted", () => {
   test("never the viewer, Report or sign-in: none of them carries the loader, and the loader refuses their addresses", () => {
     const all = pages(DIST);
     for (const path of ["/s", "/report", "/signin"]) {
-      assert.ok(!all.find((p) => p.path === path).html.includes("analytics.js"), `${path} carries the loader`);
+      assert.ok(!/analytics\.[\w.]*js/.test(all.find((p) => p.path === path).html), `${path} carries the loader`);
       assert.match(path, NEVER_COUNTED);
     }
     assert.match("/s/q7Xb2LmN9pRtVw3yZa1cEf", NEVER_COUNTED);
     // The page that says so is itself counted, as the sentence implies.
-    assert.ok(all.find((p) => p.path === "/privacy").html.includes('src="/analytics.js"'));
+    assert.ok(all.find((p) => p.path === "/privacy").html.includes(`src="${fingerprinted(DIST, "site-analytics", ".js")}"`));
   });
 
   test("without cookies and without keeping anything in the browser: the site's own loader keeps nothing either", () => {
