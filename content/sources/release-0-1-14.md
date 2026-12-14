@@ -1,11 +1,11 @@
 # Facts ledger: release-0-1-14
 
-App commit: 198329a, the app's main on 2026-12-14, when the post was written. The release was not built or tagged yet: the commit it is built from is to be named here, and in the comment of `src/pages/whats-new.astro`, once it exists.
-Read on: 2026-12-14, the release's notes `v0.1.14.md` (written for `desktop/release-notes/`, not committed at 198329a) and `README.md` at 198329a. The post was written before the release was built, so it has no section on the build.
+App commit: 404e684, on the app's branch release-0.1.14, the commit the release was built from, tagged v0.1.14. The post was written at 198329a, the app's main on 2026-12-14; between the two only the version, the notes and two test files changed (`git diff --stat 198329a 404e684`), and the notes at 404e684 are the ones the post was written from, word for word.
+Read on: 2026-12-14, the release's notes `desktop/release-notes/v0.1.14.md` and `README.md` at 404e684 (its README is the one at 198329a). The post was written before the release was built, so it has no section on the build; the release was built, notarized and uploaded the same day.
 
 The app's files come through Manualyst's own service to a signed-in account: there is no public release record to cite, and the post links the site's download page.
 
-Status "verified in repo" means the README row at 198329a says it; where a line names NOTES alone, it rests on the notes as written for the release, to be read again at the build's commit.
+Status "verified in repo" means the README row at 404e684 says it; where a line names NOTES alone, it rests on the release's notes at 404e684.
 
 Short names below: NOTES is `desktop/release-notes/v0.1.14.md`; ROW-CRAWL, ROW-DIALOG, ROW-AGAIN, ROW-SETUP, ROW-CHAT, ROW-ICON, ROW-KIND, ROW-LIGHT and ROW-LOOK are the README.md Status rows "Site crawl imports", "Site crawl: the New project dialog", "Site crawl: the document", "Site crawl: setup and the doctor", "Site crawl: the chat proposes more pages", "Site crawl: the site's logo or icon as the project's photo", "Site crawl: the Website kind", "Light and dark mode" and "The explainer look".
 
