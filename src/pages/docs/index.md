@@ -32,7 +32,7 @@ the source today and is not in the downloadable app yet; a public source release
 ## Words used here
 
 - A **document** is one imported file: PDF, Word (.docx), HTML, Markdown or plain text, an image
-  (PNG, JPEG, WebP or HEIC), or a recording. Page references follow the printed page numbers when
+  (PNG, JPEG, WebP or HEIC), a recording, or (from 0.1.14) a website's crawled pages. Page references follow the printed page numbers when
   the document has them. Word, HTML, Markdown and text files are split into sections at their
   headings instead, and an image is one page, read by Docling's OCR
   ([Photos and screenshots](/docs/docling#photos-and-screenshots)).
@@ -40,7 +40,7 @@ the source today and is not in the downloadable app yet; a public source release
   and split into segments of a few minutes. Its citations show the moment, such as "Talk 12:47", and
   the viewer plays it from there. See [Recordings](/docs/recordings).
 - A **project** is what you chat with: a name, a kind (an appliance, electronics, a tool, a vehicle,
-  or a set of documents, research papers, patents, recordings or legal papers), one or more documents, and a short profile of
+  or a set of documents, research papers, patents, recordings or legal papers, or a crawled website), one or more documents, and a short profile of
   your own item or the project's context. The command line calls it an assistant.
 - A **patent** project (from 0.1.3) reads a patent the way it is cited: the claims apart from the
   description, the paragraph, claim or figure number next to the page, and each drawing tied to its
@@ -51,6 +51,12 @@ the source today and is not in the downloadable app yet; a public source release
 - A **legal** project (from 0.1.10) keeps what a paper alleges apart from what a court ordered, and cites
   the page and the document's own locator. It gives no legal advice. See
   [Legal projects](/docs/legal).
+- A **website** project (from 0.1.14) is made of crawled sites. Paste a site's address in the Library or
+  the New project dialog: a bare address, such as example.com, crawls the site, 25 pages unless you choose
+  more, and when the site has a sitemap Claude picks the pages most worth reading; an address with a path
+  imports that one page. Each page is cited with its address, and **Crawl again** brings the site up to
+  date. Answers say a price or version is as of the crawl, and keep the site's own claims apart from what
+  it documents. The crawler, agent-browser, is offered in **Setup and Checks** (about 9 MB).
 - A **document graph** is a map of how a project's documents connect, each relation with the page it was
   read on. See [Document graphs](/docs/document-graphs).
 - A **citation** is a page reference in an answer, such as `[p. 31]`, or `[Warranty p. 12]` when a

@@ -10,8 +10,8 @@ other documents of the project), and **Create an Animated Explainer** a story in
 assistant for an interactive page of the whole project, built from its documents with their own figures,
 every value and quote with its page reference.
 The page opens under the answer in a sandboxed viewer. They came in 0.1.3, and work in every kind of
-project, worded for its kind: a manual, research papers, patents, recordings, legal papers or other
-documents.
+project, worded for its kind: a manual, research papers, patents, recordings, legal papers, a crawled
+website (from 0.1.14) or other documents.
 
 ## What each makes
 
@@ -30,9 +30,9 @@ more than 12 documents is shown as a collection, by theme, never document by doc
 You can also ask in your own words ("a checklist for winterizing", "a calculator for this table"), or
 press **Artifact** under an answer for a page about that answer.
 
-## The look, after 0.1.13
+## The look, from 0.1.14
 
-On the app's main line after 0.1.13, and not in a release yet, the pages get a new default look, taken
+From 0.1.14 the pages have a new default look, taken
 from the [Purcell swimmer explainer](/showcase/purcell-swimmer) on the showcase: warm paper on a faint
 grid, serif headings, a sans body, mono labels and page references, sections divided by rules rather than
 boxes, pill buttons, and a dark theme of its own. The project's color stays the accent, held light or dark

@@ -78,7 +78,7 @@ describe("the new docs pages", () => {
 
   test("Interactive pages has the measured runs, and marks the new look as not released", () => {
     const t = clean(page("/docs/interactive-pages").root.querySelector("article.prose").text);
-    for (const s of ["997 s", "$5.61", "1,000 s", "$6.33", "Create a Quick Card", "Create an Interactive Guide", "Create an Animated Explainer", `after ${APP_VERSION}, and not in a release yet`, "Check sources", "Share link", "Print"]) assert.ok(t.includes(s), `/docs/interactive-pages does not say: ${s}`);
+    for (const s of ["997 s", "$5.61", "1,000 s", "$6.33", "Create a Quick Card", "Create an Interactive Guide", "Create an Animated Explainer", "From 0.1.14 the pages have a new default look", "Check sources", "Share link", "Print"]) assert.ok(t.includes(s), `/docs/interactive-pages does not say: ${s}`);
     assert.ok(page("/docs/interactive-pages").root.querySelector('a[href="/showcase/purcell-swimmer"]'));
   });
 

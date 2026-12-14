@@ -149,7 +149,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.13 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
+    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.14 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -163,13 +163,61 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   });
 });
 
-describe("What's new has 0.1.13 first, then 0.1.12 and 0.1.11, from the app's release notes", () => {
+describe("What's new has 0.1.14 first, then 0.1.13, 0.1.12 and 0.1.11, from the app's release notes", () => {
   const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
   const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
 
-  test("0.1.13: Share link without the Publish setting, comments in the graph, whole speaker names; its post and the docs say the same", () => {
-    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
+  test("0.1.14: a crawled website, the chat's proposal, the Website kind, light or dark and the new look; its post, the docs and llms.txt say the same", () => {
+    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.14 for Mac");
     says(entries[0].text.replace(/\s+/g, " "), [
+      "Chat with a website.",
+      "A bare address crawls the site, 25 pages unless you choose more; an address with a path imports that one page.",
+      "Each page is cited with its address, and Crawl again brings a site up to date.",
+      "The chat can suggest more pages.",
+      "Nothing is added until you press Add these pages.",
+      "A Website kind.",
+      "answers say a price or version is as of the crawl",
+      "Light or dark, and a new look for interactive pages.",
+      "Choose System, Light or Dark for the app.",
+      "The 0.1.14 release post has the rest.",
+    ], "the 0.1.14 entry");
+    const post = textOf("/blog/release-0-1-14");
+    says(post, [
+      "A bare address, such as example.com, crawls the site: 25 pages unless you choose more.",
+      "When the site has a sitemap, Claude picks the pages most worth reading.",
+      "An address with a path imports that one page.",
+      "When the site is rate limiting, Crawl again refuses rather than shrink the document.",
+      "The crawler it uses, agent-browser, is offered in Setup and Checks and is about 9 MB.",
+      "A second crawler, crawl4ai, is an optional fallback.",
+      "Nothing is added until you press Add these pages.",
+      "they keep the site's own claims apart from what it documents.",
+      "The project's picture is the site's logo, when the site offers one as a PNG, JPEG or WebP icon.",
+      "The app has an appearance setting: System, Light or Dark.",
+      "warm paper, a serif face and one visual idea per page.",
+      "In the Share link dialog the button now reads Copied",
+      "If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.14 once from the download page and replace the app.",
+      "A site whose only icon is an SVG keeps the letter picture.",
+    ], "the 0.1.14 post");
+    // The post's link to the look lands on the doc's heading.
+    assert.ok(page("/blog/release-0-1-14").root.querySelector('a[href="/docs/interactive-pages#the-look-from-0114"]'));
+    assert.ok(page("/docs/interactive-pages").root.querySelector("#the-look-from-0114"), "the doc's heading id");
+    says(textOf("/docs/interactive-pages", "article.prose"), [
+      "From 0.1.14 the pages have a new default look",
+      "legal papers, a crawled website (from 0.1.14) or other documents.",
+    ], "the interactive pages doc");
+    assert.doesNotMatch(textOf("/docs/interactive-pages"), /not in a release yet/);
+    says(textOf("/docs", "article.prose"), [
+      "a recording, or (from 0.1.14) a website's crawled pages.",
+      "A website project (from 0.1.14) is made of crawled sites.",
+      "an address with a path imports that one page.",
+      "The crawler, agent-browser, is offered in Setup and Checks (about 9 MB).",
+    ], "the docs index");
+    assert.ok(llms.includes("- Websites (from 0.1.14): a site's address pasted in the Library or the New project dialog is crawled into the project, 25 pages unless the user chooses more;"));
+  });
+
+  test("0.1.13: Share link without the Publish setting, comments in the graph, whole speaker names; its post and the docs say the same", () => {
+    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
+    says(entries[1].text.replace(/\s+/g, " "), [
       "Share link works with Publish turned off.",
       "Share link no longer needs the project's Offer Publish to claude.ai setting, which is off by default.",
       "A video's comments reach the document graph.",
@@ -198,8 +246,8 @@ describe("What's new has 0.1.13 first, then 0.1.12 and 0.1.11, from the app's re
   });
 
   test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
-    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
-    says(entries[1].text.replace(/\s+/g, " "), [
+    assert.equal(entries[2].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+    says(entries[2].text.replace(/\s+/g, " "), [
       "The Map opens for a project with a labeled recording.",
       "A graph you already have opens as it is, with no rebuild.",
       "macOS 13 is the minimum, and the app now says so.",
@@ -237,9 +285,9 @@ describe("What's new has 0.1.13 first, then 0.1.12 and 0.1.11, from the app's re
     ], "the 0.1.11 post");
   });
 
-  test("0.1.12, 0.1.11 and 0.1.10 keep the days they were released", () => {
+  test("0.1.13, 0.1.12, 0.1.11 and 0.1.10 keep the days they were released", () => {
     const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
-    for (const [v, day] of [["0.1.12", "2026-12-12"], ["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
+    for (const [v, day] of [["0.1.13", "2026-12-12"], ["0.1.12", "2026-12-12"], ["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
       const at = html.indexOf(`Manualyst ${v} for Mac`);
       assert.ok(at > 0, v);
       assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], day, v);
