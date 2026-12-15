@@ -158,9 +158,9 @@ describe("docs for what had none (#207, item 29)", () => {
       // What it needs, and the names on the way.
       "On an Apple silicon Mac with macOS 14 or later, open Setup and Checks..., find Document and code graphs (optional) and click its Install graphify button: about 27 MB to download",
       "None of this needs Show advanced options.",
-      "the project menu, Settings for the project, then Build graph",
+      "Settings for the project in the top bar, then Build graph",
       "Build a document graph of new documents",
-      "Map of the documents is in the project menu.",
+      "Map of the documents is a button in the top bar",
       // The one paid run that does not ask, and both switches that stop it.
       "importing a small document builds its graph without asking first. Small means at most 40 pages and 120,000 characters of text.",
       "Turning off Describe, translate and name speakers stops them too.",

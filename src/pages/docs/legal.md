@@ -31,10 +31,10 @@ orders, and the key dates.
 You need nothing beyond what any project needs. Scanned papers need [Docling](/docs/docling), which
 reads the text in the scan.
 
-- **A new project:** choose **New project** in the project menu, add the documents, and set **Kind** to
+- **A new project:** choose **New project** in the top bar, add the documents, and set **Kind** to
   **Legal: court papers, contracts, law**, under "A set of documents". If you leave the kind to the
   app, Claude chooses one from the documents, and Legal is one it can choose.
-- **A project you have:** choose **Settings for** the project in the project menu and change **Kind**
+- **A project you have:** choose **Settings for** the project in the top bar and change **Kind**
   there. When the documents look like legal papers, the settings offer **Use Legal**.
 
 The change applies to new chats; questions already drafted stay as they are. You can change the kind

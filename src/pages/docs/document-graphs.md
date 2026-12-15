@@ -30,7 +30,7 @@ None of this needs **Show advanced options**.
 
 A graph belongs to one project. There are two places to start:
 
-- **For every document of a project:** the project menu, **Settings for** the project, then
+- **For every document of a project:** **Settings for** the project in the top bar, then
   **Build graph**.
 - **For one document:** the **Build graph** button on its row in the **Library**, when the document is
   in the project you have open.
@@ -56,7 +56,7 @@ them too.
 
 ## The Map of the documents
 
-**Map of the documents** is in the project menu. Before there is a graph, it says how to get one.
+**Map of the documents** is a button in the top bar (in the project menu before 0.1.15). Before there is a graph, it says how to get one.
 
 - **Find a part, step or term** by name in the search box, or use **Filters** to narrow the map
   by document, kind, relation and group.
@@ -67,6 +67,18 @@ them too.
 - **Ask about this** puts a question in the box. It does not send it.
 - **List** shows the same things as rows. It also opens in place of the map when the map cannot be
   drawn.
+
+## Graphs of websites
+
+From 0.1.15 a project of crawled sites has a graph made for sites: products, collections, plans, prices,
+benefits, questions and notices, instead of the parts and clauses of a paper document. The tiles, catalog
+entries and price tables of a page are read by the app itself, with no Claude run and at no cost, each
+product with the numbers printed beside it. In your own chats the assistant can list the things of a kind,
+sort and filter them by a value, and set a few side by side.
+
+A website project's graph made before 0.1.15 stays as it was until the project changes, for example when
+you crawl the site again. The lists are then read for free; having Claude read the pages again is a paid
+build, and **Build graph** asks first.
 
 ## What leaves your Mac
 

@@ -35,7 +35,7 @@ numbered parts, and the key dates and assignee.
 
 ## Choosing it
 
-Choose **New project** in the project menu, add the patent (its PDF, or a link to the PDF), and set
+Choose **New project** in the top bar, add the patent (its PDF, or a link to the PDF), and set
 **Kind** to **Patents**, under "A set of documents". If you leave the kind to the app, Claude chooses one
 from the pages: in the tests it chose Patent by itself for both granted patents imported. A scanned patent
 needs [Docling](/docs/docling), which reads the text in the scan; it also cuts out the drawings, which

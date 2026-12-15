@@ -29,7 +29,7 @@ disagree and on what, the methods and data of each, and what evidence supports t
 
 ## Choosing it
 
-Choose **New project** in the project menu, add the papers (a PDF, or a link to one, such as an arXiv
+Choose **New project** in the top bar, add the papers (a PDF, or a link to one, such as an arXiv
 page's PDF), and set **Kind** to **Research papers**, under "A set of documents". If you leave the kind
 to the app, Claude chooses one from the documents, and Research is one it can choose. A project you have
 can change its kind in **Settings for** the project; the change applies to new chats.

@@ -34,4 +34,9 @@ export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = 
     { href: "/use-cases/documentation-chatbot", text: "A documentation chatbot for your Mac" },
     { href: "/docs/interactive-pages", text: "Quick Card, Interactive Guide and Animated Explainer" },
   ],
+  "release-0-1-15": [
+    { href: "/docs/limits", text: "What Manualyst reads, and its limits" },
+    { href: "/docs/phone", text: "Phone access" },
+    { href: "/docs/document-graphs", text: "Document graphs" },
+  ],
 };

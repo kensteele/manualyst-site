@@ -22,6 +22,10 @@ and Check sources looks each value and quote of an answer up on the page it cite
 - **Recordings:** audio and video files and YouTube links, transcribed on the Mac. [Recordings](/docs/recordings).
 - **Websites:** from 0.1.14, a site's address is crawled into one document, 25 pages unless you choose more; an
   address with a path imports that one page.
+- **Code:** from 0.1.15, a public GitHub repository's link, or a folder of code on this Mac, is added to a project;
+  answers cite the file and its lines.
+- **Folders:** from 0.1.15, a folder of documents, or a zip of one, is imported at once, after a list of what will
+  be imported and what is skipped.
 
 ## What does it cost?
 
@@ -58,6 +62,8 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | A recording | Up to 9 hours 45 minutes; a YouTube video up to 4 hours |
 | A spoken question | One clip, up to 5 minutes |
 | A website | 25 pages unless you choose more; the site's robots.txt is honored |
+| A folder | Over 500 files or 2 GB, you are asked first; a zip in the app's page is at most 300 MB |
+| Code | Public GitHub repositories or a folder on this Mac; no private repositories and no other hosts |
 | Figures described by themselves | Only for a small document; a large one waits for your go |
 | Answers | Read one project's documents; the web only when you tick the box for that message |
 | Documents per project | The documentation gives no number |
@@ -67,7 +73,8 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 
 It gives no legal or medical advice, and no legal texts come with the app. It does not make audio or video overviews.
 Its answers come from Claude, not from a model on your Mac: a local model is only reachable through Claude Code's
-own setting, untried with Manualyst. Phone access is from the source only, not in the app yet.
+own setting, untried with Manualyst. From 0.1.15 the app
+can make a [link for your own phone](/docs/phone); there is no phone app.
 
 ## Questions
 

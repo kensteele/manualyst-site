@@ -21,7 +21,7 @@ const schema = [
 // A page that ends with a "Questions" section gets an FAQPage of exactly those questions (src/lib/faq.ts).
 const faq = faqFromHtml(body);
 if (faq.length) schema.push(faqPage(faq));
-// Two groups: the Mac app, and running from the source (which the command line and phone access need today).
+// Two groups: the Mac app, and running from the source (which the command line needs today).
 const groups = [
   {
     label: "The app",
@@ -40,6 +40,7 @@ const groups = [
       { href: "/docs/legal", label: "Legal document review" },
       { href: "/docs/share-link", label: "Share link" },
       { href: "/docs/other-apps", label: "Use in other apps" },
+      { href: "/docs/phone", label: "Phone access" },
       { href: "/docs/docling", label: "Docling" },
     ],
   },
@@ -47,7 +48,6 @@ const groups = [
     label: "From the source",
     pages: [
       { href: "/docs/quick-start", label: "Quick start (terminal)" },
-      { href: "/docs/phone", label: "Phone access" },
       { href: "/docs/cli", label: "Command line" },
     ],
   },

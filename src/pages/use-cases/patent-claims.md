@@ -5,7 +5,7 @@ metaTitle: "Patent claim chart help: claims cited by page"
 description: "A patent's claims define what it covers. Manualyst, a Mac app, explains them in plain words with the page and claim number, the start of a patent claim chart."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 A patent's claims are the numbered sentences that define what the patent covers; the description and the drawings explain it. Manualyst, a free Mac app, reads a patent you import and explains its claims in plain words, quoting the claim's own words and citing the page with the claim number. It gives no opinion on infringement or validity.
@@ -45,7 +45,7 @@ The other column, and any conclusion from it, is yours or your patent attorney's
 Import the patent into a project of the kind Patents and ask. The steps:
 
 1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Answers run through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan).
-2. Choose **New project** in the project menu and add the patent: its PDF, or a link to the PDF.
+2. Choose **New project** in the top bar and add the patent: its PDF, or a link to the PDF.
 3. Set **Kind** to **Patents**, under "A set of documents", or leave the kind to the app and let Claude choose it from the pages.
 4. Ask for the independent claims in plain words, or for the drawing of the main embodiment and its numbered parts.
 5. Tap a reference to open its page, and read the claim itself.

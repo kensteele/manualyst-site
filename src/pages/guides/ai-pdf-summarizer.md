@@ -5,7 +5,7 @@ metaTitle: "AI PDF summarizer for Mac that cites the page"
 description: "Manualyst is a free Mac app you can use as an AI PDF summarizer: ask for a summary in chat, and each point cites the printed page, which Check sources reads."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 Manualyst is a free Mac app you can use as an AI PDF summarizer whose work you can check. Import a PDF,
@@ -20,7 +20,7 @@ like any other, so it cites its pages like any other.
 1. **Install Manualyst** (version %APP_VERSION%) on a Mac with macOS 13 or later, Apple silicon or Intel
    ([Installing Manualyst on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own
    Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)).
-2. **Import the PDF.** Choose **New project** in the project menu and add the file, or a link to it. Pick
+2. **Import the PDF.** Choose **New project** in the top bar and add the file, or a link to it. Pick
    a kind, or leave it to the app and Claude chooses one from the documents.
 3. **Ask for the summary you want**, in plain words: "Summarize chapter 4", "What are the main findings,
    with citations?", "Sum up the warranty's exclusions in five points".

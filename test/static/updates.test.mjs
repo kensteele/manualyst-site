@@ -83,19 +83,21 @@ describe("updates and the download need a Manualyst account", () => {
     says(textOf("/privacy"), ["A YouTube link you import downloads that video's audio from YouTube, and its comments only when you ask for them. Working out who the speakers are sends the transcript to Claude, which may also read the project's documents for how names are spelled and, for a YouTube video, its description, chapters and tags."], "/privacy");
   });
 
+  // From 0.1.15 a public GitHub repository is a source a project can hold: naming one says nothing of updates.
+  const named = (t) => /GitHub/.test(t.replace(/GitHub repositor(?:y|ies)/g, ""));
   test("no page outside the blog says that the app's updates or the download come from GitHub, except for older copies", () => {
     const problems = [];
     for (const p of all) {
       if (p.path.startsWith("/blog")) continue;
       // What's new is a log: its entries for 0.1.1 to 0.1.10 are history. Its lede is checked above.
       if (p.path === "/whats-new") continue;
-      for (const t of blocks(p)) if (/GitHub/.test(t) && /\bupdates?\b|\bdownloads?\b|\breleases?\b/i.test(t) && !OLDER.test(t)) problems.push(`${p.path}: "${t.slice(0, 160)}"`);
+      for (const t of blocks(p)) if (named(t) && /\bupdates?\b|\bdownloads?\b|\breleases?\b/i.test(t) && !OLDER.test(t)) problems.push(`${p.path}: "${t.slice(0, 160)}"`);
     }
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
-    for (const line of llms.split("\n")) if (/GitHub/.test(line)) assert.match(line, OLDER, line.slice(0, 160));
+    for (const line of llms.split("\n")) if (named(line)) assert.match(line, OLDER, line.slice(0, 160));
     // The check can fail: the sentence the pages had before 0.1.11.
     const before = "The Mac app's update check asks GitHub whether a newer release is out.";
-    assert.ok(/GitHub/.test(before) && /\breleases?\b/i.test(before) && !OLDER.test(before));
+    assert.ok(named(before) && /\breleases?\b/i.test(before) && !OLDER.test(before));
   });
 });
 
@@ -149,7 +151,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.14 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
+    "/whats-new": "On 0.1.10 or earlier? Those cannot find this update. Download 0.1.15 once from the site and replace the app; from then on, updates install from the app once you are signed in.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -163,13 +165,45 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   });
 });
 
-describe("What's new has 0.1.14 first, then 0.1.13, 0.1.12 and 0.1.11, from the app's release notes", () => {
+describe("What's new has 0.1.15 first, then 0.1.14, 0.1.13, 0.1.12 and 0.1.11, from the app's release notes", () => {
   const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
   const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
 
-  test("0.1.14: a crawled website, the chat's proposal, the Website kind, light or dark and the new look; its post, the docs and llms.txt say the same", () => {
-    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.14 for Mac");
+  test("0.1.15: code repositories, folders, the phone link and website graphs; its post, the docs, Privacy and llms.txt say the same", () => {
+    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.15 for Mac");
     says(entries[0].text.replace(/\s+/g, " "), [
+      "Chat with a code repository.",
+      "Answers cite the file and its lines. Manualyst asks before it turns local tools on.",
+      "Import a whole folder.",
+      "what is skipped and why, before anything is added.",
+      "It is off until you press it, and needs cloudflared.",
+      "the chat can list, sort and compare them.",
+      "The 0.1.15 release post has the rest.",
+    ], "the 0.1.15 entry");
+    says(textOf("/blog/release-0-1-15"), [
+      "Private repositories and other hosts are not supported.",
+      "The app sends nothing.",
+      "Over 500 files or 2 GB, it asks first.",
+      "having Claude read the pages again is a paid build",
+      "If you have 0.1.10 or earlier, the app cannot find this update: download 0.1.15 once from the download page and replace the app.",
+    ], "the 0.1.15 post");
+    says(textOf("/docs/phone", "article.prose"), [
+      "It is off until you press its button",
+      "goes through Cloudflare",
+      "The link closes after 12 hours, when you press Turn off, or when you quit the app.",
+    ], "the phone page");
+    says(textOf("/docs", "article.prose"), ["A code repository project (from 0.1.15) holds a public GitHub repository"], "the docs index");
+    says(textOf("/docs/document-graphs", "article.prose"), ["A website project's graph made before 0.1.15 stays as it was until the project changes"], "the graphs page");
+    says(textOf("/docs/limits", "article.prose"), ["Public GitHub repositories or a folder on this Mac; no private repositories and no other hosts"], "the limits page");
+    says(textOf("/privacy"), ["The phone link is off until you turn it on.", "When you add a public GitHub repository, the app copies it from there to your computer"], "Privacy");
+    for (const s of ["- Code (from 0.1.15):", "- Folders (from 0.1.15):", "- Phone link (from 0.1.15):"]) assert.ok(llms.includes(s), s);
+    // What the project menu held is in the top bar now; only the old place of the Map and the menu's own entries still name the menu.
+    for (const p of ["/docs/manuals", "/docs/patents", "/docs/legal", "/docs/research-papers"]) assert.doesNotMatch(textOf(p), /in the project menu/, p);
+  });
+
+  test("0.1.14: a crawled website, the chat's proposal, the Website kind, light or dark and the new look; its post, the docs and llms.txt say the same", () => {
+    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.14 for Mac");
+    says(entries[1].text.replace(/\s+/g, " "), [
       "Chat with a website.",
       "A bare address crawls the site, 25 pages unless you choose more; an address with a path imports that one page.",
       "Each page is cited with its address, and Crawl again brings a site up to date.",
@@ -216,8 +250,8 @@ describe("What's new has 0.1.14 first, then 0.1.13, 0.1.12 and 0.1.11, from the 
   });
 
   test("0.1.13: Share link without the Publish setting, comments in the graph, whole speaker names; its post and the docs say the same", () => {
-    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
-    says(entries[1].text.replace(/\s+/g, " "), [
+    assert.equal(entries[2].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
+    says(entries[2].text.replace(/\s+/g, " "), [
       "Share link works with Publish turned off.",
       "Share link no longer needs the project's Offer Publish to claude.ai setting, which is off by default.",
       "A video's comments reach the document graph.",
@@ -246,8 +280,8 @@ describe("What's new has 0.1.14 first, then 0.1.13, 0.1.12 and 0.1.11, from the 
   });
 
   test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
-    assert.equal(entries[2].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
-    says(entries[2].text.replace(/\s+/g, " "), [
+    assert.equal(entries[3].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+    says(entries[3].text.replace(/\s+/g, " "), [
       "The Map opens for a project with a labeled recording.",
       "A graph you already have opens as it is, with no rebuild.",
       "macOS 13 is the minimum, and the app now says so.",
@@ -285,9 +319,9 @@ describe("What's new has 0.1.14 first, then 0.1.13, 0.1.12 and 0.1.11, from the 
     ], "the 0.1.11 post");
   });
 
-  test("0.1.13, 0.1.12, 0.1.11 and 0.1.10 keep the days they were released", () => {
+  test("0.1.14, 0.1.13, 0.1.12, 0.1.11 and 0.1.10 keep the days they were released", () => {
     const html = readFileSync(join(DIST, "whats-new", "index.html"), "utf8");
-    for (const [v, day] of [["0.1.13", "2026-12-12"], ["0.1.12", "2026-12-12"], ["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
+    for (const [v, day] of [["0.1.14", "2026-12-14"], ["0.1.13", "2026-12-12"], ["0.1.12", "2026-12-12"], ["0.1.11", "2026-12-11"], ["0.1.10", "2026-12-06"]]) {
       const at = html.indexOf(`Manualyst ${v} for Mac`);
       assert.ok(at > 0, v);
       assert.equal([...html.slice(0, at).matchAll(/<time datetime="([^"]+)"/g)].at(-1)[1], day, v);

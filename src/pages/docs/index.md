@@ -8,9 +8,8 @@ Manualyst is an assistant for the manuals and documents you import. It runs on y
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), signed in with a free
-Manualyst account, which the app's updates use too. The phone link works from
-the source today and is not in the downloadable app yet; a public source release is planned. The
-`manualyst` command comes with the source, and the app's **Setup and Checks** can install it too.
+Manualyst account, which the app's updates use too. The `manualyst` command comes with the source, and
+the app's **Setup and Checks** can install it too; a public source release is planned.
 
 - [What Manualyst does, and its limits](/docs/limits): short answers on what it reads, what it costs, where documents are kept, how a citation names the page and the limits that apply.
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
@@ -27,7 +26,7 @@ the source today and is not in the downloadable app yet; a public source release
 - [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
-- [Phone access](/docs/phone): reaching the web UI from your own phone through a private link (from the source).
+- [Phone access](/docs/phone): reaching Manualyst on your Mac from your own phone through a private link.
 - [Command line](/docs/cli): every command, with `--json` for scripts and agents (from the source, or installed from the app's Setup and Checks).
 
 ## Words used here
@@ -41,7 +40,7 @@ the source today and is not in the downloadable app yet; a public source release
   and split into segments of a few minutes. Its citations show the moment, such as "Talk 12:47", and
   the viewer plays it from there. See [Recordings](/docs/recordings).
 - A **project** is what you chat with: a name, a kind (an appliance, electronics, a tool, a vehicle,
-  or a set of documents, research papers, patents, recordings or legal papers, or a crawled website), one or more documents, and a short profile of
+  or a set of documents, research papers, patents, recordings or legal papers, a crawled website, or code), one or more documents, and a short profile of
   your own item or the project's context. The command line calls it an assistant.
 - A **patent** project (from 0.1.3) reads a patent the way it is cited: the claims apart from the
   description, the paragraph, claim or figure number next to the page, and each drawing tied to its
@@ -58,6 +57,11 @@ the source today and is not in the downloadable app yet; a public source release
   imports that one page. Each page is cited with its address, and **Crawl again** brings the site up to
   date. Answers say a price or version is as of the crawl, and keep the site's own claims apart from what
   it documents. The crawler, agent-browser, is offered in **Setup and Checks** (about 9 MB).
+- A **code repository** project (from 0.1.15) holds a public GitHub repository, or a folder of code on this
+  Mac, with or without documents beside it. Paste the repository's link among the links of the New project
+  dialog or the Library, or press **Choose code folder**. Manualyst asks before it turns on local tools, the
+  read-only tools that read code; tick **Local tools** for a message and its answer cites the file and its
+  lines. It works with no graphify; with it, a code graph of what calls what is built too, with no model.
 - A **document graph** is a map of how a project's documents connect, each relation with the page it was
   read on. See [Document graphs](/docs/document-graphs).
 - A **citation** is a page reference in an answer, such as `[p. 31]`, or `[Warranty p. 12]` when a

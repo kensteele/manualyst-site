@@ -13,7 +13,7 @@ that page. Where the manual says nothing, the assistant says so instead of filli
 
 1. **Install Manualyst** on a Mac ([Install on a Mac](/docs/install-mac)). Its answers run through
    Claude Code with your own Claude plan or an API key ([Your Claude plan](/docs/claude-plan)).
-2. **Make a project for the item.** Choose **New project** in the project menu and add the manual: a
+2. **Make a project for the item.** Choose **New project** in the top bar and add the manual: a
    PDF, or a link to one. Add the quick start guide, the warranty or a spec sheet too if you have them.
 3. **Pick the kind** under "One item and its manuals": **Vehicle**, **Appliance**, **Electronics**,
    **Tool** or **Something else**. If you leave the kind to the app, Claude chooses one from the documents.

@@ -17,7 +17,7 @@ answer from your documents, with the page. MCP is the protocol such apps use to 
 
 ## Setting it up
 
-1. Choose **Settings for** the project in the project menu, and find **Use in other apps**.
+1. Choose **Settings for** the project in the top bar, and find **Use in other apps**.
 2. Click **Show the setup**. Nothing is changed or started by this; it only shows text to copy.
 3. Copy what your app needs:
    - **Claude Code, the quick way:** click **Copy the commands** and run the `claude mcp add-json` lines

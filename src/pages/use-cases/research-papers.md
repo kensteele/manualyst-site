@@ -5,7 +5,7 @@ metaTitle: "AI tools for literature review, cited by page"
 description: "Among AI tools for literature review, Manualyst is a Mac app for the papers you already have: it keeps claims apart from evidence and cites the journal's page."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 Manualyst is a free Mac app that answers questions about the research papers you import and cites the page number the journal printed; a tap opens that page. For a literature review it keeps each paper's claims apart from its evidence and sets out how papers disagree. It reads papers you already have; it is not a database of papers.
@@ -31,7 +31,7 @@ The page number printed in the journal, such as "p. 251" or "p. e878", when the 
 Put the papers of the review in one project of the kind Research papers. The steps:
 
 1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Answers run through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan).
-2. Choose **New project** in the project menu and add the papers: a PDF, or a link to one, such as an arXiv page's PDF.
+2. Choose **New project** in the top bar and add the papers: a PDF, or a link to one, such as an arXiv page's PDF.
 3. Set **Kind** to **Research papers**, under "A set of documents", or leave the kind to the app.
 4. Start from the suggested questions of an empty chat: the main findings with citations, which papers disagree and on what, the methods and data of each, and what evidence supports the central claim.
 5. Tap each reference and read the page before you rely on a number.

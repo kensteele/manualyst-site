@@ -5,7 +5,7 @@ metaTitle: "Quick reference guide and cheat sheet maker"
 description: "To make a quick reference guide from a manual, import its PDF into Manualyst on a Mac and press Create a Quick Card: one screen, each point with its page."
 section: "Explainers"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-15"
 ---
 
 To make a quick reference guide from a manual, import the manual's PDF into Manualyst, a free Mac app,
@@ -29,7 +29,7 @@ Import the manual, open an empty chat and press one button.
 1. **Install Manualyst** (version %APP_VERSION%) on a Mac ([Installing Manualyst on a
    Mac](/docs/install-mac)). Its answers run through Claude Code with your own Claude plan or an
    Anthropic API key ([what each setup takes](/docs/claude-plan)).
-2. **Make a project for the item.** Choose **New project** in the project menu and add the manual: a
+2. **Make a project for the item.** Choose **New project** in the top bar and add the manual: a
    PDF, or a link to one. [Asking an owner's manual](/docs/manuals) covers the item kinds.
 3. **Press Create a Quick Card** in an empty chat. It is sent at once, with no note first.
 4. **Open the card.** It appears under the answer in a sandboxed viewer. Tap a tile for its detail, and
