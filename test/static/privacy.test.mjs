@@ -127,15 +127,19 @@ describe("what is kept of a sign-in", () => {
 });
 
 describe("what is counted for the limits", () => {
-  test("an update check is counted by its account and a download link by its IP address, and Privacy's Limits says so", () => {
+  test("an update check of 0.1.11 to 0.1.15 is counted by its account and a download link by its IP address, one from 0.1.16 not at all, and Privacy says so", () => {
     assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself."));
     const releases = worker("src", "releases.mjs");
+    assert.ok(text.includes("From 0.1.16 the request carries no sign-in and nothing about you, your Mac or your library, and the service stores nothing of it."));
     // The two routes every update check as an account goes through.
     for (const fn of ["latestRelease", "releaseFeed"]) assert.match(body(releases, fn), /await hit\(env\.DB, "release", account\.id, RELEASE_CALLS_PER_HOUR, HOUR, now\);/, fn);
-    // The two routes that make a link without one share a count; the download page's read of the newest release has none.
+    // The two routes that make a link without one share a count; the read of the newest release, the download page's and from 0.1.16 the app's update check, has none, writes
+    // no row and logs nothing; nor does Cloudflare log the request, which the Worker's settings keep off.
     for (const fn of ["publicDownload", "publicFeed"]) assert.match(body(releases, fn), /await startPublicLink\(request, env\);/, fn);
     assert.match(body(releases, "startPublicLink"), /await hitIp\(env, "public-link", clientIp\(request\), PUBLIC_LINKS_PER_HOUR, HOUR, now\);/);
     assert.doesNotMatch(body(releases, "publicLatest"), /\bhit|env\.DB|\blog\(/);
+    assert.match(worker("wrangler.jsonc"), /"invocation_logs": false/);
+    assert.match(worker("wrangler.jsonc"), /"traces": \{ "enabled": false \}/);
   });
 });
 
@@ -226,11 +230,14 @@ describe("what is kept of a download", () => {
   });
 });
 
-describe("what still needs the account", () => {
-  test("Privacy and the install guide say that updates come through it, as every released version's do", () => {
-    assert.ok(text.includes("The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing."));
+describe("an update and the account", () => {
+  test("Privacy and the install guide say that from 0.1.16 an update needs none, and that 0.1.11 to 0.1.15 ask as the account", () => {
+    assert.ok(text.includes("Versions 0.1.11 to 0.1.15 ask as your Manualyst account, and ask nothing while signed out."));
+    // The link of an update as the service makes it: a value of its own (n), and the account's in an older copy (a).
+    assert.ok(text.includes("From 0.1.16 the link for it holds a random value that names only that link; in versions 0.1.11 to 0.1.15 the value is your account's, never your email address."));
+    assert.match(body(worker("src", "releases.mjs"), "publicFeed"), /publicUrl\(key, version, zipName\(version, arch\), now \+ LINK_SECONDS, randomToken\(16\)\)/);
     const guide = parse(readFileSync(join(DIST, "docs", "install-mac", "index.html"), "utf8")).querySelector("article.prose").text.replace(/\s+/g, " ");
-    assert.ok(guide.includes("whether a newer release is out, as your Manualyst account: free, an email address and the 6-digit code sent to it."));
+    assert.ok(guide.includes("From 0.1.16 the request needs no account and carries nothing about you or your library. A copy at 0.1.11 to 0.1.15 asks as your Manualyst account, and asks nothing while signed out"));
   });
 });
 

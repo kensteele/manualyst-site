@@ -37,7 +37,7 @@ Targets "ai pdf summarizer" (Google 720 a month, Semrush 1,600, KD 26), with pdf
 | An answer can miss a page or misread a table; read the cited page before relying on a number | `src/pages/docs/manuals.md`, "Limits"; `src/pages/docs/interactive-pages.md`, "Limits" | verified in repo |
 | On a plan, an answer counts against the plan's usage limits; with an API key it is billed at the API's rates | `src/pages/index.astro` FAQ "Does it cost anything?"; `src/pages/docs/claude-plan.md` | verified in repo |
 | Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code | `src/config.ts` (REQUIREMENTS) | verified in repo |
-| The app is a free download for a free Manualyst account; no subscription of its own | `src/pages/index.astro` FAQ "Does it cost anything?" | verified in repo |
+| The app is a free download, with no account; no subscription of its own | `src/config.ts` FREE_DOWNLOAD; `src/pages/index.astro` FAQ "Does it cost anything?"; read on 2026-12-16 | verified in repo |
 | No tool has been shown to be best; Manualyst has not been measured against the others | `src/pages/index.astro` FAQ "Which AI is best at reading PDFs?" | verified in repo |
 | On three guides the assistant wrote, measured on 27 November 2026, 142 of 144, 103 of 117 and 116 of 122 values were found on their cited pages | `src/pages/index.astro` (`meters`, and the FAQ "Which AI is best at reading PDFs?") | verified in repo |
 | Instructions, up to 4,000 characters, change focus, tone and format; "always give a short summary first" is an example; they come after the built-in rules and never replace them | App README, "Instructions (up to 4,000 characters)" (l. 476-478) | verified in repo |

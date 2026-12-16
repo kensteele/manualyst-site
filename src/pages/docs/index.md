@@ -7,8 +7,8 @@ description: "How to install, run and use Manualyst."
 Manualyst is an assistant for the manuals and documents you import. It runs on your own computer.
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
-Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), signed in with a free
-Manualyst account, which the app's updates use too. The `manualyst` command comes with the source, and
+Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), with no
+account. From 0.1.16 its updates need none either. The `manualyst` command comes with the source, and
 the app's **Setup and Checks** can install it too; a public source release is planned.
 
 - [What Manualyst does, and its limits](/docs/limits): short answers on what it reads, what it costs, where documents are kept, how a citation names the page and the limits that apply.
@@ -22,7 +22,7 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 - [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
 - [Legal document review](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
-- [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account that sharing, downloads and updates use.
+- [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account it needs.
 - [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
 - [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.

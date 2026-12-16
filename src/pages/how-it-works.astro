@@ -5,7 +5,7 @@ import Screen from "../components/Screen.astro";
 import PhoneClip from "../components/PhoneClip.astro";
 import { breadcrumbs } from "../lib/seo";
 import { posts } from "../lib/drafts";
-import { REQUIREMENTS } from "../config";
+import { ACCOUNT, REQUIREMENTS } from "../config";
 const shown = new Set((await posts()).map((p) => p.id));
 const post = (id: string, text: string) => (shown.has(id) ? { href: `/blog/${id}`, text } : null);
 const doclingPost = post("building-on-docling", "What Manualyst adds on top of Docling");
@@ -171,11 +171,11 @@ const stages = [
             <li>Share link, when you choose it for a page the assistant made: the page is encrypted on your Mac, and only the encrypted copy goes to Manualyst's service. The key stays in the link. It needs a Manualyst account, whose sign-in sends your email address and the code you were sent.</li>
             <li>Setup downloads the tools it installs (such as Docling and the recording tools) and their models, once.</li>
             <li>Web lookup: in the app when you tick it for a message, and for a drafted profile of an item you have named. From the source, also in the terminal client unless you pass <code>--no-web</code>; <code>--no-web</code> on the server turns it off.</li>
-            <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks Manualyst's own service whether a newer release is out. It needs a free Manualyst account: the request carries that account's sign-in and nothing about your library, and signed out the app asks nothing and says Sign in to get updates. When you choose Download and Install, the update comes from the same service through macOS's networking. On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: <a href="/download/mac">download the current one once</a> and replace the app.</li>
+            <li>The Mac app's update check, once a day at launch and when you choose Check for Updates..., asks Manualyst's own service whether a newer release is out. From 0.1.16 the request needs no account and carries nothing about you, your Mac or your library; a copy at 0.1.11 to 0.1.15 asks as your Manualyst account, and asks nothing while signed out. When you choose Download and Install, the update comes from the same service through macOS's networking. On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: <a href="/download/mac">download the current one once</a> and replace the app.</li>
           </ul>
         </div>
       </div>
-      <p class="small">The app runs on your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. With Show advanced options on, each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
+      <p class="small">The app runs on your Mac. {ACCOUNT} With Show advanced options on, each reply shows what it would cost at API prices; on a subscription it uses your plan instead.</p>
     </section>
 
     <section class="fit" aria-labelledby="fit-h" data-reveal>

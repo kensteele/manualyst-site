@@ -56,4 +56,4 @@ tax."). SITE is this site's own pages. Short names for URLs:
 | The Mac app takes an API key through Claude Code's own settings | SITE src/pages/docs/claude-plan.md, "Can the Mac app use an Anthropic API key?" | verified in repo |
 | The setup screen can install Claude Code and sign in | SITE src/pages/docs/install-mac.md, "The first time Manualyst opens" | verified in repo |
 | With Pro, Max or Ultra, Manualyst adds no cost of its own | SITE src/pages/docs/limits.md, "Is Manualyst free?" | verified in repo |
-| Downloading needs a free Manualyst account: an email address and a 6-digit code | SITE src/pages/index.astro FAQ "Does it cost anything?" | verified in repo |
+| The app is a free download, with no account | SITE src/config.ts FREE_DOWNLOAD; src/pages/index.astro FAQ "Does it cost anything?"; read on 2026-12-16 | verified in repo |

@@ -699,14 +699,8 @@ describe("the built pages", () => {
       assert.doesNotMatch(built(file), said, file);
     }
     assert.doesNotMatch(built("privacy/index.html"), /no forms/);
-    // What they say instead, in the same words everywhere.
-    // From 0.1.11 the app's updates need the account too, so the sentence names all three.
-    // (Not "optional": the download itself needs the account, so the sentence says what does and what does not.)
-    const now = "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.";
-    for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "llms.txt"]) assert.ok(built(file).includes(now), file);
-    assert.equal(built("index.html").split(now).length - 1 >= 2, true, "the home page says it in the answer about cost and beside the library");
-    // Privacy is already right for the download page, which needs no account; the pages above follow with the next release.
-    assert.ok(built("privacy/index.html").includes("downloading and running it need no Manualyst account. Updating it and sharing a page through a private link do need one"));
+    // What they say instead, in the same words everywhere, is ACCOUNT of src/config.ts (test/static/requirements.test.mjs).
+    // Not "optional": Share link needs the account, so the sentence says what does and what does not.
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "privacy/index.html", "llms.txt"]) assert.doesNotMatch(built(file), /optional (?:Manualyst )?account/i, file);
   });
 

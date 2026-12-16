@@ -5,7 +5,7 @@ metaTitle: "Is Claude Code free? Plans, prices, limits"
 description: "Is Claude Code free? No: Claude's free plan does not include it. It comes with paid plans from $20 a month, or runs on API billing. Prices and limits, sourced."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-16"
 checked: "14 December 2026"
 ---
 
@@ -138,4 +138,4 @@ state is relative: Pro gives at least 5x more usage per 5-hour session than Free
 
 Yes. The app is free and has no subscription of its own, so with Claude Pro, Max or Ultra it adds no cost.
 Each answer counts against your plan's usage limits, the same pool as your chats and your other Claude Code
-work. Downloading the app needs a free Manualyst account: an email address and the 6-digit code sent to it.
+work. The app is a free download, with no account.

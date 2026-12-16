@@ -9,7 +9,7 @@ AUTH is https://code.claude.com/docs/en/authentication.
 
 | Fact as written | Source | Status | Read |
 | --- | --- | --- | --- |
-| Manualyst is free; no Manualyst subscription | JSON-LD offer price 0 (`src/lib/seo.ts`); the app's README and release notes name no price; the download needs only a free account | verified in repo | 2026-12-12 |
+| Manualyst is free; no Manualyst subscription | JSON-LD offer price 0 (`src/lib/seo.ts`); the app's README and release notes name no price; the download needs no account (`src/config.ts` FREE_DOWNLOAD) | verified in repo | 2026-12-16 |
 | Every answer is a `claude -p` run; whatever Claude Code is signed in with pays | CLAUDE `buildArgs`, `runEnv` (l. 698) | verified in repo | 2026-12-12 |
 | The setup screen checks Claude Code and its sign-in, and names the kind of sign-in | app `setup/checks.mjs` l. 341-353 (`auth status --json`, `authMethod`) | verified in repo | 2026-12-12 |
 | Claude Code is in Pro, Max and Ultra and in Team and Enterprise seats; not in the free plan | PRICING (the comparison table's "Claude Code" row: No, Yes, Yes, Yes) and AUTH ("Claude Pro, Max, or Ultra subscription"; Teams or Enterprise) | read on the page | 2026-12-12 |
@@ -38,6 +38,6 @@ AUTH is https://code.claude.com/docs/en/authentication.
 | Showcase builds 29 to 40 min, $7.45 to $17.74 | `src/content/papers/*.json` | verified in repo | 2026-12-12 |
 | The composer's note: 10 to 41 minutes, $2.20 to $17.74 | app README, "Artifacts: pages, charts and tools from an answer" | verified in repo | 2026-12-12 |
 | What leaves the Mac; recall lookups; the web guard | the home page's answer "Where do my documents go?" and `docs/legal.md` (both pinned); app README "How it works" | verified in repo | 2026-12-12 |
-| Manualyst's service sees the account, downloads, update checks and shared pages (encrypted) | `src/pages/privacy.astro`; `docs/share-link.md` | verified in repo | 2026-12-12 |
+| Manualyst's service sees downloads and update checks, from 0.1.16 with no account, and with Share link the account and the shared pages (encrypted) | `src/pages/privacy.astro`; `docs/share-link.md`; the app README's Status row "Downloads and updates without an account" | verified in repo | 2026-12-16 |
 | Telemetry off except the owner's chat with an advisor | CLAUDE `TELEMETRY_OFF`, `telemetryEnv` l. 632-690; llms.txt | verified in repo | 2026-12-12 |
 | No built-in tools; web search and fetch only with web lookup; read-only tools for one project; writes into the chat's folder; dontAsk; no memory or hooks; only the app's skills | app `CLAUDE.md` invariants (`lockedFlags`); CLAUDE l. 203-260; the blog post "Interactive artifacts with Claude Code" | verified in repo | 2026-12-12 |

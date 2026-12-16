@@ -13,8 +13,14 @@ nothing else.
 ## The phone button
 
 1. Press **Phone link** in the top bar. It asks once, then starts the link.
-2. When the link is up it is copied, and shown with its own **Copy link** and **Turn off**.
-3. Open it on your phone. The first time, the key in the link becomes a cookie and the address becomes
+2. Wait for the link. Cloudflare has to open the link's address, and that can take several minutes. From
+   0.1.16 the dialog says so until it has, and you can close it and go on: Manualyst tells you when the link
+   is ready.
+3. The link is shown once its address has answered a check from your Mac (in 0.1.15, at once). It has its
+   own **Copy link** and **Turn off**. If your own network blocks that address, your Mac cannot check it: the
+   link is then shown after a few minutes anyway, and says that this computer could not check it. A phone on
+   cellular may still open it.
+4. Open it on your phone. The first time, the key in the link becomes a cookie and the address becomes
    clean; every request without the key is refused.
 
 This needs `cloudflared`, a free program of Cloudflare's: the link is a Cloudflare quick tunnel, so what
@@ -22,7 +28,18 @@ your phone and your Mac send each other goes through Cloudflare. While the link 
 **Shared over a tunnel**.
 
 The link closes after 12 hours, when you press **Turn off**, or when you quit the app. The next link has a
-new address and a new key. A new address can take a minute to work.
+new address and a new key.
+
+## How long a new link takes
+
+We cannot promise a time. A quick tunnel is a free service of Cloudflare's, and Cloudflare opens a new
+address when it does: often within minutes, sometimes later. From 0.1.16 the phone button shows the link
+once its address answers a check made from your Mac, without the key. (0.1.15 showed it at once, and a
+phone that opened it early found nothing.) The check says the address is open; it cannot say what your
+phone's network will do.
+
+Cloudflare also limits how often a new link can be made. When it refuses, wait a minute, then try again;
+from 0.1.16 Manualyst says that this is the reason.
 
 ## From the source
 
@@ -30,20 +47,16 @@ new address and a new key. A new address can take a minute to work.
 npm run tunnel                # a public link through a Cloudflare quick tunnel
 ```
 
-This starts the server with a link and prints it. `--tunnel-hours <n>` changes the 12 hours, and
-`--keep-open` leaves it open until you stop the server. If the tunnel drops, it comes back with the same
-keys and a new address. The source is not public yet; a public source release is planned.
+This starts the server with a link and prints it at once, so a new address may not answer for the first
+minutes. `--tunnel-hours <n>` changes the 12 hours, and `--keep-open` leaves it open until you stop the
+server. If the tunnel drops, it comes back with the same key and a new address. The source is not public yet; a public source release is planned.
 
-## Guest links
+## Guest links are gone
 
-Guest links are from the source only. A tunnel started there can also print a guest link, with its own key,
-that can read and ask but not change anything.
-A guest reads an imported image as its stored copy, which carries no metadata but the color profile,
-and cannot download the file the image was imported from.
-A guest's questions run on your Claude subscription, and Anthropic's terms say that plan limits "assume
-ordinary, individual usage" ([legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)),
-so whether a guest link fits them is an open question. Until that is settled,
-we do not recommend handing one out. Turn it off with `manualyst access guest revoke --yes`.
+Up to 0.1.15 Manualyst could make a second link for another person, who could read and ask but not change
+anything. From 0.1.16 it makes none, in the app or from the source. A guest link made earlier stopped
+working when the Manualyst that made it was restarted. To show someone a page the assistant made, use
+[Share link](/docs/share-link).
 
 ## Install it on a phone, read offline
 

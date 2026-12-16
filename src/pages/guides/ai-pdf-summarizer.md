@@ -5,7 +5,7 @@ metaTitle: "AI PDF summarizer for Mac that cites the page"
 description: "Manualyst is a free Mac app you can use as an AI PDF summarizer: ask for a summary in chat, and each point cites the printed page, which Check sources reads."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 Manualyst is a free Mac app you can use as an AI PDF summarizer whose work you can check. Import a PDF,
@@ -113,7 +113,7 @@ suggested questions and profile. [Your Claude plan](/docs/claude-plan) has the w
 
 Manualyst itself is free, but its answers are not free to run. They go through Claude Code with your own
 Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude
-Code. The app is a free download for a free Manualyst account, and it has no subscription of its own. On
+Code. The app is a free download, with no account. It has no subscription of its own. On
 a plan, a summary counts against your plan's usage limits; with an API key it is billed at the API's
 rates.
 
