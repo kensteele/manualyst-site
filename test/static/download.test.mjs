@@ -302,7 +302,7 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     assert.equal(sums.getAttribute("open"), undefined);
     assert.equal(sums.getAttribute("hidden"), undefined);
     assert.equal(clean(sums.querySelector("summary").text), "Checksums");
-    assert.equal(clean(sums.querySelector("p").text), "The checksums of both files appear here once the page has read the newest release.");
+    assert.equal(clean(sums.querySelector("p").text), "No checksums to show yet. The page reads them from our service, which takes JavaScript and an answer from the service.");
     // The page's script and styles are fingerprinted copies in /_astro/ (scripts/fingerprint-assets.mjs).
     // Render-blocking, in the head: what it adds is there at the first paint, so nothing moves after it.
     assert.equal(page.querySelectorAll(`head script[type="module"][blocking="render"][src="${fingerprinted(DIST, "site-download", ".js")}"]`).length, 1);
@@ -353,7 +353,7 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     const text = clean(parse(readFileSync(join(DIST, "privacy", "index.html"), "utf8")).querySelector("main").text);
     // Whole sentences: a reworded claim has to be checked again.
     for (const s of [
-      "Short version: this website keeps nothing that says who you are unless you sign in, and the app keeps your library on your own computer.",
+      "Short version: this website keeps nothing that says who you are unless you type it in, to sign in or to report a page, and the app keeps your library on your own computer.",
       "One thing needs an account with our service: sharing a page the assistant wrote through a private link. With an account, a link can be traced to someone when it is abused. A copy of the app at 0.1.11 to 0.1.15 also asks for updates as that account. The download page, and the app's updates from 0.1.16, use the same service and need no account.",
       "Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the site owner's own page.",
       "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. From 0.1.16 the request carries no sign-in and nothing about you, your Mac or your library, and the service stores nothing of it. Versions 0.1.11 to 0.1.15 ask as your Manualyst account, and ask nothing while signed out.",
@@ -390,7 +390,7 @@ describe("the switch's other values", () => {
     for (const value of ["signin", "yes", "Open"]) {
       assert.throws(
         () => buildWith({ PUBLIC_DOWNLOADS: value }).remove(),
-        (e) => e.message.includes(`PUBLIC_DOWNLOADS="${value}" is not "open": a production build stops here. Set it to open or remove it.`),
+        (e) => e.message.includes(`PUBLIC_DOWNLOADS="${value}" is not "open": a production build stops here. Set it to open.`) && !e.message.includes("remove it"),
         value,
       );
     }

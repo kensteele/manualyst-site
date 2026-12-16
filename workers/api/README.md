@@ -323,6 +323,11 @@ id and a download's URL its signature, so `observability.logs.invocation_logs` i
 its version and its name: never the account's key, the link's id, the signature or the link. Making a link
 logs nothing, and no line holds an address or its hash.
 
+That is what the Worker writes. Cloudflare adds the request's method and URL to each line, and masks what looks
+like an id or a token in the URL by a rule of thumb (21 characters or more with two capitals, two small letters and
+two digits), so a share's id or a download link's `n` is sometimes there whole. `GET /v1/admin/activity?email=` has an
+address in its URL, which a line gets when that request fails. Lines are kept for seven days. Privacy says so.
+
 ## The admin script
 
 ```bash
