@@ -131,6 +131,27 @@ test("a value that is not a session reads Sign in", async () => {
   }
 });
 
+/** The bar's parts and its own edges; the right one is where its side margin starts, since a row too wide runs into that first. */
+const barParts = (page) =>
+  page.evaluate(() => {
+    const el = document.documentElement;
+    const bar = document.querySelector(".site-header .bar");
+    const barBox = bar.getBoundingClientRect();
+    const kids = [...document.querySelectorAll(".site-header .bar > *, .site-header .tools > *, #site-nav li")].filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
+    const items = [...document.querySelectorAll("#site-nav li")];
+    return {
+      labels: items.map((e) => e.textContent.trim()),
+      overflow: el.scrollWidth - el.clientWidth,
+      right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)),
+      left: Math.min(...kids.map((e) => e.getBoundingClientRect().left)),
+      barRight: barBox.right - parseFloat(getComputedStyle(bar).paddingRight),
+      barLeft: barBox.left,
+      barHeight: barBox.height,
+      wrapped: new Set(items.filter((e) => e.getBoundingClientRect().width > 0).map((e) => Math.round(e.getBoundingClientRect().top))).size,
+    };
+  });
+const endsInBar = (m) => m.right <= m.barRight + 0.5;
+
 test("at 1024 px, where the bar first holds the pages and the link, and at 1280 px, nothing sticks out sideways", async () => {
   // 64em is 1024 px: the narrowest window with the pages, the theme button, the account link and the download
   // button all in one row. One pixel below, the pages are in the menu again and the link with them. 1280 px is
@@ -140,21 +161,14 @@ test("at 1024 px, where the bar first holds the pages and the link, and at 1280 
       for (const path of ["/", "/docs", "/download/mac"]) {
         const { context, page } = await open(path, { width, stored });
         try {
-          const m = await page.evaluate(() => {
-            const el = document.documentElement;
-            const barBox = document.querySelector(".site-header .bar").getBoundingClientRect();
-            const kids = [...document.querySelectorAll(".site-header .bar > *, .site-header .tools > *, #site-nav li")].filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
-            const items = [...document.querySelectorAll("#site-nav li")];
-            return { labels: items.map((e) => e.textContent.trim()), navEnd: Math.max(...items.map((e) => e.getBoundingClientRect().right)), toolsStart: document.querySelector(".tools").getBoundingClientRect().left, overflow: el.scrollWidth - el.clientWidth, right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)), left: Math.min(...kids.map((e) => e.getBoundingClientRect().left)), barRight: barBox.right, barLeft: barBox.left, barHeight: barBox.height, wrapped: new Set([...document.querySelectorAll("#site-nav li")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => Math.round(e.getBoundingClientRect().top))).size };
-          });
+          const m = await barParts(page);
           const where = `${width} px, ${path}, ${stored ? "signed in" : "signed out"}`;
           assert.ok(m.overflow <= 0, `${where}: the page scrolls sideways by ${m.overflow} px`);
           assert.equal((await bar(page)).visible, inBar, where);
           if (inBar) {
             // Everything in the bar is inside it, on one row.
-            assert.ok(m.right <= m.barRight + 0.5 && m.left >= m.barLeft - 0.5, `${where}: the bar's parts reach from ${m.left} to ${m.right}, the bar from ${m.barLeft} to ${m.barRight}`);
+            assert.ok(endsInBar(m) && m.left >= m.barLeft - 0.5, `${where}: the bar's parts reach from ${m.left} to ${m.right}, the bar from ${m.barLeft} to its margin at ${m.barRight}`);
             assert.deepEqual(m.labels, NAV, where);
-            assert.ok(m.navEnd <= m.toolsStart, `${where}: the pages end at ${m.navEnd}, under the buttons that start at ${m.toolsStart}`);
             assert.equal(m.wrapped, 1, `${where}: the pages wrap onto ${m.wrapped} rows`);
             assert.ok(m.barHeight <= 80, `${where}: the bar is ${m.barHeight} px tall`);
           }
@@ -163,6 +177,27 @@ test("at 1024 px, where the bar first holds the pages and the link, and at 1280 
         }
       }
     }
+  }
+});
+
+test("one more 44 px icon does not fit in the bar at 1024 px, and the check above sees it", async () => {
+  // What a build with PUBLIC_GITHUB_REPO would add (README, "Switching on GitHub links"). It runs into the bar's side
+  // margin without making the page scroll, so a check against the window or the bar's outer edge would miss it.
+  const { context, page } = await open("/", { width: 1024 });
+  try {
+    assert.ok(endsInBar(await barParts(page)), "the bar as it is");
+    const width = await page.evaluate(() => {
+      // A copy of the theme button: the styles are scoped, so a new element would have none of them.
+      const icon = document.querySelector(".tools .theme").cloneNode(true);
+      document.querySelector(".tools").prepend(icon);
+      return icon.getBoundingClientRect().width;
+    });
+    assert.equal(width, 44);
+    const m = await barParts(page);
+    assert.ok(m.overflow <= 0, "the page does not scroll sideways");
+    assert.equal(endsInBar(m), false, `the parts end at ${m.right}, the bar's margin starts at ${m.barRight}`);
+  } finally {
+    await context.close();
   }
 });
 

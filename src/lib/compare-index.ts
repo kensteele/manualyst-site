@@ -8,7 +8,7 @@
 import { ALTERNATIVES_POST, CHECKED, HEADING } from "./compare";
 import { GUIDES } from "./guides";
 
-/** The day the index last changed: its dateModified and the sitemap's lastmod. Move it with a change to the list or to the page's text (CHECKED is in it). */
+/** The day the index last changed: its dateModified and the sitemap's lastmod. Move it with a change to the list or to the page's text (CHECKED is in it), and when a listed comparison gets a later day of its own (test/static/compare.test.mjs holds it to that). */
 export const INDEX_MODIFIED = "2026-12-16";
 // The <title> before " | Manualyst", and the page's name in its JSON-LD.
 export const INDEX_TITLE = "Compare: NotebookLM, Gemini Notebook, ChatPDF";

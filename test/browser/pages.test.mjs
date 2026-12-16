@@ -11,7 +11,7 @@ import { ROOT } from "../lib/build.mjs";
 import { pages } from "../lib/site.mjs";
 import { frameProblems, launch, openContext, overflow, SCREENSHOT_DIR, scrollThrough, startPreview, THEMES, watch, WIDTHS } from "../lib/browser.mjs";
 
-const SHOTS = { "/": "home", "/compare/notebooklm": "compare", "/how-it-works": "how-it-works", "/showcase": "showcase", "/download/mac": "download" };
+const SHOTS = { "/": "home", "/compare": "compare-index", "/compare/notebooklm": "compare", "/how-it-works": "how-it-works", "/showcase": "showcase", "/download/mac": "download" };
 const PATHS = pages(join(ROOT, "dist")).map((p) => p.path);
 
 let server;

@@ -234,6 +234,19 @@ describe("/compare lists every comparison", () => {
     assert.ok(lines[at - 1].includes(`(https://manualyst.com${COMPARE})`), lines[at - 1]);
   });
 
+  test("its day is not older than the last change of a page it lists", () => {
+    // From the sources, like INDEX_MODIFIED: a new day on one of these pages means the list was looked at again too.
+    const read = (...parts) => readFileSync(join(ROOT, ...parts), "utf8");
+    const days = { [COMPARE]: /MODIFIED_ISO = "(\d{4}-\d{2}-\d{2})"/.exec(read("src", "lib", "compare.ts"))?.[1] };
+    const listed = hrefs.filter((h) => GUIDES.some((g) => g.path === h));
+    assert.equal(listed.length, 3, "the question pages on the list");
+    for (const path of listed) days[path] = /^updated: "(\d{4}-\d{2}-\d{2})"$/m.exec(read("src", "pages", `${path}.md`))?.[1];
+    for (const [path, day] of Object.entries(days)) {
+      assert.ok(day, `${path} has no day`);
+      assert.ok(INDEX_MODIFIED >= day, `${path} changed on ${day}, INDEX_MODIFIED is ${INDEX_MODIFIED}: move it`);
+    }
+  });
+
   test("served, /compare answers 200 and /compare/ ends there", async () => {
     const site = await startSite();
     try {
