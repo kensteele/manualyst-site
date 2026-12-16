@@ -43,11 +43,13 @@ export const UA = {
 /**
  * Makes every page of a context run on the device a test means, whatever this machine is (its context has the
  * device's user agent already). `touch` is the touch points. `architecture` is what Chromium says of the chip
- * ("arm", "x86", or null where the browser does not say), `renderer` what WebGL says ("" for nothing). `share` and
- * `clipboard`: "works", "cancelled" (the visitor closed the sheet), "refused", or null for a browser without one.
+ * ("arm", "x86", or null where the browser does not say), `architectureDelay` how many ms it takes to say it (0 is
+ * at once, before the first paint; a real one may answer after it), `renderer` what WebGL says ("" for nothing).
+ * `share` and `clipboard`: "works", "cancelled" (the visitor closed the sheet), "refused", or null for a browser
+ * without one; `share` may also be "throws", for a browser that breaks when it is asked whether it has one.
  * What was shared and copied is in window.__shared and window.__copied.
  */
-export function device(context, { touch = 0, architecture = "arm", renderer = "", share = null, clipboard = null } = {}) {
+export function device(context, { touch = 0, architecture = "arm", architectureDelay = 0, renderer = "", share = null, clipboard = null } = {}) {
   return context.addInitScript(
     (d) => {
       const set = (name, value) => Object.defineProperty(Navigator.prototype, name, { configurable: true, get: () => value });
@@ -58,13 +60,14 @@ export function device(context, { touch = 0, architecture = "arm", renderer = ""
       window.__shared = [];
       window.__copied = [];
       set("maxTouchPoints", d.touch);
-      set("userAgentData", d.architecture === null ? undefined : { getHighEntropyValues: async () => ({ architecture: d.architecture }) });
+      set("userAgentData", d.architecture === null ? undefined : { getHighEntropyValues: () => new Promise((r) => (d.architectureDelay ? setTimeout(r, d.architectureDelay) : r())).then(() => ({ architecture: d.architecture })) });
       const gl = { getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 1 }), getParameter: () => d.renderer };
       HTMLCanvasElement.prototype.getContext = () => (d.renderer ? gl : null);
-      set("share", d.share === null ? undefined : (data) => (window.__shared.push(data), outcome(d.share)));
+      if (d.share === "throws") Object.defineProperty(Navigator.prototype, "share", { configurable: true, get: () => { throw new Error("no share here"); } });
+      else set("share", d.share === null ? undefined : (data) => (window.__shared.push(data), outcome(d.share)));
       set("clipboard", d.clipboard === null ? undefined : { writeText: (text) => (window.__copied.push(text), outcome(d.clipboard)) });
     },
-    { touch, architecture, renderer, share, clipboard },
+    { touch, architecture, architectureDelay, renderer, share, clipboard },
   );
 }
 

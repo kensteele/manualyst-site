@@ -534,9 +534,10 @@ outside fact read that day on the maker's own page and logged in `content/source
   hashed names in `/_astro/` (`site-analytics.<hash>.js` and so on), cached for a year; the sources and their old
   addresses stay for the tests and for pages cached before the change (`test/static/fingerprint.test.mjs`).
 - **No layout shift on `/download/mac`** (P1-4, CLS p75 0.22): the shift came with the sign-in step, which is gone;
-  the open page has its links in the markup, its script runs before the first paint (`blocking="render"`), and
-  `test/browser/layout-shift.test.mjs` holds it still on Macs of both chips, a phone and an iPad, with the script or
-  the service late.
+  the open page has its links in the markup, and its script runs before the first paint (`blocking="render"`). On an
+  Intel Mac Chrome may name the chip only after that paint, and the two links change places then: both have a box of
+  one size, so what the boxes say changes and nothing moves. `test/browser/layout-shift.test.mjs` holds the page still
+  on Macs of both chips (the Intel one named 30 ms late), a phone and an iPad, with the script or the service late.
 - **The home page** (P1-2): "Manualyst: chat with your PDFs and manuals on Mac"; the category sentence names PDFs;
   the footer links home as "chat with your PDFs and manuals".
 - **Bylines and author notes** (P1-1): `src/components/Byline.astro` and `AuthorNote.astro` on the comparison,
@@ -770,7 +771,8 @@ foreground process stopped by its PID) and stops it at the end.
   Without JavaScript, or when the script cannot be loaded, both links are there and work, on a phone too. With it: one read
   with no token, the chip's link first by each way of telling, the service's version, date, sizes and checksums, and
   a click that asks for exactly that link's stable address; seven ways the read can fail, each leaving the section as
-  it was built; an iPhone, an Android phone, an iPad and a Windows computer, with a share sheet, with a clipboard
+  it was built; a script that breaks on the browser it runs in, which leaves the links and still shows the release;
+  an iPhone, an Android phone, an iPad and a Windows computer, with a share sheet, with a clipboard
   only, with neither, and with one that is cancelled or refused; no download by itself and no other host; and axe
   at 320, 390 and 1440 px, light and dark, on a Mac and a phone, with every part closed and open;
 - **page visits** (`test/browser/analytics.test.mjs`, in Chrome): the browser is given the live site's

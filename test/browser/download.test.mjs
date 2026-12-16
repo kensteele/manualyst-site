@@ -149,6 +149,8 @@ for (const engine of engines()) {
           assert.deepEqual(await links(page), [link(first, true), link(second, false)], what);
           const [a, b] = await Promise.all([first, second].map((arch) => page.locator(`[data-dl-link="${arch}"]`).boundingBox()));
           assert.ok(a.x < b.x && a.y === b.y, `${what}: not first on the page`);
+          // One size, so that nothing moves when they change places after the first paint.
+          assert.deepEqual([a.width, a.height].map(Math.round), [b.width, b.height].map(Math.round), `${what}: two sizes`);
           assert.deepEqual([...errors, ...thrown], [], what);
         } finally {
           await context.close();
@@ -262,6 +264,18 @@ for (const engine of engines()) {
       });
 
     const onPhone = (on) => open({ userAgent: UA.iPhone, width: 390, on: { touch: 5, architecture: null, ...on } });
+
+    test("when the script breaks on this browser, the links stay, and the newest release is still read and shown", async () => {
+      const { context, net, page, errors, thrown } = await onPhone({ share: "throws" });
+      try {
+        await answered(page);
+        assert.equal(reads(net).length, 1);
+        await bothLinksWork(page, net);
+        assert.deepEqual([...errors, ...thrown], []);
+      } finally {
+        await context.close();
+      }
+    });
 
     test("a phone with no share sheet copies the link and says so", async () => {
       const { context, page, errors, thrown } = await onPhone({ clipboard: "works" });

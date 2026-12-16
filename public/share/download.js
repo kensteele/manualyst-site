@@ -13,6 +13,8 @@ import { call } from "./api.js";
 export const FILE_RE = /^Manualyst-(\d{1,6}\.\d{1,6}\.\d{1,6})-(arm64|x64)\.(dmg|zip)$/;
 const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
+// The contract's form of a date, as the service holds a release to it. `Date.parse` alone takes "1" for one.
+const DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
 // What is sent to the Mac: the live page, never this copy's own address (a preview's, or one with a query).
 const PAGE = "https://manualyst.com/download/mac";
@@ -57,7 +59,7 @@ export async function newestRelease({ fetchImpl } = {}) {
   } catch {
     return null;
   }
-  if (!release || Number.isNaN(Date.parse(release.date))) return null;
+  if (!release || !DATE_RE.test(release.date) || Number.isNaN(Date.parse(release.date))) return null;
   return Object.keys(CHIPS).every((arch) => dmgFor(release, arch)) ? release : null;
 }
 
@@ -84,12 +86,16 @@ export async function chip(win = window) {
   return "arm64";
 }
 
-/** On an Intel Mac: its link first and filled. The page is built with Apple silicon's that way. */
+/**
+ * On an Intel Mac: its link first and filled. The page is built with Apple silicon's that way. Chrome tells the
+ * chip after the first paint, so this is seen: the two links have boxes of one size (download.css), and both are
+ * put in anew, so each box stays where it is and only what it says changes.
+ */
 function intelFirst(root) {
   const [intel, other] = ["x64", "arm64"].map((arch) => root.querySelector(`[data-dl-link="${arch}"]`));
   intel.classList.replace("btn-quiet", "btn-primary");
   other.classList.replace("btn-primary", "btn-quiet");
-  other.parentElement.append(other);
+  other.parentElement.replaceChildren(intel, other);
 }
 
 /** Away from a Mac: the sentence, the button that sends the page there, and the links in their closed part. */
@@ -157,8 +163,12 @@ function showRelease(root, release) {
  * @param {{ win?: Window }} [opts]
  */
 export async function mountDownload(root, { win = window } = {}) {
-  if (!onMac(win.navigator)) sendToMac(root, win.navigator);
-  else if ((await chip(win)) === "x64") intelFirst(root);
+  try {
+    if (!onMac(win.navigator)) sendToMac(root, win.navigator);
+    else if ((await chip(win)) === "x64") intelFirst(root);
+  } catch {
+    // The links are in the markup and stay. What the service says of the release is still worth showing.
+  }
   const release = await newestRelease({ fetchImpl: (...args) => win.fetch(...args) });
   if (release) showRelease(root, release);
 }

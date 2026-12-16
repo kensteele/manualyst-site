@@ -1,9 +1,11 @@
 // layout-shift.test.mjs: the built /download/mac does not move after its first paint. Cloudflare Web Analytics
 // measured its layout shift at CLS p75 0.22 on 2026-12-14 (every other page 0), while the page asked for a
 // sign-in and drew the download once it knew the account. The open page has its links in the markup, and what
-// its script adds must not push them about: the chip's link put first on an Intel Mac, the service's facts when
-// they come late, and on a phone the sentence and the button in place of the links, also when the script itself
-// comes late (it is render-blocking, so the first paint waits for it). Chrome alone reports layout shifts, so this runs in Chrome, against the tests' stand-in for the service.
+// its script adds must not push them about: the chip's link put first on an Intel Mac, which Chrome names a moment
+// after the first paint (30 ms here), the service's facts when they come late, and on a phone the sentence and the
+// button in place of the links, also when the script itself comes late (it is render-blocking, so the first paint
+// waits for it). Chrome alone reports layout shifts, so this runs in Chrome, against the tests' stand-in for the
+// service.
 import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
@@ -62,7 +64,7 @@ async function visit(width, { userAgent, on }, scriptDelay) {
 describe("/download/mac keeps still", () => {
   const VISITORS = [
     ["an Apple silicon Mac", { userAgent: UA.mac, on: {} }, [390, 768, 1280]],
-    ["an Intel Mac", { userAgent: UA.mac, on: { architecture: "x86" } }, [390, 768, 1280]],
+    ["an Intel Mac", { userAgent: UA.mac, on: { architecture: "x86", architectureDelay: 30 } }, [320, 390, 768, 1280]],
     ["a phone", { userAgent: UA.iPhone, on: { touch: 5, architecture: null, share: "works" } }, [320, 390]],
     ["an iPad", { userAgent: UA.iPad, on: { touch: 5, architecture: null, share: "works" } }, [820]],
   ];

@@ -138,6 +138,10 @@ describe("download.js", () => {
         // The page would name the new version beside the old one's date.
         ["no date", () => json(200, { ...LATEST, date: undefined })],
         ["a date that is none", () => json(200, { ...LATEST, date: "soon" })],
+        // Date.parse takes both, and the contract has neither.
+        ["a number for a date", () => json(200, { ...LATEST, date: "1" })],
+        ["a day without its time", () => json(200, { ...LATEST, date: "2026-12-27" })],
+        ["the contract's form and no such day", () => json(200, { ...LATEST, date: "2026-13-45T18:00:00Z" })],
       ]) {
         const { release, calls } = await read(answer);
         assert.equal(release, null, what);

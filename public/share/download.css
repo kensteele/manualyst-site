@@ -4,7 +4,12 @@
 
 /* .btn sets a display of its own, which would otherwise win over the hidden attribute. */
 [data-downloads="open"] [hidden] { display: none !important; }
-[data-downloads="open"] .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+/* Two boxes of one size, side by side or one above the other: on an Intel Mac the two links change places just
+   after the first paint (download.js), and with equal boxes nothing on the page moves when they do. */
+[data-downloads="open"] .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); grid-auto-rows: 1fr; gap: var(--space-3); margin: var(--space-4) 0; }
+/* Less padding than .btn-lg has, so that the longer label keeps to one line beside the other; where it cannot, it
+   breaks before "(Apple silicon)". */
+[data-downloads="open"] .choices .btn { padding-inline: 0.5em; text-align: center; text-wrap: balance; }
 /* Empty until the script has something to say: no gap stands in for it. */
 [data-downloads="open"] [data-dl-status]:empty { margin: 0; }
 /* Apart from the closed part under it, as the links are from the line under them. */

@@ -8,8 +8,9 @@
 // page's policy (vercel.json).
 // The script is render-blocking where a browser knows that (Chrome and Safari; Firefox 159 does not): it runs
 // before the first paint, so on a phone its sentence and button are there from the start and push nothing down when
-// they come (test/browser/layout-shift.test.mjs). One that cannot be loaded holds nothing up: the page is painted
-// as built.
+// they come (test/browser/layout-shift.test.mjs). One that is refused or fails holds nothing up: the page is painted
+// as built. One that never answers does hold up the first paint, in Chrome for more than 14 s and in WebKit for
+// about 5 s.
 import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
 import DownloadOpen from "../../components/DownloadOpen.astro";
