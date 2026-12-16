@@ -1,11 +1,14 @@
 // public-releases.test.mjs: downloads and updates without an account, against the shared fixture
 // download-contract-v2.json: that the fixture is the pinned file, that its signatures, addresses and bodies
 // are true ones, and that its links and those of download-contract-v1.json can never pass for each other.
-import { describe, expect, it } from "vitest";
+// Then the limit on a network address: what it counts as one address, and that what it stores leads nowhere
+// without the secret, nor from one day to the next.
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ERRORS } from "../src/errors.mjs";
+import { hitIp } from "../src/limits.mjs";
 import { LINK_SECONDS, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, signFeedText, zipName } from "../src/releases.mjs";
 import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.mjs";
-import { downloadFixture as F1, env } from "./helpers.mjs";
+import { T0, captureLogs, done, downloadFixture as F1, env, fresh } from "./helpers.mjs";
 
 /** The same bytes in the app and the site, each of which pins this sha256 too. */
 const FIXTURE_SHA256 = "85c3af1799827890738f44b21ecd84378eaef90fd5db182b0cc924865a552522";
@@ -116,5 +119,91 @@ describe("the fixture itself", () => {
       expect(ERRORS[body.error], r.name).toEqual([r.status, body.message]);
       expect(r.responseHeaders?.["retry-after"], r.name).toBe(r.status === 429 ? String(retryAfter) : undefined);
     }
+  });
+});
+
+describe("the limit on a network address", () => {
+  const KIND = "public-link";
+  const IP = "203.0.113.7";
+  const HOUR = 3600;
+  const LIMIT = F.limits.linksPerIpPerHour;
+  const NOON = T0 / 1000;
+  beforeEach(() => fresh());
+  afterEach(() => done());
+
+  /** One event now: "counted", or the ApiError it was refused with. */
+  const hitOnce = (ip, now, { kind = KIND, vars = {} } = {}) =>
+    hitIp({ ...env, ...vars }, kind, ip, LIMIT, HOUR, now).then(
+      () => "counted",
+      (err) => err,
+    );
+  /** Uses the whole count of `ip` in the one second `now`. */
+  const fill = async (ip, now) => {
+    for (let i = 0; i < LIMIT; i++) expect(await hitOnce(ip, now), `call ${i + 1}`).toBe("counted");
+  };
+  const keys = async () => (await env.DB.prepare("SELECT key FROM rate_events ORDER BY rowid").all()).results.map((r) => r.key);
+
+  it("60 an hour: the 61st is rate_limited with the seconds until the first leaves the window, and is not counted", async () => {
+    await fill(IP, NOON);
+    expect(await hitOnce(IP, NOON)).toMatchObject({ code: "rate_limited", retryAfter: HOUR });
+    expect(await hitOnce(IP, NOON + 1000)).toMatchObject({ code: "rate_limited", retryAfter: HOUR - 1000 });
+    expect(await hitOnce(IP, NOON + HOUR - 1)).toMatchObject({ code: "rate_limited", retryAfter: 1 });
+    expect(await keys()).toHaveLength(LIMIT);
+    // Another address is not held up, and the hour ends.
+    expect(await hitOnce("198.51.100.1", NOON)).toBe("counted");
+    expect(await hitOnce(IP, NOON + HOUR)).toBe("counted");
+  });
+
+  it("an IPv6 customer who changes address inside the /64 keeps one count, and the next /64 has its own", async () => {
+    for (let i = 0; i < LIMIT; i++) expect(await hitOnce(`2001:db8:12:34::${(i + 1).toString(16)}`, NOON), `call ${i + 1}`).toBe("counted");
+    expect(new Set(await keys()).size).toBe(1);
+    expect(await hitOnce("2001:0DB8:0012:0034:aaaa:bbbb:cccc:dddd", NOON)).toMatchObject({ code: "rate_limited" });
+    expect(await hitOnce("2001:db8:12:35::1", NOON)).toBe("counted");
+    expect(new Set(await keys()).size).toBe(2);
+  });
+
+  it("what is stored is the keyed hash: never one that the address alone gives, and another for another secret or kind", async () => {
+    const secret = env.IP_LIMIT_KEY;
+    const dayKey = base64url(await hmac(secret, "2026-12-10"));
+    await hitOnce(IP, NOON);
+    await hitOnce("2001:db8:12:34::1", NOON);
+    await hitOnce(IP, NOON, { vars: { IP_LIMIT_KEY: env.PUBLIC_DOWNLOAD_SIGNING_KEY } });
+    await hitOnce(IP, NOON, { kind: "another-kind" });
+    const stored = await keys();
+    expect(stored[0]).not.toBe(await sha256Hex(`${KIND}:${IP}`));
+    expect(stored[0]).toBe(hex(await hmac(dayKey, `${KIND}:${IP}`)));
+    expect(stored[1]).toBe(hex(await hmac(dayKey, `${KIND}:2001:db8:12:34::/64`)));
+    expect(new Set(stored).size).toBe(4);
+  });
+
+  it("the same address has another key from 00:00 UTC, so the hour that spans midnight can hold two counts and no more", async () => {
+    const midnight = Date.parse("2026-12-11T00:00:00Z") / 1000;
+    await fill(IP, midnight - 1);
+    expect(await hitOnce(IP, midnight - 1)).toMatchObject({ code: "rate_limited" });
+    await fill(IP, midnight);
+    expect(await hitOnce(IP, midnight)).toMatchObject({ code: "rate_limited", retryAfter: HOUR });
+    const stored = await keys();
+    expect(stored).toHaveLength(2 * LIMIT);
+    // The day is the date of the `now` it is given: the test's own clock still stands at noon.
+    expect([...new Set(stored)]).toEqual(await Promise.all(["2026-12-10", "2026-12-11"].map(async (day) => hex(await hmac(base64url(await hmac(env.IP_LIMIT_KEY, day)), `${KIND}:${IP}`)))));
+  });
+
+  it("without a good secret nothing is counted or let through: server_error, logged as limit.key", async () => {
+    const good = env.IP_LIMIT_KEY;
+    for (const secret of [undefined, null, 43, "", "short", good.slice(1), `${good}x`, `${good}=`, `+${good.slice(1)}`, `${good}\n`]) {
+      const logs = await captureLogs(async () => {
+        expect(await hitOnce(IP, NOON, { vars: { IP_LIMIT_KEY: secret } }), String(secret)).toMatchObject({ code: "server_error" });
+      });
+      expect(logs, String(secret)).toBe('{"event":"error","where":"limit.key","kind":"TypeError"}');
+    }
+    expect(await keys()).toEqual([]);
+  });
+
+  it("a counted call and a refused one log nothing", async () => {
+    const logs = await captureLogs(async () => {
+      await fill(IP, NOON);
+      expect(await hitOnce(IP, NOON)).toMatchObject({ code: "rate_limited" });
+    });
+    expect(logs).toBe("");
   });
 });

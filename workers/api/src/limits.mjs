@@ -1,8 +1,10 @@
 // limits.mjs: exact sliding-window limits kept in D1 (codes per address and per IP, uploads per minute,
-// reports). The contract allows D1 counters in place of the Rate Limiting binding, which is approximate
-// and counts per location. What is counted (an address, an IP) is stored only as a SHA-256.
+// reports, links made without an account). The contract allows D1 counters in place of the Rate Limiting
+// binding, which is approximate and counts per location. What is counted (an address, an IP) is stored only
+// as a hash: a SHA-256, or for `hitIp` an HMAC under a secret, with another key each day.
 import { ApiError } from "./errors.mjs";
-import { sha256Hex } from "./util.mjs";
+import { logError } from "./log.mjs";
+import { TOKEN_PATTERN, fromBase64url, iso, limitKeyForIp, sha256Hex } from "./util.mjs";
 
 /**
  * Counts one event against `limit` per `windowSeconds`. The count and the insert are one statement, so
@@ -10,7 +12,37 @@ import { sha256Hex } from "./util.mjs";
  * oldest counted event leaves the window.
  */
 export async function hit(db, kind, value, limit, windowSeconds, now) {
-  const key = await sha256Hex(`${kind}:${value}`);
+  await count(db, await sha256Hex(`${kind}:${value}`), limit, windowSeconds, now);
+}
+
+/**
+ * `hit` for a network address, which it counts by limitKeyForIp, but with a stored key that cannot be
+ * turned back: there are few enough IPv4 addresses to try every one against a plain hash. The key of the
+ * hash is made from IP_LIMIT_KEY and the UTC date of `now`, so one day's rows match nothing of the next.
+ * The price is that a count starts again at 00:00 UTC. Without a good secret it throws server_error and
+ * counts nothing: never a hash under a key that anyone could guess.
+ */
+export async function hitIp(env, kind, ip, limit, windowSeconds, now) {
+  const secret = env.IP_LIMIT_KEY;
+  // 43 base64url characters are always 32 bytes.
+  if (typeof secret !== "string" || !TOKEN_PATTERN.test(secret)) {
+    logError("limit.key", new TypeError("no limit key"));
+    throw new ApiError("server_error");
+  }
+  const dayKey = await hmac(fromBase64url(secret), iso(now).slice(0, 10));
+  const mac = await hmac(dayKey, `${kind}:${limitKeyForIp(ip)}`);
+  const key = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  await count(env.DB, key, limit, windowSeconds, now);
+}
+
+/** HMAC-SHA256 of a text under a key of raw bytes. */
+async function hmac(keyBytes, text) {
+  const key = await crypto.subtle.importKey("raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return crypto.subtle.sign("HMAC", key, new TextEncoder().encode(text));
+}
+
+/** The statement and the refusal that `hit` and `hitIp` share, for a key already hashed. */
+async function count(db, key, limit, windowSeconds, now) {
   const since = now - windowSeconds;
   const r = await db
     .prepare("INSERT INTO rate_events (key, at) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM rate_events WHERE key = ?1 AND at > ?3) < ?4")
