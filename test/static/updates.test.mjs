@@ -154,7 +154,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.15 or earlier? A copy at 0.1.11 to 0.1.15 gets this update in the app once it is signed in to a Manualyst account; or download 0.1.16 once from the site, with no account, and replace the app. A copy at 0.1.10 or earlier cannot find it: download it once. From 0.1.16 on, updates need no account.",
+    "/whats-new": "On 0.1.15 or earlier? A copy at 0.1.11 to 0.1.15 gets this update once it is signed in to a Manualyst account; or download 0.1.16 once from the site, with no account, and replace the app. A copy at 0.1.10 or earlier cannot find it: download it once. From 0.1.16 on, updates need no account.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -350,7 +350,7 @@ describe("What's new has 0.1.16 first, then 0.1.15, 0.1.14, 0.1.13, 0.1.12 and 0
   test("its entry has the notes' main additions in short, and its post has the rest", () => {
     assert.equal(entry.querySelector("h3").text, "Manualyst 0.1.11 for Mac");
     says(entry.text.replace(/\s+/g, " "), [
-      "Updates through a Manualyst account. Until 0.1.16, updates need a free Manualyst account: an email address and its 6-digit code.",
+      "Updates through a Manualyst account. Until 0.1.16, updates need a free Manualyst account: an email address and a 6-digit code.",
       "Signed out, a copy before 0.1.16 asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
       "Share link. A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days.",
       "Sharing needs an account that has been approved, and (until 0.1.13) the project's Publish setting turned on.",

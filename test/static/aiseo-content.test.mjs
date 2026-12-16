@@ -184,7 +184,7 @@ describe("the corrected claims stay corrected", () => {
     // What 0.1.16 changed, each note right after the words it is about.
     for (const [path, s] of [
       ["/blog/release-0-1-11", "Each download link is made for your account and is good for ten minutes. Since then (December 16, 2026): from 0.1.16 the download page asks for no account, and neither does an update."],
-      ["/blog/release-0-1-15", "when it refuses, wait a few minutes. Since then (December 16, 2026): from 0.1.16 the link is shown once its address answers."],
+      ["/blog/release-0-1-15", "when it refuses, wait a few minutes. Since then (December 16, 2026): the link has been opened on a real phone, and from 0.1.16 it is shown only once its address answers; 0.1.15 showed it at once."],
       ["/blog/release-0-1-15", "or use its Choose files. Since then (December 16, 2026): from 0.1.16 the menu lists zip files too."],
     ]) assert.ok(textOf(path).includes(s), `${path}: ${s}`);
     // The limits stay as they were written: news is not rewritten.

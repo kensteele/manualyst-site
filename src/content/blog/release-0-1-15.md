@@ -82,7 +82,8 @@ GitHub account. The app sends nothing.
   then read for free; having Claude read the pages again is a paid build.
 - The phone link's page, key and timer have been tested on the Mac, but the link has not been opened on a real
   phone yet. Cloudflare limits how often a free link can be made: when it refuses, wait a few minutes.
-  *Since then (December 16, 2026): from 0.1.16 the link is shown once its address answers.*
+  *Since then (December 16, 2026): the link has been opened on a real phone, and from 0.1.16 it is shown
+  only once its address answers; 0.1.15 showed it at once.*
 - The new website graph has been tested on invented pages and on a copy of one real site, not yet with a paid
   build of a real site.
 - **Import Documents...** in the app's menu does not list zip files: drop the zip on the Library, or use its
