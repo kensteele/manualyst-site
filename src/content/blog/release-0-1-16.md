@@ -32,6 +32,7 @@ answers from the published release and writes nothing to its database.
 Nothing is downloaded until you choose **Download and Install**. The app then asks for the release's update file,
 and the link in it holds a random value that names only that link. macOS's own networking fetches the update, and
 it names the app, its version and the macOS networking versions, as any Mac app's download does.
+[Installing Manualyst on a Mac](/docs/install-mac#updates) has the steps.
 
 For each link that is used, the service keeps the version, the file, the time, whether the download page, the app
 or something else fetched it, and the link's random value with its expiry, so that a resumed download counts

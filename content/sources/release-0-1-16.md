@@ -51,7 +51,7 @@ Short names below: NOTES is the app's `desktop/release-notes/v0.1.16.md` at 2329
 | The doctor and the setup checks no longer print names, a profile's length or the home folder; --names says which | NOTES, Fixes, second item; ROW-DOCTOR | verified in repo |
 | A file that is too large to import always says so, also from the menu | NOTES, Fixes, last item | verified in repo |
 | How long a new phone link takes, Cloudflare's limit, and cloudflared | NOTES, Known limits | verified in repo |
-| The update without an account was tested against a stand-in of the service; the next release is the first one a 0.1.16 copy can fetch that way | ROW-OPEN ("a stand-in of the service"); that a copy is offered only a newer release is app 2329c15 desktop/lib/updates.mjs | verified in repo |
+| The update without an account was tested against a stand-in of the service; the next release is the first one a 0.1.16 copy can fetch that way | ROW-OPEN ("a stand-in of the service"); the second half follows from the code, no source says it in words: that a copy is offered only a newer release is app 2329c15 desktop/lib/updates.mjs | verified in repo |
 | The menu's zips were tested with stand-ins for the file window, not by hand in the installed app | ROW-MENU ("The real open panel and the app's real window have not been tried") | verified in repo |
 | At most four zips wait at a time | NOTES, Known limits; app 2329c15 lib/docnames.mjs `MAX_HELD_ZIPS` | verified in repo |
 | A zip over 300 MB is refused; unzip it and import the folder | ROW-MENU (the limit); ROW-FOLDER ("a larger one is unzipped and imported as a folder") | verified in repo |
