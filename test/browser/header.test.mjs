@@ -15,11 +15,6 @@ import { standIn } from "../lib/share.mjs";
 const test = (name, fn) => nodeTest(name, { timeout: 90_000 }, fn);
 const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
 const PAGES = ["/", "/privacy", "/docs", "/download/mac"];
-// The download page is the sign-in page from 0.1.11 (#192): in a tab that holds a session it asks the service
-// for the account and the release itself, and draws the release. Those calls and that drawing are the page's
-// own, not the header's (test/browser/download.test.mjs has the header's link on that page), so the checks
-// that nothing is asked and nothing moves leave it out of a tab with a session.
-const QUIET_WITH_SESSION = PAGES.filter((p) => p !== "/download/mac");
 // The pages in the header, in the bar and in the phone menu alike (the tests' build has posts, so Blog is there).
 const NAV = ["How it works", "Showcase", "Compare", "Blog", "Docs"];
 
@@ -47,7 +42,7 @@ async function open(path, { width = 1440, height = 900, stored } = {}) {
       }).observe({ type: "layout-shift", buffered: true });
     } catch {}
   });
-  // The service and Turnstile's script (the download page loads it) get their stand-ins; nothing else may leave.
+  // The service gets its stand-in; nothing else may leave.
   const net = await standIn(context, site.url);
   const page = await context.newPage();
   const errors = [];
@@ -93,7 +88,7 @@ test("signed out, the bar's link reads Sign in, leads to /signin, and the servic
 });
 
 test("in a tab that holds a session it reads Account, with nothing moved, nothing asked and nothing of the session in the page", async () => {
-  for (const path of QUIET_WITH_SESSION) {
+  for (const path of PAGES) {
     const out = await open(path);
     const before = await bar(out.page);
     await out.context.close();

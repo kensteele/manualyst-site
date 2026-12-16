@@ -1,0 +1,44 @@
+---
+// DownloadOpen.astro: the download page's first section (mac.astro renders it for PUBLIC_DOWNLOADS=open). It is
+// whole without JavaScript: the facts from src/config.ts and two plain links to the service's stable addresses,
+// each of which answers with the newest release's .dmg for that chip. They name no version, so neither they nor
+// this page goes stale with a release. nofollow, because a crawler that follows one would start a download and
+// be counted as one.
+// public/share/download.js only improves on this, through the data-dl-* places: the empty status line, the part
+// for a phone (data-dl-phone) with its closed home for the two links (data-dl-anyway), both hidden until it needs
+// them, and the checksums (data-dl-sums), which say where they come from until it has read them.
+// Its styles are a file of their own (public/share/download.css), linked by mac.astro's head, so that a page
+// built without the switch carries none of them.
+// The line for a copy already installed says what the released versions do: none updates without an account yet.
+import { APP_RELEASED, APP_VERSION, REQUIREMENTS } from "../config";
+import { longDate } from "../lib/doc-dates";
+
+const DOWNLOAD = "https://api.manualyst.com/v1/public/download";
+---
+<section aria-labelledby="dl-h" data-downloads="open">
+  <h1 id="dl-h">Download Manualyst for Mac</h1>
+  <p data-dl-facts>Manualyst {APP_VERSION} for Mac, released <time datetime={APP_RELEASED}>{longDate(APP_RELEASED)}</time>: free, for macOS 13 or later on Apple silicon and Intel, signed with an Apple Developer ID and notarized by Apple.</p>
+  <p class="lede" data-dl-status role="status"></p>
+  <div data-dl-phone hidden>
+    <button type="button" class="btn btn-primary btn-lg" data-dl-send>Send this page to my Mac</button>
+  </div>
+  <div class="choices">
+    <a class="btn btn-primary btn-lg" href={`${DOWNLOAD}/arm64`} rel="nofollow" data-dl-link="arm64">Download for Mac (Apple silicon)</a>
+    <a class="btn btn-quiet btn-lg" href={`${DOWNLOAD}/x64`} rel="nofollow" data-dl-link="x64">Download for Mac (Intel)</a>
+  </div>
+  <details data-dl-anyway hidden>
+    <summary>Download it here anyway</summary>
+  </details>
+
+  <p class="small" data-dl-needs>{REQUIREMENTS} No account needed.</p>
+  <p class="small" data-dl-older>Already have Manualyst? A copy at 0.1.11 or later updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.</p>
+  <details class="which">
+    <summary>Which Mac do I have?</summary>
+    <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
+  </details>
+  <details data-dl-sums>
+    <summary>Checksums</summary>
+    <p>The checksums of both files appear here once the page has read the newest release.</p>
+  </details>
+  <script type="module" src="/share/download.js" is:inline></script>
+</section>

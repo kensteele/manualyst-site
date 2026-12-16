@@ -716,9 +716,9 @@ describe("the built pages", () => {
       // The same build has a second guard, for the analytics token (#203, test/static/analytics.test.mjs):
       // a made-up token of the right shape here, so that this test is about the key alone.
       writeFileSync(join(dir, "dist", "analytics.js"), 'export const ANALYTICS_TOKEN = "0123456789abcdef0123456789abcdef";\n');
-      // And a third, for the download page (#192): the least of a sign-in page, with the policy beside it.
+      // And a third, for the download page: the least of the open page, with the policy beside it.
       mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
-      writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="signin"></section>');
+      writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="open"></section>');
       writeFileSync(join(dir, "vercel.json"), readFileSync(join(ROOT, "vercel.json"), "utf8"));
       const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
       const withKey =(key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);

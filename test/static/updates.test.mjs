@@ -56,10 +56,10 @@ describe("updates and the download need a Manualyst account", () => {
     assert.ok(page("/docs/install-mac").root.querySelector("#updates"), "the Updates heading lost its anchor, which other pages link");
   });
 
-  test("Privacy names the account's three uses and where the Mac app keeps its sign-in", () => {
+  test("Privacy names the account's two uses and where the Mac app keeps its sign-in", () => {
     says(textOf("/privacy"), [
       "The app runs on your computer, and running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one;",
-      "Three things use a service of ours: downloading the app, the app's check for updates, and sharing a page the assistant wrote through a private link. All three need an account",
+      "Two things use a service of ours: the app's check for updates, and sharing a page the assistant wrote through a private link. Both need an account",
       "In the Mac app it is kept in the macOS keychain, or else in a file only your macOS account can read; Sign out there removes it.",
     ], "/privacy");
   });
@@ -147,7 +147,7 @@ describe("the old GitHub releases are deleted: nothing links them", () => {
 describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may land", () => {
   const WHERE = {
     "/": "A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
-    "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy cannot find a newer version: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
+    "/download/mac": "Already have Manualyst? A copy at 0.1.11 or later updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.",
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
@@ -403,10 +403,12 @@ describe("the build's guard for the switch (scripts/check-content.mjs)", () => {
   const OLD = '<html><body><main><section data-release="example/releases" id="dl"><h1>Download Manualyst for Mac</h1></section></main></body></html>';
   const LIVE = { VERCEL: "1", VERCEL_ENV: "production" };
 
-  test("a production build on Vercel fails when its download page is not the sign-in one, and says which variable to set", () => {
+  test("a production build on Vercel fails when its download page is not the open one, and says which variable to set", () => {
     const r = check(OLD, LIVE);
     assert.equal(r.status, 1, r.out);
-    assert.match(r.out, /download\/mac\/index\.html: not the sign-in download page in a production build on Vercel: set PUBLIC_DOWNLOADS=signin for Production/);
+    assert.match(r.out, /download\/mac\/index\.html: not the open download page in a production build on Vercel: set PUBLIC_DOWNLOADS=open for Production in the Vercel project/);
+    // The page as it was from 0.1.11 to 0.1.15 is not the open one either.
+    assert.match(check('<section data-downloads="signin"></section>', LIVE).out, /not the open download page in a production build on Vercel/);
     // No page to check is a failure there too: a moved page must not pass unchecked.
     const none = check(null, LIVE);
     assert.equal(none.status, 1, none.out);
@@ -414,13 +416,13 @@ describe("the build's guard for the switch (scripts/check-content.mjs)", () => {
     assert.equal(check(null, {}).status, 0);
   });
 
-  test("no other build is stopped, and the sign-in page passes on Vercel", () => {
+  test("no other build is stopped, and the open page passes on Vercel", () => {
     assert.equal(check(OLD, {}).status, 0);
     assert.equal(check(OLD, { VERCEL_ENV: "production" }).status, 0, "CI and the tests build for production without VERCEL=1");
     assert.equal(check(OLD, { VERCEL: "1", VERCEL_ENV: "preview" }).status, 0);
-    const signin = check(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8"), LIVE);
+    const open = check(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8"), LIVE);
     // The analytics token's guard is its own matter (test/static/analytics.test.mjs): this one must not speak.
-    assert.doesNotMatch(signin.out, /not the sign-in download page/);
+    assert.doesNotMatch(open.out, /not the open download page/);
   });
 });
 

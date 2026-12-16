@@ -70,19 +70,17 @@ owner's tunnel uses (#21) must never point at Vercel.
 Both are off by default: with neither set, `/download/mac` says that the build offers no download and
 no GitHub link appears anywhere. They are read at build time, so set them in Vercel
 (Project, Settings, Environment Variables, for Preview and Production) and redeploy. `.env.example`
-lists them. **From 0.1.11 the live site is built with `PUBLIC_DOWNLOADS=signin`**, and so is the build
-every test reads.
+lists them. **Production has to be built with `PUBLIC_DOWNLOADS=open`**, as the build every test reads is.
 
 | Variable | Effect |
 | --- | --- |
-| `PUBLIC_DOWNLOADS` | Set to `signin`: `/download/mac` hands out the app through the service to a signed-in account, and Privacy says what a download keeps ("Sign in to download", below) |
+| `PUBLIC_DOWNLOADS` | Set to `open`: `/download/mac` hands out the app through the service, with no account ("The download page", below) |
 | `PUBLIC_GITHUB_REPO` | Set to `owner/name`: GitHub icon in the header, GitHub in the footer, source, install and issues links in the developer section. A value that is not `owner/name` is treated as unset (with a warning in the build log) |
 
 Any other value of `PUBLIC_DOWNLOADS` never half-switches the page: a production build
 (`VERCEL_ENV=production`) stops on it, since there a typo would quietly take the download off the live site;
-any other build warns and treats it as unset. With the switch on, the footer's Releases link of
-`PUBLIC_GITHUB_REPO` is left out (no release is on GitHub), and `/signin` adds one line saying that a
-download needs no approval.
+any other build warns and treats it as unset. `signin`, the value from 0.1.11 on, is such a value now. With the
+switch on, the footer's Releases link of `PUBLIC_GITHUB_REPO` is left out (no release is on GitHub).
 
 **`PUBLIC_RELEASE_REPO` is gone.** Up to 0.1.10 it named a public GitHub repository, and `/download/mac`
 read that repository's newest release in the browser and started the `.dmg` for this Mac's chip. Those
@@ -113,10 +111,10 @@ its section for 0.1.0). From 0.1.2, when the app installs updates itself after a
 wording ("tells you when a new version is out", "never installs", "a new version is a new download") outside What's
 new and text about 0.1.1, and What's new's first entry must be dated `APP_RELEASED` and name `APP_VERSION` (its date
 reads the constant). It is not read from anywhere at build time: the tests never reach the network, and the
-download page already shows the live version, which the service tells a signed-in account.
+download page's two links always lead to the service's newest release.
 
 **From 0.1.11 a release is not on GitHub.** Its files go to Manualyst's own service (the Worker's README,
-releases) and are handed out to a signed-in account, in the app and on `/download/mac`. So a release post
+releases) and are handed out on `/download/mac` with no account, and in the app to a signed-in one. So a release post
 links `/download/mac`, never a GitHub release page, and its ledger has no release record to cite. There
 was no bridge release (the owner's decision): a copy at 0.1.10 or earlier still asks GitHub, is never
 offered a newer release in the app, and is replaced by one download from the site. The home page's FAQ,
@@ -281,22 +279,21 @@ Firefox and WebKit builds):
 - in Safari and Firefox on a real device: after the page opens, the address bar shows no `#k=`, a reload
   opens the page again, and a link inside the page opens a new tab.
 
-## Sign in to download
+## The download page
 
-The site's half of app issue #192: release files leave public GitHub, and `/download/mac` hands them out
-through the service (`api.manualyst.com`, `workers/api`) to a signed-in account. A confirmed email address is
-enough: an account that waits for approval, or whose sharing is paused, downloads; only a banned one does not.
-The shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identical in the app and the Worker;
+`/download/mac` hands out the app through the service (`api.manualyst.com`, `workers/api`), since no release file
+is on GitHub (app issue #192). From 0.1.11 it asked for a signed-in account first; that page is gone, and a
+download needs no account. The service's signed-in routes stay for the app's own updates up to 0.1.15; their
+shapes are pinned by `test/fixtures/download-contract-v1.json` (byte-identical in the app and the Worker;
 `test/static/download.test.mjs` pins its sha256).
 
 | Part | Status | What it is |
 | --- | --- | --- |
-| The switch | Built and tested; **on from 0.1.11**: the tests' build has it (`prodEnv` in `test/lib/build.mjs`), and the coordinator sets `PUBLIC_DOWNLOADS=signin` for Production in Vercel at the 0.1.11 deploy ("The flip", below) | `src/config.ts`. `signin` builds the page below. Without it the page offers no download and says so (`data-downloads="off"`), with nothing of the sign-in page in it; the page that read a GitHub release up to 0.1.10 is gone. |
-| `/download/mac` with the switch | Built, tested in Chrome, Firefox and WebKit against a stand-in; live checks below | `src/components/DownloadSignin.astro`, `public/share/download.js` and `download.css`. It mounts the sign-in parts of `/signin` (`SignIn.astro`, `signin.js` with the page's own line under "Signed in as"). States: checking; signed out (one sentence and the sign-in step, no link to any file); the release (version, date, a button for this Mac's chip and one for the other with their sizes, each file's sha256 beside `shasum -a 256 <file>`, Sign out); a banned account ("This account cannot download Manualyst.", no button); no release yet; the service down or limited (its sentence and Try again); no JavaScript. |
-| The buttons | Same | Buttons, not links. A click reads the account (so a token that is nearly over is renewed), asks `/v1/releases/latest` again and sends the tab to that answer's link, which is good for ten minutes; a page left open never offers an expired one. It goes only to an address of the contract's signed shape on the service's host for the very file offered. A 401 on the click returns to the sign-in step. Nothing starts by itself (the old GitHub page started the download on a Mac). The page puts no link and no token in its markup, an attribute, its own address or storage of its own; the session stays in the tab's `sessionStorage`. One limit: the download is the tab going to the link. A file answer leaves the page in place, but if the service answers the link with an error (it expired on the way, the account was banned), the tab shows that answer under the link's address and the link is in the tab's history until it expires. An answer that arrives after the account changed (someone signed out while it was on its way) is dropped: it draws nothing and starts nothing. Signing in or out here also updates the header's account link. |
-| Headers for `/download/mac` | Same; applies to the page of every build | One entry in `vercel.json`: a policy with this site's scripts and Turnstile's, Turnstile's frame, the service, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests, with one exception: the analytics loader (`/analytics.js`, #203) is a file of the site's own, so the markup shows only `'self'`, and the build reads from the loader the host of the script it adds and the address that script reports to, and fails when the policy lacks either. Both are in the entry: `https://static.cloudflareinsights.com` in `script-src`, `https://cloudflareinsights.com` in `connect-src`. The old GitHub page's own script hash (a fourth) and `https://api.github.com` in `connect-src` went with that page: the entry now carries the layout's three hashes and, since 14 December 2026, the sign-in section's own (the mark of the tab's session that keeps the page from shifting), which the static test counts. `Referrer-Policy: strict-origin` is a **deliberate deviation from the plan for #192**, which said `no-referrer`: the page embeds Turnstile, whose documentation does not say its frame works without knowing the embedding site, and a sign-in that cannot pass the check would mean nobody downloads; it is what `/signin` does for the same reason. It costs nothing: the address holds nothing secret, and the file's request carries the origin alone. Whether `no-referrer` would also work is the same open live check as for `/signin`. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
+| The switch | Built and tested; **not live yet**: the tests' build has it (`prodEnv` in `test/lib/build.mjs`), and the coordinator sets `PUBLIC_DOWNLOADS=open` for Production and Preview in Vercel at the deploy, once the service's public routes are live | `src/config.ts`, `DOWNLOADS_OPEN`. `open` builds the page below. Without it the page offers no download and says so (`data-downloads="off"`). A production build stops on any other value, `signin` included. |
+| `/download/mac` with the switch | The markup is built, and tested in Chrome, Firefox and WebKit with JavaScript on and off against a stand-in; `public/share/download.js` is still the sign-in page's, loads, and finds nothing to do here until it is rewritten. Live checks after the deploy: the page answers 200 with its two links, each gives a file whose sha256 is the manifest's, also with JavaScript off and on a phone | `src/components/DownloadOpen.astro` and `public/share/download.css`. Two plain links, `https://api.manualyst.com/v1/public/download/arm64` and `.../x64`, with no form, no Turnstile and no need of a script; the facts line, the requirements, what a copy already installed does (no released version updates without an account yet, so it does not say one does), and "Which Mac do I have?". Places the script fills: a status line, a part for a phone with a closed home for the two links (both hidden), and the checksums (closed). |
+| Headers for `/download/mac` | Same; applies to the page of every build | One entry in `vercel.json`: a policy with this site's scripts, the service, no frame, and inline scripts **by sha256 hash only** (the layout has three: the theme, the menu and account link, the reveal on scroll). `test/static/download.test.mjs` recomputes the hashes from both builds and fails on a missing or an unused one, and prints the list to put in `vercel.json`: after any change to an inline script of `Base.astro` this entry changes with it. **The build enforces it too**: `scripts/check-content.mjs`, which every `npm run build` runs (Vercel's included), hashes the inline scripts of the `/download/mac` page it just built and fails the build when a hash, or the host of a script from elsewhere, is missing from this entry's `script-src`, printing what to add; a page with no policy beside it fails as well. So a new script of the layout cannot ship before the policy knows it. What a script then asks for (`connect-src`) cannot be read from the markup and stays a matter for the browser tests, with one exception: the analytics loader (`/analytics.js`, #203) is a file of the site's own, so the markup shows only `'self'`, and the build reads from the loader the host of the script it adds and the address that script reports to, and fails when the policy lacks either. Both are in the entry: `https://static.cloudflareinsights.com` in `script-src`, `https://cloudflareinsights.com` in `connect-src`. The entry carries the layout's three hashes and nothing of the page's own: the sign-in page's fourth, Turnstile's host and its `frame-src` went with that page. `Referrer-Policy: strict-origin`: another host is told the origin alone. No `X-Robots-Tag`: the page stays indexed and in the sitemap. |
 | `npm run check:release` | Built and tested | `scripts/check-release.mjs` checks the gate: the live page answers 200, says sign-in (`data-downloads="signin"`) and names no GitHub release address; `/v1/releases/latest` without a token is `401 unauthorized`; a `/v1/dl/` address without a signature, and one with a made-up signature, is `403 forbidden`. It sends no token, asks GitHub nothing and downloads nothing. A live page that is not the sign-in page fails it. The half that read a public GitHub release (up to 0.1.10) is gone, with its fixture and `src/lib/pick-dmg.js`. |
-| Privacy | Written; the download's sentences behind the switch | With the switch: downloads need an account, what a download link holds, that each used link is counted once per account and that the counts go with the account. Without it: that the build offers no download. In every build: the app asks the service, as the account, for updates (older copies ask GitHub), that the Worker's limits count update checks and the download page's reads per account (`privacy.test.mjs` holds that to `workers/api/src/releases.mjs`), what naming speakers sends to Claude, that running the app needs no account while downloading, updating and sharing do, and where the Mac app keeps its sign-in (the macOS keychain, else a file only your macOS account can read). |
+| Privacy | **Not ready for a deploy**: what a download with no account keeps is still to be written, and the line about the Mac download page is the one of a build without the download. The rest is written, the same in every build | The app asks the service, as the account, for updates (older copies ask GitHub), that the Worker's limits count update checks and the download page's reads per account (`privacy.test.mjs` holds that to `workers/api/src/releases.mjs`), what naming speakers sends to Claude, that running the app needs no account while downloading, updating and sharing do, and where the Mac app keeps its sign-in (the macOS keychain, else a file only your macOS account can read). |
 | The site's text for 0.1.11 | Written and pinned (`test/static/updates.test.mjs`, `claims.test.mjs`); not behind the switch | Updates and the download need a free Manualyst account (an email address and its 6-digit code; a download needs no approval), everything else in the app works without one, and a copy at 0.1.10 or earlier is replaced by one download: the home page (under the download button, two answers), `/download/mac` (`data-dl-older`), the install doc's Updates section, How it works, What's new (the entry and the lede), `llms.txt`, the docs index and the release post. No page outside the blog says the current app asks GitHub. |
 | The site's text for 0.1.12 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name the labeled recording's graph (app #209), macOS 13 as the minimum and the two plugins of Claude Code (app #210). Every page that says what works without an account now leaves out Share link, which needs one. The Legal page names the runs that start by themselves for a small document and the two switches that stop them. |
 | The site's text for 0.1.13 | Written and pinned (`test/static/updates.test.mjs`, `review-copy.test.mjs`) | What's new and the release post name Share link without the Publish setting (app #217), a video's comments in the document graph (app #215) and whole speaker names with the project page's note (app #216). Share link, `llms.txt` and the comparison no longer say sharing needs the Publish setting; Recordings and Document graphs say what 0.1.13 changed. |
@@ -325,20 +322,15 @@ policy, `src/lib/pick-dmg.js`, the release fixture and the GitHub half of the re
 (`test/static/release.test.mjs` and `updates.test.mjs` pin that nothing of them is left and that no built
 page names the releases repository). The older release posts still say, as history, that the app offered
 each release itself; What's new's lede and every newer page say what a copy at 0.1.10 or earlier does now.
-Lighthouse does not run on the download page: it would load Turnstile from Cloudflare, and the tests never
-reach the network.
+Lighthouse does not run on the download page: up to 0.1.15 it would have loaded Turnstile from Cloudflare, and
+the tests never reach the network.
 
-**The flip** (the owner's go, with the 0.1.11 release, once the Worker's routes, the bucket and the signing
-key are live and 0.1.11's files are on the service): set `PUBLIC_DOWNLOADS=signin` for Production (and
-Preview) in Vercel and deploy by the rules above. The code half is done: `prodEnv` in `test/lib/build.mjs`
-carries `PUBLIC_DOWNLOADS: "signin"`, so `dist/`, and with it `a11y.test.mjs`, `pages.test.mjs`,
-`header.test.mjs`, the screenshots and every static check, test the sign-in page. The other pages that spoke of updates from GitHub (How it works, the
-install doc, What's new, `llms.txt`, the home page) are not behind the switch: they are the app's text and
-changed with 0.1.11. **So the site from 0.1.11 on cannot go to production without the variable**: the live site would
-say that downloads need an account above a page that offers none. `scripts/check-content.mjs` therefore fails a
-production build on Vercel itself (`VERCEL=1`, `VERCEL_ENV=production`) whose `/download/mac` is not the
-sign-in page, naming the variable to set; local builds, CI and previews are not stopped
-(`test/static/updates.test.mjs`). A preview without the variable shows "This build offers no download".
+**The site cannot go to production without the variable.** Every other page sends its reader to `/download/mac`,
+so `scripts/check-content.mjs` fails a production build on Vercel itself (`VERCEL=1`,
+`VERCEL_ENV=production`) whose `/download/mac` is not the open page, naming the variable to set; local builds,
+CI and previews are not stopped (`test/static/updates.test.mjs`). A preview without the variable shows "This
+build offers no download". The variable and the deploy go together: a build of this code with the old
+`signin` stops, and so does a build of the older code with `open`.
 
 **Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
 and open `/download/mac` there before production, since a build that emitted other bytes would stop the
@@ -351,10 +343,10 @@ hashes did not change.)
 - on `/download/mac` the theme toggle and the phone menu work, and the browser's console shows no
   Content-Security-Policy error; `curl -sI https://manualyst.com/download/mac` shows the policy once,
   `Referrer-Policy: strict-origin` once and no `X-Robots-Tag`;
-- at the 0.1.11 deploy: a preview built with `PUBLIC_DOWNLOADS=signin` shows the sign-in step on
-  `/download/mac` with the line for a copy at 0.1.10 or earlier, and its console shows no
-  Content-Security-Policy error (the hashes are of the bytes that build emits); a production build without
-  the variable stops at the content check with "not the sign-in download page";
+- at the deploy of the open page: a preview built with `PUBLIC_DOWNLOADS=open` shows the two links on
+  `/download/mac`, and its console shows no Content-Security-Policy error (the hashes are of the bytes that
+  build emits); a production build without the variable stops at the content check with "not the open
+  download page";
 - after the 0.1.11 deploy: the home page shows Version 0.1.11, What's new opens with it, `/docs/share-link`
   and `/blog/release-0-1-11` answer 200, and a copy of the app at 0.1.10 says No release yet (it asks
   GitHub) while the same Mac, signed in on `/download/mac`, is offered 0.1.11;
@@ -393,10 +385,10 @@ Cloudflare Web Analytics, an owner-only page for the service's own numbers, and 
 | Page visits | Built and tested against stand-ins; **counts nothing until the token is set** (below) | `public/analytics.js`, loaded as a module by `src/layouts/Base.astro` on every page of the site's layout. On `https://manualyst.com` and `www` it adds Cloudflare's beacon as the tag Cloudflare documents for a site it does not proxy, `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"<token>","spa":false}'>`: a classic script, not a module (the beacon reads its settings through `document.currentScript`, which a module does not have); the beacon reports to `https://cloudflareinsights.com/cdn-cgi/rum`. No cookie, nothing in the browser's storage, no consent banner. On any other host (a Vercel preview, `npm run dev`, the tests, Lighthouse) the loader adds nothing, so nothing but the live site ever reaches Cloudflare. |
 | Never counted | Same | The viewer (`/s`, `/s/<id>`), `/report`, `/signin` and `/admin` use the bare layout and never load the file; the 404 page turns it off (`analytics={false}`), since it is served for any address at all, a mistyped shared link among them. The loader refuses those paths by itself too, and any address whose fragment or query holds `k=`. The policies of the viewer and of the forms do not name Cloudflare's analytics hosts, so a beacon added there by anything would be refused. A shared page's address and key never reach an analytics service, and a visit that came from a shared page carries no referrer (the viewer sends none). |
 | The token | A placeholder | `ANALYTICS_TOKEN` in `public/analytics.js`, the one place it is written, is 32 zeros until the site exists in Cloudflare Web Analytics. It is public by design. `scripts/check-content.mjs` fails a production build on Vercel itself (`VERCEL=1`, `VERCEL_ENV=production`) while it is a placeholder, not a token's shape, or the file is missing; local builds, CI and previews pass. So **the next production deploy is blocked until the token is set**, on purpose. The loader refuses a placeholder by itself as well, so a build that got past the guard would load nothing. No test names the token's value. |
-| The download page's policy | Built and tested | The two hosts above are in the `/download/mac` entry of `vercel.json`, and the build fails when a page with the loader lacks one (see "Sign in to download"). The loader added no inline script, so the hashes are unchanged. It works in both builds of the page (with and without `PUBLIC_DOWNLOADS=signin`). |
+| The download page's policy | Built and tested | The two hosts above are in the `/download/mac` entry of `vercel.json`, and the build fails when a page with the loader lacks one (see "The download page"). The loader added no inline script, so the hashes are unchanged. It works in both builds of the page (with and without `PUBLIC_DOWNLOADS=open`). |
 | `/admin` | Built, tested in Chrome against a stand-in | `src/pages/admin.astro` and `public/share/admin.js`. The sign-in parts of `/signin`, then `GET /v1/admin/stats`: accounts by status, sign-ups, sign-ins and downloads per day for the last 30 days, the clients, downloads per version; and a lookup of one address (`GET /v1/admin/activity?email=`): each sign-in and download with its time and client. The Worker alone decides who the owner is (`ADMIN_EMAILS` and an approved account); the page knows no address. Anyone else gets the service's 403, shown as "This page is for the site's owner." with no data. Signing out takes every number off the page, and an answer that arrives after it is dropped. A page the browser kept and shows again on Back is emptied and starts over, so it shows nothing after a sign-out elsewhere. As built, and without JavaScript, the page holds nothing. `noindex`, in no sitemap, linked from nowhere (not from the header, for anyone); `vercel.json` gives it the policy and headers of `/signin`. |
 | The accounts list on `/admin` (app issue #208) | Built, tested in Chrome against a stand-in; needs the Worker of the same change first (its README, "Setting up the accounts list") | `public/share/admin-accounts.js`, under "Accounts": `GET /v1/admin/accounts`, waiting accounts first, then the newest, each with its address, status, sign-up, last sign-in, downloads and live links, and one button: Approve, Pause or Resume. The service names the change an account can have and has the rules; the page only offers it. A change is asked once more in the page, with the address and what happens, then goes out by the account's id (`POST /v1/admin/accounts/<id>/<change>`), and the row says what came of it: done and emailed, done but not emailed, not done and what the account is now, or no answer, which is never called a no. When the email may not have gone, the row says so and names the admin script's notice command. When the service says the emailed code is older than ten minutes, the page asks for a new one (with Turnstile, as signing in does), puts the new session in place of the old one, ends the old one, and shows the change again: the code alone makes nothing. Addresses are text, in no attribute. Signing out takes the list, an open question and the code step away. |
-| Privacy | Written | What a sign-in keeps (the account, the time, which client; no IP address, nothing of the browser), why, for 12 months and sooner on a delete; the same for a download (behind `PUBLIC_DOWNLOADS=signin`, with the other download sentences); that page visits are counted by Cloudflare Web Analytics without cookies; that the viewer, Report and sign-in are never counted. `test/static/privacy.test.mjs` pins the sentences and reads each fact from the Worker's own files (migration `0004`'s columns, `KEEP_DAYS`, the three clients, where a row is written and deleted). "No analytics" is gone from the page, and Turnstile's sentence now names the owner's page too. |
+| Privacy | Written | What a sign-in keeps (the account, the time, which client; no IP address, nothing of the browser), why, for 12 months and sooner on a delete; that page visits are counted by Cloudflare Web Analytics without cookies; that the viewer, Report and sign-in are never counted. `test/static/privacy.test.mjs` pins the sentences and reads each fact from the Worker's own files (migration `0004`'s columns, `KEEP_DAYS`, the three clients, where a row is written and deleted). "No analytics" is gone from the page, and Turnstile's sentence now names the owner's page too. |
 
 **Why a loader and not Cloudflare's tag in the layout.** A tag in the markup would be requested from
 Cloudflare by every test, preview and Lighthouse run (the tests never reach the network), would have to be
@@ -545,9 +537,8 @@ outside fact read that day on the maker's own page and logged in `content/source
   `public/share/download.js` (bundled with the modules it imports) and `public/share/download.css` minified under
   hashed names in `/_astro/` (`site-analytics.<hash>.js` and so on), cached for a year; the sources and their old
   addresses stay for the tests and for pages cached before the change (`test/static/fingerprint.test.mjs`).
-- **No layout shift on `/download/mac`** (P1-4, CLS p75 0.22): an inline script at the top of the sign-in section
-  sets `data-dl-session` ("held" or "none") before the first paint, and `download.css` keeps the place of what that
-  state will show, unseen; its hash is the fourth in the page's policy (`test/browser/layout-shift.test.mjs`).
+- **No layout shift on `/download/mac`** (P1-4, CLS p75 0.22): the shift came with the sign-in step, which is gone;
+  the open page has its links in the markup, and `test/browser/layout-shift.test.mjs` holds it still.
 - **The home page** (P1-2): "Manualyst: chat with your PDFs and manuals on Mac"; the category sentence names PDFs;
   the footer links home as "chat with your PDFs and manuals".
 - **Bylines and author notes** (P1-1): `src/components/Byline.astro` and `AuthorNote.astro` on the comparison,
@@ -641,8 +632,8 @@ outside fact read that day on the maker's own page and logged in `content/source
 ## Testing
 
 Everything below runs against a fresh **production build**: `astro build` and the content check with
-`VERCEL_ENV=production`, `PUBLIC_DOWNLOADS=signin` (as the live site from 0.1.11) and no `SITE_DRAFTS`,
-whatever the shell has set (`test/lib/build.mjs`). So `/download/mac` in `dist/` is the sign-in page; a
+`VERCEL_ENV=production`, `PUBLIC_DOWNLOADS=open` and no `SITE_DRAFTS`,
+whatever the shell has set (`test/lib/build.mjs`). So `/download/mac` in `dist/` is the open page; a
 build without the switch is made apart, in a throwaway copy, by the tests that look at one. Nothing in the
 tests reaches the network,
 except `npm run check:release`.
@@ -697,13 +688,13 @@ foreground process stopped by its PID) and stops it at the end.
   contract's shapes; an open gate, a refusal with another code, a live page that is down or is not the sign-in
   page, and a page that still names a GitHub release fail; GitHub is never asked and no token is sent; and
   nothing of the old GitHub check (its code, `pick-dmg.js`, its fixture, `PUBLIC_RELEASE_REPO`) is left;
-- sign in to download (`test/static/download.test.mjs`): the shared fixture's sha256; `public/share/download.js`
-  in Node (its patterns are the contract's, its pick by the contract's file names, the only link it follows,
-  its wording, the read of the release under the session's rules); `dist/` is the sign-in page; a throwaway
-  build without the switch offers no download and has nothing of the sign-in page or of the old GitHub page;
-  an unknown value of the switch stops a production build and is the same as unset elsewhere, also with the
-  old `PUBLIC_RELEASE_REPO` still set; the policy's hashes (exactly the layout's three, in both builds, and no
-  GitHub host); Privacy's sentences with the switch;
+- the download page (`test/static/download.test.mjs`): the shared fixture's sha256; `dist/` has the open page, two
+  plain links outside anything hidden or closed, with no form, no Turnstile and no other host's script; the places
+  its script fills; the words under the links; a throwaway build without the switch offers no download and has
+  nothing of the open page or of the old GitHub page; any other value of the switch, `signin` included, stops a
+  production build and is the same as unset elsewhere, also with the old `PUBLIC_RELEASE_REPO` still set; the
+  policy's hashes (exactly the layout's three, in both builds, and neither Turnstile's host nor GitHub's); and
+  the sign-in page's `public/share/download.js` in Node, until it is rewritten;
 - the site's text for 0.1.11 (`test/static/updates.test.mjs`): the sentences that say updates and the download
   need a Manualyst account (home, install doc, `llms.txt`, What's new's lede); what a copy at 0.1.10 or earlier
   must do, on each of the seven places that say it; that no page outside the blog says the app's updates or
@@ -774,15 +765,11 @@ foreground process stopped by its PID) and stops it at the end.
   video fills the frame. `test/browser/frames.test.mjs` proves it catches the clipping bug of 2026-11-30 on a
   mutated copy of the home page: a 1200 x 640 clip in the hero phone, a phone frame 3% narrower than its
   clip (the clip still covers it, so only the aspect check sees it), and a video that does not fill its frame;
-- **sign in to download** (`test/browser/download.test.mjs`, in Chromium, Firefox and WebKit): `dist/` itself
-  (built with `PUBLIC_DOWNLOADS=signin`), served with the headers, against a stand-in for the service that answers from
-  `test/fixtures/download-contract-v1.json`. Every state of the page; signed out, neither the page nor any
-  request names a file; signing in on the page as an account that waits for approval shows the release; a
-  click asks again and goes to exactly that answer's link, with no token and the origin alone as referrer; the
-  sha256 shown is the answer's; a 401 on the click returns to the sign-in step; a banned account gets no
-  button; a link that is not the service's signed link is never followed; nothing starts by itself; no link
-  and no token in the markup or the address; no JavaScript; and axe at 390 and 1440 px, light and dark, in
-  every state (`a11y.test.mjs` sees the page signed out only);
+- **the download page** (`test/browser/download.test.mjs`, in Chromium, Firefox and WebKit): `dist/` itself, served
+  with the headers, against a stand-in for the service. With JavaScript and without it, at 390 and 1280 px, both
+  links are there and a click asks for exactly that link's address, with no token; the parts for a phone are
+  hidden and the checksums closed; nothing starts by itself and no other host is asked; and axe at 390 and
+  1440 px, light and dark;
 - **page visits** (`test/browser/analytics.test.mjs`, in Chrome): the browser is given the live site's
   address, answered from the build with `vercel.json`'s headers, with stand-ins for Cloudflare's two hosts.
   A page of the layout loads the beacon once with the token and its report gets out, also under the policy
@@ -798,9 +785,8 @@ foreground process stopped by its PID) and stops it at the end.
   without the back/forward cache); axe at 320, 390 and 1440 px, light and dark, in five states, with no sideways scroll in the
   system's font or a wide one;
 - **the header's account link** (`test/browser/header.test.mjs`): "Sign in" signed out on four pages, with no
-  request to the service, and "Account" in a tab with a session on three of them, with the same boxes, no
-  layout shift, no request to the service and nothing of the session in the page (the fourth, the download
-  page, asks the service itself once a tab holds a session, so only its bar at 1024 px is looked at there); a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
+  request to the service, and "Account" in a tab with a session on the same four, with the same boxes, no
+  layout shift, no request to the service and nothing of the session in the page; a value that is not a session reads "Sign in"; at 320 and 390 px it is a row of
   the phone menu. And the header's pages: the five on one row of the bar at 1024 and 1280 px, a row each in the phone
   menu at 320, 360, 390 and 768 px, and Compare marked as the current page on `/compare` and `/compare/chatpdf`; at
   568x320 and 667x331 the open menu scrolls to its last rows, and at 390x844 its boxes are the same as with no limit; a 44 px

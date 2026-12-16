@@ -4,8 +4,8 @@
 // time and the client, with no column for anything else), the 12 months of src/stats.mjs, the three
 // clients, that only a successful code check writes a row, and that an account's delete removes its rows.
 // The sentences about page visits are held to public/analytics.js and to the pages that carry it. The
-// sentence about a download's count is behind PUBLIC_DOWNLOADS=signin and pinned with that build
-// (test/static/download.test.mjs). A reworded claim has to be checked again, so the words are pinned.
+// columns of a download made as an account are held to the Worker too: the app's updates still go that way.
+// A reworded claim has to be checked again, so the words are pinned.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -25,8 +25,6 @@ const item = (name) => page.querySelector(`[data-privacy="${name}"]`)?.text.repl
 
 const SIGNINS = "Each sign-in is noted: the account, the time, and which client it came from (this website, the Manualyst app, or neither). No IP address and nothing about your browser or device is kept with it, and renewing a sign-in that is already open is not noted. We keep this to see how many people use Manualyst. A sign-in's note is deleted after 12 months, and sooner when the account is deleted.";
 const VISITS = "Page visits are counted by Cloudflare Web Analytics, without cookies and without keeping anything in your browser. A script from Cloudflare reports the page's address, the page that led to it, your browser's and system's versions and how fast the page loaded, so that we can see how many people visit and which pages they read. Cloudflare says it does not follow a person from one site to another. The viewer of a shared page is never counted, and neither are the Report and sign-in pages.";
-// The same sentence in src/pages/privacy.astro, shown only once downloads need an account.
-const DOWNLOADS = "Each link that is used is counted once: the account, the version, the file, the time, and which client fetched it (this website's download page, the app's updater, or neither). We keep this to see how many people download and update Manualyst. A count is deleted after 12 months, and sooner when the account is deleted.";
 
 // What goes to Claude without a question being asked (app issue #207): the app's lib/derive.mjs (DeriveQueue, on by
 // default) and lib/enrich.mjs (decideEnrich: the four steps, by themselves only for a small document), and the two
@@ -57,9 +55,9 @@ describe("a share's record, the mail and the forms", () => {
   });
 
   test("every public page with a form is named", () => {
-    assert.ok(text.includes("The only forms are the sign-in form, on the sign-in and Mac download pages, and the Report form for shared pages, described below."));
+    assert.ok(text.includes("The only forms are the sign-in and Report forms of the sharing service, described below."));
     // /admin has a sign-in too; nothing links to it, and the Turnstile sentence names it.
-    assert.deepEqual(pages(DIST).filter((p) => p.root.querySelector("form")).map((p) => p.path).sort(), ["/admin", "/download/mac", "/report", "/signin"]);
+    assert.deepEqual(pages(DIST).filter((p) => p.root.querySelector("form")).map((p) => p.path).sort(), ["/admin", "/report", "/signin"]);
   });
 });
 
@@ -103,7 +101,6 @@ describe("what is kept of a sign-in", () => {
     const index = worker("src", "index.mjs");
     assert.match(index.slice(index.indexOf("async scheduled(")), /ctx\.waitUntil\(Promise\.resolve\(\)\.then\(\(\) => sweepStats\(env\.DB, nowSeconds\(\)\)\)/);
     assert.ok(SIGNINS.includes("deleted after 12 months"));
-    assert.ok(DOWNLOADS.includes("deleted after 12 months"));
   });
 
   test("sooner when the account is deleted: the Worker's delete and the admin's remove the rows of both kinds", () => {
@@ -134,12 +131,8 @@ describe("what is counted for the limits", () => {
 });
 
 describe("what is kept of a download", () => {
-  test("the sentence behind the switch is the one pinned with that build, and the Worker keeps what it lists", () => {
-    const source = readFileSync(join(ROOT, "src", "pages", "privacy.astro"), "utf8");
-    assert.ok(source.includes(DOWNLOADS), "src/pages/privacy.astro no longer has the sentence");
-    assert.ok(readFileSync(join(ROOT, "test", "static", "download.test.mjs"), "utf8").includes(DOWNLOADS), "download.test.mjs pins another sentence");
-    // "the account, the version, the file, the time, and which client": the row's columns, with the link's
-    // expiry (what makes one link count once) and nothing else.
+  test("as an account: the Worker keeps the account, the version, the file, the time and which client, and nothing else", () => {
+    // The row's columns, with the link's expiry (what makes one link count once) and nothing else.
     const columns = /CREATE TABLE downloads \(([^;]*)\);/.exec(worker("migrations", "0001_init.sql"))[1].split(",\n").map((line) => line.trim().split(/\s+/)[0]);
     assert.deepEqual(columns, ["id", "account_id", "version", "file", "at"]);
     assert.match(worker("migrations", "0003_downloads.sql"), /ALTER TABLE downloads ADD COLUMN exp INTEGER;/);

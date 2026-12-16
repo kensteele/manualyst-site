@@ -17,23 +17,22 @@ function repoSetting(name: string, value: string | undefined): string {
 export const GITHUB_REPO = repoSetting("PUBLIC_GITHUB_REPO", import.meta.env.PUBLIC_GITHUB_REPO);
 
 /**
- * How /download/mac hands out the app (#192). "signin", as the live site has it from 0.1.11: through the
- * service, to a signed-in account. Unset: the page says "This build offers no download" (up to 0.1.10 a
- * PUBLIC_RELEASE_REPO setting put a page here that read a public GitHub release, removed when those
- * releases were deleted). Any other value never half-switches the page: a production
- * build (VERCEL_ENV=production) stops on it, since there a typo would quietly take the download off the live
- * site; any other build warns and treats it as unset.
+ * How /download/mac hands out the app. "open", as the live site has it: two plain links to the service, with no
+ * account. Unset: the page says "This build offers no download". Any other value never half-switches the page:
+ * a production build (VERCEL_ENV=production) stops on it, since there a typo would quietly take the download
+ * off the live site; any other build warns and treats it as unset. "signin" is such a value too: it built a
+ * page that asked for an account first (#192, from 0.1.11), and that page is gone.
  */
-function downloadsSetting(value: string | undefined): "signin" | "" {
+function downloadsSetting(value: string | undefined): "open" | "" {
   const v = (value ?? "").trim();
-  if (v === "" || v === "signin") return v;
+  if (v === "" || v === "open") return v;
   // Read from the build's own environment: only PUBLIC_ settings reach import.meta.env.
   const production = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VERCEL_ENV === "production";
-  if (production) throw new Error(`[site] PUBLIC_DOWNLOADS="${v}" is not "signin": a production build stops here. Set it to signin or remove it.`);
-  console.warn(`[site] PUBLIC_DOWNLOADS="${v}" is not "signin"; treating it as unset.`);
+  if (production) throw new Error(`[site] PUBLIC_DOWNLOADS="${v}" is not "open": a production build stops here. Set it to open or remove it.`);
+  console.warn(`[site] PUBLIC_DOWNLOADS="${v}" is not "open"; treating it as unset.`);
   return "";
 }
-export const DOWNLOADS_SIGNIN = downloadsSetting(import.meta.env.PUBLIC_DOWNLOADS) === "signin";
+export const DOWNLOADS_OPEN: boolean = downloadsSetting(import.meta.env.PUBLIC_DOWNLOADS) === "open";
 
 export const GITHUB_ON = GITHUB_REPO !== "";
 

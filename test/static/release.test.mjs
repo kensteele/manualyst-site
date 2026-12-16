@@ -105,5 +105,6 @@ test("nothing of the old GitHub release check is left: its code, its matching, i
   // The list of settings is all comments, so it is read whole: it offers the switch and not the old setting.
   const example = readFileSync(join(ROOT, ".env.example"), "utf8");
   assert.doesNotMatch(example, /PUBLIC_RELEASE_REPO/);
-  assert.match(example, /^# PUBLIC_DOWNLOADS=signin$/m);
+  assert.match(example, /^# PUBLIC_DOWNLOADS=open$/m);
+  assert.doesNotMatch(example, /signin/);
 });

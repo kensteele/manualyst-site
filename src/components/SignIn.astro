@@ -2,7 +2,7 @@
 // SignIn.astro: the markup of the sign-in parts that public/share/signin.js wires: the email, the code, then
 // the account's state with sign-out. A page that uses it also needs Turnstile's script in its head and the
 // policy of /signin in vercel.json. `auto` mounts it by itself (as /signin does); a page that wants the
-// account (the download page of #192) leaves it off and calls mountSignIn with onAccount.
+// account (the owner's page, /admin) leaves it off and calls mountSignIn with onAccount.
 interface Props { auto?: boolean }
 const { auto = true } = Astro.props;
 ---

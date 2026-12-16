@@ -6,7 +6,7 @@
 // and the address it reports to. Nothing reaches the network.
 //
 // What is shown: a page of the site's layout adds the beacon once, with the site's token, and its report gets
-// out, also under the policy of /download/mac (the sign-in page, as the live site's from 0.1.11). The viewer (with a link's key in its address), Report, sign-in, the owner's page
+// out, also under the policy of /download/mac (the open page, as the live site's). The viewer (with a link's key in its address), Report, sign-in, the owner's page
 // and an address that is no page never load it and never report, and the policies of the service's pages
 // refuse the beacon even when it is added by hand. An address that holds a link's key is not counted on any
 // page. On any other host nothing is loaded. Negatives: with a host taken out of the download page's
@@ -154,17 +154,16 @@ describe("on the live site's address", () => {
     }
   });
 
-  test("the download page (sign-in, as the live site's) counts its visit under its own policy, signed out, and sends nothing of the page but its address", async () => {
+  test("the download page (open, as the live site's) counts its visit under its own policy, and sends nothing of the page but its address", async () => {
     const { context, seen, open } = await live(browser, site);
     try {
       const { page, res, errors } = await open(LIVE + "/download/mac");
       assert.match(res.headers()["content-security-policy"], /^default-src 'none'; script-src 'self' 'sha256-/);
-      assert.equal(await page.getAttribute("[data-downloads]", "data-downloads"), "signin");
-      await eventually(() => seen.reports.length === 1, "the beacon's report from the sign-in download page");
+      assert.equal(await page.getAttribute("[data-downloads]", "data-downloads"), "open");
+      await eventually(() => seen.reports.length === 1, "the beacon's report from the download page");
       assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: "/download/mac" }]);
       assert.deepEqual(Object.keys(seen.reports[0]).sort(), ["location", "method", "path", "referrer", "spa", "token"]);
       assert.equal(seen.reports[0].location, LIVE + "/download/mac");
-      await page.waitForFunction(() => document.querySelector("[data-downloads]").dataset.dlState === "signedout");
       assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], []);
     } finally {
       await context.close();
