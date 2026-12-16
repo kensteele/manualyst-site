@@ -670,7 +670,7 @@ describe("the built pages", () => {
       "The account row keeps: an id, your email address (to send the sign-in code and notices about the account, and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
       "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
       // The Worker sweeps counts older than an hour, once an hour: so within about two.
-      "To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and the download page's reads of the newest release, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
+      "To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
       "Its own logs hold no IP address, no email address and no full link id.",
       "A shared page is encrypted before it leaves the computer of the person sharing it. The key is the part of the link after #k=, which a browser never sends to any server. We cannot read the page, its name or its title.",
       "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
@@ -705,7 +705,8 @@ describe("the built pages", () => {
     const now = "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.";
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "llms.txt"]) assert.ok(built(file).includes(now), file);
     assert.equal(built("index.html").split(now).length - 1 >= 2, true, "the home page says it in the answer about cost and beside the library");
-    assert.ok(built("privacy/index.html").includes("running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one"));
+    // Privacy is already right for the download page, which needs no account; the pages above follow with the next release.
+    assert.ok(built("privacy/index.html").includes("downloading and running it need no Manualyst account. Updating it and sharing a page through a private link do need one"));
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "privacy/index.html", "llms.txt"]) assert.doesNotMatch(built(file), /optional (?:Manualyst )?account/i, file);
   });
 

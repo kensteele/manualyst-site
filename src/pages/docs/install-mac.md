@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 528bfb3); the sign-in sentence at step 1 is the site's.
+# From the app's docs/install-macos.md (app 528bfb3); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -12,9 +12,7 @@ and its updates then install from the app:
 
 1. Download the `.dmg` for your Mac from manualyst.com/download/mac: `arm64` for Apple silicon
    (M1 and later), `x64` for Intel. (Apple menu > About This Mac: a **Chip** is Apple silicon, a
-   **Processor** is Intel.) The page asks you to sign in with a Manualyst
-   account first: it is free, an email address and the 6-digit code sent to it, and a download needs
-   no approval.
+   **Processor** is Intel.) No account is needed.
 2. Open the `.dmg` and drag Manualyst to the Applications folder.
 3. Double-click Manualyst in Applications.
 

@@ -349,12 +349,12 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
   });
 
-  test("Privacy counts two uses of the service, /signin does not speak of downloads, and Turnstile is on the three pages Privacy names", () => {
+  test("Privacy names the two uses of an account, /signin does not speak of downloads, and Turnstile is on the three pages Privacy names", () => {
     const text = clean(parse(readFileSync(join(DIST, "privacy", "index.html"), "utf8")).querySelector("main").text);
     // Whole sentences: a reworded claim has to be checked again.
     for (const s of [
-      "Short version: this website keeps nothing about you unless you sign in to share a page, and the app keeps your library on your own computer.",
-      "Two things use a service of ours: the app's check for updates, and sharing a page the assistant wrote through a private link. Both need an account, so that a link can be traced to someone when it is abused.",
+      "Short version: this website keeps nothing that says who you are unless you sign in, and the app keeps your library on your own computer.",
+      "Two things need an account with our service: the app's check for updates, and sharing a page the assistant wrote through a private link. With an account, a link can be traced to someone when it is abused. The download page uses the same service and needs no account.",
       "Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the site owner's own page.",
       "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing.",
       "Older versions of the app ask GitHub instead, with nothing about you.",

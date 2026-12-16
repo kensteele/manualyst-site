@@ -4,16 +4,18 @@
 // time and the client, with no column for anything else), the 12 months of src/stats.mjs, the three
 // clients, that only a successful code check writes a row, and that an account's delete removes its rows.
 // The sentences about page visits are held to public/analytics.js and to the pages that carry it. The
-// columns of a download made as an account are held to the Worker too: the app's updates still go that way.
-// A reworded claim has to be checked again, so the words are pinned.
+// sentences about downloads are held to the Worker's two tables, column by column: one for a download without
+// an account, one for a download as an account: an update of a copy at 0.1.11 to 0.1.15, and those made here while
+// the download page asked for a sign-in. Their numbers are the Worker's constants, imported. A reworded claim has to be checked again, so the words are pinned.
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "node-html-parser";
 import { ROOT } from "../lib/build.mjs";
 import { fingerprinted, pages } from "../lib/site.mjs";
 import { NEVER_COUNTED } from "../../public/analytics.js";
+import { LINK_SECONDS, PUBLIC_LINKS_PER_HOUR } from "../../workers/api/src/releases.mjs";
 import { CLIENTS, KEEP_DAYS, KEEP_SECONDS } from "../../workers/api/src/stats.mjs";
 
 const DIST = join(ROOT, "dist");
@@ -21,6 +23,12 @@ const WORKER = join(ROOT, "workers", "api");
 const worker = (...p) => readFileSync(join(WORKER, ...p), "utf8");
 const page = parse(readFileSync(join(DIST, "privacy", "index.html"), "utf8"));
 const text = page.querySelector("main").text.replace(/\s+/g, " ");
+/** One function of a Worker's file, from its name to its closing brace. */
+const body = (source, name) => {
+  const at = source.indexOf(`function ${name}(`);
+  assert.ok(at >= 0, `no function ${name}`);
+  return source.slice(at, source.indexOf("\n}\n", at));
+};
 const item = (name) => page.querySelector(`[data-privacy="${name}"]`)?.text.replace(/\s+/g, " ").trim();
 
 const SIGNINS = "Each sign-in is noted: the account, the time, and which client it came from (this website, the Manualyst app, or neither). No IP address and nothing about your browser or device is kept with it, and renewing a sign-in that is already open is not noted. We keep this to see how many people use Manualyst. A sign-in's note is deleted after 12 months, and sooner when the account is deleted.";
@@ -119,25 +127,110 @@ describe("what is kept of a sign-in", () => {
 });
 
 describe("what is counted for the limits", () => {
-  test("the update check and the download page's read are counted per account, and Privacy's Limits says so", () => {
-    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and the download page's reads of the newest release, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself."));
-    // The two routes every update check and every read of the download page go through, each counted by account.
+  test("an update check is counted by its account and a download link by its IP address, and Privacy's Limits says so", () => {
+    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself."));
     const releases = worker("src", "releases.mjs");
-    for (const fn of ["latestRelease", "releaseFeed"]) {
-      const body = releases.slice(releases.indexOf(`export async function ${fn}(`), releases.indexOf("\n}\n", releases.indexOf(`export async function ${fn}(`)));
-      assert.match(body, /await hit\(env\.DB, "release", account\.id, RELEASE_CALLS_PER_HOUR, HOUR, now\);/, fn);
-    }
+    // The two routes every update check as an account goes through.
+    for (const fn of ["latestRelease", "releaseFeed"]) assert.match(body(releases, fn), /await hit\(env\.DB, "release", account\.id, RELEASE_CALLS_PER_HOUR, HOUR, now\);/, fn);
+    // The two routes that make a link without one share a count; the download page's read of the newest release has none.
+    for (const fn of ["publicDownload", "publicFeed"]) assert.match(body(releases, fn), /await startPublicLink\(request, env\);/, fn);
+    assert.match(body(releases, "startPublicLink"), /await hitIp\(env, "public-link", clientIp\(request\), PUBLIC_LINKS_PER_HOUR, HOUR, now\);/);
+    assert.doesNotMatch(body(releases, "publicLatest"), /\bhit|env\.DB|\blog\(/);
   });
 });
 
+// What the page says of the download page, and of what a download keeps. "Described below" is a link to the second.
+const PAGE = "The Mac download page needs no account. The download comes from our own service, which counts it without knowing who you are; what it keeps is described below. When the page opens, it asks that service for the newest release, with no sign-in, no cookie and no referrer.";
+const OPEN = "A download needs no account. A download link is made when you click, is good for ten minutes, and holds a random value that names only that link. Each link that is used is counted once: the version, the file, the time and which client fetched it, with the link's random value and the time it expires, so that it counts only once. The count holds no account, no IP address and no hash of one, and is deleted after 12 months.";
+const LIMIT = "So that one network cannot make links without end, the service also keeps a keyed one-way hash of the IP address for about two hours; its key changes every day.";
+const UPDATES = "A copy of the app at 0.1.11 to 0.1.15 still downloads its updates as your account, as downloads from this website did while they needed one: for those we keep the account, the version, the file, the time, which client and when the link expires, for 12 months, and sooner when the account is deleted.";
+const CLIENT = "The client is this website's download page, the app's updater, or neither.";
+
+/** A table's columns as every migration together leaves it, so that one added later is seen here. */
+function columnsOf(table) {
+  const sql = readdirSync(join(WORKER, "migrations")).sort().map((f) => worker("migrations", f).replace(/--.*$/gm, "")).join("\n");
+  const made = new RegExp(`CREATE TABLE ${table} \\(([^;]*)\\);`).exec(sql)[1].split(/,\n/).map((line) => line.trim().split(/\s+/)[0]);
+  return [...made, ...[...sql.matchAll(new RegExp(`ALTER TABLE ${table} ADD COLUMN (\\w+)`, "g"))].map((m) => m[1])];
+}
+/** The columns the Worker's one statement for a table fills. */
+function written(table) {
+  const all = [...worker("src", "releases.mjs").matchAll(new RegExp(`INSERT[A-Z ]* INTO ${table} \\(([^)]*)\\)`, "g"))];
+  assert.equal(all.length, 1, `one place writes ${table}`);
+  return all[0][1].split(", ");
+}
+
 describe("what is kept of a download", () => {
-  test("as an account: the Worker keeps the account, the version, the file, the time and which client, and nothing else", () => {
-    // The row's columns, with the link's expiry (what makes one link count once) and nothing else.
-    const columns = /CREATE TABLE downloads \(([^;]*)\);/.exec(worker("migrations", "0001_init.sql"))[1].split(",\n").map((line) => line.trim().split(/\s+/)[0]);
-    assert.deepEqual(columns, ["id", "account_id", "version", "file", "at"]);
-    assert.match(worker("migrations", "0003_downloads.sql"), /ALTER TABLE downloads ADD COLUMN exp INTEGER;/);
+  test("the page says it in these words, where the download page is named and where it points", () => {
+    assert.equal(item("download-page"), PAGE);
+    assert.ok(page.querySelector('section[aria-labelledby="site-h"] [data-privacy="download-page"] a[href="#sharing-h"]'));
+    assert.equal(item("downloads"), `Downloads. ${OPEN} ${LIMIT} ${UPDATES} ${CLIENT}`);
+    assert.ok(page.querySelector('section[aria-labelledby="sharing-h"] [data-privacy="downloads"]'));
+    // What it said while a download needed an account, and in a build without the download.
+    assert.doesNotMatch(text, /asks you to sign in|Downloading (?:it|the app)[^.]* needs? (?:one|an account)|offers no download/i);
+  });
+
+  test("without an account: the sentence names every column of the row and nothing else is written", () => {
+    const says = { version: "the version", file: "the file", at: "the time", client: "which client fetched it", link: "the link's random value", exp: "the time it expires" };
+    // id is the row's own number.
+    assert.deepEqual(columnsOf("public_downloads").filter((c) => c !== "id").sort(), Object.keys(says).sort());
+    assert.deepEqual(written("public_downloads").sort(), Object.keys(says).sort());
+    for (const words of Object.values(says)) assert.ok(OPEN.includes(words), words);
+    // "counts only once": one link is one row, whatever its requests.
+    assert.match(worker("migrations", "0005_public_downloads.sql"), /CREATE UNIQUE INDEX public_downloads_link ON public_downloads \(version, file, exp, link\);/);
+    // "a random value that names only that link": made for each link, from nothing of the request.
+    assert.match(body(worker("src", "releases.mjs"), "publicDownload"), /publicUrl\(key, version, file, now \+ LINK_SECONDS, randomToken\(16\)\)/);
+    // Nothing of who asked reaches the count but the client, which is one of three words.
+    assert.deepEqual([...CLIENTS], ["site", "app", "other"]);
+    const count = body(worker("src", "releases.mjs"), "countDownload");
+    assert.doesNotMatch(count, /clientIp|request|headers/);
+  });
+
+  test("a download as an account, an update of 0.1.11 to 0.1.15 or one made here before: the sentence is the row's columns, word for word", () => {
+    const says = { account_id: "the account", version: "the version", file: "the file", at: "the time", client: "which client", exp: "when the link expires" };
+    assert.deepEqual(columnsOf("downloads").filter((c) => c !== "id").sort(), Object.keys(says).sort());
+    assert.deepEqual(written("downloads").sort(), Object.keys(says).sort());
+    const words = Object.values(says);
+    assert.ok(UPDATES.includes(`for those we keep ${words.slice(0, -1).join(", ")} and ${words.at(-1)}, for 12 months`));
     assert.match(worker("migrations", "0004_signins.sql"), /ALTER TABLE downloads ADD COLUMN client TEXT CHECK \(client IN \('site', 'app', 'other'\)\);/);
-    assert.match(worker("src", "releases.mjs"), /INSERT OR IGNORE INTO downloads \(account_id, version, file, at, exp, client\) SELECT \?1, \?2, \?3, \?4, \?5, \?6 /);
+  });
+
+  test("the numbers are the Worker's: ten minutes, 12 months, about two hours, a key for each day", () => {
+    assert.equal(LINK_SECONDS, 10 * 60);
+    assert.ok(OPEN.includes("is good for ten minutes"));
+    assert.equal(KEEP_DAYS, 365);
+    for (const s of [OPEN, UPDATES]) assert.ok(s.includes("12 months"));
+    const stats = worker("src", "stats.mjs");
+    assert.match(stats, /const before = now - KEEP_SECONDS;/);
+    assert.match(stats, /DELETE FROM public_downloads WHERE at <= \?1/);
+    // "cannot make links without end": so many in an hour.
+    assert.ok(Number.isSafeInteger(PUBLIC_LINKS_PER_HOUR) && PUBLIC_LINKS_PER_HOUR > 0);
+    // The sweep runs every hour and deletes what is older than one: between one hour and two.
+    const limits = worker("src", "limits.mjs");
+    assert.match(body(limits, "sweepEvents"), /DELETE FROM rate_events WHERE at <= \?1"\)\.bind\(now - 3600\)/);
+    assert.match(worker("src", "sweep.mjs"), /await sweepEvents\(env\.DB, now\);/);
+    assert.match(worker("wrangler.jsonc"), /"crons": \["0 \* \* \* \*"\]/);
+    // Keyed, one way, and with another key each UTC day.
+    const hitIp = body(limits, "hitIp");
+    assert.match(hitIp, /const dayKey = await hmac\(fromBase64url\(secret\), iso\(now\)\.slice\(0, 10\)\);/);
+    assert.match(hitIp, /const mac = await hmac\(dayKey, /);
+    assert.match(body(limits, "hmac"), /hash: "SHA-256"/);
+  });
+
+  test("the download page's one read carries no sign-in, no cookie and no referrer", () => {
+    const script = readFileSync(join(ROOT, "public", "share", "download.js"), "utf8");
+    assert.deepEqual(script.match(/\bcall\([^;]*;/g), ['call("GET", "/public/releases/latest", { fetchImpl }));']);
+    const call = body(readFileSync(join(ROOT, "public", "share", "api.js"), "utf8"), "call");
+    assert.match(call, /credentials: "omit",/);
+    assert.match(call, /referrerPolicy: "no-referrer",/);
+    assert.match(call, /if \(token\) headers\.authorization = /);
+  });
+});
+
+describe("what still needs the account", () => {
+  test("Privacy and the install guide say that updates come through it, as every released version's do", () => {
+    assert.ok(text.includes("The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing."));
+    const guide = parse(readFileSync(join(DIST, "docs", "install-mac", "index.html"), "utf8")).querySelector("article.prose").text.replace(/\s+/g, " ");
+    assert.ok(guide.includes("whether a newer release is out, as your Manualyst account: free, an email address and the 6-digit code sent to it."));
   });
 });
 
