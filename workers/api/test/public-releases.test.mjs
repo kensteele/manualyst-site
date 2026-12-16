@@ -376,17 +376,68 @@ describe("the routes without an account", () => {
   it("no release yet, and a release or a chip with no feed: 404 gone", async () => {
     await stock({ [`releases/${V}/update-mac-x64.json`]: null });
     expect(await refused(await ask(feed("x64")))).toEqual([404, "gone"]);
-    expect(await refused(await ask(feed("arm64", "0.1.99")))).toEqual([404, "gone"]);
+    expect(await refused(await ask(feed("arm64", "0.1.15")))).toEqual([404, "gone"]);
     await stock({ "latest.json": null });
     expect(await refused(await ask(download("arm64")))).toEqual([404, "gone"]);
+    expect(await refused(await ask(feed("arm64")))).toEqual([404, "gone"]);
     expect(logged).toBe("");
+  });
+
+  describe("the feed stops at the newest release", () => {
+    const feedKey = (version) => `releases/${version}/${F.feed.key.split("/").at(-1)}`;
+    /** Another version's objects, as a publish uploads them, without latest.json. */
+    const release = (version) => ({
+      [`releases/${version}/release.json`]: JSON.stringify(manifest).replaceAll(V, version),
+      [feedKey(version)]: F.feed.stored.replaceAll(V, version),
+    });
+    const latest = (version) => ({ "latest.json": JSON.stringify({ v: 1, version }) });
+
+    it("a newer version is one and the same 404, with its feed in the bucket, a broken one or none, and the feed is never read", async () => {
+      const read = [];
+      const RELEASES = { get: (key, ...rest) => (read.push(key), env.RELEASES.get(key, ...rest)) };
+      // Each is newer by another of its three numbers; the second is older when compared as text.
+      for (const version of ["0.1.17", "0.1.100", "0.2.0", "1.0.0"]) {
+        for (const stored of [{}, release(version), { [feedKey(version)]: "{" }]) {
+          await stock(stored);
+          const r = await ask(feed("arm64", version), { vars: { RELEASES } });
+          expect(r.status, version).toBe(404);
+          expect(await r.text(), version).toBe(JSON.stringify(refusal("public.latest.none").response));
+          expect(logged, version).toBe("");
+        }
+      }
+      expect(new Set(read)).toEqual(new Set(["latest.json", MANIFEST_KEY]));
+      // It used the count as any call of the right shape does.
+      expect(await keys()).toHaveLength(12);
+    });
+
+    it("an older version's feed still answers, compared as numbers: 0.1.9 is older than 0.1.16", async () => {
+      for (const version of ["0.1.9", "0.0.99"]) {
+        await stock(release(version));
+        const r = await ask(feed("arm64", version));
+        expect(r.status, version).toBe(200);
+        expect(feedUrl(await r.text()).startsWith(canonicalUrl(version, zipName(version, "arm64")) + "?"), version).toBe(true);
+      }
+    });
+
+    it("a release is open once latest.json names it, and closed again when that is moved back; the signed-in feed does not change", async () => {
+      await seedAccount({ downloadKey: F1.accounts.mayDownload.downloadKey });
+      const signedIn = async () => (await ask("/v1/releases/0.1.17/feed/arm64", { auth: true })).status;
+      const open = async () => (await ask(feed("arm64", "0.1.17"))).status;
+      await stock(release("0.1.17"));
+      expect([await open(), await signedIn()]).toEqual([404, 200]);
+      await stock(latest("0.1.17"));
+      expect([await open(), await signedIn()]).toEqual([200, 200]);
+      await stock(latest(V));
+      expect([await open(), await signedIn()]).toEqual([404, 200]);
+      expect((await ask(feed("arm64"))).status).toBe(200);
+    });
   });
 
   it("a broken manifest or feed is 500 with its own log line, never a half answer", async () => {
     const line = (where) => JSON.stringify({ event: "error", where, kind: "Error" });
     for (const over of [{ [MANIFEST_KEY]: null }, { [MANIFEST_KEY]: JSON.stringify({ ...manifest, files: [] }) }, { "latest.json": JSON.stringify({ v: 1 }) }]) {
       await stock(over);
-      for (const path of [LATEST, download("arm64")]) {
+      for (const path of [LATEST, download("arm64"), feed("arm64")]) {
         expect(await refused(await ask(path)), path).toEqual([500, "server_error"]);
         expect(logged, path).toBe(line("release.manifest"));
       }

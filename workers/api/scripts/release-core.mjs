@@ -5,7 +5,9 @@
 // commands accept is one the routes answer. The order of a publish is the point: the files, then
 // release.json, then latest.json last, so a release appears whole or not at all. This file reads no disk
 // and no environment.
-import { ARCHES, NOTES_MAX_CHARS, VERSION_PATTERN, checkFeedText, checkLatest, checkManifest, feedName, fileNames, releaseKey, zipName } from "../src/releases.mjs";
+import { ARCHES, NOTES_MAX_CHARS, VERSION_PATTERN, checkFeedText, checkLatest, checkManifest, feedName, fileNames, isNewer, releaseKey, zipName } from "../src/releases.mjs";
+
+export { isNewer };
 
 export class ReleaseError extends Error {
   constructor(message, exit = 1) {
@@ -61,13 +63,6 @@ async function digestText(text) {
   return { size: bytes.byteLength, sha256: hex(await crypto.subtle.digest("SHA-256", bytes)) };
 }
 const sameDigest = (a, b) => a.size === b.size && a.sha256 === b.sha256;
-const versionNumbers = (v) => v.split(".").map(Number);
-/** Whether version `a` is newer than `b`. */
-export function isNewer(a, b) {
-  const [x, y] = [versionNumbers(a), versionNumbers(b)];
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
-  return false;
-}
 const mb = (bytes) => `${(bytes / 1e6).toFixed(1)} MB`;
 
 /** SHA256SUMS.txt as a map of name to hash: lines of "<64 hex>  <name>", as shasum writes them. */

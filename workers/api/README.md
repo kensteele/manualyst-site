@@ -188,7 +188,7 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   | --- | --- | --- |
   | `GET /v1/public/releases/latest` | 200 with `{version, date, notes, files: [{name, size, sha256}]}`, and no link | None |
   | `GET` or `HEAD /v1/public/download/:arch` (`arm64`, `x64`) | 302 to the newest release's .dmg for that chip, as a signed link | 60 an hour per network address |
-  | `GET /v1/public/releases/:version/feed/:arch` | 200 with the stored feed, its zip's address replaced by a signed link | The same 60, one count for both |
+  | `GET /v1/public/releases/:version/feed/:arch` | 200 with the stored feed, its zip's address replaced by a signed link; 404 `gone` for a version newer than `latest.json`'s | The same 60, one count for both |
 
   - **Their links** are `/v1/dl/<version>/<file>?e=<unix seconds>&n=<link id>&s=<sig>`: ten minutes too, `n`
     is 16 random bytes made for that link alone, and `sig` is over `public/<version>/<file>/<e>/<n>` under
@@ -200,6 +200,10 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   - **Making a link is limited**, a `HEAD` and a 404 included, before anything of the bucket is read; an arch or
     a version of the wrong shape is 400 first and uses none of the count. A request with no address from
     Cloudflare is limited as one address, never let through.
+  - **The feed stops at the newest release.** A version newer than the one `latest.json` names is 404 `gone`,
+    whether or not the bucket holds it, so a release that is still being uploaded, or one that was withdrawn, is
+    not open to whoever guesses its number. With no `latest.json` every feed is 404 here. The signed-in feed
+    has no such rule ("Releases", below).
   - **What the limit keeps** is an HMAC of the address (or its /64) under a key made from `IP_LIMIT_KEY` and the
     UTC date, so nobody without the secret can try addresses against a stored value, and one day's values match
     nothing of the next. The price: a count starts again at 00:00 UTC. The rows go with the other counters,
@@ -601,6 +605,14 @@ npm run release -- latest 0.1.11 --remote --yes      # a rollback: latest.json n
 - **The bucket is private; what a release is, is not.** `latest.json` moving makes it the newest for everyone
   at once: `/v1/public/releases/latest` answers its version, date, notes, sizes and checksums to anybody.
   The files are still reached only by a signed link, and the updater checks the checksum from the feed.
+- **Withdrawing a release is moving `latest.json` back** (`latest <older> --remote --yes`). From then on nobody
+  without an account can get a link to it: the newest release and the download are the older one, and its own
+  public feed is 404. Its files stay in the bucket, and two things still reach them: the signed-in feed route,
+  which answers any account but a banned one that asks for that version by number (a signed-in copy that had
+  already been offered it, say), and a link made before the move, until its ten minutes are over. Once a newer
+  release is published, the withdrawn one is no longer newer than `latest.json` and its public feed answers
+  again to whoever asks for that number; nothing points there. To close every way, delete its objects from the
+  bucket.
 
 ## The throwaway list
 
@@ -911,7 +923,8 @@ None of these can be checked without the real services.
     object is read from wrangler's words, "The specified key does not exist": the first publish into
     the empty bucket proves them for `--remote`.)
 33. With two releases in the bucket: `latest <older> --remote --yes`, and the app and the site offer
-    the older release again; `latest <newer> --remote --yes` puts it back.
+    the older release again; `latest <newer> --remote --yes` puts it back. While the older one is the newest,
+    `/v1/public/releases/<newer>/feed/arm64` without a token is 404, and 200 once it is put back.
 
 34. After "Setting up the stats": sign in on manualyst.com/signin, in the app and with
     `manualyst account login`; `npm run admin -- activity <that address> --config

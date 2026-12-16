@@ -49,6 +49,14 @@ export const releaseKey = (version, name) => `releases/${version}/${name}`;
 /** A file's address without its signature: what a stored feed names, and what a link is made from. */
 export const canonicalUrl = (version, file) => `${DL_BASE}${version}/${file}`;
 
+const versionNumbers = (v) => v.split(".").map(Number);
+/** Whether version `a` is newer than `b`, compared as numbers: 0.1.16 is newer than 0.1.9. */
+export function isNewer(a, b) {
+  const [x, y] = [versionNumbers(a), versionNumbers(b)];
+  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i];
+  return false;
+}
+
 const isObject = (v) => Boolean(v) && typeof v === "object" && !Array.isArray(v);
 const byteLength = (text) => new TextEncoder().encode(text).byteLength;
 
@@ -267,10 +275,17 @@ export async function publicDownload(request, env, arch) {
   return new Response(null, { status: 302, headers: { Location: await publicUrl(key, version, file, now + LINK_SECONDS, randomToken(16)) } });
 }
 
-/** GET /v1/public/releases/:version/feed/:arch: the feed as it was stored, with its zip's link signed for no account. */
+/**
+ * GET /v1/public/releases/:version/feed/:arch: the feed as it was stored, with its zip's link signed for no
+ * account. Only up to the newest release: a release's files are in the bucket before latest.json names it, and
+ * stay there when latest.json is moved back from it, and neither is open to a stranger who guesses the number.
+ * Such a version answers as one that does not exist, and its feed is not even read, so nothing tells them apart.
+ */
 export async function publicFeed(request, env, version, arch) {
   if (!VERSION_PATTERN.test(version) || !ARCHES.includes(arch)) throw new ApiError("bad_request");
   const { now, key } = await startPublicLink(request, env);
+  const newest = await newestManifest(env);
+  if (isNewer(version, newest.version)) throw new ApiError("gone");
   const text = await storedFeed(env, version, arch);
   return feedResponse(text, version, arch, await publicUrl(key, version, zipName(version, arch), now + LINK_SECONDS, randomToken(16)));
 }
