@@ -2,9 +2,10 @@
 // download-contract-v2.json: that the fixture is the pinned file, that its signatures, addresses and bodies
 // are true ones, and that its links and those of download-contract-v1.json can never pass for each other.
 // Then the three routes that know no account (what each answers and refuses, in which order, and what they
-// count), the links they make (which open, which are refused and at what cost, how a fetched one is counted,
-// and that the file is answered as for an account's link), and the limit on a network address: what it counts as
-// one address, and that what it stores leads nowhere without the secret, nor from one day to the next.
+// count), the links they make (which open, which are refused and at what cost, how a fetched one is
+// counted, and that the file is answered as for an account's link), and the limit on a network address:
+// what it counts as one address, and that what it stores leads nowhere without the secret, nor from one
+// day to the next.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ERRORS } from "../src/errors.mjs";
 import { hitIp } from "../src/limits.mjs";
@@ -734,7 +735,17 @@ describe("the routes without an account", () => {
       expect(await rows()).toEqual([]);
     });
 
-    it("a slow count holds nothing up: the file is answered while its insert still runs, in waitUntil", async () => {
+    it("so is an account's link whose count fails at once: D1 answers the account, then throws at the insert", async () => {
+      await seed(MAY);
+      const DB = { prepare: (sql) => { if (sql.startsWith("INSERT")) throw new RangeError(`boom ${MAY.downloadKey}`); return env.DB.prepare(sql); } };
+      const r = await ask(await makeLink(ACCOUNT_KEY, "a", MAY.downloadKey), { vars: { DB } });
+      expect(r.status).toBe(200);
+      expect(await bytesOf(r)).toEqual(whole);
+      expect(logged.split("\n").sort()).toEqual([SERVED, JSON.stringify({ event: "error", where: "download.count", kind: "RangeError" })].sort());
+      expect(await accountRows()).toEqual([]);
+    });
+
+    it("a slow count holds nothing up:the file is answered while its insert still runs, in waitUntil", async () => {
       let finish;
       const slow = { prepare: () => ({ bind: () => ({ run: () => new Promise((resolve) => { finish = resolve; }) }) }) };
       const waited = [];
