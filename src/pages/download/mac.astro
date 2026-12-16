@@ -6,6 +6,10 @@
 // Up to 0.1.10 a third page stood here, which read the newest release from a public GitHub repository; it
 // went when those releases were deleted, and with it the page's own inline script and its place in the
 // page's policy (vercel.json).
+// The script is render-blocking where a browser knows that (Chrome and Safari; Firefox 159 does not): it runs
+// before the first paint, so on a phone its sentence and button are there from the start and push nothing down when
+// they come (test/browser/layout-shift.test.mjs). One that cannot be loaded holds nothing up: the page is painted
+// as built.
 import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
 import DownloadOpen from "../../components/DownloadOpen.astro";
@@ -18,6 +22,7 @@ import { breadcrumbs } from "../../lib/seo";
   schema={[breadcrumbs([{ name: "Download for Mac", path: "/download/mac" }])]}
 >
   {DOWNLOADS_OPEN && <link slot="head" rel="stylesheet" href="/share/download.css" />}
+  {DOWNLOADS_OPEN && <script slot="head" type="module" src="/share/download.js" blocking="render" is:inline></script>}
   <div class="wrap dl">
     {DOWNLOADS_OPEN ? (
       <DownloadOpen />

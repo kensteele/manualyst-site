@@ -1,6 +1,6 @@
 // session.js: the signed-in session on manualyst.com (the contract on #190, section 4): what the service
 // gave, {accessToken, refreshToken, expiresAt}, kept in this tab's sessionStorage and nowhere else, so it ends
-// with the tab. Only /signin reads it (and later the download page of #192, which reuses this file); the viewer
+// with the tab. Only /signin and the owner's page read it; the download page needs no account, and the viewer
 // at /s never imports it. A token is refreshed when less than five minutes are left, and once more after a 401.
 import { ApiError, call } from "./api.js";
 

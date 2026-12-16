@@ -32,10 +32,9 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * One request for the signed-in account: { value } or { signedOut: true }. The account is read first (session.js
- * renews a token that is nearly over, and once more after a 401), as download.js does for a release; a 401 on
- * the request itself ends the session here. Throws ApiError otherwise: `forbidden` is the answer to anyone who
- * is not the owner. `sent.out` becomes true once the request itself goes out: an error after that may hide a
- * change that was made, one before it cannot.
+ * renews a token that is nearly over, and once more after a 401); a 401 on the request itself ends the session
+ * here. Throws ApiError otherwise: `forbidden` is the answer to anyone who is not the owner. `sent.out` becomes
+ * true once the request itself goes out: an error after that may hide a change that was made, one before it cannot.
  */
 export async function adminCall(method, path, { store = sessionStore(), fetchImpl, now, sent = {} } = {}) {
   if (!(await currentAccount({ store, fetchImpl, now }))) return { signedOut: true };

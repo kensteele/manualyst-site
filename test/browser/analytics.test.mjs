@@ -20,6 +20,7 @@ import { fingerprinted } from "../lib/site.mjs";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
 import { errorAnswer, eventually, SAMPLE_ID } from "../lib/share.mjs";
+import { LATEST_PATH, newestRelease } from "../lib/download.mjs";
 import { ANALYTICS_TOKEN, BEACON_ENDPOINT, BEACON_SRC, PLACEHOLDER_RE } from "../../public/analytics.js";
 
 const test = (name, a, b) => nodeTest(name, { timeout: 120_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
@@ -48,12 +49,15 @@ const BEACON_STUB = `(() => {
 
 /**
  * A context in which https://manualyst.com (and www) is this build, served by `site`, and Cloudflare's two
- * analytics hosts are stand-ins. Returns { context, seen, open }: `seen.beacons` the beacon scripts asked for
+ * analytics hosts are stand-ins. Returns { context, seen, asked, open }: `seen.beacons` the beacon scripts asked for
  * (with the page that asked), `seen.reports` what was reported, `seen.external` anything else outside the site.
+ * `asked` is the paths asked of our own service, apart from `seen`: the viewer asks it for a share by its id,
+ * which must be nowhere in what the analytics saw.
  */
 async function live(browser, site) {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const seen = { beacons: [], reports: [], external: [] };
+  const asked = [];
   await context.addInitScript(() => {
     window.__violations = [];
     document.addEventListener("securitypolicyviolation", (e) => window.__violations.push(`${e.effectiveDirective} ${e.blockedURI}`));
@@ -78,10 +82,11 @@ async function live(browser, site) {
       return route.fulfill({ status: 204, headers: { "access-control-allow-origin": req.headers().origin ?? LIVE, "access-control-allow-credentials": "true" } });
     }
     // What the pages themselves ask of others, answered as in the other suites: Turnstile's script (empty),
-    // and the service (nobody is signed in; a share that is gone).
+    // and the service (nobody is signed in; a share that is gone; the newest release, for the download page).
     if (req.url().startsWith("https://challenges.cloudflare.com/turnstile/v0/api.js")) return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
     if (url.origin === "https://api.manualyst.com") {
-      const a = errorAnswer("gone");
+      const a = newestRelease({ method: req.method(), path: url.pathname.slice("/v1".length) }) ?? errorAnswer("gone");
+      asked.push(url.pathname.slice("/v1".length));
       return route.fulfill({ status: a.status, contentType: a.contentType, body: a.body, headers: { "access-control-allow-origin": req.headers().origin ?? LIVE } });
     }
     seen.external.push(req.url());
@@ -102,7 +107,7 @@ async function live(browser, site) {
     const res = await page.goto(address, { waitUntil: "load" });
     return { page, res, errors };
   };
-  return { context, seen, open };
+  return { context, seen, asked, open };
 }
 const violations = (page) => page.evaluate(() => window.__violations);
 /** Long enough for a deferred module, the script it adds and that script's report to have happened. */
@@ -155,7 +160,7 @@ describe("on the live site's address", () => {
   });
 
   test("the download page (open, as the live site's) counts its visit under its own policy, and sends nothing of the page but its address", async () => {
-    const { context, seen, open } = await live(browser, site);
+    const { context, seen, asked, open } = await live(browser, site);
     try {
       const { page, res, errors } = await open(LIVE + "/download/mac");
       assert.match(res.headers()["content-security-policy"], /^default-src 'none'; script-src 'self' 'sha256-/);
@@ -164,6 +169,9 @@ describe("on the live site's address", () => {
       assert.deepEqual(seen.beacons, [{ url: BEACON_SRC, page: "/download/mac" }]);
       assert.deepEqual(Object.keys(seen.reports[0]).sort(), ["location", "method", "path", "referrer", "spa", "token"]);
       assert.equal(seen.reports[0].location, LIVE + "/download/mac");
+      // Under the live site's policy the page's script may read the newest release, and it asks nothing else.
+      await eventually(async () => (await page.locator("[data-dl-sums] li").count()) === 2, "the checksums of the answer");
+      assert.deepEqual(asked, [LATEST_PATH]);
       assert.deepEqual([...seen.external, ...errors, ...(await violations(page))], []);
     } finally {
       await context.close();

@@ -7,4 +7,7 @@
 [data-downloads="open"] .choices { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
 /* Empty until the script has something to say: no gap stands in for it. */
 [data-downloads="open"] [data-dl-status]:empty { margin: 0; }
+/* Apart from the closed part under it, as the links are from the line under them. */
+[data-downloads="open"] [data-dl-phone] { margin: var(--space-4) 0; }
+[data-downloads="open"] [data-dl-sums] li + li { margin-top: var(--space-3); }
 [data-downloads="open"] summary { cursor: pointer; min-height: 44px; font-weight: 600; padding-block: 0.6em; }

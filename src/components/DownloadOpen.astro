@@ -6,9 +6,10 @@
 // be counted as one.
 // public/share/download.js only improves on this, through the data-dl-* places: the empty status line, the part
 // for a phone (data-dl-phone) with its closed home for the two links (data-dl-anyway), both hidden until it needs
-// them, and the checksums (data-dl-sums), which say where they come from until it has read them.
-// Its styles are a file of their own (public/share/download.css), linked by mac.astro's head, so that a page
-// built without the switch carries none of them.
+// them, the version and date of the facts line, and the checksums (data-dl-sums), which say where they come from
+// until it has read them.
+// That script and the styles (public/share/download.css) are files of their own, loaded by mac.astro's head, so
+// that a page built without the switch carries none of them.
 // The line for a copy already installed says what the released versions do: none updates without an account yet.
 import { APP_RELEASED, APP_VERSION, REQUIREMENTS } from "../config";
 import { longDate } from "../lib/doc-dates";
@@ -17,7 +18,7 @@ const DOWNLOAD = "https://api.manualyst.com/v1/public/download";
 ---
 <section aria-labelledby="dl-h" data-downloads="open">
   <h1 id="dl-h">Download Manualyst for Mac</h1>
-  <p data-dl-facts>Manualyst {APP_VERSION} for Mac, released <time datetime={APP_RELEASED}>{longDate(APP_RELEASED)}</time>: free, for macOS 13 or later on Apple silicon and Intel, signed with an Apple Developer ID and notarized by Apple.</p>
+  <p data-dl-facts>Manualyst <span data-dl-version>{APP_VERSION}</span> for Mac, released <time datetime={APP_RELEASED}>{longDate(APP_RELEASED)}</time>: free, for macOS 13 or later on Apple silicon and Intel, signed with an Apple Developer ID and notarized by Apple.</p>
   <p class="lede" data-dl-status role="status"></p>
   <div data-dl-phone hidden>
     <button type="button" class="btn btn-primary btn-lg" data-dl-send>Send this page to my Mac</button>
@@ -40,5 +41,4 @@ const DOWNLOAD = "https://api.manualyst.com/v1/public/download";
     <summary>Checksums</summary>
     <p>The checksums of both files appear here once the page has read the newest release.</p>
   </details>
-  <script type="module" src="/share/download.js" is:inline></script>
 </section>

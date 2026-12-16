@@ -36,7 +36,7 @@ describe("every page", { concurrency: 3 }, () => {
   for (const theme of THEMES)
     for (const width of WIDTHS)
       test(`${width} px, ${theme}: no sideways scroll, no console errors, frames match their media`, async () => {
-        const { context, external, turnstile } = await openContext(browser, server.url, { width, theme });
+        const { context, external, turnstile, latest } = await openContext(browser, server.url, { width, theme });
         const problems = [];
         let frames = 0;
         try {
@@ -44,7 +44,7 @@ describe("every page", { concurrency: 3 }, () => {
             const page = await context.newPage();
             const errors = watch(page, server.url);
             // The 404 page is served for an unknown address, with status 404, as a visitor gets it. The download
-            // page starts nothing by itself (download.test.mjs follows its links).
+            // page starts no download by itself (download.test.mjs follows its links).
             const url = server.url + (path === "/404" ? "/no-such-page-for-the-404-test" : path);
             const res = await page.goto(url, { waitUntil: "load" });
             if (path === "/404") {
@@ -75,6 +75,8 @@ describe("every page", { concurrency: 3 }, () => {
         const FORMS = ["/admin", "/report", "/signin"];
         problems.push(...[...new Set(turnstile)].filter((p) => !FORMS.includes(p)).map((p) => `${p} loads Turnstile`));
         assert.deepEqual([...new Set(turnstile)].sort(), FORMS);
+        // And the download page is the one that asks the service anything by itself, once each time it is opened.
+        assert.deepEqual(latest, ["/download/mac"]);
         assert.deepEqual(problems, [], "\n" + problems.join("\n"));
         assert.ok(frames >= 8, `only ${frames} device frames checked`);
       });

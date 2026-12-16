@@ -81,7 +81,8 @@ export const YEAR = new Date().getFullYear();
 /**
  * The released Mac app: the one line to change for a release. The home page, the blog's closing card, the docs
  * (as %APP_VERSION% in their Markdown, replaced by Doc.astro), What's new, llms.txt, the JSON-LD and the
- * download page read it. The download page's two links name no version: the service answers with its newest.
+ * download page read it. The download page's two links name no version, and its script shows the service's
+ * newest one in place of this, so that page is right before the site's next build too.
  * test/static/version.test.mjs fails a build that names another version anywhere but the small print about 0.1.0.
  */
 export const APP_VERSION = "0.1.15";

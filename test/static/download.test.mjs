@@ -5,10 +5,10 @@
 // the switch (a throwaway copy) offers no download and has nothing of the open page, nor of the page that read
 // a GitHub release up to 0.1.10; any other value of the switch, "signin" as it was up to 0.1.15 included, stops
 // a production build and is the same as none elsewhere. vercel.json: the page's policy allows exactly the inline
-// scripts the page carries, by hash, and no host of Turnstile's. The module public/share/download.js is still
-// the sign-in page's (#192), tested here in Node against the shared fixture
-// (test/fixtures/download-contract-v1.json): it finds nothing to do on the open page until it is rewritten for
-// it. The browser side is test/browser/download.test.mjs.
+// scripts the page carries, by hash, and no host of Turnstile's. The module public/share/download.js is tested
+// here in Node against the contract of the routes without an account (test/fixtures/download-contract-v2.json):
+// what it takes for the newest release and what it takes for no answer, the one address it asks, and which
+// visitor is on a Mac and on which chip. What it does to the page is test/browser/download.test.mjs.
 import { test, describe, after } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -19,65 +19,59 @@ import { parse } from "node-html-parser";
 import { ROOT, buildWith, runNode } from "../lib/build.mjs";
 import { checkLinks, checkMeta, checkSitemap, fingerprinted, pages } from "../lib/site.mjs";
 import { headersFor, sourceToRegExp } from "../lib/vercel-serve.mjs";
-import { directives, DOWNLOAD_FIXTURE as FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, refusal } from "../lib/download.mjs";
-import { ApiError } from "../../public/share/api.js";
-import { SESSION_KEY, sessionStore } from "../../public/share/session.js";
-import { checkedRelease, dmgFor, downloadDetail, failure, FILE_RE, latestRelease, linkFor, mayDownload, mb, releaseLine, SIGNED_URL_RE, TEXT } from "../../public/share/download.js";
+import { ARM_ONLY, directives, DOWNLOAD_FIXTURE, DOWNLOAD_FIXTURE_PATH, DOWNLOAD_FIXTURE_SHA256, downloadPage, inlineScriptHashes, LATEST, LATEST_PATH, PUBLIC_FIXTURE, PUBLIC_FIXTURE_PATH, PUBLIC_FIXTURE_SHA256, publicRefusal, UA } from "../lib/download.mjs";
+import { SESSION_KEY } from "../../public/share/session.js";
+import { checkedRelease, chip, dmgFor, FILE_RE, longDate, mb, newestRelease, onMac, TEXT } from "../../public/share/download.js";
 
 const DIST = join(ROOT, "dist");
 const VERCEL = JSON.parse(readFileSync(join(ROOT, "vercel.json"), "utf8"));
 const header = (path, key) => headersFor(VERCEL, path).find((h) => h.key.toLowerCase() === key.toLowerCase())?.value;
-const API = FIXTURE.api.base;
 const clone = (o) => JSON.parse(JSON.stringify(o));
-const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
-const refused = (name) => json(refusal(name).status, refusal(name).response, refusal(name).responseHeaders ?? {});
-
-function fakeStorage() {
-  const m = new Map();
-  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => void m.set(k, String(v)), removeItem: (k) => void m.delete(k), m };
-}
-/** A fetch stand-in over a map of "METHOD /path" to a Response, a list of them, or a function of init. */
-function routes(map) {
-  const calls = [];
-  const f = async (url, init = {}) => {
-    const key = `${init.method} ${url.slice(API.length)}`;
-    calls.push({ key, init });
-    const next = Array.isArray(map[key]) ? map[key].shift() : map[key];
-    if (!next) throw new Error(`unexpected call ${key}`);
-    return typeof next === "function" ? next(init) : next.clone();
-  };
-  return Object.assign(f, { calls });
-}
-const SESSION = { accessToken: "a1", refreshToken: "r1", expiresAt: 2_000_000_000 };
-const NOW = 2_000_000_000 - 3000;
-const signedIn = () => {
-  const store = sessionStore(fakeStorage());
-  store.save(SESSION);
-  return store;
-};
-const ACCOUNT = FIXTURE.accounts.mayDownload.account;
+const json = (status, body, headers = {}) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8", ...headers } });
+const htmlPage = (status) => new Response("<!DOCTYPE html><title>Just a moment...</title>", { status, headers: { "content-type": "text/html; charset=utf-8" } });
 
 // A build without the switch, made once for the tests that look at what such a build holds.
 let offBuild;
 const off = () => (offBuild ??= buildWith({ PUBLIC_DOWNLOADS: "" }));
 after(() => offBuild?.remove());
 
-describe("the shared fixture", () => {
-  test("is byte for byte the coordinator's file", () => {
-    assert.equal(createHash("sha256").update(readFileSync(DOWNLOAD_FIXTURE_PATH)).digest("hex"), DOWNLOAD_FIXTURE_SHA256);
-    assert.equal(FIXTURE.contract, "download-contract-v1");
+describe("the shared fixtures", () => {
+  test("are byte for byte the coordinator's files", () => {
+    const sha256 = (path) => createHash("sha256").update(readFileSync(path)).digest("hex");
+    assert.equal(sha256(DOWNLOAD_FIXTURE_PATH), DOWNLOAD_FIXTURE_SHA256);
+    assert.equal(DOWNLOAD_FIXTURE.contract, "download-contract-v1");
+    assert.equal(sha256(PUBLIC_FIXTURE_PATH), PUBLIC_FIXTURE_SHA256);
+    assert.equal(PUBLIC_FIXTURE.contract, "download-contract-v2");
+    assert.equal(PUBLIC_FIXTURE.examples.find((e) => e.name === "public.latest").path, `/v1${LATEST_PATH}`);
   });
 });
 
 describe("download.js", () => {
-  test("its patterns are the contract's, and it names the contract's host", () => {
-    assert.equal(FILE_RE.source, new RegExp(FIXTURE.patterns.file).source);
-    assert.equal(SIGNED_URL_RE.source, new RegExp(FIXTURE.patterns.signedUrl).source);
-    for (const v of FIXTURE.signature.vectors) assert.ok(SIGNED_URL_RE.test(v.url), v.name);
-    assert.ok(FIXTURE.signature.urlTemplate.startsWith(`${API}/dl/`));
+  // The code without its comments, which name what the code must not.
+  const src = readFileSync(join(ROOT, "public", "share", "download.js"), "utf8").replace(/\/\*\*?[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");
+
+  test("imports api.js and nothing else: no session, no sign-in form, no Turnstile", () => {
+    assert.deepEqual([...src.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]), ["./api.js"]);
+    assert.equal(src.match(/\bimport\b/g).length, 1);
+    // The links are the markup's: the script makes no address for them and goes to none.
+    assert.doesNotMatch(src, /\.href\b|setAttribute|\.assign\(|\/v1\/|window\.open|sessionStorage|localStorage/);
+  });
+
+  test("its words are these, and the markup's are the same", () => {
+    assert.deepEqual(TEXT, {
+      phone: "Manualyst is a Mac app. Open manualyst.com/download/mac on your Mac.",
+      send: "Send this page to my Mac",
+      copy: "Copy the link",
+      copied: "Copied.",
+      anyway: "Download it here anyway",
+    });
+    const page = parse(downloadPage(DIST));
+    assert.equal(page.querySelector("[data-dl-send]").text.trim(), TEXT.send);
+    assert.equal(page.querySelector("[data-dl-anyway] summary").text.trim(), TEXT.anyway);
   });
 
   test("picks the .dmg of each chip by the contract's file names", () => {
+    assert.equal(FILE_RE.source, new RegExp(DOWNLOAD_FIXTURE.patterns.file).source);
     const release = checkedRelease(LATEST);
     for (const arch of ["arm64", "x64"]) assert.equal(dmgFor(release, arch).name, `Manualyst-${LATEST.version}-${arch}.dmg`);
     // A .zip is the app's update, never offered here; a release without the .dmg offers nothing for that chip.
@@ -85,117 +79,103 @@ describe("download.js", () => {
     assert.equal(dmgFor(zips, "arm64"), undefined);
   });
 
-  test("keeps only an answer of the contract's shape", () => {
+  test("keeps only an answer of the contract's shape, and ignores what it does not know", () => {
     assert.deepEqual(checkedRelease(LATEST), { version: LATEST.version, date: LATEST.date, files: LATEST.files });
-    for (const bad of [null, {}, { version: "1.2", files: [] }, { version: "0.1.12" }, { version: "0.1.12", files: "x" }]) assert.equal(checkedRelease(bad), null);
+    for (const bad of [null, {}, "x", { version: "1.2", files: [] }, { version: "0.1.16" }, { version: "0.1.16", files: "x" }]) assert.equal(checkedRelease(bad), null);
     const odd = clone(LATEST);
     odd.files[0].name = "Manualyst-0.1.11-arm64.dmg"; // another version's file
     odd.files[1].sha256 = "nope";
     odd.files[2].size = 0;
-    odd.files.push({ name: "evil.dmg", size: 1, sha256: "a".repeat(64) }, null);
-    assert.deepEqual(checkedRelease(odd).files.map((f) => f.name), [LATEST.files[3].name]);
+    odd.files.push({ name: "Manualyst-0.1.16-universal.dmg", size: 1, sha256: "a".repeat(64) }, null);
+    odd.minMacos = "14.0";
+    odd.later = { a: 1 };
+    assert.deepEqual(checkedRelease(odd), { version: LATEST.version, date: LATEST.date, files: [LATEST.files[3]] });
   });
 
-  test("goes only to a signed link of the service for the very file it offers", () => {
-    const release = checkedRelease(LATEST);
-    const arm = dmgFor(release, "arm64");
-    assert.equal(linkFor(release, arm), LATEST.files[0].url);
-    assert.equal(linkFor(release, arm), FIXTURE.signature.vectors[0].url);
-    const withUrl = (url) => linkFor(release, { ...arm, url });
-    const good = arm.url;
-    for (const [why, url] of [
-      ["another host", good.replace("api.manualyst.com", "api.manualyst.com.example.net")],
-      ["http", good.replace("https://", "http://")],
-      ["another file's link", LATEST.files[1].url],
-      ["the .zip's link", LATEST.files[2].url],
-      ["an extra parameter", `${good}&x=1`],
-      ["another order", good.replace(/\?e=(\d+)&a=([^&]+)&s=(.+)$/, "?a=$2&e=$1&s=$3")],
-      ["no signature", good.replace(/&s=.*$/, "")],
-      ["unsigned", refusal("dl.unsigned").path.replace("/v1", API)],
-      ["a script address", "javascript:alert(1)"],
-      ["nothing", undefined],
-    ]) assert.equal(withUrl(url), null, why);
-    assert.equal(linkFor(release, undefined), null);
-  });
-
-  test("a confirmed email is enough: pending, approved and paused accounts may download, a banned one may not", () => {
-    for (const [status, { download }] of Object.entries(FIXTURE.statuses)) {
-      const account = { ...ACCOUNT, status, canDownload: download };
-      assert.equal(mayDownload(account), download, status);
-      assert.equal(downloadDetail(account), download ? "This account can download Manualyst." : FIXTURE.messages.banned, status);
-    }
-    assert.equal(ACCOUNT.status, "pending");
-    assert.equal(mayDownload(ACCOUNT), true);
-    assert.equal(mayDownload(FIXTURE.accounts.banned.account), false);
-    assert.equal(mayDownload(null), false);
-  });
-
-  test("says the contract's sentence for a banned account, No release yet for none, and the service's words otherwise", () => {
-    const err = (name) => new ApiError(refusal(name).response.error, { status: refusal(name).status, message: refusal(name).response.message, retryAfter: refusal(name).response.retryAfter ?? null });
-    assert.deepEqual(failure(err("latest.banned")), { state: "banned", text: FIXTURE.messages.banned });
-    assert.equal(TEXT.banned, FIXTURE.messages.banned);
-    assert.deepEqual(failure(err("latest.unknownRelease")), { state: "none", text: "No release yet." });
-    assert.deepEqual(failure(err("latest.rateLimited")), { state: "error", text: "Too many tries. Try again in 30 minutes." });
-    assert.deepEqual(failure(err("latest.badManifest")), { state: "error", text: "Something went wrong." });
-    assert.deepEqual(failure(new ApiError("unreachable")), { state: "error", text: "The service could not be reached. Check your connection and try again." });
-  });
-
-  test("writes the version, the date and the size", () => {
-    assert.equal(releaseLine(checkedRelease(LATEST), "en-US"), "Version 0.1.12, released December 20, 2026.");
-    assert.equal(releaseLine({ version: "0.1.12", date: "" }, "en-US"), "Version 0.1.12.");
-    assert.equal(mb(121402184), "116 MB");
+  test("writes the date as the page does, and the size", () => {
+    assert.equal(longDate(LATEST.date), "27 December 2026");
+    // The service's day, whatever the visitor's clock says.
+    assert.equal(longDate("2026-12-27T23:59:59Z"), "27 December 2026");
+    assert.equal(mb(dmgFor(checkedRelease(LATEST), "arm64").size), "117 MB");
   });
 
   describe("reading the newest release", () => {
-    test("signed out it asks the service nothing", async () => {
-      const f = routes({});
-      assert.deepEqual(await latestRelease({ store: sessionStore(fakeStorage()), fetchImpl: f, now: NOW }), { signedOut: true });
-      assert.deepEqual(f.calls, []);
+    /** The answer to one read, and what was asked for it. */
+    async function read(answer) {
+      const calls = [];
+      const release = await newestRelease({
+        fetchImpl: async (url, init) => {
+          calls.push({ url, init });
+          return answer();
+        },
+      });
+      return { release, calls };
+    }
+
+    test("asks one address, with no token, no cookie and no referrer", async () => {
+      const { release, calls } = await read(() => json(200, LATEST));
+      assert.deepEqual(release, checkedRelease(LATEST));
+      assert.equal(calls.length, 1);
+      assert.equal(calls[0].url, "https://api.manualyst.com/v1/public/releases/latest");
+      assert.equal(calls[0].init.method, "GET");
+      assert.deepEqual(calls[0].init.headers, {});
+      assert.equal(calls[0].init.credentials, "omit");
+      assert.equal(calls[0].init.referrerPolicy, "no-referrer");
     });
 
-    test("signed in it reads the account, then the release with the same token", async () => {
-      const f = routes({ "GET /account": json(200, ACCOUNT), "GET /releases/latest": json(200, LATEST) });
-      const r = await latestRelease({ store: signedIn(), fetchImpl: f, now: NOW });
-      assert.deepEqual(r, { release: checkedRelease(LATEST) });
-      assert.deepEqual(f.calls.map((c) => [c.key, c.init.headers.authorization]), [["GET /account", "Bearer a1"], ["GET /releases/latest", "Bearer a1"]]);
-    });
-
-    test("a token that is nearly over is renewed first, so a page left open still gets its link", async () => {
-      const fresh = { session: { accessToken: "a2", refreshToken: "r2", expiresAt: 2_000_003_600 } };
-      const f = routes({ "POST /auth/refresh": json(200, fresh), "GET /account": json(200, ACCOUNT), "GET /releases/latest": json(200, LATEST) });
-      const store = signedIn();
-      const r = await latestRelease({ store, fetchImpl: f, now: 2_000_000_000 - 10 });
-      assert.ok(r.release);
-      assert.deepEqual(f.calls.map((c) => c.key), ["POST /auth/refresh", "GET /account", "GET /releases/latest"]);
-      assert.equal(f.calls[2].init.headers.authorization, "Bearer a2");
-      assert.equal(store.load().accessToken, "a2");
-    });
-
-    test("a 401 on the release ends the session here", async () => {
-      const f = routes({ "GET /account": json(200, ACCOUNT), "GET /releases/latest": refused("latest.signedOut") });
-      const store = signedIn();
-      assert.deepEqual(await latestRelease({ store, fetchImpl: f, now: NOW }), { signedOut: true });
-      assert.equal(store.load(), null);
-    });
-
-    test("a session the service no longer takes is signed out without asking for the release", async () => {
-      const f = routes({ "GET /account": refused("latest.signedOut"), "POST /auth/refresh": refused("latest.signedOut") });
-      const store = signedIn();
-      assert.deepEqual(await latestRelease({ store, fetchImpl: f, now: NOW }), { signedOut: true });
-      assert.ok(!f.calls.some((c) => c.key === "GET /releases/latest"));
-      assert.equal(store.load(), null);
-    });
-
-    test("a refusal, a limit and an answer of another shape are errors, and the session is kept", async () => {
-      for (const [name, code] of [["latest.banned", "banned"], ["latest.unknownRelease", "gone"], ["latest.rateLimited", "rate_limited"], ["latest.badManifest", "server_error"]]) {
-        const store = signedIn();
-        const f = routes({ "GET /account": json(200, ACCOUNT), "GET /releases/latest": refused(name) });
-        await assert.rejects(latestRelease({ store, fetchImpl: f, now: NOW }), (e) => e instanceof ApiError && e.code === code, name);
-        assert.deepEqual(store.load(), SESSION, name);
+    test("anything but a whole release is no answer, never an error, and it does not ask again", async () => {
+      const none = publicRefusal("public.latest.none");
+      for (const [what, answer] of [
+        ["no release", () => json(none.status, none.response)],
+        ["a server error", () => json(500, { error: "server_error", message: "Something went wrong." })],
+        ["a limit", () => json(429, publicRefusal("public.download.limited").response, { "retry-after": "3600" })],
+        ["an HTML page with a 200", () => htmlPage(200)],
+        ["an HTML page with a 403", () => htmlPage(403)],
+        ["an HTML page with a 404", () => htmlPage(404)],
+        ["no connection", () => Promise.reject(new TypeError("Failed to fetch"))],
+        ["another shape", () => json(200, { hello: 1 })],
+        ["one chip's file only", () => json(200, ARM_ONLY)],
+        // The page would name the new version beside the old one's date.
+        ["no date", () => json(200, { ...LATEST, date: undefined })],
+        ["a date that is none", () => json(200, { ...LATEST, date: "soon" })],
+      ]) {
+        const { release, calls } = await read(answer);
+        assert.equal(release, null, what);
+        assert.equal(calls.length, 1, what);
       }
-      const f = routes({ "GET /account": json(200, ACCOUNT), "GET /releases/latest": json(200, { hello: 1 }) });
-      await assert.rejects(latestRelease({ store: signedIn(), fetchImpl: f, now: NOW }), (e) => e.code === "server_error");
     });
+  });
+
+  test("a Mac is a Macintosh without a touch screen: an iPad says Macintosh too", () => {
+    for (const [userAgent, maxTouchPoints, want] of [
+      [UA.mac, 0, true],
+      // A Safari too old to say how many touch points it has.
+      [UA.mac, undefined, true],
+      [UA.iPad, 5, false],
+      [UA.iPhone, 5, false],
+      [UA.android, 5, false],
+      [UA.windows, 0, false],
+      [UA.windows, 10, false],
+      ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36", 0, false],
+    ]) assert.equal(onMac({ userAgent, maxTouchPoints }), want, `${userAgent} ${maxTouchPoints}`);
+  });
+
+  test("the chip is the browser's word, else the graphics', else Apple silicon", async () => {
+    const win = ({ architecture, renderer }) => ({
+      navigator: architecture === undefined ? {} : { userAgentData: { getHighEntropyValues: async () => ({ architecture }) } },
+      document: { createElement: () => ({ getContext: () => (renderer ? { getExtension: () => ({}), getParameter: () => renderer } : null) }) },
+    });
+    for (const [says, want] of [
+      [{ architecture: "arm" }, "arm64"],
+      [{ architecture: "x86" }, "x64"],
+      [{ architecture: "", renderer: "AMD Radeon Pro 5500M" }, "x64"],
+      [{ renderer: "Intel Inc. Iris" }, "x64"],
+      [{ renderer: "Apple M2 Pro" }, "arm64"],
+      [{ renderer: "Apple GPU" }, "arm64"],
+      [{}, "arm64"],
+    ]) assert.equal(await chip(win(says)), want, JSON.stringify(says));
+    const broken = { navigator: { userAgentData: { getHighEntropyValues: () => Promise.reject(new Error("no")) } }, document: { createElement: () => { throw new Error("no"); } } };
+    assert.equal(await chip(broken), "arm64");
   });
 });
 
@@ -320,7 +300,8 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     assert.equal(clean(sums.querySelector("summary").text), "Checksums");
     assert.equal(clean(sums.querySelector("p").text), "The checksums of both files appear here once the page has read the newest release.");
     // The page's script and styles are fingerprinted copies in /_astro/ (scripts/fingerprint-assets.mjs).
-    assert.equal(section.querySelectorAll(`script[type="module"][src="${fingerprinted(DIST, "site-download", ".js")}"]`).length, 1);
+    // Render-blocking, in the head: what it adds is there at the first paint, so nothing moves after it.
+    assert.equal(page.querySelectorAll(`head script[type="module"][blocking="render"][src="${fingerprinted(DIST, "site-download", ".js")}"]`).length, 1);
     assert.equal(page.querySelectorAll(`head link[rel="stylesheet"][href="${fingerprinted(DIST, "site-download", ".css")}"]`).length, 1);
   });
 

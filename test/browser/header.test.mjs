@@ -1,6 +1,7 @@
 // header.test.mjs: the account link of the site's header in Chrome, served the way vercel.json says. Signed
 // out it reads "Sign in"; in a tab that holds a session (the one public/share/session.js keeps in
-// sessionStorage) it reads "Account"; both lead to /signin. Drawing it asks the service nothing, puts nothing
+// sessionStorage) it reads "Account"; both lead to /signin. Drawing it asks the service nothing (the download page
+// asks for the newest release, with or without a session, and never with its token), puts nothing
 // of the session in the page, and moves nothing: the link's box and its neighbours are where they were, and
 // the browser reports no layout shift. From 64em it is in the bar; below, in the phone menu with the pages.
 // The pages themselves: five, Compare the third, on one row of the bar at 1024 and 1280 px and one row each in the
@@ -10,7 +11,8 @@ import { test as nodeTest, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { launch } from "../lib/browser.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
-import { standIn } from "../lib/share.mjs";
+import { eventually, standIn } from "../lib/share.mjs";
+import { device, LATEST_PATH, newestRelease, UA } from "../lib/download.mjs";
 
 const test = (name, fn) => nodeTest(name, { timeout: 90_000 }, fn);
 const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
@@ -31,7 +33,9 @@ after(async () => {
 
 /** A context at a window size; `stored` is put under the session's key before any script of the page runs. */
 async function open(path, { width = 1440, height = 900, stored } = {}) {
-  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
+  // A Mac, as the download page looks different on a phone, and a CI runner is neither.
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, userAgent: UA.mac });
+  await device(context);
   if (stored !== undefined) await context.addInitScript((v) => sessionStorage.setItem("manualyst-session", v), stored);
   // Layout shifts are collected from the first frame on.
   await context.addInitScript(() => {
@@ -43,7 +47,7 @@ async function open(path, { width = 1440, height = 900, stored } = {}) {
     } catch {}
   });
   // The service gets its stand-in; nothing else may leave.
-  const net = await standIn(context, site.url);
+  const net = await standIn(context, site.url, { api: newestRelease });
   const page = await context.newPage();
   const errors = [];
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -53,6 +57,12 @@ async function open(path, { width = 1440, height = 900, stored } = {}) {
   // The link's script is a module: it has run once the theme toggle (set by the same script) has its state.
   await page.waitForSelector("[data-theme-toggle][data-current]");
   return { context, page, net, errors };
+}
+/** What a page may ask the service by itself: the download page its one read, with no token, and any other nothing. */
+async function onlyTheRelease(net, path) {
+  if (path === "/download/mac") await eventually(() => net.calls.length > 0, "the read of the newest release");
+  assert.deepEqual(net.calls.map((c) => `${c.method} ${c.path}`), path === "/download/mac" ? [`GET ${LATEST_PATH}`] : [], `${path}: what the service was asked`);
+  for (const c of net.calls) assert.equal(c.headers.authorization, undefined, path);
 }
 const bar = (page) =>
   page.evaluate(() => {
@@ -64,14 +74,14 @@ const bar = (page) =>
     return { text: a.textContent, href: a.getAttribute("href"), visible: getComputedStyle(a).display !== "none", box: box(a), tools: [...document.querySelectorAll(".tools > *")].map(box), nav: box(document.querySelector("#site-nav")) };
   });
 
-test("signed out, the bar's link reads Sign in, leads to /signin, and the service is asked nothing", async () => {
+test("signed out, the bar's link reads Sign in, leads to /signin, and the service is asked nothing for it", async () => {
   for (const path of PAGES) {
     const { context, page, net, errors } = await open(path);
     try {
       const b = await bar(page);
       assert.deepEqual([b.text, b.href, b.visible], ["Sign in", "/signin", true], path);
       assert.equal(await page.isVisible("a.nav-account"), false, "the menu's copy is for phones");
-      assert.deepEqual(net.calls, [], path);
+      await onlyTheRelease(net, path);
       assert.deepEqual(net.external, [], path);
       assert.deepEqual(errors, [], path);
     } finally {
@@ -101,7 +111,7 @@ test("in a tab that holds a session it reads Account, with nothing moved, nothin
       assert.deepEqual(b.tools, before.tools, path);
       assert.deepEqual(b.nav, before.nav, path);
       assert.equal(await page.evaluate(() => window.__shift), 0, `${path}: a layout shift`);
-      assert.deepEqual(net.calls, [], `${path}: the service was asked`);
+      await onlyTheRelease(net, path);
       assert.deepEqual(net.external, [], path);
       const html = await page.content();
       for (const secret of [SESSION.accessToken, SESSION.refreshToken]) assert.ok(!html.includes(secret), `${path}: the markup holds the session`);
