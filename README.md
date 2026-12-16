@@ -322,8 +322,10 @@ policy, `src/lib/pick-dmg.js`, the release fixture and the GitHub half of the re
 (`test/static/release.test.mjs` and `updates.test.mjs` pin that nothing of them is left and that no built
 page names the releases repository). The older release posts still say, as history, that the app offered
 each release itself; What's new's lede and every newer page say what a copy at 0.1.10 or earlier does now.
-Lighthouse does not run on the download page: up to 0.1.15 it would have loaded Turnstile from Cloudflare, and
-the tests never reach the network.
+Lighthouse does not run on the download page: its script reads the newest release from the service, the tests
+never reach the network, and Lighthouse has no stand-in for the service, so the failed read would be a console
+error, which costs best practices its 100. Its live run is a check under "Page visits and the
+owner's stats".
 
 **The site cannot go to production without the variable.** Every other page sends its reader to `/download/mac`,
 so `scripts/check-content.mjs` fails a production build on Vercel itself (`VERCEL=1`,
@@ -334,9 +336,9 @@ build offers no download". The variable and the deploy go together: a build of t
 
 **Two things to keep in mind.** The policy's hashes are of the bytes this build emits: deploy a preview first
 and open `/download/mac` there before production, since a build that emitted other bytes would stop the
-page's own script. And any inline script added to `Base.astro` later must be allowed in the `/download/mac`
-entry too; the static test fails until it is. (Analytics, #203, added none: its loader is a file, and the
-hashes did not change.)
+layout's inline scripts there (the theme, the phone menu, the reveal on scroll). And any inline script added
+to `Base.astro` later must be allowed in the `/download/mac` entry too; the static test fails until it is.
+(Analytics, #203, added none: its loader is a file, and the hashes did not change.)
 
 **Live checks** (none can run before the deploys they name):
 
@@ -347,17 +349,6 @@ hashes did not change.)
   `/download/mac`, and its console shows no Content-Security-Policy error (the hashes are of the bytes that
   build emits); a production build without the variable stops at the content check with "not the open
   download page";
-- after the 0.1.11 deploy: the home page shows Version 0.1.11, What's new opens with it, `/docs/share-link`
-  and `/blog/release-0-1-11` answer 200, and a copy of the app at 0.1.10 says No release yet (it asks
-  GitHub) while the same Mac, signed in on `/download/mac`, is offered 0.1.11;
-- after the flip, signed out: the page shows the sign-in step and no file; the page source names no GitHub
-  address; Turnstile's widget appears and passes under `strict-origin`;
-- after the flip, signed in with an account that waits for approval: the version, both builds and their
-  sha256; a click downloads the file, the page stays, and `shasum -a 256` of the file prints the value shown;
-  the file opens and passes Gatekeeper; the same link ten minutes later answers 403;
-- the page left open for more than an hour, then a click: the download starts (the token was renewed) or the
-  page returns to the sign-in step, never an error;
-- a banned account: the sentence and no button;
 - in Safari and Firefox on a real device: the click downloads and the page stays in place;
 - `npm run check:release` after the flip: every line `ok`, and the Monday run of the Release check is green;
 - the header on a phone: the menu shows "Sign in" under the pages; after signing in on `/signin` and going to
@@ -758,8 +749,8 @@ foreground process stopped by its PID) and stops it at the end.
 
 - every built page at 320, 390 and 1440 px in light and dark: no sideways scroll (with the elements that stick
   out), no console error, exception, failed or 4xx/5xx request, and nothing loaded from another host but
-  Turnstile's script, on the four pages with a sign-in or Report form (the download page among them: signed
-  out it starts nothing and asks the service nothing);
+  Turnstile's script, on the three pages with a sign-in or Report form (`/signin`, `/admin` and `/report`; the
+  download page has neither, and starts nothing by itself);
 - **device frames**: for every phone, Mac and terminal frame the page renders, every media file in it (both
   themes, each source, each poster) has the frame's screen aspect ratio within 1%, and the shown image or
   video fills the frame. `test/browser/frames.test.mjs` proves it catches the clipping bug of 2026-11-30 on a

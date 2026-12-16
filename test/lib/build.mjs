@@ -1,10 +1,10 @@
 // build.mjs: builds the site the way Vercel production does, for the tests. `buildSite` runs astro build and
 // then scripts/check-content.mjs (what `npm run build` does), with VERCEL_ENV=production, the setting the
 // live site has (PUBLIC_DOWNLOADS=open: a download needs no account), and no draft switch from the caller's
-// shell. So dist/, and every suite that reads it, is the site with the open download page. `copyProject` makes a throwaway copy of the site (its own dist/ and its own Astro cache) for
-// builds that change content, such as a planted draft, so the tests never touch src/ or the dist/ the other
-// checks read. `buildWith` is such a copy built with the settings a test gives (another value of the switch
-// among them).
+// shell. So dist/, and every suite that reads it, is the site with the open download page. `copyProject` makes
+// a throwaway copy of the site (its own dist/ and its own Astro cache) for builds that change content, such as
+// a planted draft, so the tests never touch src/ or the dist/ the other checks read. `buildWith` is such a copy
+// built with the settings a test gives (another value of the switch among them).
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
