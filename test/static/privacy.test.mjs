@@ -128,7 +128,7 @@ describe("what is kept of a sign-in", () => {
 
 describe("what is counted for the limits", () => {
   test("an update check of 0.1.11 to 0.1.15 is counted by its account and a download link by its IP address, one from 0.1.16 not at all, and Privacy says so", () => {
-    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a hash of the email address, the IP address or the account being counted, with the time. A count is usually deleted within about two hours."));
+    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, download links, and the update checks of the app at 0.1.11 to 0.1.15, the service keeps a hash of the email address, the IP address or the account being counted, with the time. A count is usually deleted within about two hours."));
     // "With the time": a row is the hash and the time, for the keyed hash of a download link too. And only "a hash":
     // all but the download link's are plain, and a plain hash of an IPv4 address is undone by trying every address.
     assert.deepEqual(columnsOf("rate_events"), ["key", "at"]);
@@ -150,7 +150,7 @@ describe("what is counted for the limits", () => {
 // Seven days is Cloudflare's number for Workers Logs (developers.cloudflare.com/observability/logs/datasets/, read
 // 2026-12-16), and that Cloudflare adds the address to each line was seen in the live log that day. Neither can be
 // read here; what the service itself writes can.
-const LOGS = "Logs. For some requests, such as a download, a report or one that fails, the service writes a line in its log, which Cloudflare keeps for seven days. Cloudflare adds the address that was asked for to the line. For a download that is the link, and the line can have its random value; for a shared page it can have the link's id, never its key. No line has an IP address, a request's headers, what you type in a form or what a shared page says. A line has an email address only if the site owner looks up an account by its address and the lookup fails.";
+const LOGS = "Logs. For some requests, such as a download, a report or one that fails, the service writes a line in its log, and Cloudflare adds the web address (URL) that was requested. Cloudflare keeps these lines for seven days. A download's line can have the link's random value (for an update by 0.1.11 to 0.1.15, your account's); a shared page's can have the link's id, never its key. No line has an IP address, a request's headers, what you type in a form or what a shared page says. One case has an email address: when the site owner looks up an account by its address and the lookup fails.";
 
 describe("what the service's log has", () => {
   test("the page says it in these words, and the service's own lines have a fixed list of fields", () => {
@@ -172,9 +172,18 @@ describe("what the service's log has", () => {
   });
 });
 
+describe("the hash of a banned or paused account's address", () => {
+  test("it is a plain SHA-256, so Privacy says a hash and not one-way", () => {
+    assert.ok(text.includes("only if the account was banned or paused, a hash of its email address with that status"));
+    assert.match(body(worker("src", "accounts.mjs"), "deleteAccount"), /prepare\(HOLD_SQL\)\.bind\(await sha256Hex\(row\.email\), row\.status, now\)/);
+    assert.match(body(worker("src", "status.mjs"), "changeStatements"), /HOLD_FOR_SQL, values: \[\.\.\.still, await sha256Hex\(email\), "suspended", now\]/);
+    assert.match(worker("scripts", "admin-core.mjs"), /const holdSql = async \(email, status, now\) => inline\(HOLD_SQL, \[await sha256Hex\(email\), status, now\]\);/);
+  });
+});
+
 describe("what asking for a code gives away", () => {
   test("Supabase has the address from then on, entered code or not", () => {
-    assert.equal(item("code-request"), "Asking for a code is enough for Supabase, which has it sent, to keep the address, even if you never enter the code.");
+    assert.equal(item("code-request"), "Supabase keeps your address from the moment you ask for a code, even if you never enter it.");
     // The sign-in record is made with the request for a code, not with the code.
     assert.match(body(worker("src", "supabase.mjs"), "requestCode"), /call\(env, "\/otp", \{[^}]*body: \{ email, create_user: true \} \}\)/);
   });
@@ -184,6 +193,7 @@ describe("what asking for a code gives away", () => {
 const PAGE = "The Mac download page needs no account. The download comes from our own service, which counts it without knowing who you are; what it keeps is described below. When the page opens, it asks that service for the newest release, with no sign-in, no cookie and no referrer, and the service keeps nothing of that request.";
 const OPEN = "A download needs no account. A download link is made when you click, is good for ten minutes, and holds a random value that names only that link. Each link that is used is counted once: the version, the file, the time and which client fetched it, with the link's random value and the time it expires, so that it counts only once. The count holds no account, no IP address and no hash of one, and is deleted after 12 months. We keep this to see how often each version is downloaded.";
 const LIMIT = "So that one network cannot make links without end, the service also keeps a keyed one-way hash of the IP address, with the time, usually for about two hours; its key changes every day.";
+const NEWER = "An update by the app from 0.1.16 works the same way: its link is made when you choose Download and Install, and is counted and limited like any other.";
 const UPDATES = "A copy of the app at 0.1.11 to 0.1.15 still downloads its updates as your account, as downloads from this website did while they needed one: for those we keep the account, the version, the file, the time, which client and when the link expires, for 12 months, and sooner when the account is deleted.";
 const CLIENT = "The client is this website's download page, the app's updater, or neither.";
 
@@ -204,7 +214,7 @@ describe("what is kept of a download", () => {
   test("the page says it in these words, where the download page is named and where it points", () => {
     assert.equal(item("download-page"), PAGE);
     assert.ok(page.querySelector('section[aria-labelledby="site-h"] [data-privacy="download-page"] a[href="#sharing-h"]'));
-    assert.equal(item("downloads"), `Downloads. ${OPEN} ${LIMIT} ${UPDATES} ${CLIENT}`);
+    assert.equal(item("downloads"), `Downloads. ${OPEN} ${LIMIT} ${NEWER} ${UPDATES} ${CLIENT}`);
     assert.ok(page.querySelector('section[aria-labelledby="sharing-h"] [data-privacy="downloads"]'));
     // What it said while a download needed an account, and in a build without the download.
     assert.doesNotMatch(text, /asks you to sign in|Downloading (?:it|the app)[^.]* needs? (?:one|an account)|offers no download/i);
@@ -224,6 +234,17 @@ describe("what is kept of a download", () => {
     assert.deepEqual([...CLIENTS], ["site", "app", "other"]);
     const count = body(worker("src", "releases.mjs"), "countDownload");
     assert.doesNotMatch(count, /clientIp|request|headers/);
+  });
+
+  test("an update from 0.1.16 is counted and limited like the page's download: the same kind of link, the same limit, the same table", () => {
+    const releases = worker("src", "releases.mjs");
+    for (const fn of ["publicDownload", "publicFeed"]) {
+      assert.match(body(releases, fn), /await startPublicLink\(request, env\);/, fn);
+      assert.match(body(releases, fn), /publicUrl\(key, version, [^;]*, now \+ LINK_SECONDS, randomToken\(16\)\)/, fn);
+    }
+    // What a used link is counted in follows from the link's kind alone, never from who made it.
+    assert.match(body(releases, "countDownload"), /const insert = account\s*\?[\s\S]*INTO downloads [\s\S]*: env\.DB\.prepare\("INSERT OR IGNORE INTO public_downloads /);
+    assert.match(body(releases, "download"), /const ofAccount = kind === "a";/);
   });
 
   test("a download as an account, an update of 0.1.11 to 0.1.15 or one made here before: the sentence is the row's columns, word for word", () => {
