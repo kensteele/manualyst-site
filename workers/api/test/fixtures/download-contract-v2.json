@@ -1,0 +1,307 @@
+{
+  "comment": "download-contract-v2.json: the shared fixture for downloads and updates without an account. The Worker, the app and the site each keep a byte-identical copy and pin its sha256 in a test. Every key, link id, size, hash and ETag here is a made-up test value, never a real secret. It adds to download-contract-v1.json and changes nothing in it: the signed-in routes and their links stay as that file has them, and it is never edited for this.",
+  "contract": "download-contract-v2",
+  "version": 2,
+  "extends": "download-contract-v1",
+  "source": {
+    "spec": "docs/superpowers/specs/2026-12-15-release-0.1.16/1-downloads.md in the app's repository, approved 2026-12-15",
+    "sections": [
+      "4.1",
+      "4.2",
+      "4.3",
+      "4.4"
+    ],
+    "extends": "What is not here is as the first contract says: the base address, the bucket and its binding, the common headers, the shape of an error body, and the patterns of a version, an arch, a file, an expiry and a sig"
+  },
+  "api": {
+    "secret": "PUBLIC_DOWNLOAD_SIGNING_KEY",
+    "limitSecret": "IP_LIMIT_KEY"
+  },
+  "patterns": {
+    "linkId": "^[A-Za-z0-9_-]{22}$",
+    "signedUrl": "^https://api\\.manualyst\\.com/v1/dl/(\\d{1,6}\\.\\d{1,6}\\.\\d{1,6})/Manualyst-\\1-(arm64|x64)\\.(dmg|zip)\\?e=[0-9]{1,12}&n=[A-Za-z0-9_-]{22}&s=[A-Za-z0-9_-]{43}$"
+  },
+  "signature": {
+    "algorithm": "HMAC-SHA256",
+    "key": "the 32 bytes that PUBLIC_DOWNLOAD_SIGNING_KEY (base64url, 43 characters) decodes to, never the 43 characters themselves",
+    "message": "public/<version>/<file>/<e>/<n>",
+    "messageEncoding": "UTF-8, no trailing newline; e in decimal with no leading zeros",
+    "sig": "base64url of the 32-byte MAC, no padding, 43 characters",
+    "urlTemplate": "https://api.manualyst.com/v1/dl/<version>/<file>?e=<e>&n=<n>&s=<sig>",
+    "paramOrder": [
+      "e",
+      "n",
+      "s"
+    ],
+    "ttlSeconds": 600,
+    "vectors": [
+      {
+        "name": "arm64 dmg",
+        "valid": true,
+        "key": "9s19onuH7osWQeuY-iKFrNa5mAjLdQ3WhhcAYOLJqFM",
+        "keyHex": "f6cd7da27b87ee8b1641eb98fa2285acd6b99808cb750dd686170060e2c9a853",
+        "version": "0.1.16",
+        "file": "Manualyst-0.1.16-arm64.dmg",
+        "e": 1798450800,
+        "n": "PmeqKzghOF6jhUUyxS6IVg",
+        "message": "public/0.1.16/Manualyst-0.1.16-arm64.dmg/1798450800/PmeqKzghOF6jhUUyxS6IVg",
+        "messageHex": "7075626c69632f302e312e31362f4d616e75616c7973742d302e312e31362d61726d36342e646d672f313739383435303830302f506d65714b7a67684f46366a68555579785336495667",
+        "sig": "GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw",
+        "sigHex": "19351e691ddf1d63d9bcf4d9bcc755993333b43b24d615d1934178e25ea2e6bc",
+        "url": "https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw"
+      },
+      {
+        "name": "arm64 zip, same key and link id",
+        "valid": true,
+        "key": "9s19onuH7osWQeuY-iKFrNa5mAjLdQ3WhhcAYOLJqFM",
+        "keyHex": "f6cd7da27b87ee8b1641eb98fa2285acd6b99808cb750dd686170060e2c9a853",
+        "version": "0.1.16",
+        "file": "Manualyst-0.1.16-arm64.zip",
+        "e": 1798450800,
+        "n": "PmeqKzghOF6jhUUyxS6IVg",
+        "message": "public/0.1.16/Manualyst-0.1.16-arm64.zip/1798450800/PmeqKzghOF6jhUUyxS6IVg",
+        "messageHex": "7075626c69632f302e312e31362f4d616e75616c7973742d302e312e31362d61726d36342e7a69702f313739383435303830302f506d65714b7a67684f46366a68555579785336495667",
+        "sig": "wh1PjldZAGeDiIkdQdQfHtdfbRoqsppPlwx5RpfKOqY",
+        "sigHex": "c21d4f8e575900678388891d41d41f1ed75f6d1a2ab29a4f970c794697ca3aa6",
+        "url": "https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=wh1PjldZAGeDiIkdQdQfHtdfbRoqsppPlwx5RpfKOqY"
+      }
+    ]
+  },
+  "clock": {
+    "now": 1798450200,
+    "nowIso": "2026-12-28T09:30:00Z",
+    "e": 1798450800,
+    "note": "Every signed address of the answers below was made at now under the vectors' key, with the vectors' n. The service makes a new n for each link, so a test of a fresh answer takes n from it and works out the sig. A link passes while the clock is at or before e and is refused from e + 1."
+  },
+  "limits": {
+    "linkSeconds": 600,
+    "linksPerIpPerHour": 60,
+    "latestPerIp": null
+  },
+  "bucket": {
+    "keys": [
+      "latest.json",
+      "releases/0.1.16/release.json",
+      "releases/0.1.16/Manualyst-0.1.16-arm64.dmg",
+      "releases/0.1.16/Manualyst-0.1.16-x64.dmg",
+      "releases/0.1.16/Manualyst-0.1.16-arm64.zip",
+      "releases/0.1.16/Manualyst-0.1.16-x64.zip",
+      "releases/0.1.16/update-mac-arm64.json",
+      "releases/0.1.16/update-mac-x64.json",
+      "releases/0.1.16/SHA256SUMS.txt"
+    ],
+    "latest.json": {
+      "v": 1,
+      "version": "0.1.16"
+    },
+    "release.json": {
+      "v": 1,
+      "version": "0.1.16",
+      "date": "2026-12-27T18:00:00Z",
+      "notes": "Downloading Manualyst and getting its updates no longer need an account.\n\n- The app checks for new versions without signing in.\n- A Manualyst account is now only for Share link.",
+      "files": [
+        {
+          "name": "Manualyst-0.1.16-arm64.dmg",
+          "size": 122683914,
+          "sha256": "f591590e6761034d7b334c004f53abf9a161f870ae778b3a7cb9d4f78b20cd6d"
+        },
+        {
+          "name": "Manualyst-0.1.16-x64.dmg",
+          "size": 130047326,
+          "sha256": "9fa51266d752e0387babbff136a584c7c4d3c9bd4edffb0981bd5ef41376cd54"
+        },
+        {
+          "name": "Manualyst-0.1.16-arm64.zip",
+          "size": 118709447,
+          "sha256": "2cc86e099bd87bdf24dc810e29eabf60645b398165474ac324908fab0d936139"
+        },
+        {
+          "name": "Manualyst-0.1.16-x64.zip",
+          "size": 126102873,
+          "sha256": "ae4448b58d863a3eea8c5dbea3944492d7e28b1b9a7382a87120186fdbe9e21a"
+        }
+      ]
+    }
+  },
+  "feed": {
+    "arch": "arm64",
+    "key": "releases/0.1.16/update-mac-arm64.json",
+    "canonicalUrl": "https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip",
+    "signedUrl": "https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=wh1PjldZAGeDiIkdQdQfHtdfbRoqsppPlwx5RpfKOqY",
+    "stored": "{\n  \"currentRelease\": \"0.1.16\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.16\",\n      \"updateTo\": {\n        \"version\": \"0.1.16\",\n        \"name\": \"Manualyst 0.1.16\",\n        \"notes\": \"Downloading Manualyst and getting its updates no longer need an account.\\n\\n- The app checks for new versions without signing in.\\n- A Manualyst account is now only for Share link.\",\n        \"pub_date\": \"2026-12-27T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip\",\n        \"sha256\": \"2cc86e099bd87bdf24dc810e29eabf60645b398165474ac324908fab0d936139\",\n        \"size\": 118709447\n      }\n    }\n  ]\n}\n",
+    "signed": "{\n  \"currentRelease\": \"0.1.16\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.16\",\n      \"updateTo\": {\n        \"version\": \"0.1.16\",\n        \"name\": \"Manualyst 0.1.16\",\n        \"notes\": \"Downloading Manualyst and getting its updates no longer need an account.\\n\\n- The app checks for new versions without signing in.\\n- A Manualyst account is now only for Share link.\",\n        \"pub_date\": \"2026-12-27T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=wh1PjldZAGeDiIkdQdQfHtdfbRoqsppPlwx5RpfKOqY\",\n        \"sha256\": \"2cc86e099bd87bdf24dc810e29eabf60645b398165474ac324908fab0d936139\",\n        \"size\": 118709447\n      }\n    }\n  ]\n}\n"
+  },
+  "examples": [
+    {
+      "name": "public.latest",
+      "method": "GET",
+      "path": "/v1/public/releases/latest",
+      "auth": false,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "response": {
+        "version": "0.1.16",
+        "date": "2026-12-27T18:00:00Z",
+        "notes": "Downloading Manualyst and getting its updates no longer need an account.\n\n- The app checks for new versions without signing in.\n- A Manualyst account is now only for Share link.",
+        "files": [
+          {
+            "name": "Manualyst-0.1.16-arm64.dmg",
+            "size": 122683914,
+            "sha256": "f591590e6761034d7b334c004f53abf9a161f870ae778b3a7cb9d4f78b20cd6d"
+          },
+          {
+            "name": "Manualyst-0.1.16-x64.dmg",
+            "size": 130047326,
+            "sha256": "9fa51266d752e0387babbff136a584c7c4d3c9bd4edffb0981bd5ef41376cd54"
+          },
+          {
+            "name": "Manualyst-0.1.16-arm64.zip",
+            "size": 118709447,
+            "sha256": "2cc86e099bd87bdf24dc810e29eabf60645b398165474ac324908fab0d936139"
+          },
+          {
+            "name": "Manualyst-0.1.16-x64.zip",
+            "size": 126102873,
+            "sha256": "ae4448b58d863a3eea8c5dbea3944492d7e28b1b9a7382a87120186fdbe9e21a"
+          }
+        ]
+      }
+    },
+    {
+      "name": "public.download",
+      "method": "GET",
+      "path": "/v1/public/download/arm64",
+      "auth": false,
+      "status": 302,
+      "responseHeaders": {
+        "Location": "https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw"
+      },
+      "responseText": ""
+    },
+    {
+      "name": "public.feed",
+      "method": "GET",
+      "path": "/v1/public/releases/0.1.16/feed/arm64",
+      "auth": false,
+      "status": 200,
+      "responseHeaders": {
+        "content-type": "application/json; charset=utf-8"
+      },
+      "responseText": "{\n  \"currentRelease\": \"0.1.16\",\n  \"releases\": [\n    {\n      \"version\": \"0.1.16\",\n      \"updateTo\": {\n        \"version\": \"0.1.16\",\n        \"name\": \"Manualyst 0.1.16\",\n        \"notes\": \"Downloading Manualyst and getting its updates no longer need an account.\\n\\n- The app checks for new versions without signing in.\\n- A Manualyst account is now only for Share link.\",\n        \"pub_date\": \"2026-12-27T18:00:00+00:00\",\n        \"url\": \"https://api.manualyst.com/v1/dl/0.1.16/Manualyst-0.1.16-arm64.zip?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=wh1PjldZAGeDiIkdQdQfHtdfbRoqsppPlwx5RpfKOqY\",\n        \"sha256\": \"2cc86e099bd87bdf24dc810e29eabf60645b398165474ac324908fab0d936139\",\n        \"size\": 118709447\n      }\n    }\n  ]\n}\n"
+    },
+    {
+      "name": "dl.public",
+      "method": "GET",
+      "path": "/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw",
+      "status": 200,
+      "responseHeaders": {
+        "Content-Type": "application/x-apple-diskimage",
+        "Content-Disposition": "attachment; filename=\"Manualyst-0.1.16-arm64.dmg\"",
+        "Content-Length": "122683914",
+        "ETag": "\"e0643f7f7f064ae78480b3ea2ddd60c0\"",
+        "Accept-Ranges": "bytes"
+      },
+      "response": "<file bytes>"
+    }
+  ],
+  "refusals": [
+    {
+      "name": "public.download.badArch",
+      "method": "GET",
+      "path": "/v1/public/download/ppc",
+      "status": 400,
+      "response": {
+        "error": "bad_request",
+        "message": "That request is not valid."
+      },
+      "when": "arch is not arm64 or x64 (on the feed route, or version is not x.y.z); uses none of the count"
+    },
+    {
+      "name": "public.latest.none",
+      "method": "GET",
+      "path": "/v1/public/releases/latest",
+      "status": 404,
+      "response": {
+        "error": "gone",
+        "message": "This link has expired or was removed."
+      },
+      "when": "the bucket holds no latest.json; public.download answers the same then, and public.feed for a release or a chip with no feed"
+    },
+    {
+      "name": "public.download.limited",
+      "method": "GET",
+      "path": "/v1/public/download/arm64",
+      "status": 429,
+      "responseHeaders": {
+        "retry-after": "3600"
+      },
+      "response": {
+        "error": "rate_limited",
+        "message": "Too many tries. Try again later.",
+        "retryAfter": 3600
+      },
+      "when": "limits.linksPerIpPerHour links were made from the same address at clock.now, by either route or both, and this is the next call in that same second, so retryAfter is the whole window. Later in the hour it is the seconds until the oldest counted link leaves the window."
+    },
+    {
+      "name": "public.feed.limited",
+      "method": "GET",
+      "path": "/v1/public/releases/0.1.16/feed/arm64",
+      "status": 429,
+      "responseHeaders": {
+        "retry-after": "3600"
+      },
+      "response": {
+        "error": "rate_limited",
+        "message": "Too many tries. Try again later.",
+        "retryAfter": 3600
+      },
+      "when": "limits.linksPerIpPerHour links were made from the same address at clock.now, by either route or both, and this is the next call in that same second, so retryAfter is the whole window. Later in the hour it is the seconds until the oldest counted link leaves the window."
+    },
+    {
+      "name": "dl.public.tampered",
+      "method": "GET",
+      "path": "/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450801&n=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "the first vector's link with e one second later and the sig it had: any of version, file, e, n or s changed after signing"
+    },
+    {
+      "name": "dl.public.late",
+      "method": "GET",
+      "path": "/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450800&n=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw",
+      "now": 1798450801,
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "the first vector's link, with the clock at e + 1 or later"
+    },
+    {
+      "name": "dl.accountShapeUnderPublicKey",
+      "method": "GET",
+      "path": "/v1/dl/0.1.16/Manualyst-0.1.16-arm64.dmg?e=1798450800&a=PmeqKzghOF6jhUUyxS6IVg&s=GTUeaR3fHWPZvPTZvMdVmTMztDsk1hXRk0F44l6i5rw",
+      "status": 403,
+      "response": {
+        "error": "forbidden",
+        "message": "Not allowed."
+      },
+      "when": "the first vector's link with its n written as a: a link made without an account, passed off as an account's. Refused on its signature, before any account is looked up, and also when both secrets hold one value: the signed message starts with public/ and an account's does not"
+    }
+  ],
+  "newCodes": [],
+  "choices": [
+    "No request here carries an Authorization header: the routes know no account, and none is read for a link with n.",
+    "public.latest is release.json without its v: the version, date, notes and files in that order, and no link, expiry or anything else. The links are made only by the two routes that count them.",
+    "public.download's 302 has an empty body and no content type: the Location is the whole answer. HEAD answers the same headers.",
+    "public.feed is the stored text with the one JSON string of the canonical url replaced by the signed one, as in the first contract, so every other byte stays.",
+    "Both limited refusals have the whole window as retryAfter: the links that fill the count are made in the same second as the refused call. The two routes share one count for each address.",
+    "dl.accountShapeUnderPublicKey is signed over this contract's message, public/ in front, not the first contract's: signed over that one it would be a true account link should both secrets ever hold one value, and this one is refused then too.",
+    "An n link has no refusal of its own for a missing release or file: that is 404 gone, as in the first contract."
+  ]
+}

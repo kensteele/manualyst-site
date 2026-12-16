@@ -44,6 +44,10 @@ describe("pinned files", () => {
     expect(sha256("test/fixtures/download-contract-v1.json")).toBe("26388c1d573a41edf7299a48ed112908bfd429f9b82c404b23992ae38de758e6");
   });
 
+  it("the site's copy of the second download fixture is this one, byte for byte (its sha256: ../public-releases.test.mjs)", () => {
+    expect(sha256("..", "..", "test", "fixtures", "download-contract-v2.json")).toBe(sha256("test/fixtures/download-contract-v2.json"));
+  });
+
   it("the throwaway list is the upstream file at the noted commit, with its licence", () => {
     expect(sha256("data/disposable_email_blocklist.conf")).toBe("24c56d590a66d26d31210c65c1ba91a0fcde04834a0e3c067fe2d8aac869a5df");
     const notes = read("data/README.md");
