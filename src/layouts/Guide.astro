@@ -41,7 +41,8 @@ const schema = [
     author: { "@id": PERSON_ID },
     publisher: { "@id": ORG_ID },
   },
-  breadcrumbs([{ name: title, path }]),
+  // The comparisons have an index, /compare; no other section has one to be the parent.
+  breadcrumbs([...(section === "Compare" ? [{ name: "Compare", path: "/compare" }] : []), { name: title, path }]),
   ...(faq.length ? [faqPage(faq)] : []),
 ];
 ---

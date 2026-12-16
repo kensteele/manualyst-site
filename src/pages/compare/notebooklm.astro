@@ -1,7 +1,7 @@
 ---
 // compare/notebooklm.astro: Manualyst and Gemini Notebook (formerly NotebookLM), side by side, for people who
-// arrive already comparing (the page is in the footer, not the top nav or the home page). Manualyst leads: its
-// card comes first and the table opens with the differences that matter for acting on an answer. Google's side
+// arrive already comparing (the page is in the footer and on the index, /compare, not the top nav or the home
+// page). Manualyst leads: its card comes first and the table opens with the differences that matter for acting on an answer. Google's side
 // is kept short and stable: no prices, no per-plan counts beyond the free one, no compliance row. Every Gemini
 // Notebook fact is from one of Google's own pages (the iOS minimum from Apple's App Store listing), quoted where
 // it matters and listed under Sources with the page's own date and the date it was read. Every Manualyst fact is
@@ -27,7 +27,7 @@ const [lead, tail] = HEADING.split(": ");
   description={DESCRIPTION}
   ogImage="/og/compare-notebooklm.png"
   ogAlt={`${HEADING}, a sourced comparison`}
-  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: MODIFIED_ISO, byFounder: true }), breadcrumbs([{ name: "Compare", path: "/compare/notebooklm" }]), faqPage(faq)]}
+  schema={[webPage({ path: "/compare/notebooklm", name: HEADING, description: DESCRIPTION, modified: MODIFIED_ISO, byFounder: true }), breadcrumbs([{ name: "Compare", path: "/compare" }, { name: HEADING, path: "/compare/notebooklm" }]), faqPage(faq)]}
 >
   <div class="wrap page">
     <header class="head intro">

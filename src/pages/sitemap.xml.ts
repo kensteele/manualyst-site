@@ -5,9 +5,11 @@ import { publicPosts, tagSlug } from "../lib/drafts";
 import { tagNoindex } from "../lib/tags";
 import { DOC_DATES } from "../lib/doc-dates";
 import { MODIFIED_ISO } from "../lib/compare";
+import { INDEX_MODIFIED } from "../lib/compare-index";
 
 // lastmod only where a real content date is known: a docs page's last git change (src/lib/doc-dates.ts), the
-// comparison's last change (MODIFIED_ISO), a question page's `updated`, a post's date. Other pages carry none rather than the build's date.
+// comparison's last change (MODIFIED_ISO), the index of comparisons' (INDEX_MODIFIED), a question page's `updated`, a
+// post's date. Other pages carry none rather than the build's date.
 // The question pages (src/layouts/Guide.astro) carry their own `updated` in their frontmatter.
 const guides = import.meta.glob<{ frontmatter: { updated?: string } }>("./{compare,claude,use-cases,guides,explainers}/**/*.md", { eager: true });
 const GUIDE_DATES = Object.fromEntries(
@@ -15,7 +17,7 @@ const GUIDE_DATES = Object.fromEntries(
     .filter(([, m]) => m.frontmatter?.updated)
     .map(([f, m]) => [f.replace(/^\./, "").replace(/\.md$/, ""), m.frontmatter.updated as string]),
 );
-const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(DOC_DATES).map(([p, d]) => [p, d.modified])), "/compare/notebooklm": MODIFIED_ISO, ...GUIDE_DATES };
+const LASTMOD: Record<string, string> = { ...Object.fromEntries(Object.entries(DOC_DATES).map(([p, d]) => [p, d.modified])), "/compare": INDEX_MODIFIED, "/compare/notebooklm": MODIFIED_ISO, ...GUIDE_DATES };
 
 const files = import.meta.glob("./**/*.{astro,md}");
 const paths = Object.keys(files)

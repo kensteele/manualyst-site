@@ -46,6 +46,7 @@ Facts:
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
 - [Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac](${u("/compare/notebooklm")}): a sourced comparison, checked ${CHECKED_ISO}
+- [Compare](${u("/compare")}): every comparison on the site, each from the other tool's own pages
 - [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates

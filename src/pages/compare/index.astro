@@ -1,0 +1,62 @@
+---
+// compare/index.astro: /compare, one page that lists every comparison the site has, and the parent of those pages in
+// their breadcrumbs. It only points: each line is a page's own title and description (src/lib/compare-index.ts), with
+// no price, no number and no outside link, so the facts about other tools stay on the pages that source them. It
+// answers no question of its own, so it has no byline, Article or FAQPage; and it is .astro because
+// test/static/guides.test.mjs holds every Markdown file in this folder to the question pages' rules.
+import Base from "../../layouts/Base.astro";
+import DownloadButton from "../../components/DownloadButton.astro";
+import { breadcrumbs, webPage } from "../../lib/seo";
+import { REQUIREMENTS } from "../../config";
+import { INDEX_DESCRIPTION, INDEX_MODIFIED, INDEX_TITLE, POSTS, QUESTIONS, SIDE_BY_SIDE } from "../../lib/compare-index";
+import { publicPosts } from "../../lib/drafts";
+
+// A post is listed only while this build shows it as published, so no line leads to a page that was not built.
+const published = new Set((await publicPosts()).map((p) => `/blog/${p.id}`));
+const groups = [
+  { id: "side-h", heading: "Side by side", entries: SIDE_BY_SIDE },
+  { id: "questions-h", heading: "Questions about NotebookLM", entries: QUESTIONS },
+  { id: "posts-h", heading: "More tools, on the blog", entries: POSTS.filter((e) => published.has(e.path)) },
+].filter((g) => g.entries.length > 0);
+---
+<Base
+  title={INDEX_TITLE}
+  description={INDEX_DESCRIPTION}
+  schema={[webPage({ path: "/compare", name: INDEX_TITLE, description: INDEX_DESCRIPTION, modified: INDEX_MODIFIED }), breadcrumbs([{ name: "Compare", path: "/compare" }])]}
+>
+  <div class="wrap page">
+    <header class="head">
+      <span class="eyebrow">Compare</span>
+      <h1>Manualyst compared</h1>
+      <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. These pages set it beside other tools. Every fact about another tool is from its maker's own pages, linked where it is used, with the day the pages were read.</p>
+    </header>
+    {groups.map((g) => (
+      <section class="group" aria-labelledby={g.id}>
+        <h2 id={g.id}>{g.heading}</h2>
+        <ul>
+          {g.entries.map((e) => (
+            <li>
+              <h3><a href={e.path}>{e.title}</a></h3>
+              <p>{e.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <div class="end">
+      <p>Each side-by-side page says where the other tool is the better pick.</p>
+      <p class="small">{REQUIREMENTS} <a href="/docs/limits">What it does, and its limits</a>.</p>
+      <DownloadButton />
+    </div>
+  </div>
+</Base>
+<style>
+  .page { padding-block: var(--space-7) var(--space-8); }
+  .group, .end { max-width: 48rem; }
+  .group { margin-bottom: var(--space-7); }
+  .group h2 { font-size: var(--step-2); }
+  .group ul { list-style: none; padding: 0; margin: 0; }
+  .group li { border-top: 1px solid var(--rule); padding-block: var(--space-4); }
+  .group h3 { margin-bottom: var(--space-2); }
+  .group li p { margin: 0; color: var(--ink-soft); }
+</style>

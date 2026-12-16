@@ -4,18 +4,27 @@
 // Manualyst, How it works does too, and on the page Manualyst's card comes first, the table opens with the
 // differences that matter, has a Recordings and video row, no off-topic Google cells and none of the rows and
 // details that were cut (prices, per-plan counts, Regulated work). Making audio stays apart from reading it, as
-// the blog post that was folded into the page (12 December 2026) said it.
-import { test, describe } from "node:test";
+// the blog post that was folded into the page (12 December 2026) said it. Last, the index at /compare (16 December
+// 2026): it lists every comparison page and both comparison posts by what they say of themselves, it is their parent
+// in the breadcrumbs, the sitemap and /llms.txt have it, and a post that is a draft is not on it.
+import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT } from "../lib/build.mjs";
-import { pages } from "../lib/site.mjs";
+import { ROOT, buildSite, copyProject } from "../lib/build.mjs";
+import { files, isIndexable, pages } from "../lib/site.mjs";
+import { startSite } from "../lib/vercel-serve.mjs";
+import { GUIDES } from "../../src/lib/guides.ts";
 
 const DIST = join(ROOT, "dist");
 const all = pages(DIST);
 const page = (path) => all.find((p) => p.path === path) ?? assert.fail(`no page ${path}`);
 const clean = (s) => s.replace(/\s+/g, " ").trim();
 const COMPARE = "/compare/notebooklm";
+const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
+const ASKING_POST = "/blog/apple-intelligence-notion-evernote-alternatives-mac";
+const graph = (p) => JSON.parse(p.root.querySelector('script[type="application/ld+json"]').textContent)["@graph"];
+const crumbs = (p) => graph(p).find((n) => n["@type"] === "BreadcrumbList").itemListElement;
 // The pages with the site's layout: the ones with its main navigation.
 const withNav = all.filter((p) => p.root.querySelector("nav#site-nav"));
 
@@ -151,5 +160,99 @@ describe("the page keeps making audio apart from reading it", () => {
     assert.ok(text.includes("it makes no audio or video overviews"));
     const rec = main.querySelectorAll("table.cmp tbody tr").find((tr) => clean(tr.querySelector("th").text) === "Recordings and video");
     assert.ok(clean(rec.querySelectorAll("td")[0].text).includes("transcribed on your Mac"));
+  });
+});
+
+describe("/compare lists every comparison", () => {
+  const index = page("/compare");
+  const main = index.root.querySelector("main");
+  const hrefs = main.querySelectorAll("a").map((a) => a.getAttribute("href"));
+  // Read from the source: src/lib/compare-index.ts imports its neighbors without an extension, which Node cannot load.
+  const INDEX_MODIFIED = /INDEX_MODIFIED = "(\d{4}-\d{2}-\d{2})"/.exec(readFileSync(join(ROOT, "src", "lib", "compare-index.ts"), "utf8"))[1];
+
+  test("every page under src/pages/compare, and the two posts", () => {
+    const built = readdirSync(join(ROOT, "src/pages/compare")).map((f) => f.replace(/\.(astro|md)$/, "")).filter((f) => f !== "index").map((f) => `/compare/${f}`);
+    assert.ok(built.length >= 4);
+    for (const p of [...built, ALTERNATIVES_POST, ASKING_POST]) assert.equal(hrefs.filter((h) => h === p).length, 1, p);
+  });
+
+  test("each line is the page's own title and words from its own description, so neither drifts from the page", () => {
+    const items = main.querySelectorAll("li");
+    assert.equal(items.length, 6);
+    for (const li of items) {
+      const path = li.querySelector("a").getAttribute("href");
+      const guide = GUIDES.find((g) => g.path === path);
+      const own = page(path);
+      const title = clean(li.querySelector("a").text);
+      assert.ok([clean(own.root.querySelector("h1").text), guide?.label].includes(title), `${path}: ${title}`);
+      const said = [own.root.querySelector('meta[name="description"]').getAttribute("content"), `${guide?.summary}.`].map((t) => t.toLowerCase());
+      const text = clean(li.querySelector("p").text);
+      assert.ok(text.length > 20 && said.some((t) => t.includes(text.toLowerCase())), `${path}: ${text}`);
+    }
+  });
+
+  test("it makes no claim of its own", () => {
+    assert.ok(hrefs.every((h) => h.startsWith("/")), "no outside link");
+    assert.doesNotMatch(clean(main.text), /\$|\bbest\b/i);
+  });
+
+  test("it is each comparison's parent", () => {
+    for (const p of all.filter((x) => x.path.startsWith("/compare/"))) assert.equal(crumbs(p)[1].item, "https://manualyst.com/compare", p.path);
+    // Only theirs: a question page of another section has no such parent.
+    assert.deepEqual(crumbs(page("/claude/read-pdfs")).map((c) => c.item), ["https://manualyst.com/", "https://manualyst.com/claude/read-pdfs"]);
+  });
+
+  test("it is indexable, and its JSON-LD adds a WebPage and a BreadcrumbList to the site's own nodes, nothing else", () => {
+    assert.ok(isIndexable(index));
+    assert.equal(index.root.querySelector("title").text, "Compare: NotebookLM, Gemini Notebook, ChatPDF | Manualyst");
+    assert.equal(index.root.querySelector('meta[name="description"]').getAttribute("content"), "Manualyst beside Gemini Notebook (formerly NotebookLM) and ChatPDF: sourced, dated comparisons, and where each other tool is the better pick.");
+    const everywhere = ["Organization", "Person", "WebSite"];
+    assert.deepEqual(graph(index).map((n) => n["@type"]).filter((t) => !everywhere.includes(t)).sort(), ["BreadcrumbList", "WebPage"]);
+    assert.equal(graph(index).find((n) => n["@type"] === "WebPage").dateModified, INDEX_MODIFIED);
+    assert.deepEqual(crumbs(index).map((c) => c.item), ["https://manualyst.com/", "https://manualyst.com/compare"]);
+  });
+
+  test("the sitemap has it with the day it last changed, and /llms.txt after the comparison with Gemini Notebook", () => {
+    const xml = readFileSync(join(DIST, "sitemap.xml"), "utf8");
+    assert.ok(xml.includes(`<loc>https://manualyst.com/compare</loc><lastmod>${INDEX_MODIFIED}</lastmod>`));
+    const lines = readFileSync(join(DIST, "llms.txt"), "utf8").split("\n");
+    const at = lines.indexOf("- [Compare](https://manualyst.com/compare): every comparison on the site, each from the other tool's own pages");
+    assert.ok(at > 0, "no line in llms.txt");
+    assert.ok(lines[at - 1].includes(`(https://manualyst.com${COMPARE})`), lines[at - 1]);
+  });
+
+  test("served, /compare answers 200 and /compare/ ends there", async () => {
+    const site = await startSite();
+    try {
+      assert.equal((await fetch(`${site.url}/compare`, { redirect: "manual" })).status, 200);
+      const slash = await fetch(`${site.url}/compare/`, { redirect: "manual" });
+      assert.deepEqual([slash.status, slash.headers.get("location")], [308, "/compare"]);
+    } finally {
+      await site.stop();
+    }
+  });
+});
+
+describe("/compare in a build where one of the two posts is a draft", () => {
+  let copy;
+  before(() => {
+    copy = copyProject();
+    // The post no other page links: a link to a draft from anywhere fails a production build by itself.
+    const file = join(copy.dir, "src", "content", "blog", `${ASKING_POST.split("/").pop()}.md`);
+    const text = readFileSync(file, "utf8");
+    assert.match(text, /^draft: false$/m);
+    writeFileSync(file, text.replace(/^draft: false$/m, "draft: true"));
+  });
+  after(() => copy?.remove());
+
+  test("its line is absent, the other post's stays, and nothing built names it", () => {
+    const r = buildSite(copy.dir);
+    assert.ok(r.ok, `${r.step} failed:\n${r.out.slice(-4000)}`);
+    const dist = join(copy.dir, "dist");
+    const hrefs = pages(dist).find((p) => p.path === "/compare").root.querySelectorAll("main a").map((a) => a.getAttribute("href"));
+    assert.ok(!hrefs.includes(ASKING_POST), "the draft is linked");
+    assert.ok(hrefs.includes(ALTERNATIVES_POST), "the published post lost its line");
+    const naming = files(dist).filter((f) => /\.(html|xml|txt)$/.test(f) && readFileSync(join(dist, f), "utf8").includes(ASKING_POST));
+    assert.deepEqual(naming, []);
   });
 });
