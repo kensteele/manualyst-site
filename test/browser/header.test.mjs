@@ -4,7 +4,8 @@
 // of the session in the page, and moves nothing: the link's box and its neighbours are where they were, and
 // the browser reports no layout shift. From 64em it is in the bar; below, in the phone menu with the pages.
 // The pages themselves: five, Compare the third, on one row of the bar at 1024 and 1280 px and one row each in the
-// phone menu, and Compare is the marked one on the index and on a comparison under it.
+// phone menu, and Compare is the marked one on the index and on a comparison under it. On a phone held sideways the
+// open menu scrolls by itself, so its last rows can be reached; where it fits, its boxes are what they were without that.
 import { test as nodeTest, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { launch } from "../lib/browser.mjs";
@@ -33,9 +34,9 @@ after(async () => {
   await site?.stop();
 });
 
-/** A context at a width; `stored` is put under the session's key before any script of the page runs. */
-async function open(path, { width = 1440, stored } = {}) {
-  const context = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+/** A context at a window size; `stored` is put under the session's key before any script of the page runs. */
+async function open(path, { width = 1440, height = 900, stored } = {}) {
+  const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1 });
   if (stored !== undefined) await context.addInitScript((v) => sessionStorage.setItem("manualyst-session", v), stored);
   // Layout shifts are collected from the first frame on.
   await context.addInitScript(() => {
@@ -182,6 +183,87 @@ test("in the phone menu every page is a row a thumb can hit, Compare among them,
     } finally {
       await context.close();
     }
+  }
+});
+
+/** The open phone menu: the header's box and the rows', the menu's own scroll, and the room for a focus ring. */
+const openMenu = (page) =>
+  page.evaluate(() => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return [r.left, r.top, r.right, r.bottom].map((n) => Math.round(n * 10) / 10);
+    };
+    const nav = document.querySelector("#site-nav");
+    return {
+      header: box(document.querySelector(".site-header")),
+      rows: [...nav.querySelectorAll("a")].filter((a) => a.getClientRects().length).map(box),
+      bar: [box(document.querySelector(".home"))[0], box(document.querySelector(".tools"))[2]],
+      nav: box(nav),
+      scrolls: nav.scrollHeight > nav.clientHeight,
+      sideways: nav.scrollWidth - nav.clientWidth,
+      overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      window: innerHeight,
+    };
+  });
+
+test("on a phone held sideways the open menu scrolls by itself, and its last rows come into the window and work", async () => {
+  // The smallest phones held sideways. The header is sticky, so a menu taller than the window cannot be reached by
+  // scrolling the page, and below 1024 px the menu is the only way to /signin.
+  for (const [width, height] of [[568, 320], [667, 331]]) {
+    const { context, page } = await open("/", { width, height });
+    const where = `${width}x${height}`;
+    try {
+      await page.click("[data-menu]");
+      await page.waitForSelector("#site-nav li a", { state: "visible" });
+      const start = await openMenu(page);
+      assert.ok(start.header[3] <= height, `${where}: the header with its open menu ends at ${start.header[3]}`);
+      assert.ok(start.overflow <= 0 && start.sideways <= 0, `${where}: sideways scroll, the page by ${start.overflow} px, the menu by ${start.sideways} px`);
+      // As a visitor does it: the pointer over the menu, and the wheel.
+      await page.hover("#site-nav li a");
+      await page.mouse.wheel(0, 1000);
+      await page.waitForFunction(() => { const n = document.querySelector("#site-nav"); return n.scrollTop > 0 && n.scrollTop + n.clientHeight >= n.scrollHeight - 1; }, null, { timeout: 5000 }).catch(() => assert.fail(`${where}: the menu does not scroll to its end`));
+      for (const row of ["a.nav-account", ".nav-cta a"]) {
+        const b = await page.locator(row).boundingBox();
+        assert.ok(b.y >= start.nav[1] && b.y + b.height <= height, `${where}: ${row} is at ${b.y} to ${b.y + b.height}, the window ${height} px tall`);
+      }
+      await page.click("a.nav-account", { timeout: 5000 });
+      await page.waitForURL(site.url + "/signin");
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("where the open menu fits, it looks as it would without a scroll of its own", async () => {
+  const { context, page } = await open("/", { width: 390, height: 844 });
+  try {
+    await page.click("[data-menu]");
+    await page.waitForSelector("#site-nav li a", { state: "visible" });
+    const m = await openMenu(page);
+    assert.equal(m.scrolls, false, "a scrollbar");
+    assert.ok(m.overflow <= 0 && m.sideways <= 0);
+    // The rows are as wide as the bar's own content, from the logo to the last button.
+    for (const r of m.rows) assert.ok(r[0] === m.bar[0] && r[2] <= m.bar[1], `a row from ${r[0]} to ${r[2]}, the bar from ${m.bar[0]} to ${m.bar[1]}`);
+    // A box that scrolls cuts what is drawn outside it, and a row's focus ring is: 3 px wide, 2 px off the row.
+    for (const r of m.rows) assert.ok(r[0] - m.nav[0] >= 5 && m.nav[2] - r[2] >= 5, "no room for the focus ring at the sides");
+    await page.addStyleTag({ content: "#site-nav { max-height: none !important; overflow: visible !important; }" });
+    const free = await openMenu(page);
+    assert.deepEqual([m.header, m.rows], [free.header, free.rows], "the same boxes as with no limit");
+  } finally {
+    await context.close();
+  }
+});
+
+test("the menu's limit is for the phone menu alone, with a fallback for a browser that has no dvh", async () => {
+  const { context, page } = await open("/", { width: 1024, height: 320 });
+  try {
+    assert.deepEqual(await page.evaluate(() => { const s = getComputedStyle(document.querySelector("#site-nav")); return [s.maxHeight, s.overflowX, s.overflowY, s.marginLeft, s.paddingLeft]; }), ["none", "visible", "visible", "0px", "0px"]);
+    // Chrome has dvh, so the line before it is looked for in the CSS as it is served, where the minifier could drop it.
+    const css = await page.evaluate(async () => (await Promise.all([...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => fetch(l.href).then((r) => r.text())))).join("\n"));
+    const [vh, dvh] = ["max-height:calc(100vh - 60px)", "max-height:calc(100dvh - 60px)"].map((s) => css.indexOf(s));
+    assert.ok(vh >= 0 && dvh > vh, `the 100vh line at ${vh}, the 100dvh line at ${dvh}`);
+  } finally {
+    await context.close();
   }
 });
 

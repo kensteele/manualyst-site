@@ -352,6 +352,22 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   @media (min-width: 30em) { .actions { display: block; } }
   .nav { grid-area: nav; display: none; padding-block: var(--space-2) var(--space-4); }
   .site-header[data-open="1"] .nav { display: block; }
+  /* The header is sticky, so on a phone held sideways a menu taller than the window could not be reached by
+     scrolling the page: below 64em it ends with the window (60px is the bar) and scrolls by itself. 100vh is for a
+     browser without dvh; the build's minifier drops it as a duplicate unless dvh stands behind @supports. A box
+     that scrolls cuts the rows' focus ring, so it is wider than the rows by the ring's room, taken back by the
+     margin: nothing moves. */
+  @media not all and (min-width: 64em) {
+    .site-header[data-open="1"] .nav {
+      max-height: calc(100vh - 60px);
+      overflow-y: auto;
+      margin-inline: calc(-1 * var(--space-2));
+      padding-inline: var(--space-2);
+    }
+    @supports (height: 100dvh) {
+      .site-header[data-open="1"] .nav { max-height: calc(100dvh - 60px); }
+    }
+  }
   .nav ul { list-style: none; margin: 0; padding: 0; display: grid; }
   .nav li + li { border-top: 1px solid var(--rule); }
   .nav a {
