@@ -247,6 +247,13 @@ describe("what is kept of a download", () => {
     assert.match(body(releases, "download"), /const ofAccount = kind === "a";/);
   });
 
+  test("the service's README says that the routes without an account are live", () => {
+    const row = worker("README.md").split("\n").filter((l) => l.startsWith("| Downloads and updates without an account:"));
+    assert.equal(row.length, 1);
+    assert.match(row[0], /Built and live since 2026-12-16/);
+    assert.doesNotMatch(row[0], /not live|not yet live/i);
+  });
+
   test("a download as an account, an update of 0.1.11 to 0.1.15 or one made here before: the sentence is the row's columns, word for word", () => {
     const says = { account_id: "the account", version: "the version", file: "the file", at: "the time", client: "which client", exp: "when the link expires" };
     assert.deepEqual(columnsOf("downloads").filter((c) => c !== "id").sort(), Object.keys(says).sort());
