@@ -128,7 +128,11 @@ describe("what is kept of a sign-in", () => {
 
 describe("what is counted for the limits", () => {
   test("an update check is counted by its account and a download link by its IP address, and Privacy's Limits says so", () => {
-    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself."));
+    assert.ok(text.includes("To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and download links, the service keeps a hash of the email address, the IP address or the account being counted, with the time. A count is usually deleted within about two hours."));
+    // "With the time": a row is the hash and the time, for the keyed hash of a download link too. And only "a hash":
+    // all but the download link's are plain, and a plain hash of an IPv4 address is undone by trying every address.
+    assert.deepEqual(columnsOf("rate_events"), ["key", "at"]);
+    assert.match(body(worker("src", "limits.mjs"), "hit"), /sha256Hex\(`\$\{kind\}:\$\{value\}`\)/);
     const releases = worker("src", "releases.mjs");
     // The two routes every update check as an account goes through.
     for (const fn of ["latestRelease", "releaseFeed"]) assert.match(body(releases, fn), /await hit\(env\.DB, "release", account\.id, RELEASE_CALLS_PER_HOUR, HOUR, now\);/, fn);
@@ -139,10 +143,43 @@ describe("what is counted for the limits", () => {
   });
 });
 
+// Seven days is Cloudflare's number for Workers Logs (developers.cloudflare.com/observability/logs/datasets/, read
+// 2026-12-16), and that Cloudflare adds the address to each line was seen in the live log that day. Neither can be
+// read here; what the service itself writes can.
+const LOGS = "Logs. For some requests, such as a download, a report or one that fails, the service writes a line in its log, which Cloudflare keeps for seven days. Cloudflare adds the address that was asked for to the line. For a download that is the link, and the line can have its random value; for a shared page it can have the link's id, never its key. No line has an IP address, a request's headers, what you type in a form or what a shared page says. A line has an email address only if the site owner looks up an account by its address and the lookup fails.";
+
+describe("what the service's log has", () => {
+  test("the page says it in these words, and the service's own lines have a fixed list of fields", () => {
+    assert.equal(item("logs"), LOGS);
+    assert.doesNotMatch(text, /no full link id/);
+    assert.match(worker("src", "log.mjs"), /const FIELDS = new Set\(\["id", "size", "once", "count", "where", "kind", "status", "version", "file"\]\);/);
+    assert.match(body(worker("src", "log.mjs"), "log"), /if \(!FIELDS\.has\(k\)\) continue;/);
+    // A report's line has the reason chosen from a list, never the details typed; an error's has no message.
+    assert.match(worker("src", "index.mjs"), /log\("report", \{ id: body\.id, kind: body\.reason \}\);/);
+    assert.doesNotMatch(body(worker("src", "log.mjs"), "logError"), /message|stack/);
+    // Cloudflare's own line for every request, and its traces, stay off.
+    assert.match(worker("wrangler.jsonc"), /"logs": \{ "enabled": true, "invocation_logs": false \},\s*"traces": \{ "enabled": false \}/);
+  });
+
+  test("the one address with an email in it is the owner's lookup", () => {
+    const read = ["index.mjs", "admin.mjs", "admin-accounts.mjs", "releases.mjs", "shares.mjs", "accounts.mjs"].flatMap((f) => [...worker("src", f).matchAll(/searchParams\.get\("(\w+)"\)/g)].map((m) => `${f} ${m[1]}`));
+    assert.deepEqual(read.filter((r) => /mail/i.test(r)), ["admin.mjs email"]);
+    assert.match(body(worker("src", "admin.mjs"), "adminActivity"), /await requireAdmin\(request, env\);[\s\S]*searchParams\.get\("email"\)/);
+  });
+});
+
+describe("what asking for a code gives away", () => {
+  test("Supabase has the address from then on, entered code or not", () => {
+    assert.equal(item("code-request"), "Asking for a code is enough for Supabase, which has it sent, to keep the address, even if you never enter the code.");
+    // The sign-in record is made with the request for a code, not with the code.
+    assert.match(body(worker("src", "supabase.mjs"), "requestCode"), /call\(env, "\/otp", \{[^}]*body: \{ email, create_user: true \} \}\)/);
+  });
+});
+
 // What the page says of the download page, and of what a download keeps. "Described below" is a link to the second.
-const PAGE = "The Mac download page needs no account. The download comes from our own service, which counts it without knowing who you are; what it keeps is described below. When the page opens, it asks that service for the newest release, with no sign-in, no cookie and no referrer.";
-const OPEN = "A download needs no account. A download link is made when you click, is good for ten minutes, and holds a random value that names only that link. Each link that is used is counted once: the version, the file, the time and which client fetched it, with the link's random value and the time it expires, so that it counts only once. The count holds no account, no IP address and no hash of one, and is deleted after 12 months.";
-const LIMIT = "So that one network cannot make links without end, the service also keeps a keyed one-way hash of the IP address for about two hours; its key changes every day.";
+const PAGE = "The Mac download page needs no account. The download comes from our own service, which counts it without knowing who you are; what it keeps is described below. When the page opens, it asks that service for the newest release, with no sign-in, no cookie and no referrer, and the service keeps nothing of that request.";
+const OPEN = "A download needs no account. A download link is made when you click, is good for ten minutes, and holds a random value that names only that link. Each link that is used is counted once: the version, the file, the time and which client fetched it, with the link's random value and the time it expires, so that it counts only once. The count holds no account, no IP address and no hash of one, and is deleted after 12 months. We keep this to see how often each version is downloaded.";
+const LIMIT = "So that one network cannot make links without end, the service also keeps a keyed one-way hash of the IP address, with the time, usually for about two hours; its key changes every day.";
 const UPDATES = "A copy of the app at 0.1.11 to 0.1.15 still downloads its updates as your account, as downloads from this website did while they needed one: for those we keep the account, the version, the file, the time, which client and when the link expires, for 12 months, and sooner when the account is deleted.";
 const CLIENT = "The client is this website's download page, the app's updater, or neither.";
 
@@ -204,7 +241,8 @@ describe("what is kept of a download", () => {
     assert.match(stats, /DELETE FROM public_downloads WHERE at <= \?1/);
     // "cannot make links without end": so many in an hour.
     assert.ok(Number.isSafeInteger(PUBLIC_LINKS_PER_HOUR) && PUBLIC_LINKS_PER_HOUR > 0);
-    // The sweep runs every hour and deletes what is older than one: between one hour and two.
+    // The sweep runs every hour and deletes what is older than one: between one hour and two, and "usually", because
+    // the next run picks up what a failed one left.
     const limits = worker("src", "limits.mjs");
     assert.match(body(limits, "sweepEvents"), /DELETE FROM rate_events WHERE at <= \?1"\)\.bind\(now - 3600\)/);
     assert.match(worker("src", "sweep.mjs"), /await sweepEvents\(env\.DB, now\);/);

@@ -58,7 +58,7 @@ describe("updates and the download need a Manualyst account", () => {
 
   test("Privacy names the account's two uses and where the Mac app keeps its sign-in", () => {
     says(textOf("/privacy"), [
-      "The app runs on your computer, and downloading and running it need no Manualyst account. Updating it and sharing a page through a private link do need one;",
+      "The app runs on your computer, and downloading and running it need no Manualyst account. Updating it from inside the app and sharing a page through a private link do need one;",
       "Two things need an account with our service: the app's check for updates, and sharing a page the assistant wrote through a private link.",
       "In the Mac app it is kept in the macOS keychain, or else in a file only your macOS account can read; Sign out there removes it.",
     ], "/privacy");

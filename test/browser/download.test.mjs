@@ -176,7 +176,7 @@ for (const engine of engines()) {
           `Apple silicon, 117 MB. After the download, shasum -a 256 ${dmg("arm64").name} prints ${dmg("arm64").sha256}`,
           `Intel, 124 MB. After the download, shasum -a 256 ${dmg("x64").name} prints ${dmg("x64").sha256}`,
         ]);
-        assert.ok(!(await page.textContent("[data-dl-sums]")).includes("appear here once"));
+        assert.ok(!(await page.textContent("[data-dl-sums]")).includes("No checksums to show yet"));
       } finally {
         await context.close();
       }

@@ -28,7 +28,7 @@ function downloadsSetting(value: string | undefined): "open" | "" {
   if (v === "" || v === "open") return v;
   // Read from the build's own environment: only PUBLIC_ settings reach import.meta.env.
   const production = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.VERCEL_ENV === "production";
-  if (production) throw new Error(`[site] PUBLIC_DOWNLOADS="${v}" is not "open": a production build stops here. Set it to open or remove it.`);
+  if (production) throw new Error(`[site] PUBLIC_DOWNLOADS="${v}" is not "open": a production build stops here. Set it to open.`);
   console.warn(`[site] PUBLIC_DOWNLOADS="${v}" is not "open"; treating it as unset.`);
   return "";
 }
