@@ -227,7 +227,7 @@
         "error": "gone",
         "message": "This link has expired or was removed."
       },
-      "when": "the bucket holds no latest.json; public.download answers the same then, and public.feed for a release or a chip with no feed"
+      "when": "the bucket holds no latest.json; public.download answers the same then, and when the newest release has no .dmg for that chip, and public.feed for a release or a chip with no feed"
     },
     {
       "name": "public.download.limited",
@@ -298,7 +298,7 @@
   "choices": [
     "No request here carries an Authorization header: the routes know no account, and none is read for a link with n.",
     "public.latest is release.json without its v: the version, date, notes and files in that order, and no link, expiry or anything else. The links are made only by the two routes that count them.",
-    "public.download's 302 has an empty body and no content type: the Location is the whole answer. HEAD answers the same headers.",
+    "public.download's 302 has an empty body and no content type: the Location is the whole answer. HEAD answers the same headers and uses the count, as GET does.",
     "public.feed is the stored text with the one JSON string of the canonical url replaced by the signed one, as in the first contract, so every other byte stays.",
     "Both limited refusals have the whole window as retryAfter: the links that fill the count are made in the same second as the refused call. The two routes share one count for each address.",
     "dl.accountShapeUnderPublicKey is signed over this contract's message, public/ in front, not the first contract's: signed over that one it would be a true account link should both secrets ever hold one value, and this one is refused then too.",

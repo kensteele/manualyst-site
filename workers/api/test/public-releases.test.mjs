@@ -8,7 +8,7 @@ import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.
 import { downloadFixture as F1, env } from "./helpers.mjs";
 
 /** The same bytes in the app and the site, each of which pins this sha256 too. */
-const FIXTURE_SHA256 = "3ff73874571d94bbc1dcd8bbd0fa10d0c077def655ec8deb1237ed46a6d53db5";
+const FIXTURE_SHA256 = "85c3af1799827890738f44b21ecd84378eaef90fd5db182b0cc924865a552522";
 const F = JSON.parse(env.TEST_DOWNLOAD_FIXTURE_V2);
 const V = F.bucket["release.json"].version;
 const ORIGIN = "https://api.manualyst.com";
