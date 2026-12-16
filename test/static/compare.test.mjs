@@ -191,6 +191,16 @@ describe("/compare lists every comparison", () => {
     }
   });
 
+  test("its own sentences are the approved ones, word for word", () => {
+    assert.equal(clean(main.querySelector("h1").text), "Manualyst compared");
+    assert.equal(
+      clean(main.querySelector("h1 + p").text),
+      "Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. These pages set it beside other tools. Every fact about another tool is from its maker's own pages, linked where it is used, with the day the pages were read.",
+    );
+    assert.deepEqual(main.querySelectorAll("h2").map((h) => clean(h.text)), ["Side by side", "Questions about NotebookLM", "More tools, on the blog"]);
+    assert.equal(clean(main.querySelector(".end p").text), "Each side-by-side page says where the other tool is the better pick.");
+  });
+
   test("it makes no claim of its own", () => {
     assert.ok(hrefs.every((h) => h.startsWith("/")), "no outside link");
     assert.doesNotMatch(clean(main.text), /\$|\bbest\b/i);

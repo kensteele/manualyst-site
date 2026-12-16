@@ -1,9 +1,10 @@
 ---
 // compare/index.astro: /compare, one page that lists every comparison the site has, and the parent of those pages in
-// their breadcrumbs. It only points: each line is a page's own title and description (src/lib/compare-index.ts), with
-// no price, no number and no outside link, so the facts about other tools stay on the pages that source them. It
-// answers no question of its own, so it has no byline, Article or FAQPage; and it is .astro because
-// test/static/guides.test.mjs holds every Markdown file in this folder to the question pages' rules.
+// their breadcrumbs. It only points: each line is a page's own title and words from its description, or the label and
+// summary src/lib/guides.ts has for it (src/lib/compare-index.ts says which), with no price, no number and no outside
+// link, so the facts about other tools stay on the pages that source them. It answers no question of its own, so it
+// has no byline, Article or FAQPage; and it is .astro because test/static/guides.test.mjs holds every Markdown file in
+// this folder to the question pages' rules.
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import { breadcrumbs, webPage } from "../../lib/seo";

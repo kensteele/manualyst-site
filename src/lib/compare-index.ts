@@ -1,9 +1,10 @@
 // compare-index.ts: what /compare lists (src/pages/compare/index.astro): every comparison page of the site and the two
-// posts that compare more tools, with the day the list last changed, which the sitemap reads too. Each line is the
-// page's own title and words from its own description: the index says nothing new about another tool, so nothing here
-// needs a source or a reading date of its own. A new page under src/pages/compare needs a line here
-// (test/static/compare.test.mjs reads the folder and fails without it); so does a new comparison post, which no test
-// can tell from any other post.
+// posts that compare more tools, with the day the list last changed, which the sitemap reads too. A line is the
+// page's own title and words from its own description, or what src/lib/guides.ts says of a question page: the summary
+// for ChatPDF's line, and the label as the title and the summary for the two questions. So the index says nothing new
+// about another tool, and nothing here needs a source or a reading date of its own. A new page under src/pages/compare
+// needs a line here (test/static/compare.test.mjs reads the folder and fails without it); so does a new comparison
+// post, which no test can tell from any other post.
 import { ALTERNATIVES_POST, CHECKED, HEADING } from "./compare";
 import { GUIDES } from "./guides";
 

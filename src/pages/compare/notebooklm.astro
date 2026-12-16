@@ -1,14 +1,15 @@
 ---
 // compare/notebooklm.astro: Manualyst and Gemini Notebook (formerly NotebookLM), side by side, for people who
 // arrive already comparing (the page is in the footer and on the index, /compare, not the top nav or the home
-// page). Manualyst leads: its card comes first and the table opens with the differences that matter for acting on an answer. Google's side
-// is kept short and stable: no prices, no per-plan counts beyond the free one, no compliance row. Every Gemini
-// Notebook fact is from one of Google's own pages (the iOS minimum from Apple's App Store listing), quoted where
-// it matters and listed under Sources with the page's own date and the date it was read. Every Manualyst fact is
-// from the app's README Status table and release notes; Built-only items are marked "preview", source-only ones
-// "from the source". Re-check the pages before changing a date or a claim. /llms.txt names the same day (a test
-// ties them). A page whose own date could not be seen on the last reading says when it was seen. The facts
-// themselves are in src/lib/compare.ts, which /llms-full.txt renders too; MODIFIED_ISO is the page's dateModified.
+// page). Manualyst leads: its card comes first and the table opens with the differences that matter for acting
+// on an answer. Google's side is kept short and stable: no prices, no per-plan counts beyond the free one, no
+// compliance row. Every Gemini Notebook fact is from one of Google's own pages (the iOS minimum from Apple's
+// App Store listing), quoted where it matters and listed under Sources with the page's own date and the date it
+// was read. Every Manualyst fact is from the app's README Status table and release notes; Built-only items are
+// marked "preview", source-only ones "from the source". Re-check the pages before changing a date or a claim.
+// /llms.txt names the same day (a test ties them). A page whose own date could not be seen on the last reading
+// says when it was seen. The facts themselves are in src/lib/compare.ts, which /llms-full.txt renders too;
+// MODIFIED_ISO is the page's dateModified.
 import Base from "../../layouts/Base.astro";
 import DownloadButton from "../../components/DownloadButton.astro";
 import Byline from "../../components/Byline.astro";
