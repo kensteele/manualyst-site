@@ -3,6 +3,8 @@
 // sessionStorage) it reads "Account"; both lead to /signin. Drawing it asks the service nothing, puts nothing
 // of the session in the page, and moves nothing: the link's box and its neighbours are where they were, and
 // the browser reports no layout shift. From 64em it is in the bar; below, in the phone menu with the pages.
+// The pages themselves: five, Compare the third, on one row of the bar at 1024 and 1280 px and one row each in the
+// phone menu, and Compare is the marked one on the index and on a comparison under it.
 import { test as nodeTest, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { launch } from "../lib/browser.mjs";
@@ -17,6 +19,8 @@ const PAGES = ["/", "/privacy", "/docs", "/download/mac"];
 // own, not the header's (test/browser/download.test.mjs has the header's link on that page), so the checks
 // that nothing is asked and nothing moves leave it out of a tab with a session.
 const QUIET_WITH_SESSION = PAGES.filter((p) => p !== "/download/mac");
+// The pages in the header, in the bar and in the phone menu alike (the tests' build has posts, so Blog is there).
+const NAV = ["How it works", "Showcase", "Compare", "Blog", "Docs"];
 
 let site;
 let browser;
@@ -126,10 +130,11 @@ test("a value that is not a session reads Sign in", async () => {
   }
 });
 
-test("at 1024 px, where the bar first holds the pages and the link, nothing sticks out sideways", async () => {
+test("at 1024 px, where the bar first holds the pages and the link, and at 1280 px, nothing sticks out sideways", async () => {
   // 64em is 1024 px: the narrowest window with the pages, the theme button, the account link and the download
-  // button all in one row. One pixel below, the pages are in the menu again and the link with them.
-  for (const [width, inBar] of [[1024, true], [1023, false]]) {
+  // button all in one row. One pixel below, the pages are in the menu again and the link with them. 1280 px is
+  // past 76em, where the gaps are wide again.
+  for (const [width, inBar] of [[1024, true], [1023, false], [1280, true]]) {
     for (const stored of [undefined, JSON.stringify(SESSION)]) {
       for (const path of ["/", "/docs", "/download/mac"]) {
         const { context, page } = await open(path, { width, stored });
@@ -138,7 +143,8 @@ test("at 1024 px, where the bar first holds the pages and the link, nothing stic
             const el = document.documentElement;
             const barBox = document.querySelector(".site-header .bar").getBoundingClientRect();
             const kids = [...document.querySelectorAll(".site-header .bar > *, .site-header .tools > *, #site-nav li")].filter((e) => getComputedStyle(e).display !== "none" && e.getBoundingClientRect().width > 0);
-            return { overflow: el.scrollWidth - el.clientWidth, right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)), left: Math.min(...kids.map((e) => e.getBoundingClientRect().left)), barRight: barBox.right, barLeft: barBox.left, barHeight: barBox.height, wrapped: new Set([...document.querySelectorAll("#site-nav li")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => Math.round(e.getBoundingClientRect().top))).size };
+            const items = [...document.querySelectorAll("#site-nav li")];
+            return { labels: items.map((e) => e.textContent.trim()), navEnd: Math.max(...items.map((e) => e.getBoundingClientRect().right)), toolsStart: document.querySelector(".tools").getBoundingClientRect().left, overflow: el.scrollWidth - el.clientWidth, right: Math.max(...kids.map((e) => e.getBoundingClientRect().right)), left: Math.min(...kids.map((e) => e.getBoundingClientRect().left)), barRight: barBox.right, barLeft: barBox.left, barHeight: barBox.height, wrapped: new Set([...document.querySelectorAll("#site-nav li")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => Math.round(e.getBoundingClientRect().top))).size };
           });
           const where = `${width} px, ${path}, ${stored ? "signed in" : "signed out"}`;
           assert.ok(m.overflow <= 0, `${where}: the page scrolls sideways by ${m.overflow} px`);
@@ -146,6 +152,8 @@ test("at 1024 px, where the bar first holds the pages and the link, nothing stic
           if (inBar) {
             // Everything in the bar is inside it, on one row.
             assert.ok(m.right <= m.barRight + 0.5 && m.left >= m.barLeft - 0.5, `${where}: the bar's parts reach from ${m.left} to ${m.right}, the bar from ${m.barLeft} to ${m.barRight}`);
+            assert.deepEqual(m.labels, NAV, where);
+            assert.ok(m.navEnd <= m.toolsStart, `${where}: the pages end at ${m.navEnd}, under the buttons that start at ${m.toolsStart}`);
             assert.equal(m.wrapped, 1, `${where}: the pages wrap onto ${m.wrapped} rows`);
             assert.ok(m.barHeight <= 80, `${where}: the bar is ${m.barHeight} px tall`);
           }
@@ -153,6 +161,37 @@ test("at 1024 px, where the bar first holds the pages and the link, nothing stic
           await context.close();
         }
       }
+    }
+  }
+});
+
+test("in the phone menu every page is a row a thumb can hit, Compare among them, with no sideways scroll", async () => {
+  for (const width of [320, 360, 390, 768]) {
+    const { context, page } = await open("/", { width });
+    try {
+      await page.click("[data-menu]");
+      await page.waitForSelector("#site-nav li a", { state: "visible" });
+      const m = await page.evaluate(() => ({
+        rows: [...document.querySelectorAll("#site-nav li a")].map((a) => ({ text: a.textContent.trim(), top: a.getBoundingClientRect().top, height: a.getBoundingClientRect().height })),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      }));
+      assert.deepEqual(m.rows.map((r) => r.text), NAV, `${width}`);
+      for (const r of m.rows) assert.ok(r.height >= 44, `${width}: ${r.text} is ${r.height} px tall`);
+      assert.equal(new Set(m.rows.map((r) => Math.round(r.top))).size, NAV.length, `${width}: a row each`);
+      assert.ok(m.overflow <= 0, `${width}: the page scrolls sideways by ${m.overflow} px`);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("Compare is marked as the current page on the index and on a comparison under it, and not on the home page", async () => {
+  for (const [path, want] of [["/compare", ["Compare"]], ["/compare/chatpdf", ["Compare"]], ["/", []]]) {
+    const { context, page } = await open(path);
+    try {
+      assert.deepEqual(await page.locator('#site-nav a[aria-current="page"]').allTextContents(), want, path);
+    } finally {
+      await context.close();
     }
   }
 });

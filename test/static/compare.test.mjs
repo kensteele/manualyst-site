@@ -1,12 +1,13 @@
-// compare.test.mjs: the comparison with Gemini Notebook, reframed so Manualyst leads and demoted to the footer
-// (the review of 12 December 2026). Checked on the production build: the top nav has no Compare entry while the
-// footer keeps the link, the home page has no comparison band and its answer about NotebookLM opens with
-// Manualyst, How it works does too, and on the page Manualyst's card comes first, the table opens with the
-// differences that matter, has a Recordings and video row, no off-topic Google cells and none of the rows and
-// details that were cut (prices, per-plan counts, Regulated work). Making audio stays apart from reading it, as
-// the blog post that was folded into the page (12 December 2026) said it. Last, the index at /compare (16 December
-// 2026): it lists every comparison page and both comparison posts by what they say of themselves, it is their parent
-// in the breadcrumbs, the sitemap and /llms.txt have it, and a post that is a draft is not on it.
+// compare.test.mjs: the comparison with Gemini Notebook, reframed so Manualyst leads (the review of 12 December
+// 2026, which also took it out of the top nav; back in the top nav, 2026-12-16, to an index). Checked on the
+// production build: the top bar's Compare leads to /compare and never to the one comparison, the footer links both,
+// the home page has no comparison band and its answer about NotebookLM opens with Manualyst, How it works does too,
+// and on the page Manualyst's card comes first, the table opens with the differences that matter, has a Recordings
+// and video row, no off-topic Google cells and none of the rows and details that were cut (prices, per-plan counts,
+// Regulated work). Making audio stays apart from reading it, as the blog post that was folded into the page
+// (12 December 2026) said it. Last, the index at /compare (16 December 2026): it lists every comparison page and both
+// comparison posts by what they say of themselves, it is their parent in the breadcrumbs, the sitemap and /llms.txt
+// have it, and a post that is a draft is not on it.
 import { test, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -28,15 +29,17 @@ const crumbs = (p) => graph(p).find((n) => n["@type"] === "BreadcrumbList").item
 // The pages with the site's layout: the ones with its main navigation.
 const withNav = all.filter((p) => p.root.querySelector("nav#site-nav"));
 
-describe("demoted: only people already comparing are sent to the comparison", () => {
-  test("the top nav has no Compare entry on any page, and the footer keeps the link", () => {
+describe("where the comparison is linked: the top bar leads to the index, the home page has no band", () => {
+  test("the top bar leads to the index on every page, third, and the footer keeps both links", () => {
     assert.ok(withNav.length > 20, `${withNav.length} pages with the main navigation`);
     for (const p of withNav) {
-      const nav = p.root.querySelector("nav#site-nav");
-      assert.equal(nav.querySelectorAll(`a[href="${COMPARE}"]`).length, 0, `${p.path}: the top nav links the comparison`);
-      assert.ok(!nav.querySelectorAll("a").some((a) => clean(a.text) === "Compare"), `${p.path}: the top nav says Compare`);
+      const nav = p.root.querySelector("nav#site-nav").querySelectorAll("a").map((a) => [a.getAttribute("href"), clean(a.text)]);
+      assert.deepEqual(nav.filter(([, t]) => t === "Compare"), [["/compare", "Compare"]], p.path);
+      assert.equal(nav.findIndex(([h]) => h === "/compare"), nav.findIndex(([h]) => h === "/showcase") + 1, p.path);
+      assert.ok(!nav.some(([h]) => h === COMPARE), p.path);
+      // Without JavaScript the phone menu cannot open, so the footer is a phone's only way to the index.
       const foot = p.root.querySelector('footer nav[aria-label="Footer"]');
-      assert.ok(foot?.querySelector(`a[href="${COMPARE}"]`), `${p.path}: the footer lost the comparison`);
+      for (const h of ["/compare", COMPARE]) assert.ok(foot.querySelector(`a[href="${h}"]`), `${p.path}: ${h}`);
     }
   });
 

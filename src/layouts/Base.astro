@@ -62,7 +62,9 @@ const blogOn = (await posts()).length > 0;
 const nav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/showcase", label: "Showcase" },
-  // The comparison with Gemini Notebook is in the footer only: it is for people who arrive already comparing.
+  // The index of every comparison (src/pages/compare/index.astro), not the one with Gemini Notebook. Compare was out of
+  // the bar from 2026-12-12; the owner took the PRD's word on 2026-12-15 and put it back, third.
+  { href: "/compare", label: "Compare" },
   ...(blogOn ? [{ href: "/blog", label: "Blog" }] : []),
   { href: "/docs", label: "Docs" },
 ];
@@ -168,6 +170,8 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
           <div>
             <h2 class="foot-h">Learn</h2>
             <ul>
+              {/* Also in the bar, but without JavaScript the phone menu cannot open: this is a phone's way there. */}
+              <li><a href="/compare">Compare</a></li>
               <li><a href="/compare/notebooklm">Manualyst vs Gemini Notebook</a></li>
               {blogOn && <li><a href="/blog">Blog</a></li>}
               {blogOn && <li><a href="/rss.xml">RSS feed</a></li>}
