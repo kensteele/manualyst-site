@@ -14,7 +14,7 @@ import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.
 import { SITE, T0, advance, api, captureLogs, done, downloadFixture as F1, env, fresh, seedAccount } from "./helpers.mjs";
 
 /** The same bytes in the app and the site, each of which pins this sha256 too. */
-const FIXTURE_SHA256 = "c31fb6525e4db20c52e98bd7f5cf7eeb7db5e11225241217da8ea69991950c37";
+const FIXTURE_SHA256 = "773fb91bf271e1c1312158af530f61369c87ea944b30cd286c0a2123427dd1f4";
 const F = JSON.parse(env.TEST_DOWNLOAD_FIXTURE_V2);
 const V = F.bucket["release.json"].version;
 const ORIGIN = "https://api.manualyst.com";
@@ -133,10 +133,13 @@ describe("the fixture itself", () => {
   it("it says what a client of 0.1.16 ignores, waits for and relies on, since its copies cannot be told later", () => {
     for (const said of [
       "ignores every field it does not know, at every level of an answer, and every file name it does not know",
-      "means: not available now, try later. A client never reads it as \"no update\", and never as a reason to sign in",
-      "may rely on content-type, location (the 302) and retry-after (the 429), and on no other",
+      "On the three public routes, any answer that is neither the success the examples show nor one of the contract's JSON refusals",
+      "means: not available now, try later. So does a JSON server_error. A 404 is gone only with that JSON body. A client never reads any of these as \"no update\", and never as a reason to sign in",
+      "may rely on content-type (the JSON answers), location (the 302) and retry-after (the 429), and on no other",
       "runs on an older macOS does not offer that release",
     ]) expect(F.choices.filter((c) => c.includes(said)), said).toHaveLength(1);
+    // The two codes it names are spelled as they are answered, and gone is how "no release" is said.
+    expect([ERRORS.server_error[0], refusal("public.latest.none").response.error]).toEqual([500, "gone"]);
     expect(refusal("public.latest.none").when).toContain("a version newer than latest.json's, whether or not the bucket holds its feed");
   });
 

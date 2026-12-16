@@ -324,8 +324,8 @@
   "newCodes": [],
   "choices": [
     "A client ignores every field it does not know, at every level of an answer, and every file name it does not know. The service may add either later.",
-    "Any answer that is not this contract's JSON or its redirect (an HTML page from Cloudflare's edge, another status) means: not available now, try later. A client never reads it as \"no update\", and never as a reason to sign in.",
-    "Of the headers of the three public routes a client may rely on content-type, location (the 302) and retry-after (the 429), and on no other: cache-control: no-store, one of the first contract's common headers, may change. A file's headers stay as dl.public lists them.",
+    "On the three public routes, any answer that is neither the success the examples show nor one of the contract's JSON refusals (an HTML page from Cloudflare's edge, whatever its status) means: not available now, try later. So does a JSON server_error. A 404 is gone only with that JSON body. A client never reads any of these as \"no update\", and never as a reason to sign in.",
+    "Of the headers of the three public routes a client may rely on content-type (the JSON answers), location (the 302) and retry-after (the 429), and on no other: cache-control: no-store, one of the first contract's common headers, may change. A file's headers stay as dl.public lists them.",
     "public.latest has one optional field, minMacos: the oldest macOS the release runs on, a string of one to three numbers with dots (patterns.minMacos), such as \"14.0\". The service does not send it today; notSentToday has an example. A client that finds it and runs on an older macOS does not offer that release. The comparison is by number, and a number left out is 0. Absent, or of another shape, it is as if it were not there.",
     "No request here carries an Authorization header: the routes know no account, and none is read for a link with n.",
     "public.latest is, today, release.json without its v: the version, date, notes and files in that order, and no link, expiry or anything else. The links are made only by the two routes that count them.",

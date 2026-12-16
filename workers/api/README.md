@@ -233,7 +233,7 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   account when it is deleted. A link made without an account is counted in `public_downloads`: the version,
   the file, the time, the link's expiry and its random id (unique together, but for the time), and the
   client. The row holds no account, no address and no hash of one, so the numbers never say how many people they
-  are. Beside it the limit keeps a keyed hash of the caller's address for up to two hours, and for that long the
+  are. Beside it the limit keeps a keyed hash of the caller's address for about two hours, and for that long the
   times of the two could be matched; its key changes every day, and only the service's secret could turn it into
   an address.
   Update checks are not counted at all. A count that fails is logged and the file is served.
