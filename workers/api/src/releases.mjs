@@ -35,8 +35,9 @@ const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 // The file's version must be the path's: the back reference holds them together.
 const DL_PATH = /^\/v1\/dl\/(\d{1,6}\.\d{1,6}\.\d{1,6})\/(Manualyst-\1-(?:arm64|x64)\.(?:dmg|zip))$/;
-// Exactly e, a and s, in that order and nothing else: one link has one spelling.
-const DL_QUERY = /^\?e=([0-9]{1,12})&a=([A-Za-z0-9_-]{22})&s=([A-Za-z0-9_-]{43})$/;
+// Exactly e, then a (an account's link) or n (one made without an account), then s, and nothing else: one
+// link has one spelling.
+const DL_QUERY = /^\?e=([0-9]{1,12})&([an])=([A-Za-z0-9_-]{22})&s=([A-Za-z0-9_-]{43})$/;
 const JSON_TYPE = "application/json; charset=utf-8";
 
 /** The four files of a release, in the order the manifest lists them. */
@@ -141,12 +142,14 @@ async function signedUrl(key, version, file, e, a) {
 }
 
 /**
- * A file's signed link without an account, passing until `e`. `n` is random and names only this link.
- * The "public/" in front of what is signed keeps the two kinds of link apart even should both secrets
- * ever hold one value: no account's link starts so.
+ * What is signed for a link without an account. The "public/" in front keeps the two kinds of link apart
+ * even should both secrets ever hold one value: no account's message starts so.
  */
+const publicMessage = (version, file, e, n) => new TextEncoder().encode(`public/${version}/${file}/${e}/${n}`);
+
+/** A file's signed link without an account, passing until `e`. `n` is random and names only this link. */
 async function publicUrl(key, version, file, e, n) {
-  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`public/${version}/${file}/${e}/${n}`));
+  const mac = await crypto.subtle.sign("HMAC", key, publicMessage(version, file, e, n));
   return `${canonicalUrl(version, file)}?e=${e}&n=${n}&s=${base64url(mac)}`;
 }
 
@@ -322,29 +325,51 @@ export function servedRange(range, size) {
 }
 
 /**
- * GET or HEAD /v1/dl/:version/:file?e=&a=&s=: the file, streamed from the bucket (HEAD: its headers
- * only, under the same checks, and never counted). The order is the point: the
- * shapes, then the signature, then the time, and only then a read of D1 or R2, so a bad link costs one
- * HMAC. Every refusal a link can cause is the same 403: a link never says why.
+ * Counts one served link. One download is one link fetched at least once: the unique index on the link
+ * (its account or its own id, the version, the file, the expiry) makes a retry, a resume or a parallel
+ * range count nothing more. The row keeps which client fetched it (#203), from the link's first request,
+ * and nothing else of who asked. Async as a whole, so that however D1 fails, the file is still served.
+ */
+async function countDownload(env, { account, id, version, file, e }, client) {
+  const insert = account
+    ? // An account deleted meanwhile gets no row.
+      env.DB.prepare("INSERT OR IGNORE INTO downloads (account_id, version, file, at, exp, client) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?1)").bind(account.id, version, file, nowSeconds(), Number(e), client)
+    : env.DB.prepare("INSERT OR IGNORE INTO public_downloads (version, file, at, exp, link, client) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(version, file, nowSeconds(), Number(e), id, client);
+  await insert.run();
+}
+
+/**
+ * GET or HEAD /v1/dl/:version/:file?e=&a=&s= (an account's link) or ?e=&n=&s= (one made without an
+ * account): the file, streamed from the bucket (HEAD: its headers only, under the same checks, and never
+ * counted). The order is the point: the shapes, then the signature, then the time, and only then a read
+ * of D1 or R2, so a bad link costs one HMAC. Every refusal a link can cause is the same 403: a link never
+ * says why. The two kinds differ in their secret, in what is signed, in the account (an n link has none
+ * to look up) and in where they are counted; the rest is one.
  */
 export async function download(request, env, ctx, url) {
   const path = DL_PATH.exec(url.pathname);
   const query = DL_QUERY.exec(url.search);
   if (!path || !query) throw new ApiError("forbidden");
   const [, version, file] = path;
-  const [, e, a, s] = query;
+  // `id` is the account's key in an a link, and the link's own random id in an n link.
+  const [, e, kind, id, s] = query;
+  const ofAccount = kind === "a";
   const mac = fromBase64url(s);
   // 43 characters can spell the same 32 bytes more than one way (the last one has two spare bits):
   // only the spelling that was minted passes.
   if (base64url(mac) !== s) throw new ApiError("forbidden");
-  const key = await signingKey(env, "DOWNLOAD_SIGNING_KEY");
+  const key = await signingKey(env, ofAccount ? "DOWNLOAD_SIGNING_KEY" : "PUBLIC_DOWNLOAD_SIGNING_KEY");
+  const signed = ofAccount ? message(version, file, e, id) : publicMessage(version, file, e, id);
   // WebCrypto's verify compares in constant time.
-  if (!(await crypto.subtle.verify("HMAC", key, mac, message(version, file, e, a)))) throw new ApiError("forbidden");
+  if (!(await crypto.subtle.verify("HMAC", key, mac, signed))) throw new ApiError("forbidden");
   // Checked when the request starts, with no leeway: a transfer that began in time may finish late.
   if (Number(e) < nowSeconds()) throw new ApiError("forbidden");
-  // The status is read now, as everywhere: a ban ends the links already handed out.
-  const account = await env.DB.prepare("SELECT id, status FROM accounts WHERE download_key = ?1").bind(a).first();
-  if (!account || account.status === "banned") throw new ApiError("forbidden");
+  let account = null;
+  if (ofAccount) {
+    // The status is read now, as everywhere: a ban ends the links already handed out.
+    account = await env.DB.prepare("SELECT id, status FROM accounts WHERE download_key = ?1").bind(id).first();
+    if (!account || account.status === "banned") throw new ApiError("forbidden");
+  }
 
   const objectAt = releaseKey(version, file);
   const fileHeaders = (object, length) => ({
@@ -392,16 +417,8 @@ export async function download(request, env, ctx, url) {
   const partial = length < object.size;
   const headers = fileHeaders(object, length);
   if (partial) headers["Content-Range"] = `bytes ${offset}-${offset + length - 1}/${object.size}`;
-  // One download is one link fetched at least once: the unique index on the link (account, version,
-  // file, expiry) makes a retry, a resume or a parallel range count nothing more. An account deleted
-  // meanwhile gets no row. The row keeps which client fetched it (#203), from the link's first request.
-  ctx.waitUntil(
-    env.DB.prepare("INSERT OR IGNORE INTO downloads (account_id, version, file, at, exp, client) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE EXISTS (SELECT 1 FROM accounts WHERE id = ?1)")
-      .bind(account.id, version, file, nowSeconds(), Number(e), downloadClient(request.headers, file))
-      .run()
-      .catch((err) => logError("download.count", err)),
-  );
-  // The version and the file only: never the account's key, the signature or the link.
+  ctx.waitUntil(countDownload(env, { account, id, version, file, e }, downloadClient(request.headers, file)).catch((err) => logError("download.count", err)));
+  // The version and the file only: never the account's key, the link's id, the signature or the link.
   log("download", { version, file });
   // Streamed, never buffered: a release file is larger than a Worker's memory allows.
   return new Response(object.body, { status: partial ? 206 : 200, headers });

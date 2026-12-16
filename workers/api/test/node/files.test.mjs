@@ -104,7 +104,7 @@ describe("wrangler.jsonc", () => {
 
   it("every migration starts with a comment saying what it is for, and they are numbered in order", () => {
     const names = readdirSync(join(ROOT, "migrations")).sort();
-    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql", "0004_signins.sql"]);
+    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql", "0004_signins.sql", "0005_public_downloads.sql"]);
     for (const f of names) expect(read("migrations", f).startsWith(`-- ${f}: `), f).toBe(true);
     // One signed link counts once (#192): the link's own columns, uniquely.
     expect(read("migrations", "0003_downloads.sql")).toContain("CREATE UNIQUE INDEX downloads_link ON downloads (account_id, version, file, exp);");
@@ -113,6 +113,12 @@ describe("wrangler.jsonc", () => {
     const signins = /CREATE TABLE signins \(([^;]*)\);/.exec(read("migrations", "0004_signins.sql"))[1];
     expect(signins.split(",\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["id", "account_id", "at", "client"]);
     expect(read("migrations", "0004_signins.sql")).toContain("ALTER TABLE downloads ADD COLUMN client TEXT");
+    // Nor could one of a download without an account: it is the file, the two times, the link's own id and the client.
+    const open = /CREATE TABLE public_downloads \(([^;]*)\);/.exec(read("migrations", "0005_public_downloads.sql"))[1];
+    expect(open.split(",\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["id", "version", "file", "at", "exp", "link", "client"]);
+    expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE UNIQUE INDEX public_downloads_link ON public_downloads (version, file, exp, link);");
+    // The yearly sweep and the owner's numbers read by time.
+    expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE INDEX public_downloads_at ON public_downloads (at);");
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {

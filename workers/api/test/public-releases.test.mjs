@@ -2,12 +2,13 @@
 // download-contract-v2.json: that the fixture is the pinned file, that its signatures, addresses and bodies
 // are true ones, and that its links and those of download-contract-v1.json can never pass for each other.
 // Then the three routes that know no account (what each answers and refuses, in which order, and what they
-// count), and the limit on a network address: what it counts as one address, and that what it stores leads nowhere
-// without the secret, nor from one day to the next.
+// count), the links they make (which open, which are refused and at what cost, how a fetched one is counted,
+// and that the file is answered as for an account's link), and the limit on a network address: what it counts as
+// one address, and that what it stores leads nowhere without the secret, nor from one day to the next.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ERRORS } from "../src/errors.mjs";
 import { hitIp } from "../src/limits.mjs";
-import { LINK_SECONDS, PUBLIC_LINKS_PER_HOUR, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, signFeedText, zipName } from "../src/releases.mjs";
+import { LINK_SECONDS, PUBLIC_LINKS_PER_HOUR, canonicalUrl, checkFeedText, checkLatest, checkManifest, download as serveFile, fileNames, signFeedText, zipName } from "../src/releases.mjs";
 import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.mjs";
 import { SITE, T0, advance, api, captureLogs, done, downloadFixture as F1, env, fresh, seedAccount } from "./helpers.mjs";
 
@@ -451,6 +452,356 @@ describe("the routes without an account", () => {
     ];
     for (const [method, path] of unknown) expect(await refused(await ask(path, { method })), `${method} ${path}`).toEqual([400, "bad_request"]);
     expect(await keys()).toEqual([]);
+  });
+
+  describe("a link made without an account", () => {
+    const [dmg, zip] = F.signature.vectors;
+    const MAY = F1.accounts.mayDownload;
+    const BANNED = F1.accounts.banned;
+    const ACCOUNT_KEY = F1.signature.vectors[0].key;
+    const COMMON = Object.entries(F1.api.commonHeaders);
+    const DMG_KEY = `releases/${V}/${DMG}`;
+    const SERVED = JSON.stringify({ event: "download", version: V, file: DMG });
+    const pathOf = (url) => url.slice(ORIGIN.length);
+    const GOOD = pathOf(dmg.url);
+    /** Neither D1 nor the bucket may be touched: what a refused link must answer without. */
+    const NOTHING = { DB: untouchable, RELEASES: untouchable };
+    const FORBIDDEN = JSON.stringify({ error: "forbidden", message: "Not allowed." });
+
+    /** A stand-in release file: a few hundred bytes that differ per file, so a mix-up shows. */
+    const fileBytes = (name) => new TextEncoder().encode(`${name} `.repeat(12));
+    const whole = fileBytes(DMG);
+    const bytesOf = async (r) => new Uint8Array(await r.arrayBuffer());
+
+    /** A link of either kind, as `key` would sign it: what is signed starts with public/ for an n and not for an a. */
+    async function makeLink(key, kind, id, { file = DMG, e = F.clock.e } = {}) {
+      const sig = base64url(await hmac(key, `${kind === "n" ? "public/" : ""}${V}/${file}/${e}/${id}`));
+      return `/v1/dl/${V}/${file}?e=${e}&${kind}=${id}&s=${sig}`;
+    }
+    const rows = async () => (await env.DB.prepare("SELECT * FROM public_downloads ORDER BY id").all()).results;
+    const accountRows = async () => (await env.DB.prepare("SELECT account_id, file FROM downloads ORDER BY id").all()).results;
+    /** Fetches a link to its end and answers the status. */
+    async function fetchAll(path, options) {
+      const r = await ask(path, options);
+      await r.arrayBuffer();
+      return r.status;
+    }
+    const seed = (who, over = {}) => seedAccount({ id: who.account.id, email: who.account.email, status: who.account.status, downloadKey: who.downloadKey, ...over });
+
+    beforeEach(() => stock(Object.fromEntries(fileNames(V).map((name) => [`releases/${V}/${name}`, fileBytes(name)]))));
+
+    it("dl.public: the file, as an attachment of the right type, with a length and an ETag", async () => {
+      const e = example("dl.public");
+      const r = await ask(e.path, { method: e.method });
+      expect(r.status).toBe(e.status);
+      for (const k of ["Content-Type", "Content-Disposition", "Accept-Ranges"]) expect(r.headers.get(k), k).toBe(e.responseHeaders[k]);
+      expect(r.headers.get("Content-Length")).toBe(String(whole.byteLength));
+      expect(r.headers.get("ETag")).toBe((await env.RELEASES.head(DMG_KEY)).httpEtag);
+      expect(r.headers.get("Content-Range")).toBeNull();
+      for (const [k, v] of COMMON) expect(r.headers.get(k), k).toBe(v);
+      expect(await bytesOf(r)).toEqual(whole);
+      expect(logged).toBe(SERVED);
+
+      // The length and the ETag are a real release's there: an object with those gives every header as written.
+      const object = { size: Number(e.responseHeaders["Content-Length"]), httpEtag: e.responseHeaders.ETag, uploaded: new Date() };
+      const real = { head: async () => object, get: async () => ({ ...object, body: new Response(new Uint8Array(8)).body }) };
+      for (const method of ["GET", "HEAD"]) {
+        const answer = await ask(e.path, { method, vars: { RELEASES: real } });
+        expect(answer.status, method).toBe(e.status);
+        for (const [k, v] of Object.entries(e.responseHeaders)) expect(answer.headers.get(k), `${method}: ${k}`).toBe(v);
+        await answer.arrayBuffer();
+      }
+    });
+
+    const own = F.refusals.filter((r) => r.path.startsWith("/v1/dl/"));
+    for (const r of own) {
+      it(`${r.name}: ${r.status} ${r.response.error}, with D1 and the bucket taken away`, async () => {
+        if (r.now) vi.setSystemTime(r.now * 1000);
+        // Each also when both secrets hold one value, which matters to the one that is spelled as the other kind.
+        for (const vars of [NOTHING, { ...NOTHING, DOWNLOAD_SIGNING_KEY: dmg.key }]) {
+          const answer = await ask(r.path, { method: r.method, vars });
+          expect(answer.status).toBe(r.status);
+          expect(answer.headers.get("content-type")).toBe("application/json; charset=utf-8");
+          expect(await answer.text()).toBe(JSON.stringify(r.response));
+          for (const [k, v] of Object.entries({ ...r.responseHeaders, ...F1.api.commonHeaders })) expect(answer.headers.get(k), k).toBe(v);
+          expect(logged).toBe("");
+        }
+      });
+    }
+
+    it("every example and refusal of a link is above, so with the three routes' own none of the fixture is left out", () => {
+      expect(F.examples.filter((e) => e.path.startsWith("/v1/dl/")).map((e) => e.name)).toEqual(["dl.public"]);
+      expect(own.map((r) => r.name)).toEqual(["dl.public.tampered", "dl.public.late", "dl.accountShapeUnderPublicKey"]);
+    });
+
+    it("the vectors' links give their own file until e, and are 403 from e + 1, with no leeway", async () => {
+      for (const v of [dmg, zip]) {
+        for (const at of [F.clock.now, v.e - 1, v.e]) {
+          vi.setSystemTime(at * 1000);
+          const r = await ask(pathOf(v.url));
+          expect(r.status, `${v.name} at ${at}`).toBe(200);
+          expect(await bytesOf(r), v.name).toEqual(fileBytes(v.file));
+        }
+        for (const at of [v.e + 1, v.e + 86400]) {
+          vi.setSystemTime(at * 1000);
+          for (const method of ["GET", "HEAD"]) expect((await ask(pathOf(v.url), { method, vars: NOTHING })).status, `${method} ${v.name} at ${at}`).toBe(403);
+        }
+      }
+    });
+
+    it("the links the two routes hand out are ones that open", async () => {
+      const links = [(await ask(download("arm64"))).headers.get("location"), (await ask(download("x64"))).headers.get("location"), feedUrl(await (await ask(feed("arm64"))).text()), feedUrl(await (await ask(feed("x64"))).text())];
+      for (const [i, file] of [DMG, `Manualyst-${V}-x64.dmg`, ZIP, `Manualyst-${V}-x64.zip`].entries()) {
+        const r = await ask(pathOf(links[i]));
+        expect(r.status, file).toBe(200);
+        expect(await bytesOf(r), file).toEqual(fileBytes(file));
+      }
+      expect((await rows()).map((d) => d.link)).toEqual(links.map((url) => new URL(url).searchParams.get("n")));
+    });
+
+    it("any part changed, another order, an extra or a missing parameter, or both a and n: 403 with D1 and the bucket taken away", async () => {
+      const link = ({ version = V, file = DMG, query = `?e=${dmg.e}&n=${dmg.n}&s=${dmg.sig}` } = {}) => `/v1/dl/${version}/${file}${query}`;
+      expect(link()).toBe(GOOD);
+      // The last character of each has spare bits: "w" and "x", "g" and "h" spell the same bytes.
+      const respelled = (value, from, to) => {
+        expect(value.endsWith(from)).toBe(true);
+        const other = value.slice(0, -1) + to;
+        expect(fromBase64url(other)).toEqual(fromBase64url(value));
+        return other;
+      };
+      const changed = {
+        version: link({ version: "0.1.17", file: DMG.replace(V, "0.1.17") }),
+        "file's chip": link({ file: `Manualyst-${V}-x64.dmg` }),
+        "file's kind": link({ file: ZIP }),
+        "a file that is no download": link({ file: "release.json" }),
+        "e later": link({ query: `?e=${dmg.e + 1}&n=${dmg.n}&s=${dmg.sig}` }),
+        "e with a leading zero": link({ query: `?e=0${dmg.e}&n=${dmg.n}&s=${dmg.sig}` }),
+        "another n": link({ query: `?e=${dmg.e}&n=A${dmg.n.slice(1)}&s=${dmg.sig}` }),
+        "n spelled another way": link({ query: `?e=${dmg.e}&n=${respelled(dmg.n, "g", "h")}&s=${dmg.sig}` }),
+        "n too short": link({ query: `?e=${dmg.e}&n=${dmg.n.slice(1)}&s=${dmg.sig}` }),
+        "s of another link": link({ query: `?e=${dmg.e}&n=${dmg.n}&s=${zip.sig}` }),
+        "s spelled another way": link({ query: `?e=${dmg.e}&n=${dmg.n}&s=${respelled(dmg.sig, "w", "x")}` }),
+        "s padded": link({ query: `?e=${dmg.e}&n=${dmg.n}&s=${dmg.sig}=` }),
+        "another order": link({ query: `?n=${dmg.n}&e=${dmg.e}&s=${dmg.sig}` }),
+        "s before n": link({ query: `?e=${dmg.e}&s=${dmg.sig}&n=${dmg.n}` }),
+        "an extra parameter": link({ query: `?e=${dmg.e}&n=${dmg.n}&s=${dmg.sig}&x=1` }),
+        "an extra parameter first": link({ query: `?x=1&e=${dmg.e}&n=${dmg.n}&s=${dmg.sig}` }),
+        "both, a first": link({ query: `?e=${dmg.e}&a=${MAY.downloadKey}&n=${dmg.n}&s=${dmg.sig}` }),
+        "both, n first": link({ query: `?e=${dmg.e}&n=${dmg.n}&a=${MAY.downloadKey}&s=${dmg.sig}` }),
+        "both, a last": link({ query: `?e=${dmg.e}&n=${dmg.n}&s=${dmg.sig}&a=${MAY.downloadKey}` }),
+        "n twice": link({ query: `?e=${dmg.e}&n=${dmg.n}&n=${dmg.n}&s=${dmg.sig}` }),
+        "another letter": link({ query: `?e=${dmg.e}&b=${dmg.n}&s=${dmg.sig}` }),
+        "no n": link({ query: `?e=${dmg.e}&s=${dmg.sig}` }),
+        "no s": link({ query: `?e=${dmg.e}&n=${dmg.n}` }),
+      };
+      for (const [what, path] of Object.entries(changed)) {
+        for (const method of ["GET", "HEAD"]) {
+          const r = await ask(path, { method, vars: NOTHING });
+          expect(r.status, `${method}, ${what}`).toBe(403);
+          if (method === "GET") expect(await r.text(), what).toBe(FORBIDDEN);
+          expect(logged, what).toBe("");
+        }
+      }
+      expect(await rows()).toEqual([]);
+      // The stand-ins do bite: the link itself goes on to the bucket, and fails there.
+      expect(await refused(await ask(GOOD, { vars: NOTHING }))).toEqual([500, "server_error"]);
+    });
+
+    it("each kind of link is checked under its own secret: signed under the other's it is 403", async () => {
+      await seed(MAY);
+      // The test's own signing is the Worker's: each kind under its own secret opens.
+      expect(await makeLink(dmg.key, "n", dmg.n)).toBe(GOOD);
+      expect(await fetchAll(GOOD)).toBe(200);
+      expect(await fetchAll(await makeLink(ACCOUNT_KEY, "a", MAY.downloadKey))).toBe(200);
+      for (const path of [await makeLink(ACCOUNT_KEY, "n", dmg.n), await makeLink(dmg.key, "a", MAY.downloadKey)]) {
+        expect(await refused(await ask(path)), path).toEqual([403, "forbidden"]);
+        expect(await refused(await ask(path, { vars: NOTHING })), path).toEqual([403, "forbidden"]);
+      }
+      expect([(await rows()).length, (await accountRows()).length]).toEqual([1, 1]);
+    });
+
+    it("a link of one kind passed off as the other is 403 even when both secrets hold one value", async () => {
+      // Two accounts: one whose link is relabelled, one whose key is the n, so that only the signature can refuse.
+      await seed(MAY);
+      await seed(BANNED, { status: "approved", downloadKey: dmg.n });
+      const one = { DOWNLOAD_SIGNING_KEY: dmg.key };
+      const ofAccount = await makeLink(dmg.key, "a", MAY.downloadKey);
+      for (const path of [GOOD, ofAccount, await makeLink(dmg.key, "a", dmg.n)]) expect(await fetchAll(path, { vars: one }), path).toBe(200);
+      for (const path of [ofAccount.replace("&a=", "&n="), GOOD.replace("&n=", "&a=")]) {
+        expect(await refused(await ask(path, { vars: one })), path).toEqual([403, "forbidden"]);
+        expect(await refused(await ask(path, { vars: { ...one, ...NOTHING } })), path).toEqual([403, "forbidden"]);
+      }
+      expect([(await rows()).length, (await accountRows()).length]).toEqual([1, 2]);
+    });
+
+    it("no account is read for it: the count is the one statement of a GET, and HEAD, 304 and 412 have none", async () => {
+      // Even one whose key is this n, and banned.
+      await seed(BANNED, { downloadKey: dmg.n });
+      const statements = [];
+      const spy = { prepare: (sql) => (statements.push(sql), env.DB.prepare(sql)) };
+      for (const auth of [undefined, "not.a.token"]) expect(await fetchAll(GOOD, { auth, vars: { DB: spy } })).toBe(200);
+      expect(statements).toHaveLength(2);
+      for (const sql of statements) expect(sql).toMatch(/^INSERT OR IGNORE INTO public_downloads \([^)]*\) VALUES \([^)]*\)$/);
+      const { httpEtag } = await env.RELEASES.head(DMG_KEY);
+      for (const [status, method, headers] of [[200, "HEAD", {}], [304, "GET", { "If-None-Match": httpEtag }], [412, "GET", { "If-Match": '"other"' }]]) {
+        expect(await fetchAll(GOOD, { method, headers, vars: { DB: untouchable } }), `${method} ${status}`).toBe(status);
+        expect(logged, `${method} ${status}`).toBe("");
+      }
+    });
+
+    it("a banned account's own link is still 403, while a link without an account opens for whoever has it", async () => {
+      await seed(BANNED);
+      const ofBanned = await makeLink(ACCOUNT_KEY, "a", BANNED.downloadKey);
+      for (const method of ["GET", "HEAD"]) expect((await ask(ofBanned, { method })).status, method).toBe(403);
+      expect(await fetchAll(GOOD)).toBe(200);
+      // It was the ban: the same link opens without it.
+      await env.DB.prepare("UPDATE accounts SET status = 'approved'").run();
+      expect(await fetchAll(ofBanned)).toBe(200);
+    });
+
+    it("one row per link however often it is fetched, in ranges too, and none for HEAD, a 304 or a 412", async () => {
+      const { httpEtag } = await env.RELEASES.head(DMG_KEY);
+      for (const [status, options] of [[200, { method: "HEAD" }], [304, { headers: { "If-None-Match": httpEtag } }], [412, { headers: { "If-Match": '"other"' } }]]) expect(await fetchAll(GOOD, options)).toBe(status);
+      expect(await rows()).toEqual([]);
+      const row = { id: expect.any(Number), version: V, file: DMG, at: F.clock.now, exp: dmg.e, link: dmg.n, client: "other" };
+      expect(await fetchAll(GOOD, { headers: { Range: "bytes=0-9" } })).toBe(206);
+      expect(await rows()).toEqual([row]);
+      advance(30);
+      for (const [status, headers] of [[200, {}], [206, { Range: "bytes=10-" }], [206, { Range: "bytes=-5" }]]) {
+        expect(await fetchAll(GOOD, { headers })).toBe(status);
+        // A repeat is not a failed count.
+        expect(logged).toBe(SERVED);
+      }
+      await Promise.all(["bytes=0-99", "bytes=100-"].map(async (Range) => (await api(GOOD, { headers: { Range } })).arrayBuffer()));
+      expect(await rows()).toEqual([row]);
+      // Another file under the same n, and another n for the same file and second, are other links.
+      expect(await fetchAll(pathOf(zip.url))).toBe(200);
+      expect(await fetchAll(await makeLink(dmg.key, "n", MAY.downloadKey))).toBe(200);
+      expect((await rows()).map((d) => [d.file, d.exp, d.link])).toEqual([[DMG, dmg.e, dmg.n], [ZIP, dmg.e, dmg.n], [DMG, dmg.e, MAY.downloadKey]]);
+      // Nothing is counted among the accounts' downloads.
+      expect(await accountRows()).toEqual([]);
+    });
+
+    it("a row's client is what the link's first request said: the site's page, the app's updater, or neither", async () => {
+      const link = (file, i) => makeLink(dmg.key, "n", `${i}${dmg.n.slice(1)}`, { file });
+      const cases = [
+        ["site", DMG, { "Sec-Fetch-Site": "same-site", Referer: `${SITE}/` }],
+        ["site", DMG, { Referer: `${SITE}/` }],
+        ["app", ZIP, {}],
+        ["other", ZIP, { "Sec-Fetch-Site": "cross-site" }],
+        ["other", DMG, {}],
+      ];
+      for (const [i, [, file, headers]] of cases.entries()) expect(await fetchAll(await link(file, i), { headers })).toBe(200);
+      const clients = async () => (await rows()).map((d) => [d.client, d.file]);
+      expect(await clients()).toEqual(cases.map(([client, file]) => [client, file]));
+      // A resume made another way changes nothing.
+      expect(await fetchAll(await link(DMG, 0), { headers: { Range: "bytes=10-" } })).toBe(206);
+      expect(await clients()).toEqual(cases.map(([client, file]) => [client, file]));
+    });
+
+    it("no column of a row holds the address, a hash of it, the signature or anything else of the request", async () => {
+      for (const ip of ["203.0.113.9", "2001:db8:12:34::1"]) {
+        const location = pathOf((await ask(download("arm64"), { ip })).headers.get("location"));
+        expect(await fetchAll(location, { ip, headers: { "User-Agent": "Example/1.0", Referer: `${SITE}/download/mac` } })).toBe(200);
+        const row = (await rows()).at(-1);
+        // The limit did store a hash for this caller, and none of it is here.
+        const hash = (await keys()).at(-1);
+        expect(hash).toMatch(/^[0-9a-f]{64}$/);
+        const stored = JSON.stringify(row);
+        for (const s of [ip, hash, await sha256Hex(ip), new URL(ORIGIN + location).searchParams.get("s"), "Example", SITE]) expect(stored.includes(s), s).toBe(false);
+        // Every column is one of these, none of which comes from who asked but the one word.
+        expect(row).toEqual({ id: expect.any(Number), version: V, file: DMG, at: F.clock.now, exp: F.clock.e, link: new URL(ORIGIN + location).searchParams.get("n"), client: "site" });
+      }
+    });
+
+    it("a count that fails is logged as download.count and the file is served: the table missing, or D1 down", async () => {
+      const down = () => { throw new RangeError(`boom ${dmg.n}`); };
+      const failing = {
+        "the table is missing": { prepare: (sql) => env.DB.prepare(sql.replace("public_downloads", "no_such_table")) },
+        "the statement fails": { prepare: () => ({ bind: () => ({ run: async () => down() }) }) },
+        "D1 fails at once": { prepare: down },
+      };
+      for (const [what, DB] of Object.entries(failing)) {
+        const r = await ask(GOOD, { vars: { DB } });
+        expect(r.status, what).toBe(200);
+        expect(await bytesOf(r), what).toEqual(whole);
+        const lines = logged.split("\n").map((line) => JSON.parse(line));
+        expect(lines, what).toHaveLength(2);
+        expect(lines, what).toContainEqual(JSON.parse(SERVED));
+        expect(lines, what).toContainEqual({ event: "error", where: "download.count", kind: expect.stringMatching(/^(Range)?Error$/) });
+        expect(logged, what).not.toContain(dmg.n);
+      }
+      expect(await rows()).toEqual([]);
+    });
+
+    it("a slow count holds nothing up: the file is answered while its insert still runs, in waitUntil", async () => {
+      let finish;
+      const slow = { prepare: () => ({ bind: () => ({ run: () => new Promise((resolve) => { finish = resolve; }) }) }) };
+      const waited = [];
+      await captureLogs(async () => {
+        const r = await serveFile(new Request(ORIGIN + GOOD), { ...env, DB: slow }, { waitUntil: (p) => waited.push(p) }, new URL(ORIGIN + GOOD));
+        expect(r.status).toBe(200);
+        expect(await bytesOf(r)).toEqual(whole);
+      });
+      expect(waited).toHaveLength(1);
+      finish();
+      await waited[0];
+    });
+
+    it("HEAD, ranges, If-Range and the conditions answer as they do for an account's link: status, headers and bytes", async () => {
+      await seed(MAY);
+      const ofAccount = await makeLink(ACCOUNT_KEY, "a", MAY.downloadKey);
+      const { httpEtag } = await env.RELEASES.head(DMG_KEY);
+      const size = whole.byteLength;
+      const cases = [
+        [200, size, {}],
+        [206, 10, { Range: "bytes=0-9" }],
+        [206, size - 100, { Range: "bytes=100-" }],
+        [206, 25, { Range: "bytes=-25" }],
+        [200, size, { Range: `bytes=${size + 10}-` }],
+        [200, size, { Range: "bytes=0-1,5-6" }],
+        [206, size - 50, { Range: "bytes=50-", "If-Range": httpEtag }],
+        [200, size, { Range: "bytes=50-", "If-Range": '"0123456789abcdef0123456789abcdef"' }],
+        [304, 0, { "If-None-Match": httpEtag }],
+        [304, 0, { "If-Modified-Since": "Fri, 01 Jan 2100 00:00:00 GMT" }],
+        [412, 0, { "If-Match": '"0123456789abcdef0123456789abcdef"' }],
+        [412, 0, { "If-Unmodified-Since": "Thu, 01 Jan 2004 00:00:00 GMT" }],
+      ];
+      const answer = async (path, options) => {
+        const r = await ask(path, options);
+        return { status: r.status, headers: Object.fromEntries(r.headers), bytes: await bytesOf(r), logged };
+      };
+      for (const [status, length, headers] of cases) {
+        const what = JSON.stringify(headers);
+        const got = await answer(GOOD, { headers });
+        expect([got.status, got.bytes.byteLength], what).toEqual([status, length]);
+        expect(got, what).toEqual(await answer(ofAccount, { headers }));
+        const head = await answer(GOOD, { method: "HEAD", headers });
+        // HEAD knows no range: the whole file's headers, and no bytes.
+        expect([head.status, head.bytes.byteLength, head.logged], what).toEqual([status === 206 ? 200 : status, 0, ""]);
+        expect(head, what).toEqual(await answer(ofAccount, { method: "HEAD", headers }));
+      }
+    });
+
+    it("a true link to a file the bucket does not have is 404 gone, and not counted", async () => {
+      await env.RELEASES.delete(DMG_KEY);
+      expect(await refused(await ask(GOOD))).toEqual([404, "gone"]);
+      expect((await ask(GOOD, { method: "HEAD" })).status).toBe(404);
+      expect(await rows()).toEqual([]);
+    });
+
+    it("without its own secret it is 500 and logged by where; without the account links' it opens, and the other way round", async () => {
+      await seed(MAY);
+      const ofAccount = await makeLink(ACCOUNT_KEY, "a", MAY.downloadKey);
+      const line = JSON.stringify({ event: "error", where: "release.key", kind: "TypeError" });
+      for (const [path, own, other] of [[GOOD, "PUBLIC_DOWNLOAD_SIGNING_KEY", "DOWNLOAD_SIGNING_KEY"], [ofAccount, "DOWNLOAD_SIGNING_KEY", "PUBLIC_DOWNLOAD_SIGNING_KEY"]]) {
+        for (const value of [undefined, "short"]) {
+          expect(await refused(await ask(path, { vars: { [own]: value, ...NOTHING } })), own).toEqual([500, "server_error"]);
+          expect(logged, own).toBe(line);
+          expect(await fetchAll(path, { vars: { [other]: value, IP_LIMIT_KEY: value } }), other).toBe(200);
+        }
+      }
+    });
   });
 });
 
