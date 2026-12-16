@@ -1,10 +1,11 @@
 // index.mjs: the Worker behind https://api.manualyst.com/v1. It routes the contract's endpoints (sign-in,
-// account, shares, reports, and the #192 release and download routes), and wraps every answer the same
-// way: a foreign or null Origin is refused, the common headers and CORS go on, and an error becomes the
-// contract's {error, message}. It serves JSON, ciphertext and release files only, never HTML. The hourly
-// Cron Trigger runs the sweep. A successful sign-in is noted for the owner's stats (#203). The routes under
-// /v1/admin are the owner's alone: those stats, the accounts list, and the approve, suspend and unsuspend
-// of one account (#208).
+// account, shares, reports, and the release and download routes, signed in (#192) and without an account),
+// and wraps every answer the same way: a foreign or null Origin is refused, the common headers and CORS go
+// on, and an error becomes the contract's {error, message}. It serves JSON, ciphertext and release files
+// only, never HTML. The hourly Cron Trigger runs the sweep. A successful sign-in and a served download,
+// with an account or without, are noted for the owner's stats (#203). The routes under /v1/admin are the
+// owner's alone: those stats, the accounts list, and the approve, suspend and unsuspend of one account
+// (#208).
 import { ApiError, errorResponse } from "./errors.mjs";
 import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
 import { adminAccounts, adminChange } from "./admin-accounts.mjs";
@@ -12,14 +13,14 @@ import { adminActivity, adminStats } from "./admin.mjs";
 import { verifyAccessToken } from "./jwt.mjs";
 import { hit, release } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
-import { download, latestRelease, releaseFeed } from "./releases.mjs";
+import { download, latestRelease, publicDownload, publicFeed, publicLatest, releaseFeed } from "./releases.mjs";
 import { createShare, listShares, readShare, revokeShare } from "./shares.mjs";
 import { recordSignin, signinClient, sweepStats } from "./stats.mjs";
 import * as supabase from "./supabase.mjs";
 import { sweep } from "./sweep.mjs";
 import { isThrowaway } from "./throwaway.mjs";
 import { checkCaptcha } from "./turnstile.mjs";
-import { ID_PATTERN, SITE_ORIGINS, bearer, limitKeyForIp, normalEmail, nowSeconds, readJson } from "./util.mjs";
+import { ID_PATTERN, SITE_ORIGINS, bearer, clientIp, limitKeyForIp, normalEmail, nowSeconds, readJson } from "./util.mjs";
 
 export const ALLOWED_ORIGINS = SITE_ORIGINS;
 const COMMON_HEADERS = Object.freeze({
@@ -44,8 +45,6 @@ const REPORT_REASONS = Object.freeze(["illegal", "abuse", "malware", "personal",
 
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 const empty = () => new Response(null, { status: 204 });
-// Cloudflare sets this header itself; a client cannot forge it through the edge.
-const clientIp = (request) => request.headers.get("cf-connecting-ip") || "unknown";
 // What the per-IP limits count: the address, or its /64 for IPv6.
 const limitIp = (request) => limitKeyForIp(clientIp(request));
 
@@ -178,6 +177,13 @@ async function route(request, env, ctx, url, origin) {
   const feed = /^\/v1\/releases\/([^/]+)\/feed\/([^/]+)$/.exec(pathname);
   if (feed && method === "GET") return releaseFeed(request, env, feed[1], feed[2]);
   if ((method === "GET" || method === "HEAD") && pathname.startsWith("/v1/dl/")) return download(request, env, ctx, url);
+
+  // The same release without an account. Only the two that make a link are limited, by network address.
+  if (is("GET", "/v1/public/releases/latest")) return publicLatest(request, env);
+  const publicDl = /^\/v1\/public\/download\/([^/]+)$/.exec(pathname);
+  if (publicDl && (method === "GET" || method === "HEAD")) return publicDownload(request, env, publicDl[1]);
+  const publicFeedAt = /^\/v1\/public\/releases\/([^/]+)\/feed\/([^/]+)$/.exec(pathname);
+  if (publicFeedAt && method === "GET") return publicFeed(request, env, publicFeedAt[1], publicFeedAt[2]);
 
   // The owner's stats (#203): a signed-in caller whose address is in ADMIN_EMAILS and whose account is approved.
   if (is("GET", "/v1/admin/stats")) return adminStats(request, env);

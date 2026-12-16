@@ -1,6 +1,8 @@
 // stats.mjs: what the owner's stats count and how they are read (#203). A sign-in and a download each
 // keep the account, the time and which client it came from: never an IP address or a user agent. Rows
-// are kept 12 months (KEEP_SECONDS; the hourly sweep deletes older ones) and go with their account.
+// are kept 12 months (KEEP_SECONDS; the hourly sweep deletes older ones) and go with their account. A
+// download made without an account has a table of its own with no account in it, is kept as long, and is
+// counted apart (publicDownloads), so every number of before means what it meant.
 // `readStats` and `readActivity` take `sql`, a function that runs one statement and answers its rows, so
 // the admin routes (D1's binding) and the admin script (wrangler d1 execute, which takes no bound
 // parameters) run the same statements and answer the same data. Every value that goes into a statement
@@ -58,24 +60,45 @@ export async function recordSignin(db, accountId, client, now) {
 }
 
 /**
- * The sweep's part: rows older than 12 months go, and so do the sign-in rows of an account that is
- * banned or gone (its delete removes them too; this finishes one that failed partway).
+ * The sweep's part: rows older than 12 months go, downloads without an account among them, and so do the
+ * sign-in rows of an account that is banned or gone (its delete removes them too; this finishes one that
+ * failed partway). Each table is swept on its own, never in one batch: a batch is undone as a whole, so a
+ * fault in one table would keep the others' old rows past their 12 months. The first error is thrown once
+ * every delete has finished, for the caller to log.
  */
 export async function sweepStats(db, now) {
   const before = now - KEEP_SECONDS;
-  await db.batch([
-    db.prepare("DELETE FROM signins WHERE at <= ?1 OR account_id NOT IN (SELECT id FROM accounts WHERE status != 'banned')").bind(before),
-    db.prepare("DELETE FROM downloads WHERE at <= ?1").bind(before),
-  ]);
+  const deletes = [
+    "DELETE FROM signins WHERE at <= ?1 OR account_id NOT IN (SELECT id FROM accounts WHERE status != 'banned')",
+    "DELETE FROM downloads WHERE at <= ?1",
+    "DELETE FROM public_downloads WHERE at <= ?1",
+  ];
+  // Async, so that a prepare that throws at once is that table's failure alone too.
+  const results = await Promise.allSettled(deletes.map(async (sql) => db.prepare(sql).bind(before).run()));
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
 const day = (index) => new Date(index * DAY * 1000).toISOString().slice(0, 10);
 const byClient = () => ({ total: 0, site: 0, app: 0, other: 0 });
 
 /**
+ * The downloads per version over every row still kept, with an account (and how many accounts) and without
+ * one. The version with the newest download of either kind is first. A version nobody with an account
+ * downloaded has 0 for both of the first two. One statement, so the two tables are read at one moment.
+ */
+export async function readVersions(sql) {
+  const rows = await sql(
+    "SELECT version, COUNT(account_id) AS n, COUNT(DISTINCT account_id) AS accounts, COUNT(*) - COUNT(account_id) AS open FROM (SELECT version, at, account_id FROM downloads UNION ALL SELECT version, at, NULL FROM public_downloads) GROUP BY version ORDER BY MAX(at) DESC, version",
+  );
+  return rows.map((r) => ({ version: String(r.version), downloads: r.n, accounts: r.accounts, publicDownloads: r.open }));
+}
+
+/**
  * The totals: accounts by status, sign-ups, sign-ins and downloads per UTC day for the last STATS_DAYS
  * days (newest first, a day with nothing included), the same three summed with their clients, and
- * downloads per version over every row still kept. A deleted account is in none of them.
+ * downloads per version. A deleted account is in none of them. `downloads` is always the accounts' own;
+ * those without an account are `publicDownloads` beside it, and no number says how many people they are.
  */
 export async function readStats(sql, now) {
   const today = dayStart(now) / DAY;
@@ -87,27 +110,26 @@ export async function readStats(sql, now) {
     accounts.total += r.n;
   }
   const days = new Map();
-  for (let d = today; d >= first; d--) days.set(d, { day: day(d), signups: 0, signins: 0, downloads: 0 });
-  const totals = { signups: 0, signins: byClient(), downloads: byClient() };
+  for (let d = today; d >= first; d--) days.set(d, { day: day(d), signups: 0, signins: 0, downloads: 0, publicDownloads: 0 });
+  const totals = { signups: 0, signins: byClient(), downloads: byClient(), publicDownloads: byClient() };
   for (const r of await sql(`SELECT created_at / ${DAY} AS d, COUNT(*) AS n FROM accounts WHERE created_at >= ${since} GROUP BY d`)) {
     if (days.has(r.d)) days.get(r.d).signups += r.n;
     totals.signups += r.n;
   }
-  for (const [table, name] of [["signins", "signins"], ["downloads", "downloads"]]) {
+  for (const [table, name] of [["signins", "signins"], ["downloads", "downloads"], ["public_downloads", "publicDownloads"]]) {
     for (const r of await sql(`SELECT at / ${DAY} AS d, COALESCE(client, 'other') AS client, COUNT(*) AS n FROM ${table} WHERE at >= ${since} GROUP BY d, COALESCE(client, 'other')`)) {
       if (days.has(r.d)) days.get(r.d)[name] += r.n;
       totals[name].total += r.n;
       totals[name][CLIENTS.includes(r.client) ? r.client : "other"] += r.n;
     }
   }
-  const versions = await sql("SELECT version, COUNT(*) AS n, COUNT(DISTINCT account_id) AS accounts FROM downloads GROUP BY version ORDER BY MAX(at) DESC, version");
   return {
     generatedAt: iso(now),
     days: STATS_DAYS,
     accounts,
     totals,
     daily: [...days.values()],
-    versions: versions.map((r) => ({ version: String(r.version), downloads: r.n, accounts: r.accounts })),
+    versions: await readVersions(sql),
   };
 }
 

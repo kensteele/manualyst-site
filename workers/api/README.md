@@ -3,14 +3,19 @@
 One Cloudflare Worker for Manualyst's private artifact links: sign-in with an emailed code (through
 Supabase Auth), accounts with an approval list, and encrypted shares stored in R2. It serves JSON,
 ciphertext and release files only, never HTML. The key of a share lives only in the link's fragment, so
-this service never sees a key or a page. The same Worker is how Manualyst itself is downloaded (#192):
-a signed-in account gets ten-minute links to the release files in a second, private bucket.
+this service never sees a key or a page. The same Worker is how Manualyst itself is downloaded: it hands
+out ten-minute links to the release files in a second, private bucket, to a signed-in account (#192) and,
+by routes of their own, to anyone without one.
 
 The contract it implements is kensteele/manualyst#190 (the approved comment) and the shared fixture
 `test/fixtures/share-contract-v1.json`, the same bytes in the app and in the site's viewer tests. A test
 pins its sha256; change it only through the coordinator. Downloads have a fixture of their own,
 `test/fixtures/download-contract-v1.json` (#192), byte-identical in the app and the site and pinned the
-same way; the share fixture was not edited for them.
+same way; the share fixture was not edited for them. Downloads without an account have
+`test/fixtures/download-contract-v2.json`, kept the same way: it adds to the first, which no change here
+may edit, because installed copies from 0.1.11 to 0.1.15 update by it. It also says what a client does with an
+answer it does not know (its `choices`), and names one field the Worker does not send yet, `minMacos`
+(`notSentToday`): copies of 0.1.16 cannot be taught either later.
 
 It lives in the site's repository but is not part of the site: Vercel never uploads `workers/`
 (`.vercelignore`), and it is deployed by hand with wrangler. Nothing in the tests or in CI reaches
@@ -28,6 +33,7 @@ Cloudflare, Supabase or Turnstile.
 | The sign-in code email (#200): `emails/code.html`, the logo, `npm run email:push` with `--check` and `--dry-run` | Built, tested against a stand-in for Supabase's API. Not pushed yet: the live templates are still the four-line ones. Live checks 21 and 22. BIMI, the DMARC policy and a mark certificate are left for later (Emails, below). |
 | Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account; a reply goes to `support@manualyst.com` unless `NOTICE_REPLY_TO` says otherwise | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
 | Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
+| Downloads and updates without an account (P0.3): `GET /v1/public/releases/latest`, `GET` and `HEAD /v1/public/download/:arch`, `GET /v1/public/releases/:version/feed/:arch`, and `/v1/dl` for the links they make; 60 links an hour per network address, under a keyed hash that changes daily; counted apart from an account's downloads; migration `0005` | Built, not yet live-checked: from 0.1.16 the update check and Download and Install ask the service's public routes with no token; 0.1.11 to 0.1.15 keep the signed-in routes. Here: tested on local D1 and R2 (Miniflare) against `download-contract-v2.json`, and the signed-in routes' tests pass unedited. Not live: migration `0005`, the secrets `PUBLIC_DOWNLOAD_SIGNING_KEY` and `IP_LIMIT_KEY`, and the deploy are the coordinator's, in that order ("Setting up downloads without an account", below). Live checks 47 and 48. |
 | Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
 | The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Not live: migration `0004` and the real `ADMIN_EMAILS` are the coordinator's to apply and set ("Setting up the stats", below). Live checks 34 to 38. |
 | The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration. After its security review: a token with a phone changes nothing, the admin script says a change was made only when its own statement made it, and a changed address never undoes a pause or a ban (#213) | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Not live: the secret `RESEND_API_KEY` is the coordinator's to set ("Setting up the accounts list", below). Live checks 39 to 46. |
@@ -41,9 +47,9 @@ Cloudflare, Supabase or Turnstile.
 | `src/index.mjs` | Routing, the Origin check, CORS, the common headers, errors. |
 | `src/jwt.mjs` | The access token check: ES256 against the cached JWKS, with WebCrypto (no JWT library). |
 | `src/supabase.mjs`, `src/turnstile.mjs`, `src/notice-mail.mjs` | The only calls out: Supabase Auth's REST endpoints, Turnstile siteverify, and the one request to Resend for an account notice (the admin script makes the same one). |
-| `src/accounts.mjs`, `src/shares.mjs`, `src/sweep.mjs`, `src/limits.mjs` | Accounts and quotas, shares, the hourly sweep, the D1 limit counters. |
-| `src/releases.mjs` | Downloads (#192): the three routes, the signed link, the checks on what the releases bucket holds, the count. |
-| `src/stats.mjs` | The owner's stats (#203): what a sign-in and a download keep, which client each came from, the 12-month sweep, and the two reads the admin routes and the admin script share. |
+| `src/accounts.mjs`, `src/shares.mjs`, `src/sweep.mjs`, `src/limits.mjs` | Accounts and quotas, shares, the hourly sweep, the D1 limit counters (and the keyed hash of a network address). |
+| `src/releases.mjs` | Downloads: the two signed-in release routes (#192), the three without an account, the file for either kind of signed link, the checks on what the releases bucket holds, the count. |
+| `src/stats.mjs` | The owner's stats (#203): what a sign-in and a download keep, which client each came from, downloads with an account and without, the 12-month sweep, and the two reads the admin routes and the admin script share. |
 | `src/admin.mjs` | Who is an admin, and the two admin routes that answer the stats. |
 | `src/admin-accounts.mjs` | The accounts list and the three admin routes that change an account (#208). |
 | `src/status.mjs` | Approve, suspend, unsuspend: which status each starts from, and its SQL. The admin routes and the admin script both use it. |
@@ -92,7 +98,9 @@ the command line):
 | --- | --- |
 | `SUPABASE_SECRET_KEY` | Asking Supabase to send a code (this key is what passes Supabase's own CAPTCHA check), and deleting a user. |
 | `TURNSTILE_SECRET` | Turnstile siteverify. |
-| `DOWNLOAD_SIGNING_KEY` | The HMAC key of the signed download links (#192): 32 random bytes as base64url, 43 characters, made at setup and piped to `wrangler secret put`, so it is never on a command line, in a file or on the screen ("Setting up downloads"). Without it the three download routes answer 500. Changing it ends every outstanding link at once (none lives longer than 10 minutes anyway); there is no second key. |
+| `DOWNLOAD_SIGNING_KEY` | The HMAC key of the signed download links (#192): 32 random bytes as base64url, 43 characters, made at setup and piped to `wrangler secret put`, so it is never on a command line, in a file or on the screen ("Setting up downloads"). Without it the two signed-in release routes and their links answer 500. Changing it ends every outstanding link of an account at once (none lives longer than 10 minutes anyway). |
+| `PUBLIC_DOWNLOAD_SIGNING_KEY` | The HMAC key of the links made without an account, in the same form and made the same way ("Setting up downloads without an account"). Without it the public routes answer 500; `/v1/public/releases/latest` makes no link, reads neither of these two secrets and still answers. Changing it ends every such link at once. |
+| `IP_LIMIT_KEY` | The key of the hash a network address is counted under when a link is made without an account, in the same form. Without it the public routes answer 500 in the same way, never a link that was not counted; a link already made still opens. Changing it starts every count again. |
 | `RESEND_API_KEY` | The notice that approving, pausing or resuming an account on the owner's page sends (#208). Missing, or not something a header can carry: those three routes answer 503 `mail_not_set` and change nothing; everything else works. The notice's Reply-To is always `support@manualyst.com` here. |
 
 The two scripts that send or set email read their own settings from the environment of the terminal
@@ -133,6 +141,8 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   sign-in for the hour: that is the price of capping guesses at all) and 20
   code checks per IP; 60 refreshes per IP; 5 reports per IP. Per minute: 10 uploads per account.
   "Per IP" means the address for IPv4 and its /64 for IPv6, where one customer holds the whole /64.
+  The 60 links an hour made without an account are per IP too, under a keyed hash in place of the plain
+  one ("Downloads without an account", below).
 - **A ban or a suspension outlives the account.** The SHA-256 of the address is kept with its status
   (never the address): an account made for it later starts banned or suspended, so deleting the
   account and signing up again lifts nothing, and no code is sent to a banned address. A ban is never
@@ -159,8 +169,8 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   bucket's 31-day lifecycle rule on `exp/` is a backstop; "never" shares live under `keep/`.
 - **Throwaway addresses** are refused when a code is asked for, and again when an account row is first
   made.
-- **Downloads (#192).** Anyone with a confirmed email may download: pending, approved and suspended
-  accounts all get `/v1/releases/latest` and a feed, and only a banned one is refused (403 `banned`,
+- **Downloads with an account (#192).** Any account with a confirmed email: pending, approved and suspended
+  ones all get `/v1/releases/latest` and a feed, and only a banned one is refused (403 `banned`,
   "This account cannot download Manualyst."). The two share one limit, 60 calls an hour per account.
   A file's link is
   `https://api.manualyst.com/v1/dl/<version>/<file>?e=<unix seconds>&a=<account key>&s=<sig>`, where
@@ -174,6 +184,36 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   or a banned one) and R2. Every refusal a link can cause is the same 403 `forbidden`; a well-signed
   link for a file the bucket does not hold is 404 `gone`. A test takes D1 and R2 away and still gets
   403 for a bad link.
+- **Downloads without an account.** Three routes read no `Authorization` and know no account:
+
+  | Route | Answer | Limit |
+  | --- | --- | --- |
+  | `GET /v1/public/releases/latest` | 200 with `{version, date, notes, files: [{name, size, sha256}]}`, and no link | None |
+  | `GET` or `HEAD /v1/public/download/:arch` (`arm64`, `x64`) | 302 to the newest release's .dmg for that chip, as a signed link | 60 an hour per network address |
+  | `GET /v1/public/releases/:version/feed/:arch` | 200 with the stored feed, its zip's address replaced by a signed link; 404 `gone` for a version newer than `latest.json`'s | The same 60, one count for both |
+
+  - **Their links** are `/v1/dl/<version>/<file>?e=<unix seconds>&n=<link id>&s=<sig>`: ten minutes too, `n`
+    is 16 random bytes made for that link alone, and `sig` is over `public/<version>/<file>/<e>/<n>` under
+    `PUBLIC_DOWNLOAD_SIGNING_KEY`. `/v1/dl` tells the kinds apart by `a` or `n`, makes the same checks in the
+    same order, refuses with the same 403, and looks up no account for an `n`. A link of one kind never
+    passes as the other, even should both secrets hold one value.
+  - **Asking for the newest release is not limited**, and reads no D1 and no secret: every copy from 0.1.16 on is
+    to ask once a day, many of them from one office's address, and the service keeps nothing of it.
+  - **Making a link is limited**, a `HEAD` and a 404 included, before anything of the bucket is read; an arch or
+    a version of the wrong shape is 400 first and uses none of the count. A request with no address from
+    Cloudflare is limited as one address, never let through.
+  - **The feed stops at the newest release.** A version newer than the one `latest.json` names is 404 `gone`,
+    whether or not the bucket holds it, so a release that is still being uploaded, or one that was withdrawn, is
+    not open to whoever guesses its number. With no `latest.json` every feed is 404 here. The signed-in feed
+    has no such rule ("Releases", below).
+  - **What the limit keeps** is an HMAC of the address (or its /64) under a key made from `IP_LIMIT_KEY` and the
+    UTC date, so nobody without the secret can try addresses against a stored value, and one day's values match
+    nothing of the next. The price: a count starts again at 00:00 UTC. The rows go with the other counters,
+    within about two hours. The older limits keep their plain hash.
+  - **A ban does not stop a download here**: there is no account to ban. It still ends sharing, sign-in codes and
+    the signed-in routes.
+  - **These are names that installed copies depend on.** From the day 0.1.16 is published its copies have no
+    other way to update, so the routes, their answers and the links' shape stay.
 - **The file is streamed** from the bucket binding, never buffered, as an attachment with
   `Content-Length`, `ETag` and `Accept-Ranges: bytes`. One range is served as 206 with `Content-Range`;
   a range that cannot be served (past the end, several at once) gets the whole file as 200. R2 does not
@@ -190,7 +230,13 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
 - **One download is one signed link fetched at least once.** The count is a row in `downloads` with
   the link's expiry, unique per (account, version, file, expiry), written after the answer: a retry, a
   resume or ranges in parallel count once, asking for links counts nothing, and the rows go with the
-  account when it is deleted.
+  account when it is deleted. A link made without an account is counted in `public_downloads`: the version,
+  the file, the time, the link's expiry and its random id (unique together, but for the time), and the
+  client. The row holds no account, no address and no hash of one, so the numbers never say how many people they
+  are. Beside it the limit keeps a keyed hash of the caller's address for about two hours, and for that long the
+  times of the two could be matched; its key changes every day, and only the service's secret could turn it into
+  an address.
+  Update checks are not counted at all. A count that fails is logged and the file is served.
 
 - **The owner's stats (#203).** Each successful `/v1/auth/verify` writes one row: the account, the
   time and the client. The client is `site` when the request carries the site's Origin (a browser
@@ -202,14 +248,16 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   `other` otherwise. Neither row has a column for an IP address or a user agent, and neither is read
   from the request for it. Both are written after the answer; a count that fails is logged
   (`signin.count`, `download.count`) and the sign-in or the file is unaffected.
-- **Twelve months.** The hourly sweep deletes sign-in and download rows that are 365 days old
+- **Twelve months.** The hourly sweep deletes sign-in and download rows of both kinds that are 365 days old
   (`KEEP_SECONDS` in `src/stats.mjs`), and the sign-in rows of an account that is banned or gone. It
   is work of its own in the Cron Trigger (its own `waitUntil`, logged as `sweep.stats` when it fails):
   the shares' expiry never waits on it, and a throw from R2 or D1 in the shares' sweep cannot keep old
-  rows. An
+  rows. Each of the three tables is swept on its own, so a fault in one does not keep the others' old rows. An
   account's delete removes its rows of both kinds, and the admin script's `ban` removes its sign-in rows.
 - **The admin routes.** `GET /v1/admin/stats` and `GET /v1/admin/activity?email=` answer the same data
-  as the admin script's `stats` and `activity` (one module reads both). An admin is a signed-in
+  as the admin script's `stats` and `activity` (one module reads both). In the stats `downloads` are the
+  accounts' own, as before, and `publicDownloads` beside them are those without an account; one address's
+  activity has only its own. An admin is a signed-in
   caller whose token's confirmed address is in `ADMIN_EMAILS` **and** whose account row is
   `approved`, read from D1 on the request. Everyone else gets 403 `forbidden`, the same answer as any
   other refusal, before the query is read, so a non-admin never learns whether a request was well
@@ -272,7 +320,8 @@ body or IP can be passed to it, and an error is logged by where it happened and 
 message. Workers Logs' automatic invocation logs record each request's URL, and a share's URL holds its
 id and a download's URL its signature, so `observability.logs.invocation_logs` is `false` in
 `wrangler.jsonc`; traces record the same URLs and are off too. A served release file is one line with
-its version and its name: never the account's key, the signature or the link.
+its version and its name: never the account's key, the link's id, the signature or the link. Making a link
+logs nothing, and no line holds an address or its hash.
 
 ## The admin script
 
@@ -287,7 +336,7 @@ npm run admin -- delete person@example.com --yes    # the account, its shares, i
 npm run admin -- quota person@example.com --shares-per-day 500 --can-keep yes
 npm run admin -- reports
 npm run admin -- takedown <share id> --yes
-npm run admin -- downloads                          # the counts per version and per account (#192)
+npm run admin -- downloads                          # the counts per version, with an account and without, and per account
 npm run admin -- downloads person@example.com       # one address's downloads, by file
 npm run admin -- stats                              # the totals (#203): accounts, the last 30 days, per version
 npm run admin -- activity person@example.com        # one address's sign-ins and downloads, with times
@@ -335,12 +384,15 @@ npm run admin -- notice banned person@example.com --yes   # send one notice by h
   environment. Without them it stops before changing anything. The account's download counts go with
   it, as they do when a person deletes their own account.
 - `downloads` only reads. One download is one signed link that was fetched at least once, so a number
-  here is people's downloads, not requests. A deleted account's downloads are no longer counted.
+  here is people's downloads, not requests. A deleted account's downloads are no longer counted. A version's
+  line says how many more there were without an account, and so does the last line; with an address, only
+  that account's downloads are there.
 - `stats` and `activity <email>` (#203) only read, with `--local` or `--remote` like the rest. `stats`
   prints the accounts by status, one line per UTC day for the last 30 days (sign-ups, sign-ins,
-  downloads; newest first), those 30 days summed with their clients, and downloads per version over
-  every row still kept. `activity` prints each sign-in and download of the accounts that hold the
-  address, newest first, at most 500 of each, with its time and client. A sign-up is an account row's
+  downloads with an account and without; newest first), those 30 days summed with their clients, and
+  downloads per version, with an account and without, over every row still kept. `activity`
+  prints each sign-in and download of the accounts that hold the address, newest first, at most 500 of
+  each, with its time and client. A sign-up is an account row's
   creation, so a deleted account is in no number. They print addresses, as `accounts` does: the
   output is for the owner's terminal, and nothing of it goes to a log. `delete` removes the
   account's sign-in rows with its download counts; `ban` removes its sign-in rows. Neither is stopped
@@ -555,8 +607,17 @@ npm run release -- latest 0.1.11 --remote --yes      # a rollback: latest.json n
   a larger file before any upload. The largest file of a release so far is about 129 MB. If a file
   ever passes the cap, upload that release with an S3 multipart tool such as rclone against R2's S3
   endpoint; that is not built here.
-- Nothing about a release is public: the checksums are in the bucket and in `release.json`, shown on
-  the download page once signed in, and checked by the updater from the feed.
+- **The bucket is private; what a release is, is not.** `latest.json` moving makes it the newest for everyone
+  at once: `/v1/public/releases/latest` answers its version, date, notes, sizes and checksums to anybody.
+  The files are still reached only by a signed link, and the updater checks the checksum from the feed.
+- **Withdrawing a release is moving `latest.json` back** (`latest <older> --remote --yes`). From then on nobody
+  without an account can get a link to it: the newest release and the download are the older one, and its own
+  public feed is 404. Its files stay in the bucket, and two things still reach them: the signed-in feed route,
+  which answers any account but a banned one that asks for that version by number (a signed-in copy that had
+  already been offered it, say), and a link made before the move, until its ten minutes are over. Once a newer
+  release is published, the withdrawn one is no longer newer than `latest.json` and its public feed answers
+  again to whoever asks for that number; nothing points there. To close every way, delete its objects from the
+  bucket.
 
 ## The throwaway list
 
@@ -596,8 +657,8 @@ These are decisions made here that the contract does not settle. Each is small t
 | A ban and other addresses | A ban follows the address (by its hash). A banned person with another address is a new account: pending, and so held by the approval list while `SHARE_MODE` is `approved-only`. |
 | Sign-ins: the `client` field of `/v1/auth/verify` | Optional, outside the shared fixture (which shows the body as `{email, code}` and is unchanged). Only the exact word `app` means the app; any other value, or none, is `other` unless the site's Origin says `site`. Until the app sends it, the app's sign-ins count as `other`. |
 | Downloads: which client | Read from the request, since a signed link carries none and the contract fixes its query. A link pasted into a terminal that names a `.zip` counts as `app`: the route cannot tell it from the updater. |
-| The admin routes' data | `stats`: `{generatedAt, days, accounts: {total, pending, approved, suspended, banned}, totals: {signups, signins: {total, site, app, other}, downloads: {...}}, daily: [{day, signups, signins, downloads}], versions: [{version, downloads, accounts}]}`. `activity`: `{email, accounts: [{status, createdAt, signins: [{at, client}], downloads: [{at, version, file, client}]}]}`; an address with no account answers an empty `accounts`. No account id, download key or token is in either. |
-| Downloads: a signed link's query | Exactly `?e=&a=&s=` in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
+| The admin routes' data | `stats`: `{generatedAt, days, accounts: {total, pending, approved, suspended, banned}, totals: {signups, signins: {total, site, app, other}, downloads: {...}, publicDownloads: {...}}, daily: [{day, signups, signins, downloads, publicDownloads}], versions: [{version, downloads, accounts, publicDownloads}]}`. `downloads` and `accounts` are the accounts' own; a version with only downloads without an account has 0 for both, and the version with the newest download of either kind is first. `activity`: `{email, accounts: [{status, createdAt, signins: [{at, client}], downloads: [{at, version, file, client}]}]}`; an address with no account answers an empty `accounts`. No account id, download key or token is in either. |
+| Downloads: a signed link's query | Exactly `?e=&a=&s=`, or `?e=&n=&s=` for a link without an account, in that order and nothing else, and `s` only in the spelling that was minted (43 base64url characters can spell the same 32 bytes four ways). Anything else is 403. |
 | Downloads: a range that cannot be served | The whole file as 200, never 416: R2's binding answered it so when measured in Miniflare (the real bucket is live check 28), and the table has no code for 416. `bytes=0-` is the whole file as 200 too. |
 | Downloads: `HEAD` on a file | Answered under the same checks as `GET`, from the object's record (`RELEASES.head()`): the whole file's headers, no body, no count, no log line. A `Range` on a `HEAD` is not read. |
 | Downloads: the shape of a served range | R2's `range` may be an offset with or without a length, a length alone, or a suffix; Miniflare only ever gave an offset and a length. All are read, and a bucket that throws for a range it cannot serve is asked again without one (the whole file, 200, logged as `download.range`). |
@@ -742,6 +803,44 @@ npx wrangler deploy --config wrangler.deploy.jsonc
   one ("A token with a phone", above). Read from the project on 2026-12-12: provider keys empty, the hook off,
   test codes empty, phone sign-in off. Look again whenever the project's Auth settings change.
 
+## Setting up downloads without an account (each step needs the owner's go; nothing here has been run)
+
+One migration, two secrets, no new var and no new binding. The Worker is already live, so the order matters.
+From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment:
+
+```bash
+npm test && npm run check:bundle
+# 1. The table, strictly before the deploy, and before any --remote run of this version's admin script.
+npx wrangler d1 migrations apply manualyst-api --remote --config wrangler.deploy.jsonc
+# 2. The two secrets: each 32 random bytes as base64url, made and handed over in one pipe, so it is never on a
+#    command line, in a file, in the shell's history or on the screen.
+for name in PUBLIC_DOWNLOAD_SIGNING_KEY IP_LIMIT_KEY; do
+  node -e 'process.stdout.write(require("node:crypto").randomBytes(32).toString("base64url"))' \
+    | npx wrangler secret put "$name" --config wrangler.deploy.jsonc
+done
+# 3. The deploy, then live checks 47 and 48.
+npx wrangler deploy --config wrangler.deploy.jsonc
+```
+
+- **The migration goes before the deploy.** Deployed first, files are served and their counts are lost: each is
+  logged as `download.count` and never made up later. Until the migration is applied the owner's stats answer
+  500 on the page, and each hourly sweep logs one failure (`sweep.stats`) for the missing table; the old
+  sign-in rows and the accounts' old download rows are still deleted. The Worker that is live now never looks at
+  the new table, so applying it early changes nothing.
+- **The migration before the admin script too.** `stats` and `downloads` without an address read the new
+  table, so with `--remote` they fail until it is there, whichever Worker is deployed.
+- **The secrets before the deploy** only add unused secrets to the code that is live. Deployed first, the two
+  routes that make a link answer 500 (logged as `release.key` or `limit.key`) and nothing else changes.
+- **Two values, never one used twice**, as the loop makes them, and neither is `DOWNLOAD_SIGNING_KEY`. Nobody
+  needs to know them, so they are kept nowhere else.
+- **The Worker before the site, and before 0.1.16.** A download page that points here first has buttons that
+  answer 400, and an app that asks here first finds no update.
+- **Know the plan first.** On Workers Free the service stops at 100,000 requests or 100,000 written D1 rows a
+  day; a download takes about five rows, so about 20,000 downloads in one day would reach it.
+- **Undo:** `npx wrangler rollback --config wrangler.deploy.jsonc`, or leave the routes: nothing public points at
+  them until the site does. The table can stay. Once 0.1.16 is published there is no undo: its copies update
+  by these routes alone.
+
 ## Live checks (for kensteele/manualyst#19)
 
 None of these can be checked without the real services.
@@ -803,8 +902,9 @@ None of these can be checked without the real services.
 24. Downloads, after "Setting up downloads": `wrangler r2 bucket dev-url get manualyst-releases` says
     disabled, the bucket has no custom domain, and before the first release a signed-in
     `/v1/releases/latest` answers 404 `gone`.
-25. Signed out, no file can be fetched: `/v1/releases/latest` without a token is 401, and `curl` of a
-    `/v1/dl/<version>/<file>` address with no signature, and with a made-up one, is 403.
+25. Without a signed link no file can be fetched: `/v1/releases/latest` without a token is 401, and `curl` of a
+    `/v1/dl/<version>/<file>` address with no signature, and with a made-up one, is 403. (Who gets a link
+    without an account is check 47.)
 26. Signed in with a pending account: `/v1/releases/latest` lists the four files; a link downloads the
     file with a `Content-Length` (the browser shows a size and progress), its sha256 is the one in the
     answer, and it opens and passes Gatekeeper. Ten minutes later the same link answers 403.
@@ -828,7 +928,8 @@ None of these can be checked without the real services.
     object is read from wrangler's words, "The specified key does not exist": the first publish into
     the empty bucket proves them for `--remote`.)
 33. With two releases in the bucket: `latest <older> --remote --yes`, and the app and the site offer
-    the older release again; `latest <newer> --remote --yes` puts it back.
+    the older release again; `latest <newer> --remote --yes` puts it back. While the older one is the newest,
+    `/v1/public/releases/<newer>/feed/arm64` without a token is 404, and 200 once it is put back.
 
 34. After "Setting up the stats": sign in on manualyst.com/signin, in the app and with
     `manualyst account login`; `npm run admin -- activity <that address> --config
@@ -861,3 +962,14 @@ None of these can be checked without the real services.
 45. A real token of the owner's has an empty `phone`, or none: any other value stops every change from the page.
 46. On `/admin` with the list shown: go to `/signin` in the same tab, sign out there and press Back, in Safari,
     Chrome and Firefox: no address shows, and the page asks for a sign-in.
+47. After "Setting up downloads without an account", with no token: `/v1/public/releases/latest` answers 200
+    and names the newest release; `curl -sI https://api.manualyst.com/v1/public/download/arm64` is 302;
+    `curl -sL` of it, and of `x64`, gives the .dmg whose sha256 is the one in that answer. The signed-in side is
+    as it was: `/v1/releases/latest` without a token is still 401, Check for Updates in a signed-in 0.1.15 still
+    answers, and the admin page still loads. Write down what was seen, never a link.
+48. The limit, the count and what is kept: the 61st link made within an hour from one address answers 429 with a
+    `Retry-After`, while `/v1/public/releases/latest` still answers 200 (a `HEAD` counts too and fetches no file; the
+    address can then make no link for up to an hour, so not from a network that needs one). `npm run admin -- stats
+    --config wrangler.deploy.jsonc` shows check 47's two files under "without", once each, and the accounts'
+    numbers as they were. `SELECT name FROM pragma_table_info('public_downloads')` lists `id`, `version`, `file`,
+    `at`, `exp`, `link`, `client` and nothing else, and Workers Logs shows no link and no address.

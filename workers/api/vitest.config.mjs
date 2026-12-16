@@ -26,6 +26,7 @@ export default defineConfig(async () => {
                   TEST_MIGRATIONS: migrations,
                   TEST_FIXTURE: readFileSync(path.join(here, "test/fixtures/share-contract-v1.json"), "utf8"),
                   TEST_DOWNLOAD_FIXTURE: readFileSync(path.join(here, "test/fixtures/download-contract-v1.json"), "utf8"),
+                  TEST_DOWNLOAD_FIXTURE_V2: readFileSync(path.join(here, "test/fixtures/download-contract-v2.json"), "utf8"),
                   TEST_THROWAWAY_LIST: readFileSync(path.join(here, "data/disposable_email_blocklist.conf"), "utf8"),
                   TEST_WRANGLER_CONFIG: readFileSync(path.join(here, "wrangler.jsonc"), "utf8"),
                   SUPABASE_URL: "https://project.supabase.test",
@@ -39,6 +40,10 @@ export default defineConfig(async () => {
                   // The download fixture's first vector key (a made-up test value), so its signed
                   // links come out byte for byte.
                   DOWNLOAD_SIGNING_KEY: "GzT2VfnQSRct6DOtL-1mv8iVCCDt57F6KjXgwNqJdaQ",
+                  // The same for links without an account: the second fixture's vector key. And the key of
+                  // the per-address limit, another made-up 32 bytes: no two of the three are one value.
+                  PUBLIC_DOWNLOAD_SIGNING_KEY: "9s19onuH7osWQeuY-iKFrNa5mAjLdQ3WhhcAYOLJqFM",
+                  IP_LIMIT_KEY: "RPLOt5EjzmbjKlsgvbSLRZf4RaQ0hIbKoRxPrYFq70I",
                 },
               },
             }),

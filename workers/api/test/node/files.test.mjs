@@ -44,6 +44,10 @@ describe("pinned files", () => {
     expect(sha256("test/fixtures/download-contract-v1.json")).toBe("26388c1d573a41edf7299a48ed112908bfd429f9b82c404b23992ae38de758e6");
   });
 
+  it("the site's copy of the second download fixture is this one, byte for byte (its sha256: ../public-releases.test.mjs)", () => {
+    expect(sha256("..", "..", "test", "fixtures", "download-contract-v2.json")).toBe(sha256("test/fixtures/download-contract-v2.json"));
+  });
+
   it("the throwaway list is the upstream file at the noted commit, with its licence", () => {
     expect(sha256("data/disposable_email_blocklist.conf")).toBe("24c56d590a66d26d31210c65c1ba91a0fcde04834a0e3c067fe2d8aac869a5df");
     const notes = read("data/README.md");
@@ -89,10 +93,14 @@ describe("wrangler.jsonc", () => {
     expect(config.r2_buckets).toEqual([{ binding: "SHARES", bucket_name: "manualyst-shares" }, { binding: "RELEASES", bucket_name: "manualyst-releases" }]);
   });
 
-  it("names the download signing key only in a comment: it is a Worker secret, never a var", () => {
+  it("names the download signing keys and the limit's key only in a comment: they are Worker secrets, never vars", () => {
     const text = read("wrangler.jsonc");
-    expect(text).toContain("DOWNLOAD_SIGNING_KEY");
-    expect(JSON.stringify(config)).not.toContain("DOWNLOAD_SIGNING_KEY");
+    for (const name of ["DOWNLOAD_SIGNING_KEY", "PUBLIC_DOWNLOAD_SIGNING_KEY", "IP_LIMIT_KEY"]) {
+      expect(text).toMatch(new RegExp(`\\b${name}\\b`));
+      expect(JSON.stringify(config)).not.toContain(name);
+      // And the README's table of secrets has each.
+      expect(read("README.md")).toContain(`\n| \`${name}\` | `);
+    }
     // The stand-in the tests sign with is the download fixture's first vector key, a made-up value.
     const fixture = JSON.parse(read("test/fixtures/download-contract-v1.json"));
     expect(read("vitest.config.mjs")).toContain(`DOWNLOAD_SIGNING_KEY: "${fixture.signature.vectors[0].key}"`);
@@ -100,7 +108,7 @@ describe("wrangler.jsonc", () => {
 
   it("every migration starts with a comment saying what it is for, and they are numbered in order", () => {
     const names = readdirSync(join(ROOT, "migrations")).sort();
-    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql", "0004_signins.sql"]);
+    expect(names).toEqual(["0001_init.sql", "0002_deleted_and_held.sql", "0003_downloads.sql", "0004_signins.sql", "0005_public_downloads.sql"]);
     for (const f of names) expect(read("migrations", f).startsWith(`-- ${f}: `), f).toBe(true);
     // One signed link counts once (#192): the link's own columns, uniquely.
     expect(read("migrations", "0003_downloads.sql")).toContain("CREATE UNIQUE INDEX downloads_link ON downloads (account_id, version, file, exp);");
@@ -109,6 +117,26 @@ describe("wrangler.jsonc", () => {
     const signins = /CREATE TABLE signins \(([^;]*)\);/.exec(read("migrations", "0004_signins.sql"))[1];
     expect(signins.split(",\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["id", "account_id", "at", "client"]);
     expect(read("migrations", "0004_signins.sql")).toContain("ALTER TABLE downloads ADD COLUMN client TEXT");
+    // Nor could one of a download without an account: it is the file, the two times, the link's own id and the client.
+    const open = /CREATE TABLE public_downloads \(([^;]*)\);/.exec(read("migrations", "0005_public_downloads.sql"))[1];
+    expect(open.split(",\n").map((line) => line.trim().split(/\s+/)[0])).toEqual(["id", "version", "file", "at", "exp", "link", "client"]);
+    expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE UNIQUE INDEX public_downloads_link ON public_downloads (version, file, exp, link);");
+    // The yearly sweep and the owner's numbers read by time.
+    expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE INDEX public_downloads_at ON public_downloads (at);");
+  });
+
+  it("the README sets up downloads without an account in the one safe order: the migration, the two secrets, the deploy", () => {
+    const readme = read("README.md");
+    const start = readme.indexOf("## Setting up downloads without an account");
+    const section = readme.slice(start, readme.indexOf("\n## ", start + 1));
+    const at = ["npx wrangler d1 migrations apply manualyst-api --remote", "for name in PUBLIC_DOWNLOAD_SIGNING_KEY IP_LIMIT_KEY; do", "npx wrangler deploy"].map((command) => section.indexOf(command));
+    expect(start).toBeGreaterThan(0);
+    expect(at[0]).toBeGreaterThan(0);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
+    // Each names the deploy's own config: the committed one holds placeholders, and wrangler reads it when none is named.
+    const commands = section.match(/\bwrangler (?:d1|secret|deploy|rollback)\b[^\n`]*/g);
+    expect(commands.map((c) => c.split(" ")[1])).toEqual(["d1", "secret", "deploy", "rollback"]);
+    for (const command of commands) expect(command).toMatch(/ --config wrangler\.deploy\.jsonc(?= |$)/);
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {

@@ -555,17 +555,17 @@ describe("the admin commands", () => {
   it("downloads: the counts per version and per account, or one address's by file", async () => {
     await seedAccount();
     await seedAccount({ id: "sub-2", email: "other@example.com", status: "pending" });
-    expect((await admin("downloads")).printed).toEqual(["0 downloads"]);
+    expect((await admin("downloads")).printed).toEqual(["0 downloads with an account, 0 without"]);
     await countDownload(SUB, "0.1.11", "Manualyst-0.1.11-arm64.dmg", DAY1, 1);
     await countDownload(SUB, "0.1.12", "Manualyst-0.1.12-arm64.zip", DAY1 + 86400, 2);
     await countDownload(SUB, "0.1.12", "Manualyst-0.1.12-arm64.zip", DAY1 + 2 * 86400, 3);
     await countDownload("sub-2", "0.1.12", "Manualyst-0.1.12-x64.dmg", DAY1 + 86400, 4);
     expect((await admin("downloads")).printed).toEqual([
-      "    3  0.1.12  2 accounts",
-      "    1  0.1.11  1 account",
+      "    3  0.1.12  2 accounts; 0 more without an account",
+      "    1  0.1.11  1 account; 0 more without an account",
       `    3  ${EMAIL}  last 2026-12-12`,
       "    1  other@example.com  last 2026-12-11",
-      "4 downloads",
+      "4 downloads with an account, 0 without",
     ]);
     expect((await admin("downloads", EMAIL)).printed).toEqual(["    2  Manualyst-0.1.12-arm64.zip  last 2026-12-12", "    1  Manualyst-0.1.11-arm64.dmg  last 2026-12-10", `3 downloads by ${EMAIL}`]);
     expect((await admin("downloads", "other@example.com")).printed).toEqual(["    1  Manualyst-0.1.12-x64.dmg  last 2026-12-11", "1 download by other@example.com"]);

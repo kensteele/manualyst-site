@@ -1,11 +1,12 @@
 // stats.test.mjs: the owner's stats (#203): a sign-in row for each successful /v1/auth/verify and nothing
 // else (its client; never an IP or a user agent), the 12-month sweep of sign-ins and downloads, the rows
-// going with a deleted or banned account, the two admin routes (who is an admin, the 403 for everyone
-// else, the limit), and that the admin script's `stats` and `activity` read the same data as the routes.
+// going with a deleted or banned account, downloads without an account counted apart from an account's, the
+// two admin routes (who is an admin, the 403 for everyone else, the limit), and that the admin script's
+// `stats` and `activity` read the same data as the routes.
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AdminError, parseArgs, runAdmin } from "../scripts/admin-core.mjs";
 import { ADMIN_CALLS_PER_HOUR, adminEmails } from "../src/admin.mjs";
-import { ACTIVITY_ROWS, CLIENTS, KEEP_DAYS, KEEP_SECONDS, STATS_DAYS, downloadClient, readActivity, readStats, signinClient } from "../src/stats.mjs";
+import { ACTIVITY_ROWS, CLIENTS, KEEP_DAYS, KEEP_SECONDS, STATS_DAYS, downloadClient, readActivity, readStats, signinClient, sweepStats } from "../src/stats.mjs";
 import { EMAIL, SITE, SUB, T0, advance, api, captureLogs, cron, done, env, fresh, seedAccount, stubUpstream, token } from "./helpers.mjs";
 
 let calls;
@@ -22,6 +23,10 @@ const verify = (json = {}, init = {}) => api("/v1/auth/verify", { method: "POST"
 const signin = (accountId, at, client = "site") => env.DB.prepare("INSERT INTO signins (account_id, at, client) VALUES (?1, ?2, ?3)").bind(accountId, at, client).run();
 const download = (accountId, version, file, at, exp, client = null) =>
   env.DB.prepare("INSERT INTO downloads (account_id, version, file, at, exp, client) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(accountId, version, file, at, exp, client).run();
+/** A row as the Worker writes it for a link made without an account; each call is another link. */
+let links = 0;
+const publicDownload = (version, file, at, client = "site") =>
+  env.DB.prepare("INSERT INTO public_downloads (version, file, at, exp, link, client) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(version, file, at, at + 600, `link-${++links}`, client).run();
 const count = async (table) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table}`).first()).n;
 const sql = async (text) => (await env.DB.prepare(text).all()).results;
 const ADMIN = { ADMIN_EMAILS: EMAIL };
@@ -142,6 +147,19 @@ describe("the sweep keeps 12 months", () => {
     expect(await count("downloads")).toBe(0);
   });
 
+  it("deletes a download without an account at the same age, with no account there to keep or lose it", async () => {
+    const file = "Manualyst-0.1.16-arm64.dmg";
+    await publicDownload("0.1.16", file, NOW - KEEP_SECONDS);
+    await publicDownload("0.1.16", file, NOW - KEEP_SECONDS + 1);
+    await publicDownload("0.1.16", file, NOW - KEEP_SECONDS + DAY);
+    const at = async () => (await sql("SELECT at FROM public_downloads ORDER BY at")).map((r) => r.at);
+    await cron();
+    expect(await at()).toEqual([NOW - KEEP_SECONDS + 1, NOW - KEEP_SECONDS + DAY]);
+    advance(3600);
+    await cron();
+    expect(await at()).toEqual([NOW - KEEP_SECONDS + DAY]);
+  });
+
   it("deletes the sign-in rows of a banned account and of an account that is gone; other accounts keep theirs", async () => {
     await seedAccount();
     await seedAccount({ ...OTHER, status: "banned" });
@@ -152,25 +170,43 @@ describe("the sweep keeps 12 months", () => {
     expect(await signins()).toEqual([{ account_id: SUB, at: NOW, client: "site" }]);
   });
 
-  it("a failure here is logged by itself and never stops the shares' sweep", async () => {
-    const real = env.DB;
-    let batches = 0;
-    const db = {
-      prepare: (text) => real.prepare(text),
-      batch: (statements) => {
-        batches++;
-        throw new Error(`no such table: signins ${EMAIL}`);
-      },
-    };
-    const worker = (await import("../src/index.mjs")).default;
-    const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
-    const logs = await captureLogs(async () => {
-      const ctx = createExecutionContext();
-      await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: db }, ctx);
-      await waitOnExecutionContext(ctx);
+  const TABLES = ["signins", "downloads", "public_downloads"];
+  const oldRows = async () => Promise.all(TABLES.map(async (table) => (await sql(`SELECT COUNT(*) AS n FROM ${table} WHERE at <= ${NOW - KEEP_SECONDS}`))[0].n));
+  for (const [i, table] of TABLES.entries()) {
+    it(`a fault in ${table} alone: the other two tables are swept, it is logged once by itself, and the shares' sweep runs`, async () => {
+      await seedAccount();
+      await signin(SUB, NOW - KEEP_SECONDS);
+      await download(SUB, "0.1.11", "Manualyst-0.1.11-arm64.dmg", NOW - KEEP_SECONDS, 1, "site");
+      await publicDownload("0.1.16", "Manualyst-0.1.16-arm64.dmg", NOW - KEEP_SECONDS);
+      expect(await oldRows()).toEqual([1, 1, 1]);
+      const real = env.DB;
+      // D1's own refusal, as when the table's migration was not applied yet; batch is there, as in D1.
+      const db = { prepare: (text) => real.prepare(text.replace(`DELETE FROM ${table} `, "DELETE FROM no_such_table ")), batch: (statements) => real.batch(statements) };
+      const worker = (await import("../src/index.mjs")).default;
+      const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
+      const logs = await captureLogs(async () => {
+        const ctx = createExecutionContext();
+        await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: db }, ctx);
+        await waitOnExecutionContext(ctx);
+      });
+      expect(await oldRows()).toEqual(TABLES.map((_, j) => (j === i ? 1 : 0)));
+      expect(logs.split("\n").sort()).toEqual(['{"event":"error","where":"sweep.stats","kind":"Error"}', '{"event":"sweep","count":0}']);
+      // The next hour takes what was left.
+      await cron();
+      expect(await oldRows()).toEqual([0, 0, 0]);
     });
-    expect(batches).toBe(1);
-    expect(logs.split("\n")).toEqual(['{"event":"error","where":"sweep.stats","kind":"Error"}', '{"event":"sweep","count":0}']);
+  }
+
+  it("when several fail, the first one's error is thrown, and only once the others have finished", async () => {
+    let finished = false;
+    const runs = {
+      signins: async () => { throw new RangeError("the first"); },
+      downloads: async () => { throw new TypeError("the second"); },
+      public_downloads: () => new Promise((resolve) => setTimeout(() => { finished = true; resolve(); }, 20)),
+    };
+    const db = { prepare: (text) => ({ bind: () => ({ run: runs[/^DELETE FROM (\w+)/.exec(text)[1]] }) }) };
+    await expect(sweepStats(db, NOW)).rejects.toThrow(new RangeError("the first"));
+    expect(finished).toBe(true);
   });
 
   it("is work of its own in the Cron Trigger: the shares' sweep failing (D1 or R2 throwing) does not keep old rows", async () => {
@@ -329,14 +365,82 @@ describe("the rows go with the account", () => {
       expect(s.days).toBe(STATS_DAYS);
       expect(s.accounts).toEqual({ total: 2, pending: 1, approved: 1, suspended: 0, banned: 0 });
       expect(s.daily).toHaveLength(30);
-      expect(s.daily[0]).toEqual({ day: "2026-12-10", signups: 1, signins: 2, downloads: 1 });
-      expect(s.daily[1]).toEqual({ day: "2026-12-09", signups: 0, signins: 1, downloads: 2 });
-      expect(s.daily[29]).toEqual({ day: "2026-11-11", signups: 0, signins: 1, downloads: 0 });
-      expect(s.daily.slice(2, 29).every((d) => d.signups + d.signins + d.downloads === 0)).toBe(true);
+      expect(s.daily[0]).toEqual({ day: "2026-12-10", signups: 1, signins: 2, downloads: 1, publicDownloads: 0 });
+      expect(s.daily[1]).toEqual({ day: "2026-12-09", signups: 0, signins: 1, downloads: 2, publicDownloads: 0 });
+      expect(s.daily[29]).toEqual({ day: "2026-11-11", signups: 0, signins: 1, downloads: 0, publicDownloads: 0 });
+      expect(s.daily.slice(2, 29).every((d) => d.signups + d.signins + d.downloads + d.publicDownloads === 0)).toBe(true);
       // The 30 days summed: the sign-in and the sign-up of 30 and 40 days ago are outside them.
-      expect(s.totals).toEqual({ signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 3, site: 1, app: 1, other: 1 } });
+      expect(s.totals).toEqual({ signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 3, site: 1, app: 1, other: 1 }, publicDownloads: { total: 0, site: 0, app: 0, other: 0 } });
       // Per version, over every row still kept.
-      expect(s.versions).toEqual([{ version: "0.1.12", downloads: 3, accounts: 2 }, { version: "0.1.11", downloads: 1, accounts: 1 }]);
+      expect(s.versions).toEqual([{ version: "0.1.12", downloads: 3, accounts: 2, publicDownloads: 0 }, { version: "0.1.11", downloads: 1, accounts: 1, publicDownloads: 0 }]);
+    });
+
+    /** Two account rows and three without an account, of the same two versions. */
+    async function seedBoth() {
+      await seedAccount();
+      await download(SUB, "0.1.15", "Manualyst-0.1.15-arm64.zip", NOW - 60, 1, "app");
+      await download(SUB, "0.1.14", "Manualyst-0.1.14-arm64.dmg", D0 - DAY + 9, 2, "site");
+      const before = { stats: await readStats(sql, NOW), activity: await readActivity(sql, EMAIL) };
+      await publicDownload("0.1.14", "Manualyst-0.1.14-x64.dmg", NOW - 30, "site");
+      await publicDownload("0.1.15", "Manualyst-0.1.15-x64.zip", D0 - DAY + 5, "app");
+      await publicDownload("0.1.15", "Manualyst-0.1.15-x64.dmg", D0 - 40 * DAY, "other");
+      return before;
+    }
+
+    it("stats: downloads without an account are counted apart, per day, per client and per version, and no older field moves", async () => {
+      const { stats: before } = await seedBoth();
+      const s = await readStats(sql, NOW);
+      // The one of 40 days ago is outside the 30 days, and still counted under its version.
+      expect(s.totals.publicDownloads).toEqual({ total: 2, site: 1, app: 1, other: 0 });
+      expect(s.daily.map((d) => d.publicDownloads)).toEqual([1, 1, ...Array(28).fill(0)]);
+      expect(s.daily.slice(0, 2).map((d) => d.downloads)).toEqual([1, 1]);
+      // 0.1.14 is first by a download without an account: the newest of either kind decides.
+      expect(s.versions).toEqual([{ version: "0.1.14", downloads: 1, accounts: 1, publicDownloads: 1 }, { version: "0.1.15", downloads: 1, accounts: 1, publicDownloads: 2 }]);
+      expect(before.versions.map((v) => v.version)).toEqual(["0.1.15", "0.1.14"]);
+      // Without the three new fields it is the answer of before the three rows, but for that order.
+      const { publicDownloads, ...totals } = s.totals;
+      const old = { ...s, totals, daily: s.daily.map(({ publicDownloads, ...d }) => d), versions: s.versions.map(({ publicDownloads, ...v }) => v).reverse() };
+      const was = { ...before, totals: { ...before.totals }, daily: before.daily.map(({ publicDownloads, ...d }) => d), versions: before.versions.map(({ publicDownloads, ...v }) => v) };
+      delete was.totals.publicDownloads;
+      expect(old).toEqual(was);
+    });
+
+    it("stats: a version that has only downloads without an account is listed, with none and nobody of the older two", async () => {
+      await seedBoth();
+      await publicDownload("0.1.16", "Manualyst-0.1.16-arm64.zip", NOW - 45, "app");
+      // The table holds the client to no list: a word it does not know is other, as for an account's.
+      await publicDownload("0.1.17", "Manualyst-0.1.17-arm64.zip", NOW - 90, "browser");
+      const s = await readStats(sql, NOW);
+      expect(s.versions.map((v) => v.version)).toEqual(["0.1.14", "0.1.16", "0.1.15", "0.1.17"]);
+      expect(s.versions[1]).toEqual({ version: "0.1.16", downloads: 0, accounts: 0, publicDownloads: 1 });
+      expect(s.totals.publicDownloads).toEqual({ total: 4, site: 1, app: 2, other: 1 });
+    });
+
+    it("the stats and downloads commands print both numbers, and only read", async () => {
+      await seedBoth();
+      await publicDownload("0.1.16", "Manualyst-0.1.16-arm64.zip", NOW - 10, "app");
+      const o = await admin("stats");
+      expect(o.printed.slice(1, 6)).toEqual([
+        "last 30 days: 1 sign-up, sign-ins 0 (0 site, 0 app, 0 other), downloads 2 (1 site, 1 app, 0 other) with an account and 3 (1 site, 2 app, 0 other) without",
+        "day         sign-ups  sign-ins  downloads with account  without",
+        "2026-12-10         1         0                       1        2",
+        "2026-12-09         0         0                       1        1",
+        "2026-12-08         0         0                       0        0",
+      ]);
+      const versions = ["    0  0.1.16  0 accounts; 1 more without an account", "    1  0.1.14  1 account; 1 more without an account", "    1  0.1.15  1 account; 2 more without an account"];
+      expect(o.printed.slice(-4)).toEqual(["downloads per version (every row still kept, 12 months):", ...versions]);
+      const d = await admin("downloads");
+      expect(d.printed).toEqual([...versions, `    2  ${EMAIL}  last 2026-12-10`, "2 downloads with an account, 4 without"]);
+      for (const text of [...o.ran, ...d.ran]) expect(text).toMatch(/^SELECT /);
+      // One address's are its own: a download without an account belongs to none.
+      expect((await admin("downloads", EMAIL)).printed.at(-1)).toBe(`2 downloads by ${EMAIL}`);
+    });
+
+    it("activity: is unchanged by downloads without an account, and never reads them", async () => {
+      const { activity: before } = await seedBoth();
+      expect(before.accounts[0].downloads).toHaveLength(2);
+      expect(await readActivity(sql, EMAIL)).toEqual(before);
+      expect((await admin("activity", EMAIL)).ran.join("\n")).not.toContain("public_downloads");
     });
 
     it("the stats command prints those numbers and only reads", async () => {
@@ -344,12 +448,12 @@ describe("the rows go with the account", () => {
       const o = await admin("stats");
       expect(o.printed.slice(0, 5)).toEqual([
         "accounts: 2 (1 pending, 1 approved, 0 suspended, 0 banned)",
-        "last 30 days: 1 sign-up, sign-ins 4 (2 site, 1 app, 1 other), downloads 3 (1 site, 1 app, 1 other)",
-        "day         sign-ups  sign-ins  downloads",
-        "2026-12-10         1         2          1",
-        "2026-12-09         0         1          2",
+        "last 30 days: 1 sign-up, sign-ins 4 (2 site, 1 app, 1 other), downloads 3 (1 site, 1 app, 1 other) with an account and 0 (0 site, 0 app, 0 other) without",
+        "day         sign-ups  sign-ins  downloads with account  without",
+        "2026-12-10         1         2                       1        0",
+        "2026-12-09         0         1                       2        0",
       ]);
-      expect(o.printed.slice(-3)).toEqual(["downloads per version (every row still kept, 12 months):", "    3  0.1.12  2 accounts", "    1  0.1.11  1 account"]);
+      expect(o.printed.slice(-3)).toEqual(["downloads per version (every row still kept, 12 months):", "    3  0.1.12  2 accounts; 0 more without an account", "    1  0.1.11  1 account; 0 more without an account"]);
       expect(o.printed).toHaveLength(3 + 30 + 3);
       for (const text of o.ran) expect(text).toMatch(/^SELECT /);
       const err = await runAdmin(parseArgs(["stats", "extra"]), io()).then(() => null, (e) => e);
@@ -416,6 +520,7 @@ describe("the rows go with the account", () => {
 
     it("the admin routes answer exactly what the commands read", async () => {
       await seed();
+      await publicDownload("0.1.16", "Manualyst-0.1.16-arm64.dmg", NOW - 20);
       const stats = await api("/v1/admin/stats", { auth: true, vars: ADMIN });
       expect(stats.status).toBe(200);
       expect(await stats.json()).toEqual(await readStats(sql, NOW));

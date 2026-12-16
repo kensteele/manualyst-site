@@ -242,10 +242,11 @@ describe("a real run against wrangler's local D1 and R2", () => {
     // and the statements the Worker's admin routes run are ones `d1 execute` takes as they are.
     wrangler(...d1Args("INSERT INTO signins (account_id, at, client) VALUES ('sub-1', 1765368000, 'app')", { local: true, persistTo: dir }));
     wrangler(...d1Args("INSERT INTO downloads (account_id, version, file, at, exp, client) VALUES ('sub-1', '0.1.12', 'Manualyst-0.1.12-arm64.dmg', 1765368060, 1765368660, 'site')", { local: true, persistTo: dir }));
+    wrangler(...d1Args("INSERT INTO public_downloads (version, file, at, exp, link, client) VALUES ('0.1.16', 'Manualyst-0.1.16-arm64.dmg', 1765368120, 1765368720, 'AAAAAAAAAAAAAAAAAAAAAA', 'site')", { local: true, persistTo: dir }));
     const stats = run("stats");
     expect(stats.status, stats.stderr).toBe(0);
     expect(stats.stdout.split("\n")[0]).toBe("accounts: 1 (0 pending, 1 approved, 0 suspended, 0 banned)");
-    expect(stats.stdout).toContain("    1  0.1.12  1 account");
+    expect(stats.stdout.trim().split("\n").slice(-2).map((line) => line.trim())).toEqual(["0  0.1.16  0 accounts; 1 more without an account", "1  0.1.12  1 account; 0 more without an account"]);
     const activity = run("activity", "person@example.com");
     expect(activity.status, activity.stderr).toBe(0);
     expect(activity.stdout.trim().split("\n")).toEqual([
