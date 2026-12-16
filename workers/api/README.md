@@ -13,7 +13,9 @@ pins its sha256; change it only through the coordinator. Downloads have a fixtur
 `test/fixtures/download-contract-v1.json` (#192), byte-identical in the app and the site and pinned the
 same way; the share fixture was not edited for them. Downloads without an account have
 `test/fixtures/download-contract-v2.json`, kept the same way: it adds to the first, which no change here
-may edit, because installed copies from 0.1.11 to 0.1.15 update by it.
+may edit, because installed copies from 0.1.11 to 0.1.15 update by it. It also says what a client does with an
+answer it does not know (its `choices`), and names one field the Worker does not send yet, `minMacos`
+(`notSentToday`): copies of 0.1.16 cannot be taught either later.
 
 It lives in the site's repository but is not part of the site: Vercel never uploads `workers/`
 (`.vercelignore`), and it is deployed by hand with wrangler. Nothing in the tests or in CI reaches

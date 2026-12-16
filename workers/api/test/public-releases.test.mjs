@@ -14,7 +14,7 @@ import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.
 import { SITE, T0, advance, api, captureLogs, done, downloadFixture as F1, env, fresh, seedAccount } from "./helpers.mjs";
 
 /** The same bytes in the app and the site, each of which pins this sha256 too. */
-const FIXTURE_SHA256 = "85c3af1799827890738f44b21ecd84378eaef90fd5db182b0cc924865a552522";
+const FIXTURE_SHA256 = "c31fb6525e4db20c52e98bd7f5cf7eeb7db5e11225241217da8ea69991950c37";
 const F = JSON.parse(env.TEST_DOWNLOAD_FIXTURE_V2);
 const V = F.bucket["release.json"].version;
 const ORIGIN = "https://api.manualyst.com";
@@ -114,6 +114,32 @@ describe("the fixture itself", () => {
     expect(example("dl.public").responseHeaders["Content-Length"]).toBe(String(manifest.files[0].size));
   });
 
+  it("the one answer it marks as not sent today is public.latest with minMacos, and no example or refusal has the field", () => {
+    expect(F.notSentToday.map((e) => [e.name, e.example, e.field])).toEqual([["public.latest.minMacos", "public.latest", "minMacos"]]);
+    const [{ response }] = F.notSentToday;
+    const { minMacos, files, ...rest } = response;
+    const { files: all, ...today } = example("public.latest").response;
+    expect(rest).toEqual(today);
+    expect(files).toEqual(all.filter((f) => f.name.includes("-arm64.")));
+    expect(minMacos).toBe("14.0");
+    // Apart from the served ones: whoever serves or tests those never meets it.
+    expect(JSON.stringify([F.examples, F.refusals, F.bucket])).not.toContain("minMacos");
+
+    const shape = new RegExp(F.patterns.minMacos);
+    for (const good of [minMacos, "14", "14.6.1", "26.0"]) expect(good).toMatch(shape);
+    for (const bad of ["", "14.", ".14", "14.0.0.1", "v14", "14.0 ", "14.0\n", "14,0", "macOS 14"]) expect(shape.test(bad), JSON.stringify(bad)).toBe(false);
+  });
+
+  it("it says what a client of 0.1.16 ignores, waits for and relies on, since its copies cannot be told later", () => {
+    for (const said of [
+      "ignores every field it does not know, at every level of an answer, and every file name it does not know",
+      "means: not available now, try later. A client never reads it as \"no update\", and never as a reason to sign in",
+      "may rely on content-type, location (the 302) and retry-after (the 429), and on no other",
+      "runs on an older macOS does not offer that release",
+    ]) expect(F.choices.filter((c) => c.includes(said)), said).toHaveLength(1);
+    expect(refusal("public.latest.none").when).toContain("a version newer than latest.json's, whether or not the bucket holds its feed");
+  });
+
   it("its refusals are the first contract's errors, word for word", () => {
     for (const r of F.refusals) {
       const { retryAfter, ...body } = r.response;
@@ -211,6 +237,11 @@ describe("the routes without an account", () => {
       expect(text).toBe(JSON.stringify(e.response));
       expect(text).not.toContain("http");
       expect(logged).toBe("");
+    });
+
+    it("what the fixture marks as not sent today is not sent, even for a release.json that has it", async () => {
+      await stock({ [MANIFEST_KEY]: JSON.stringify({ ...manifest, minMacos: "14.0" }) });
+      for (const e of F.notSentToday) expect(await (await ask(example(e.example).path)).text(), e.name).toBe(JSON.stringify(example(e.example).response));
     });
 
     it("public.download: 302 to a new link for the chip's .dmg, with no body and no content type, and HEAD the same", async () => {
