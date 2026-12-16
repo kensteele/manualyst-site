@@ -46,6 +46,8 @@ function missing(release) {
 export async function checkGate({ fetchImpl, site, api, timeoutMs = TIMEOUT_MS }) {
   const results = [];
   const add = (name, ok, detail = "") => results.push({ name, ok, detail });
+  const late = (e) => e?.name === "TimeoutError";
+  const lateSaid = `no whole answer within ${timeoutMs / 1000} seconds`;
   try {
     const res = await fetchImpl(site, { redirect: "follow", headers: AGENT, signal: AbortSignal.timeout(timeoutMs) });
     // Read before anything is said of the answer: a page that stalls halfway has not answered.
@@ -61,19 +63,24 @@ export async function checkGate({ fetchImpl, site, api, timeoutMs = TIMEOUT_MS }
       add(`${site} names no GitHub release address`, !named, named ?? "");
     }
   } catch (e) {
-    add(`${site} answers 200`, false, e.message);
+    add(`${site} answers 200`, false, late(e) ? lateSaid : e.message);
   }
   /** One request to the service. `judge` gets the answer and its body when that is JSON, and says { ok, detail }. */
   const ask = async (name, path, judge) => {
     let res;
     try {
       res = await fetchImpl(api + path, { redirect: "manual", headers: AGENT, signal: AbortSignal.timeout(timeoutMs) });
-      // Were a file ever answered here, its bytes are left alone.
-      const body = /^application\/json\b/.test(res.headers.get("content-type") ?? "") ? await res.json().catch(() => null) : null;
+      // Were a file ever answered here, its bytes are left alone. A body that is no JSON counts as none; one that
+      // stalls is the time limit's failure, not an answer that lacks something.
+      const notJson = (e) => {
+        if (late(e)) throw e;
+        return null;
+      };
+      const body = /^application\/json\b/.test(res.headers.get("content-type") ?? "") ? await res.json().catch(notJson) : null;
       const { ok, detail } = judge(res, body);
       add(name, ok, `HTTP ${res.status}${detail ?? (body?.error ? ` ${body.error}` : "")}`);
     } catch (e) {
-      add(name, false, e.message);
+      add(name, false, late(e) ? lateSaid : e.message);
     } finally {
       await res?.body?.cancel().catch(() => {});
     }
@@ -106,7 +113,7 @@ export async function checkGate({ fetchImpl, site, api, timeoutMs = TIMEOUT_MS }
       add(name, res.status === 200 && sized, `HTTP ${res.status}${res.status === 200 && !sized ? ", without a size" : ""}`);
     } catch (e) {
       // The error's kind only: its message may name the address.
-      add(name, false, `no answer (${e.name})`);
+      add(name, false, late(e) ? lateSaid : `no answer (${e.name})`);
     }
   }
   await refused("a file is refused without a signature (403 forbidden)", `/dl/${PROBE_FILE}`, 403, "forbidden");

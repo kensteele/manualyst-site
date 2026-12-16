@@ -171,13 +171,16 @@ test("an address that never answers fails its own check once the time is up, and
     for (const [name, url] of [["page", SITE_DOWNLOAD], ...Object.entries(URLS)]) {
       const results = await checkRelease({ fetch: gateFetch({ [url]: silent }), timeoutMs: 20 });
       assert.deepEqual(failed(results), [GATE[name]], name);
-      assert.match(results.find((r) => r.name === GATE[name]).detail, /timeout/i, name);
+      assert.equal(results.find((r) => r.name === GATE[name]).detail, "no whole answer within 0.02 seconds", name);
     }
-    // A page that begins and then stalls is one failure too, not a page that answered and one that did not.
-    const stalled = ({ signal }) => new Response(new ReadableStream({ start: (c) => signal.addEventListener("abort", () => c.error(signal.reason)) }), { status: 200 });
-    const results = await checkRelease({ fetch: gateFetch({ [SITE_DOWNLOAD]: stalled }), timeoutMs: 20 });
-    assert.deepEqual(failed(results), [GATE.page]);
-    assert.equal(results.filter((r) => r.name === GATE.page).length, 1);
+    // One that begins and then stalls is the same single failure: not a page that answered and one that did not,
+    // and not a newest release "without a version".
+    const stalled = (type) => ({ signal }) => new Response(new ReadableStream({ start: (c) => signal.addEventListener("abort", () => c.error(signal.reason)) }), { status: 200, headers: { "content-type": type } });
+    for (const [name, url, type] of [["page", SITE_DOWNLOAD, "text/html"], ["latest", URLS.latest, "application/json"]]) {
+      const results = await checkRelease({ fetch: gateFetch({ [url]: stalled(type) }), timeoutMs: 20 });
+      assert.deepEqual(failed(results), [GATE[name]], name);
+      assert.deepEqual(results.filter((r) => r.name === GATE[name]).map((r) => r.detail), ["no whole answer within 0.02 seconds"], name);
+    }
   } finally {
     clearInterval(alive);
   }
