@@ -1,14 +1,15 @@
 // public-releases.test.mjs: downloads and updates without an account, against the shared fixture
 // download-contract-v2.json: that the fixture is the pinned file, that its signatures, addresses and bodies
 // are true ones, and that its links and those of download-contract-v1.json can never pass for each other.
-// Then the limit on a network address: what it counts as one address, and that what it stores leads nowhere
+// Then the three routes that know no account (what each answers and refuses, in which order, and what they
+// count), and the limit on a network address: what it counts as one address, and that what it stores leads nowhere
 // without the secret, nor from one day to the next.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ERRORS } from "../src/errors.mjs";
 import { hitIp } from "../src/limits.mjs";
-import { LINK_SECONDS, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, signFeedText, zipName } from "../src/releases.mjs";
+import { LINK_SECONDS, PUBLIC_LINKS_PER_HOUR, canonicalUrl, checkFeedText, checkLatest, checkManifest, fileNames, signFeedText, zipName } from "../src/releases.mjs";
 import { TOKEN_PATTERN, base64url, fromBase64url, sha256Hex } from "../src/util.mjs";
-import { T0, captureLogs, done, downloadFixture as F1, env, fresh } from "./helpers.mjs";
+import { SITE, T0, advance, api, captureLogs, done, downloadFixture as F1, env, fresh, seedAccount } from "./helpers.mjs";
 
 /** The same bytes in the app and the site, each of which pins this sha256 too. */
 const FIXTURE_SHA256 = "85c3af1799827890738f44b21ecd84378eaef90fd5db182b0cc924865a552522";
@@ -41,7 +42,7 @@ describe("the fixture itself", () => {
     expect(env[F.api.limitSecret]).toMatch(TOKEN_PATTERN);
     expect(fromBase64url(env[F.api.limitSecret])).toHaveLength(32);
     expect(new Set([env[F.api.secret], env[F.api.limitSecret], env.DOWNLOAD_SIGNING_KEY]).size).toBe(3);
-    expect(F.limits).toEqual({ linkSeconds: LINK_SECONDS, linksPerIpPerHour: 60, latestPerIp: null });
+    expect(F.limits).toEqual({ linkSeconds: LINK_SECONDS, linksPerIpPerHour: PUBLIC_LINKS_PER_HOUR, latestPerIp: null });
     expect(F.signature.ttlSeconds).toBe(LINK_SECONDS);
     expect(F.clock.now * 1000).toBe(Date.parse(F.clock.nowIso));
     expect(F.clock.e).toBe(F.clock.now + LINK_SECONDS);
@@ -119,6 +120,337 @@ describe("the fixture itself", () => {
       expect(ERRORS[body.error], r.name).toEqual([r.status, body.message]);
       expect(r.responseHeaders?.["retry-after"], r.name).toBe(r.status === 429 ? String(retryAfter) : undefined);
     }
+  });
+});
+
+describe("the routes without an account", () => {
+  const LATEST = "/v1/public/releases/latest";
+  const download = (arch) => `/v1/public/download/${arch}`;
+  const feed = (arch, version = V) => `/v1/public/releases/${version}/feed/${arch}`;
+  const DMG = `Manualyst-${V}-arm64.dmg`;
+  const ZIP = `Manualyst-${V}-arm64.zip`;
+  const manifest = F.bucket["release.json"];
+  const MANIFEST_KEY = `releases/${V}/release.json`;
+  /** A binding that fails the test's answer when it is touched at all. */
+  const untouchable = new Proxy({}, { get: (_, name) => { throw new Error(`touched: ${String(name)}`); } });
+
+  /** The bucket's JSON objects as the fixture has them; `over` replaces or (null) leaves out a key. These routes never read a release's files. */
+  async function stock(over = {}) {
+    const objects = {
+      "latest.json": JSON.stringify(F.bucket["latest.json"]),
+      [MANIFEST_KEY]: JSON.stringify(manifest),
+      [F.feed.key]: F.feed.stored,
+      [`releases/${V}/update-mac-x64.json`]: F.feed.stored.replaceAll("arm64", "x64"),
+      ...over,
+    };
+    for (const [key, value] of Object.entries(objects)) {
+      if (value === null) await env.RELEASES.delete(key);
+      else await env.RELEASES.put(key, value);
+    }
+  }
+
+  /** What the Worker logged during the last `ask`. */
+  let logged = "";
+  /**
+   * Every call here goes through this one, so that no line logged in the whole run holds the caller's
+   * address, a hash of it, or a link: it is checked on each call, whatever the call was about.
+   */
+  async function ask(path, options = {}) {
+    let r;
+    logged = await captureLogs(async () => {
+      r = await api(path, options);
+    });
+    for (const secret of [options.ip ?? "203.0.113.7", "/v1/dl/", "&n=", "&s="]) expect(logged.includes(secret), `${path} logged ${secret}`).toBe(false);
+    expect(logged, path).not.toMatch(/[0-9a-f]{64}/);
+    return r;
+  }
+  const refused = async (r) => [r.status, (await r.json()).error];
+  const keys = async () => (await env.DB.prepare("SELECT key FROM rate_events ORDER BY rowid").all()).results.map((r) => r.key);
+  /** The key the limit stores for an address on the fixture's day. */
+  const limitKey = async (address) => hex(await hmac(base64url(await hmac(env.IP_LIMIT_KEY, F.clock.nowIso.slice(0, 10))), `public-link:${address}`));
+  /** Makes `count` links for one caller, by the two routes in turn. */
+  async function makeLinks(count, options) {
+    for (let i = 0; i < count; i++) {
+      const r = await ask(i % 2 ? feed("arm64") : download("arm64"), options);
+      expect(r.status, `link ${i + 1}`).toBe(i % 2 ? 200 : 302);
+      await r.text();
+    }
+  }
+  /** Checks a link made just now for `file`, its signature worked out here, and returns its n. */
+  async function checkLink(url, file, e = F.clock.e) {
+    expect(url).toMatch(new RegExp(F.patterns.signedUrl));
+    const n = new URL(url).searchParams.get("n");
+    const sig = base64url(await hmac(F.signature.vectors[0].key, `public/${V}/${file}/${e}/${n}`));
+    expect(url).toBe(`${canonicalUrl(V, file)}?e=${e}&n=${n}&s=${sig}`);
+    expect(base64url(fromBase64url(n)), "n is 16 whole bytes").toBe(n);
+    return n;
+  }
+  const feedUrl = (text) => JSON.parse(text).releases[0].updateTo.url;
+
+  beforeEach(async () => {
+    await fresh();
+    vi.setSystemTime(F.clock.now * 1000);
+    await stock();
+  });
+  afterEach(() => done());
+
+  describe("the fixture's examples", () => {
+    const expectHeaders = (r) => {
+      for (const [k, v] of Object.entries(F1.api.commonHeaders)) expect(r.headers.get(k), k).toBe(v);
+    };
+
+    it("public.latest: the manifest without its v, byte for byte, and no link in it", async () => {
+      const e = example("public.latest");
+      const r = await ask(e.path);
+      expect(r.status).toBe(e.status);
+      expect(r.headers.get("content-type")).toBe(e.responseHeaders["content-type"]);
+      expectHeaders(r);
+      const text = await r.text();
+      expect(text).toBe(JSON.stringify(e.response));
+      expect(text).not.toContain("http");
+      expect(logged).toBe("");
+    });
+
+    it("public.download: 302 to a new link for the chip's .dmg, with no body and no content type, and HEAD the same", async () => {
+      const e = example("public.download");
+      const [v] = F.signature.vectors;
+      for (const method of ["GET", "HEAD"]) {
+        const r = await ask(e.path, { method });
+        expect(r.status, method).toBe(e.status);
+        expect(r.headers.get("content-type"), method).toBeNull();
+        expectHeaders(r);
+        expect(await r.text(), method).toBe(e.responseText);
+        const link = r.headers.get("location");
+        const n = await checkLink(link, DMG);
+        // But for what is new in each link, the fixture's own.
+        expect(link.replace(n, v.n).replace(/s=.*$/, `s=${v.sig}`), method).toBe(e.responseHeaders.Location);
+        expect(logged, method).toBe("");
+      }
+      await checkLink((await ask(download("x64"))).headers.get("location"), `Manualyst-${V}-x64.dmg`);
+    });
+
+    it("public.feed: the stored text with only its zip's address replaced by a new link", async () => {
+      const e = example("public.feed");
+      const r = await ask(e.path);
+      expect(r.status).toBe(e.status);
+      expect(r.headers.get("content-type")).toBe(e.responseHeaders["content-type"]);
+      expectHeaders(r);
+      const text = await r.text();
+      const link = feedUrl(text);
+      await checkLink(link, ZIP);
+      expect(text.replace(link, F.feed.signedUrl)).toBe(e.responseText);
+      expect(text.replace(link, F.feed.canonicalUrl)).toBe(F.feed.stored);
+      expect(logged).toBe("");
+      await checkLink(feedUrl(await (await ask(feed("x64"))).text()), `Manualyst-${V}-x64.zip`);
+    });
+
+    it("every example of these three routes is above: the fourth is the file's own", () => {
+      expect(F.examples.map((e) => e.name)).toEqual(["public.latest", "public.download", "public.feed", "dl.public"]);
+    });
+  });
+
+  describe("the fixture's refusals", () => {
+    /** What each needs before its request. */
+    const setups = {
+      "public.download.badArch": () => {},
+      "public.latest.none": () => stock({ "latest.json": null }),
+      "public.download.limited": () => makeLinks(F.limits.linksPerIpPerHour),
+      "public.feed.limited": () => makeLinks(F.limits.linksPerIpPerHour),
+    };
+    const own = F.refusals.filter((r) => !r.path.startsWith("/v1/dl/"));
+
+    for (const r of own) {
+      it(`${r.name}: ${r.status} ${r.response.error}`, async () => {
+        await setups[r.name]();
+        const answer = await ask(r.path, { method: r.method });
+        expect(answer.status).toBe(r.status);
+        expect(answer.headers.get("content-type")).toBe("application/json; charset=utf-8");
+        expect(await answer.text()).toBe(JSON.stringify(r.response));
+        for (const [k, v] of Object.entries({ ...r.responseHeaders, ...F1.api.commonHeaders })) expect(answer.headers.get(k), k).toBe(v);
+        expect(logged).toBe("");
+      });
+    }
+
+    it("every refusal of these three routes is above: the others are a link's", () => {
+      expect(own.map((r) => r.name)).toEqual(Object.keys(setups));
+      expect(F.refusals.length - own.length).toBe(F.refusals.filter((r) => r.name.startsWith("dl.")).length);
+    });
+  });
+
+  it("latest is never limited and needs no D1 and neither secret: the 100th call of a minute is 200", async () => {
+    const vars = { DB: undefined, PUBLIC_DOWNLOAD_SIGNING_KEY: undefined, IP_LIMIT_KEY: undefined };
+    for (let i = 0; i < 100; i++) {
+      const r = await ask(LATEST, { vars });
+      expect(r.status, `call ${i + 1}`).toBe(200);
+      await r.text();
+    }
+    // Nor does it answer otherwise to a caller whose links are used up.
+    await makeLinks(PUBLIC_LINKS_PER_HOUR);
+    expect((await ask(LATEST)).status).toBe(200);
+    expect(await keys()).toHaveLength(PUBLIC_LINKS_PER_HOUR);
+  });
+
+  it("no account is known: whatever Authorization holds is not read, and no account is made", async () => {
+    for (const [path, status] of [[LATEST, 200], [download("arm64"), 302], [feed("arm64"), 200]]) {
+      for (const auth of ["not.a.token", true]) {
+        const r = await ask(path, { auth });
+        expect(r.status, path).toBe(status);
+        await r.text();
+      }
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS c FROM accounts").first()).c).toBe(0);
+  });
+
+  it("download and feed share one count of 60 an hour, HEAD uses it too, and each link has an n of its own", async () => {
+    const ns = new Set();
+    for (let i = 0; i < PUBLIC_LINKS_PER_HOUR; i++) {
+      const [path, method] = [[download("arm64"), "GET"], [feed("arm64"), "GET"], [download("x64"), "HEAD"]][i % 3];
+      const r = await ask(path, { method });
+      const text = await r.text();
+      ns.add(new URL(r.headers.get("location") ?? feedUrl(text)).searchParams.get("n"));
+    }
+    expect(ns.size).toBe(PUBLIC_LINKS_PER_HOUR);
+    advance(1000);
+    for (const [path, method] of [[download("arm64"), "GET"], [download("x64"), "GET"], [download("arm64"), "HEAD"], [feed("x64"), "GET"]]) {
+      // A refused call reads nothing of the bucket.
+      const r = await ask(path, { method, vars: { RELEASES: untouchable } });
+      expect(r.status, `${method} ${path}`).toBe(429);
+      expect(r.headers.get("retry-after")).toBe("2600");
+      expect(r.headers.get("location")).toBeNull();
+      expect((await r.json()).retryAfter).toBe(2600);
+    }
+    // One caller's count is not another's, and the hour ends.
+    expect((await ask(download("arm64"), { ip: "198.51.100.1" })).status).toBe(302);
+    advance(2600);
+    const r = await ask(download("arm64"));
+    expect(r.status).toBe(302);
+    await checkLink(r.headers.get("location"), DMG, F.clock.e + 3600);
+  });
+
+  it("HEAD alone fills the count", async () => {
+    for (let i = 0; i < PUBLIC_LINKS_PER_HOUR; i++) expect((await ask(download("arm64"), { method: "HEAD" })).status).toBe(302);
+    expect(await refused(await ask(download("arm64")))).toEqual([429, "rate_limited"]);
+  });
+
+  it("what is counted is the keyed hash of the caller's address, or of its /64", async () => {
+    await ask(download("arm64"), { ip: "203.0.113.9" });
+    await ask(feed("arm64"), { ip: "203.0.113.9" });
+    await ask(download("arm64"), { ip: "2001:db8:12:34::1" });
+    expect(await keys()).toEqual([await limitKey("203.0.113.9"), await limitKey("203.0.113.9"), await limitKey("2001:db8:12:34::/64")]);
+  });
+
+  it("a request with no cf-connecting-ip is limited as one address, never let through uncounted", async () => {
+    await makeLinks(PUBLIC_LINKS_PER_HOUR, { ip: null });
+    expect(await refused(await ask(download("arm64"), { ip: null }))).toEqual([429, "rate_limited"]);
+    expect(await refused(await ask(feed("arm64"), { ip: null }))).toEqual([429, "rate_limited"]);
+    expect(new Set(await keys())).toEqual(new Set([await limitKey("unknown")]));
+    expect((await ask(download("arm64"))).status).toBe(302);
+  });
+
+  it("an arch or a version of the wrong shape is 400 before anything else, and uses none of the count", async () => {
+    const bad = [download("ppc"), download("ARM64"), download("arm64.dmg"), feed("ppc"), feed("universal"), ...["0.1", `v${V}`, "latest", "1234567.0.0", `${V}-beta`].map((version) => feed("arm64", version))];
+    const nothing = { DB: untouchable, RELEASES: untouchable, PUBLIC_DOWNLOAD_SIGNING_KEY: undefined, IP_LIMIT_KEY: undefined };
+    for (const path of bad) {
+      expect(await refused(await ask(path)), path).toEqual([400, "bad_request"]);
+      expect(await refused(await ask(path, { vars: nothing })), path).toEqual([400, "bad_request"]);
+      expect(logged, path).toBe("");
+    }
+    expect(await keys()).toEqual([]);
+    await makeLinks(PUBLIC_LINKS_PER_HOUR);
+    expect(await refused(await ask(download("arm64")))).toEqual([429, "rate_limited"]);
+    // Said even to a caller whose count is used up.
+    expect(await refused(await ask(download("ppc")))).toEqual([400, "bad_request"]);
+  });
+
+  it("a newest release without one chip's .dmg: 404 for that chip, never a link to nothing, and the other chip's still works", async () => {
+    await stock({ [MANIFEST_KEY]: JSON.stringify({ ...manifest, files: manifest.files.filter((f) => f.name !== `Manualyst-${V}-x64.dmg`) }) });
+    const r = await ask(download("x64"));
+    expect(r.headers.get("location")).toBeNull();
+    expect(await refused(r)).toEqual([404, "gone"]);
+    expect(logged).toBe("");
+    expect((await ask(download("arm64"))).status).toBe(302);
+  });
+
+  it("no release yet, and a release or a chip with no feed: 404 gone", async () => {
+    await stock({ [`releases/${V}/update-mac-x64.json`]: null });
+    expect(await refused(await ask(feed("x64")))).toEqual([404, "gone"]);
+    expect(await refused(await ask(feed("arm64", "0.1.99")))).toEqual([404, "gone"]);
+    await stock({ "latest.json": null });
+    expect(await refused(await ask(download("arm64")))).toEqual([404, "gone"]);
+    expect(logged).toBe("");
+  });
+
+  it("a broken manifest or feed is 500 with its own log line, never a half answer", async () => {
+    const line = (where) => JSON.stringify({ event: "error", where, kind: "Error" });
+    for (const over of [{ [MANIFEST_KEY]: null }, { [MANIFEST_KEY]: JSON.stringify({ ...manifest, files: [] }) }, { "latest.json": JSON.stringify({ v: 1 }) }]) {
+      await stock(over);
+      for (const path of [LATEST, download("arm64")]) {
+        expect(await refused(await ask(path)), path).toEqual([500, "server_error"]);
+        expect(logged, path).toBe(line("release.manifest"));
+      }
+    }
+    await stock({ [F.feed.key]: F.feed.stored.replaceAll("arm64", "x64") });
+    expect(await refused(await ask(feed("arm64")))).toEqual([500, "server_error"]);
+    expect(logged).toBe(line("release.feed"));
+  });
+
+  it("without either secret: 500 and its log line, nothing counted and nothing of the bucket read", async () => {
+    const line = (where) => JSON.stringify({ event: "error", where, kind: "TypeError" });
+    const both = { PUBLIC_DOWNLOAD_SIGNING_KEY: undefined, IP_LIMIT_KEY: undefined };
+    for (const path of [download("arm64"), feed("arm64")]) {
+      for (const [vars, where] of [
+        [{ PUBLIC_DOWNLOAD_SIGNING_KEY: undefined }, "release.key"],
+        [{ PUBLIC_DOWNLOAD_SIGNING_KEY: "short" }, "release.key"],
+        [{ IP_LIMIT_KEY: undefined }, "limit.key"],
+        [both, "release.key"],
+      ]) {
+        const r = await ask(path, { vars: { ...vars, RELEASES: untouchable } });
+        expect(await refused(r), `${path} ${where}`).toEqual([500, "server_error"]);
+        expect(logged, `${path} ${where}`).toBe(line(where));
+      }
+    }
+    expect(await keys()).toEqual([]);
+  });
+
+  it("each kind of link has its own secret: one missing stops only its own routes", async () => {
+    await seedAccount({ downloadKey: F1.accounts.mayDownload.downloadKey });
+    expect((await ask(download("arm64"), { vars: { DOWNLOAD_SIGNING_KEY: undefined } })).status).toBe(302);
+    const signedIn = await ask("/v1/releases/latest", { auth: true, vars: { PUBLIC_DOWNLOAD_SIGNING_KEY: undefined, IP_LIMIT_KEY: undefined } });
+    expect(signedIn.status).toBe(200);
+    expect((await signedIn.json()).files[0].url).toMatch(new RegExp(F1.patterns.signedUrl));
+  });
+
+  it("a limit that cannot be counted makes no link: 500, and the log says nothing of who asked", async () => {
+    const failing = { prepare: () => { throw new RangeError("D1 is down for 203.0.113.7"); } };
+    for (const path of [download("arm64"), feed("arm64")]) {
+      expect(await refused(await ask(path, { vars: { DB: failing, RELEASES: untouchable } })), path).toEqual([500, "server_error"]);
+      expect(logged, path).toBe(JSON.stringify({ event: "error", where: "fetch", kind: "RangeError" }));
+    }
+  });
+
+  it("the Origin rule holds: the site's origin gets CORS, any other and null are refused and not counted", async () => {
+    for (const [path, status] of [[LATEST, 200], [download("arm64"), 302], [feed("arm64"), 200]]) {
+      const r = await ask(path, { origin: SITE });
+      expect([r.status, r.headers.get("access-control-allow-origin")], path).toEqual([status, SITE]);
+      await r.text();
+      for (const origin of ["null", "https://evil.example", "http://manualyst.com"]) {
+        const other = await ask(path, { origin });
+        expect(await refused(other), `${origin} ${path}`).toEqual([403, "forbidden"]);
+        expect(other.headers.get("access-control-allow-origin")).toBeNull();
+      }
+    }
+    expect(await keys()).toHaveLength(2);
+  });
+
+  it("only GET, with HEAD for the download alone, and only these paths: the rest is an unknown route", async () => {
+    const unknown = [
+      ...[LATEST, download("arm64"), feed("arm64")].flatMap((path) => ["POST", "DELETE"].map((method) => [method, path])),
+      ["HEAD", LATEST],
+      ["HEAD", feed("arm64")],
+      ...["/v1/public", "/v1/public/releases", "/v1/public/download", "/v1/public/download/", `${download("arm64")}/x`, `/v1/public/releases/${V}/feed`, `${feed("arm64")}/x`].map((path) => ["GET", path]),
+    ];
+    for (const [method, path] of unknown) expect(await refused(await ask(path, { method })), `${method} ${path}`).toEqual([400, "bad_request"]);
+    expect(await keys()).toEqual([]);
   });
 });
 

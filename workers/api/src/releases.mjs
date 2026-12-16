@@ -1,16 +1,20 @@
-// releases.mjs: sign in to download (#192). Three routes over the private bucket RELEASES: the newest
-// release with ten-minute signed links (GET /v1/releases/latest), a release's update feed with its zip
-// link signed (GET /v1/releases/:version/feed/:arch), and the file itself for a signed link
-// (GET /v1/dl/:version/:file, no Bearer: an updater and a browser's navigation carry none). Anyone with
-// a confirmed email may download; only a banned account may not. The checks on what the bucket holds
-// (the manifest, a feed) are exported, so the release script refuses to upload what these routes would
-// refuse to serve. The contract is test/fixtures/download-contract-v1.json.
+// releases.mjs: the routes over the private bucket RELEASES. Signed in (#192): the newest release with
+// ten-minute signed links (GET /v1/releases/latest), a release's update feed with its zip link signed
+// (GET /v1/releases/:version/feed/:arch), and the file itself for a signed link (GET /v1/dl/:version/:file,
+// no Bearer: an updater and a browser's navigation carry none). Anyone with a confirmed email may
+// download; only a banned account may not. Without an account: the newest release and no links
+// (GET /v1/public/releases/latest), a chip's .dmg as a redirect to a signed link (GET
+// /v1/public/download/:arch) and the feed (GET /v1/public/releases/:version/feed/:arch). Those links have
+// a key and a shape of their own, and making one is limited by network address. The checks on what the
+// bucket holds (the manifest, a feed) are exported, so the release script refuses to upload what these
+// routes would refuse to serve. The contracts are test/fixtures/download-contract-v1.json and, without an
+// account, download-contract-v2.json.
 import { requireAccount } from "./accounts.mjs";
 import { ApiError } from "./errors.mjs";
-import { hit } from "./limits.mjs";
+import { hit, hitIp } from "./limits.mjs";
 import { log, logError } from "./log.mjs";
 import { downloadClient } from "./stats.mjs";
-import { TOKEN_PATTERN, base64url, fromBase64url, iso, nowSeconds } from "./util.mjs";
+import { TOKEN_PATTERN, base64url, clientIp, fromBase64url, iso, nowSeconds, randomToken } from "./util.mjs";
 
 export const VERSION_PATTERN = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 export const ARCHES = Object.freeze(["arm64", "x64"]);
@@ -22,6 +26,8 @@ export const NOTES_MAX_CHARS = 1500;
 export const FEED_MAX_BYTES = 65536;
 /** latest and feed share one count per account. */
 export const RELEASE_CALLS_PER_HOUR = 60;
+/** Links made without an account: the download and the feed share one count per network address. */
+export const PUBLIC_LINKS_PER_HOUR = 60;
 export const BANNED_MESSAGE = "This account cannot download Manualyst.";
 
 const HOUR = 3600;
@@ -36,6 +42,7 @@ const JSON_TYPE = "application/json; charset=utf-8";
 /** The four files of a release, in the order the manifest lists them. */
 export const fileNames = (version) => ["dmg", "zip"].flatMap((kind) => ARCHES.map((arch) => `Manualyst-${version}-${arch}.${kind}`));
 export const zipName = (version, arch) => `Manualyst-${version}-${arch}.zip`;
+const dmgName = (version, arch) => `Manualyst-${version}-${arch}.dmg`;
 export const feedName = (arch) => `update-mac-${arch}.json`;
 export const releaseKey = (version, name) => `releases/${version}/${name}`;
 /** A file's address without its signature: what a stored feed names, and what a link is made from. */
@@ -114,11 +121,12 @@ function broken(where, err) {
 }
 
 /**
- * The HMAC key: the 32 bytes DOWNLOAD_SIGNING_KEY decodes to, never its 43 characters. Imported on each
- * request, not kept: a changed secret must hold from the next request on.
+ * The HMAC key: the 32 bytes the secret called `name` decodes to, never its 43 characters. An account's
+ * links and those without one each have their own secret. Imported on each request, not kept: a changed
+ * secret must hold from the next request on.
  */
-async function signingKey(env) {
-  const secret = env.DOWNLOAD_SIGNING_KEY;
+async function signingKey(env, name) {
+  const secret = env[name];
   if (typeof secret !== "string" || !TOKEN_PATTERN.test(secret)) throw broken("release.key", new TypeError("no signing key"));
   return crypto.subtle.importKey("raw", fromBase64url(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign", "verify"]);
 }
@@ -132,6 +140,16 @@ async function signedUrl(key, version, file, e, a) {
   return `${canonicalUrl(version, file)}?e=${e}&a=${a}&s=${base64url(mac)}`;
 }
 
+/**
+ * A file's signed link without an account, passing until `e`. `n` is random and names only this link.
+ * The "public/" in front of what is signed keeps the two kinds of link apart even should both secrets
+ * ever hold one value: no account's link starts so.
+ */
+async function publicUrl(key, version, file, e, n) {
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`public/${version}/${file}/${e}/${n}`));
+  return `${canonicalUrl(version, file)}?e=${e}&n=${n}&s=${base64url(mac)}`;
+}
+
 /** A small JSON object out of the bucket, read only when it is small. Throws an Error otherwise. */
 async function readSmallJson(object) {
   if (object.size > FEED_MAX_BYTES) {
@@ -139,6 +157,48 @@ async function readSmallJson(object) {
     throw new Error("the object is too large");
   }
   return JSON.parse(await object.text());
+}
+
+/** The newest release's manifest, checked. No latest.json is no release yet: gone. Anything wrong after that is ours. */
+async function newestManifest(env) {
+  const latest = await env.RELEASES.get("latest.json");
+  if (!latest) throw new ApiError("gone");
+  try {
+    const version = checkLatest(await readSmallJson(latest));
+    const stored = await env.RELEASES.get(releaseKey(version, "release.json"));
+    if (!stored) throw new Error("latest.json names a release with no manifest");
+    return checkManifest(await readSmallJson(stored), version);
+  } catch (err) {
+    throw broken("release.manifest", err);
+  }
+}
+
+/** A release's stored feed for a chip, checked. None is gone. */
+async function storedFeed(env, version, arch) {
+  const stored = await env.RELEASES.get(releaseKey(version, feedName(arch)));
+  if (!stored) throw new ApiError("gone");
+  try {
+    if (stored.size > FEED_MAX_BYTES) {
+      await stored.body.cancel();
+      throw new Error("the feed is too large");
+    }
+    const text = await stored.text();
+    checkFeedText(text, version, arch);
+    return text;
+  } catch (err) {
+    throw broken("release.feed", err);
+  }
+}
+
+/** The answer of both feed routes: the stored text with its zip's address replaced by `signed`. */
+function feedResponse(text, version, arch, signed) {
+  let body;
+  try {
+    body = signFeedText(text, version, arch, signed);
+  } catch (err) {
+    throw broken("release.feed", err);
+  }
+  return new Response(body, { headers: { "content-type": JSON_TYPE } });
 }
 
 /** The signed-in account, when it may download: every status but banned. */
@@ -153,18 +213,8 @@ export async function latestRelease(request, env) {
   const account = await downloader(request, env);
   const now = nowSeconds();
   await hit(env.DB, "release", account.id, RELEASE_CALLS_PER_HOUR, HOUR, now);
-  const latest = await env.RELEASES.get("latest.json");
-  if (!latest) throw new ApiError("gone");
-  let manifest;
-  try {
-    const version = checkLatest(await readSmallJson(latest));
-    const stored = await env.RELEASES.get(releaseKey(version, "release.json"));
-    if (!stored) throw new Error("latest.json names a release with no manifest");
-    manifest = checkManifest(await readSmallJson(stored), version);
-  } catch (err) {
-    throw broken("release.manifest", err);
-  }
-  const key = await signingKey(env);
+  const manifest = await newestManifest(env);
+  const key = await signingKey(env, "DOWNLOAD_SIGNING_KEY");
   const e = now + LINK_SECONDS;
   const files = [];
   for (const f of manifest.files) files.push({ ...f, url: await signedUrl(key, manifest.version, f.name, e, account.download_key), expiresAt: iso(e) });
@@ -177,28 +227,49 @@ export async function releaseFeed(request, env, version, arch) {
   if (!VERSION_PATTERN.test(version) || !ARCHES.includes(arch)) throw new ApiError("bad_request");
   const now = nowSeconds();
   await hit(env.DB, "release", account.id, RELEASE_CALLS_PER_HOUR, HOUR, now);
-  const stored = await env.RELEASES.get(releaseKey(version, feedName(arch)));
-  if (!stored) throw new ApiError("gone");
-  let text;
-  try {
-    if (stored.size > FEED_MAX_BYTES) {
-      await stored.body.cancel();
-      throw new Error("the feed is too large");
-    }
-    text = await stored.text();
-    checkFeedText(text, version, arch);
-  } catch (err) {
-    throw broken("release.feed", err);
-  }
-  const key = await signingKey(env);
-  const signed = await signedUrl(key, version, zipName(version, arch), now + LINK_SECONDS, account.download_key);
-  let body;
-  try {
-    body = signFeedText(text, version, arch, signed);
-  } catch (err) {
-    throw broken("release.feed", err);
-  }
-  return new Response(body, { headers: { "content-type": JSON_TYPE } });
+  const text = await storedFeed(env, version, arch);
+  const key = await signingKey(env, "DOWNLOAD_SIGNING_KEY");
+  return feedResponse(text, version, arch, await signedUrl(key, version, zipName(version, arch), now + LINK_SECONDS, account.download_key));
+}
+
+/**
+ * GET /v1/public/releases/latest: the newest release and no link. Every copy of the app asks this each
+ * day, many from one office's address, so it is never limited, and it reads no D1 and no secret.
+ */
+export async function publicLatest(request, env) {
+  return new Response(JSON.stringify(await newestManifest(env)), { headers: { "content-type": JSON_TYPE } });
+}
+
+/**
+ * The start of both routes that make a link without an account: the signing key, then one use of the
+ * caller's count. In that order, so a missing secret uses none of it; and before any read of the bucket,
+ * so a refused caller costs none. Answers {now, key}.
+ */
+async function startPublicLink(request, env) {
+  const now = nowSeconds();
+  const key = await signingKey(env, "PUBLIC_DOWNLOAD_SIGNING_KEY");
+  await hitIp(env, "public-link", clientIp(request), PUBLIC_LINKS_PER_HOUR, HOUR, now);
+  return { now, key };
+}
+
+/** GET or HEAD /v1/public/download/:arch: a redirect to the newest release's .dmg for that chip. */
+export async function publicDownload(request, env, arch) {
+  // Before the limit: a malformed request uses none of the count.
+  if (!ARCHES.includes(arch)) throw new ApiError("bad_request");
+  const { now, key } = await startPublicLink(request, env);
+  const { version, files } = await newestManifest(env);
+  const file = dmgName(version, arch);
+  // A release may be without one chip's file: that is an answer, not a link to nothing.
+  if (!files.some((f) => f.name === file)) throw new ApiError("gone");
+  return new Response(null, { status: 302, headers: { Location: await publicUrl(key, version, file, now + LINK_SECONDS, randomToken(16)) } });
+}
+
+/** GET /v1/public/releases/:version/feed/:arch: the feed as it was stored, with its zip's link signed for no account. */
+export async function publicFeed(request, env, version, arch) {
+  if (!VERSION_PATTERN.test(version) || !ARCHES.includes(arch)) throw new ApiError("bad_request");
+  const { now, key } = await startPublicLink(request, env);
+  const text = await storedFeed(env, version, arch);
+  return feedResponse(text, version, arch, await publicUrl(key, version, zipName(version, arch), now + LINK_SECONDS, randomToken(16)));
 }
 
 /** Whether a condition's list of entity tags names this one ("*" names any). The comparison is weak: W/ is set aside. */
@@ -266,7 +337,7 @@ export async function download(request, env, ctx, url) {
   // 43 characters can spell the same 32 bytes more than one way (the last one has two spare bits):
   // only the spelling that was minted passes.
   if (base64url(mac) !== s) throw new ApiError("forbidden");
-  const key = await signingKey(env);
+  const key = await signingKey(env, "DOWNLOAD_SIGNING_KEY");
   // WebCrypto's verify compares in constant time.
   if (!(await crypto.subtle.verify("HMAC", key, mac, message(version, file, e, a)))) throw new ApiError("forbidden");
   // Checked when the request starts, with no leeway: a transfer that began in time may finish late.

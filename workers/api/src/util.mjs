@@ -98,6 +98,12 @@ export function bearer(request) {
 }
 
 /**
+ * The caller's network address. Cloudflare sets this header itself; a client cannot forge it through the
+ * edge. Requests without one are counted together as "unknown", never let past a limit uncounted.
+ */
+export const clientIp = (request) => request.headers.get("cf-connecting-ip") || "unknown";
+
+/**
  * What a per-IP limit counts for this client address. An IPv4 address counts as itself. One IPv6
  * customer usually holds a whole /64 and can use any address in it, so an IPv6 address counts as its
  * /64 (its first four groups); an IPv4 address written inside IPv6 counts as the IPv4 address.
