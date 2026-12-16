@@ -62,15 +62,21 @@ export async function recordSignin(db, accountId, client, now) {
 /**
  * The sweep's part: rows older than 12 months go, downloads without an account among them, and so do the
  * sign-in rows of an account that is banned or gone (its delete removes them too; this finishes one that
- * failed partway).
+ * failed partway). Each table is swept on its own, never in one batch: a batch is undone as a whole, so a
+ * fault in one table would keep the others' old rows past their 12 months. The first error is thrown once
+ * every delete has finished, for the caller to log.
  */
 export async function sweepStats(db, now) {
   const before = now - KEEP_SECONDS;
-  await db.batch([
-    db.prepare("DELETE FROM signins WHERE at <= ?1 OR account_id NOT IN (SELECT id FROM accounts WHERE status != 'banned')").bind(before),
-    db.prepare("DELETE FROM downloads WHERE at <= ?1").bind(before),
-    db.prepare("DELETE FROM public_downloads WHERE at <= ?1").bind(before),
-  ]);
+  const deletes = [
+    "DELETE FROM signins WHERE at <= ?1 OR account_id NOT IN (SELECT id FROM accounts WHERE status != 'banned')",
+    "DELETE FROM downloads WHERE at <= ?1",
+    "DELETE FROM public_downloads WHERE at <= ?1",
+  ];
+  // Async, so that a prepare that throws at once is that table's failure alone too.
+  const results = await Promise.allSettled(deletes.map(async (sql) => db.prepare(sql).bind(before).run()));
+  const failed = results.find((r) => r.status === "rejected");
+  if (failed) throw failed.reason;
 }
 
 const day = (index) => new Date(index * DAY * 1000).toISOString().slice(0, 10);

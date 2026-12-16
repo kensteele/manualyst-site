@@ -247,7 +247,7 @@ cannot work locally (the Supabase URL is a placeholder), and the Cron Trigger do
   (`KEEP_SECONDS` in `src/stats.mjs`), and the sign-in rows of an account that is banned or gone. It
   is work of its own in the Cron Trigger (its own `waitUntil`, logged as `sweep.stats` when it fails):
   the shares' expiry never waits on it, and a throw from R2 or D1 in the shares' sweep cannot keep old
-  rows. An
+  rows. Each of the three tables is swept on its own, so a fault in one does not keep the others' old rows. An
   account's delete removes its rows of both kinds, and the admin script's `ban` removes its sign-in rows.
 - **The admin routes.** `GET /v1/admin/stats` and `GET /v1/admin/activity?email=` answer the same data
   as the admin script's `stats` and `activity` (one module reads both). In the stats `downloads` are the
@@ -819,9 +819,9 @@ npx wrangler deploy --config wrangler.deploy.jsonc
 
 - **The migration goes before the deploy.** Deployed first, files are served and their counts are lost: each is
   logged as `download.count` and never made up later. Until the migration is applied the owner's stats answer
-  500 on the page, and the hourly sweep of old sign-in and download rows fails as a whole (logged as
-  `sweep.stats`): its deletes are one batch. The Worker that is live now never looks at the new table, so
-  applying it early changes nothing.
+  500 on the page, and each hourly sweep logs one failure (`sweep.stats`) for the missing table; the old
+  sign-in rows and the accounts' old download rows are still deleted. The Worker that is live now never looks at
+  the new table, so applying it early changes nothing.
 - **The migration before the admin script too.** `stats` and `downloads` without an address read the new
   table, so with `--remote` they fail until it is there, whichever Worker is deployed.
 - **The secrets before the deploy** only add unused secrets to the code that is live. Deployed first, the two

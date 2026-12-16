@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AdminError, parseArgs, runAdmin } from "../scripts/admin-core.mjs";
 import { ADMIN_CALLS_PER_HOUR, adminEmails } from "../src/admin.mjs";
-import { ACTIVITY_ROWS, CLIENTS, KEEP_DAYS, KEEP_SECONDS, STATS_DAYS, downloadClient, readActivity, readStats, signinClient } from "../src/stats.mjs";
+import { ACTIVITY_ROWS, CLIENTS, KEEP_DAYS, KEEP_SECONDS, STATS_DAYS, downloadClient, readActivity, readStats, signinClient, sweepStats } from "../src/stats.mjs";
 import { EMAIL, SITE, SUB, T0, advance, api, captureLogs, cron, done, env, fresh, seedAccount, stubUpstream, token } from "./helpers.mjs";
 
 let calls;
@@ -170,25 +170,43 @@ describe("the sweep keeps 12 months", () => {
     expect(await signins()).toEqual([{ account_id: SUB, at: NOW, client: "site" }]);
   });
 
-  it("a failure here is logged by itself and never stops the shares' sweep", async () => {
-    const real = env.DB;
-    let batches = 0;
-    const db = {
-      prepare: (text) => real.prepare(text),
-      batch: (statements) => {
-        batches++;
-        throw new Error(`no such table: signins ${EMAIL}`);
-      },
-    };
-    const worker = (await import("../src/index.mjs")).default;
-    const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
-    const logs = await captureLogs(async () => {
-      const ctx = createExecutionContext();
-      await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: db }, ctx);
-      await waitOnExecutionContext(ctx);
+  const TABLES = ["signins", "downloads", "public_downloads"];
+  const oldRows = async () => Promise.all(TABLES.map(async (table) => (await sql(`SELECT COUNT(*) AS n FROM ${table} WHERE at <= ${NOW - KEEP_SECONDS}`))[0].n));
+  for (const [i, table] of TABLES.entries()) {
+    it(`a fault in ${table} alone: the other two tables are swept, it is logged once by itself, and the shares' sweep runs`, async () => {
+      await seedAccount();
+      await signin(SUB, NOW - KEEP_SECONDS);
+      await download(SUB, "0.1.11", "Manualyst-0.1.11-arm64.dmg", NOW - KEEP_SECONDS, 1, "site");
+      await publicDownload("0.1.16", "Manualyst-0.1.16-arm64.dmg", NOW - KEEP_SECONDS);
+      expect(await oldRows()).toEqual([1, 1, 1]);
+      const real = env.DB;
+      // D1's own refusal, as when the table's migration was not applied yet; batch is there, as in D1.
+      const db = { prepare: (text) => real.prepare(text.replace(`DELETE FROM ${table} `, "DELETE FROM no_such_table ")), batch: (statements) => real.batch(statements) };
+      const worker = (await import("../src/index.mjs")).default;
+      const { createExecutionContext, createScheduledController, waitOnExecutionContext } = await import("cloudflare:test");
+      const logs = await captureLogs(async () => {
+        const ctx = createExecutionContext();
+        await worker.scheduled(createScheduledController({ scheduledTime: Date.now(), cron: "0 * * * *" }), { ...env, DB: db }, ctx);
+        await waitOnExecutionContext(ctx);
+      });
+      expect(await oldRows()).toEqual(TABLES.map((_, j) => (j === i ? 1 : 0)));
+      expect(logs.split("\n").sort()).toEqual(['{"event":"error","where":"sweep.stats","kind":"Error"}', '{"event":"sweep","count":0}']);
+      // The next hour takes what was left.
+      await cron();
+      expect(await oldRows()).toEqual([0, 0, 0]);
     });
-    expect(batches).toBe(1);
-    expect(logs.split("\n")).toEqual(['{"event":"error","where":"sweep.stats","kind":"Error"}', '{"event":"sweep","count":0}']);
+  }
+
+  it("when several fail, the first one's error is thrown, and only once the others have finished", async () => {
+    let finished = false;
+    const runs = {
+      signins: async () => { throw new RangeError("the first"); },
+      downloads: async () => { throw new TypeError("the second"); },
+      public_downloads: () => new Promise((resolve) => setTimeout(() => { finished = true; resolve(); }, 20)),
+    };
+    const db = { prepare: (text) => ({ bind: () => ({ run: runs[/^DELETE FROM (\w+)/.exec(text)[1]] }) }) };
+    await expect(sweepStats(db, NOW)).rejects.toThrow(new RangeError("the first"));
+    expect(finished).toBe(true);
   });
 
   it("is work of its own in the Cron Trigger: the shares' sweep failing (D1 or R2 throwing) does not keep old rows", async () => {
