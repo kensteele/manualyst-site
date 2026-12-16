@@ -2,26 +2,31 @@
 // live check runs in .github/workflows/release-check.yml and with `npm run check:release`. The app's files come
 // through the service with no account (test/fixtures/download-contract-v2.json), so the check is that the way in
 // is open and the rest is shut: the live page hands out downloads and names no GitHub release, the newest release
-// is public, a link is made; a file without a good signature of either kind is refused, and so are the signed-in
-// routes without a token (download-contract-v1.json). Each check fails alone here. No token is sent, no
-// redirect of the service is followed, no file's bytes are read, and a signed link is never printed.
+// is public, a link is made and its file is there; a file without a good signature of either kind is refused, and
+// so is the signed-in newest release without a token (download-contract-v1.json). Each check fails alone here, and
+// an address that never answers fails its own check. No token is sent, no redirect of the service is followed, no
+// file's bytes are read, and a signed link is never printed.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { API, checkRelease, PROBE_ACCOUNT, PROBE_FILE, PROBE_PUBLIC, SIGNED_URL, SITE_DOWNLOAD } from "../../scripts/check-release.mjs";
-import { ARM_ONLY, DOWNLOAD_FIXTURE, LATEST, PUBLIC_FIXTURE, publicRefusal, refusal } from "../lib/download.mjs";
+import { ARM_ONLY, DOWNLOAD_FIXTURE, downloadPage, LATEST, PUBLIC_FIXTURE, publicRefusal, refusal } from "../lib/download.mjs";
 import { ROOT } from "../lib/build.mjs";
 
 const failed = (results) => results.filter((r) => r.ok === false).map((r) => r.name);
-const openPage = '<section aria-labelledby="dl-h" data-downloads="open">';
+const linkTo = (arch) => `<a href="${API}/public/download/${arch}">x</a>`;
+const openPage = `<section aria-labelledby="dl-h" data-downloads="open">${linkTo("arm64")}${linkTo("x64")}`;
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json; charset=utf-8" } });
 const answerOf = (r) => json(r.status, r.response);
 const LINK = PUBLIC_FIXTURE.examples.find((e) => e.name === "public.download").responseHeaders.Location;
 const redirect = (location) => new Response(null, { status: 302, headers: location === undefined ? {} : { location } });
+/** The answer to a HEAD: no body, and the headers the service sends with a file. */
+const headOf = (length, status = 200) => new Response(null, { status, headers: { "content-type": "application/x-apple-diskimage", ...(length === undefined ? {} : { "content-length": length }) } });
 const URLS = {
   latest: `${API}/public/releases/latest`,
   link: `${API}/public/download/arm64`,
+  file: LINK,
   unsigned: `${API}/dl/${PROBE_FILE}`,
   account: `${API}/dl/${PROBE_FILE}${PROBE_ACCOUNT}`,
   anyone: `${API}/dl/${PROBE_FILE}${PROBE_PUBLIC}`,
@@ -33,6 +38,7 @@ const GATE = {
   noGithub: `${SITE_DOWNLOAD} names no GitHub release address`,
   latest: "the newest release is public (200, a version, four files)",
   link: "a download link is made without an account (302 to a signed address)",
+  file: "the file behind the link is there (200, with a size)",
   unsigned: "a file is refused without a signature (403 forbidden)",
   account: "a file is refused with a made-up signature of an account's link (403 forbidden)",
   anyone: "a file is refused with a made-up signature of a link without an account (403 forbidden)",
@@ -44,10 +50,11 @@ function gateFetch(over = {}) {
   const seen = [];
   const f = async (url, init = {}) => {
     seen.push({ url, init });
-    if (url in over) return over[url]();
+    if (url in over) return over[url](init);
     if (url === SITE_DOWNLOAD) return new Response(openPage, { status: 200 });
     if (url === URLS.latest) return json(200, LATEST);
     if (url === URLS.link) return redirect(LINK);
+    if (url === URLS.file) return headOf("122683392");
     if (url === URLS.signedIn) return answerOf(refusal("latest.signedOut"));
     if (url.startsWith(`${API}/dl/`)) return answerOf(refusal("dl.unsigned"));
     return new Response("not found", { status: 404 });
@@ -81,11 +88,12 @@ test("as the contracts have it every check passes; each address is asked once, w
   assert.deepEqual(failed(results), []);
   assert.deepEqual(results.map((r) => r.name), Object.values(GATE));
   assert.ok(results.every((r) => r.ok === true));
-  // The whole list: GitHub is not in it, and neither is the address the link was made for.
+  // The whole list: GitHub is not in it. The address the link was made for is asked with HEAD alone, which sends no
+  // bytes and is not counted as a download (workers/api/src/releases.mjs).
   assert.deepEqual(fetch.seen.map((s) => s.url), [SITE_DOWNLOAD, ...Object.values(URLS)]);
   for (const { url, init } of fetch.seen) {
     assert.deepEqual(Object.keys(init.headers ?? {}), ["User-Agent"], url);
-    assert.equal(init.method ?? "GET", "GET", url);
+    assert.equal(init.method ?? "GET", url === LINK ? "HEAD" : "GET", url);
     if (url !== SITE_DOWNLOAD) assert.equal(init.redirect, "manual", url);
   }
 });
@@ -126,12 +134,53 @@ test("a download link that is not made, or leads elsewhere, fails alone, and no 
     ["another redirect", () => new Response(null, { status: 301, headers: { location: LINK } })],
     ["no connection", () => Promise.reject(new Error("no route"))],
   ]) {
-    const results = await checkRelease({ fetch: gateFetch({ [URLS.link]: answer }) });
+    const fetch = gateFetch({ [URLS.link]: answer });
+    const results = await checkRelease({ fetch });
     assert.deepEqual(failed(results), [GATE.link], what);
     assert.doesNotMatch(JSON.stringify(results), /[?&]s=/, what);
+    // With no good address there is no file to ask for: wherever else it led, nobody is asked there.
+    assert.ok(!results.some((r) => r.name === GATE.file), what);
+    assert.equal(fetch.seen.length, Object.keys(URLS).length, what);
   }
   // Not when it passes either: the output is a public log, and the address is good for ten minutes.
   assert.doesNotMatch(JSON.stringify(await checkRelease({ fetch: gateFetch() })), /[?&]s=/);
+});
+
+test("a link whose file is missing, or has no size, fails alone, and its address is not printed", async () => {
+  for (const [what, answer, detail] of [
+    ["the file is not in the bucket", () => headOf(undefined, 404), "HTTP 404"],
+    ["the link is refused", () => headOf(undefined, 403), "HTTP 403"],
+    ["a part of the file", () => headOf("1024", 206), "HTTP 206"],
+    ["no size", () => headOf(undefined), "HTTP 200, without a size"],
+    ["an empty file", () => headOf("0"), "HTTP 200, without a size"],
+    ["no connection, in an error that names the address", () => Promise.reject(new TypeError(`no route to ${LINK}`)), "no answer (TypeError)"],
+  ]) {
+    const results = await checkRelease({ fetch: gateFetch({ [LINK]: answer }) });
+    assert.deepEqual(failed(results), [GATE.file], what);
+    assert.equal(results.find((r) => r.name === GATE.file).detail, detail, what);
+    assert.doesNotMatch(JSON.stringify(results), /[?&]s=/, what);
+  }
+});
+
+test("an address that never answers fails its own check once the time is up, and the rest are still checked", async () => {
+  // The limit's timer does not keep Node alive by itself, as a real connection would.
+  const alive = setInterval(() => {}, 1000);
+  try {
+    // Settles on its signal alone: without one, this test would never end.
+    const silent = ({ signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    for (const [name, url] of [["page", SITE_DOWNLOAD], ...Object.entries(URLS)]) {
+      const results = await checkRelease({ fetch: gateFetch({ [url]: silent }), timeoutMs: 20 });
+      assert.deepEqual(failed(results), [GATE[name]], name);
+      assert.match(results.find((r) => r.name === GATE[name]).detail, /timeout/i, name);
+    }
+    // A page that begins and then stalls is one failure too, not a page that answered and one that did not.
+    const stalled = ({ signal }) => new Response(new ReadableStream({ start: (c) => signal.addEventListener("abort", () => c.error(signal.reason)) }), { status: 200 });
+    const results = await checkRelease({ fetch: gateFetch({ [SITE_DOWNLOAD]: stalled }), timeoutMs: 20 });
+    assert.deepEqual(failed(results), [GATE.page]);
+    assert.equal(results.filter((r) => r.name === GATE.page).length, 1);
+  } finally {
+    clearInterval(alive);
+  }
 });
 
 test("a shut door that stands open fails alone: a file or the signed-in release answered, or refused with another code", async () => {
@@ -169,6 +218,11 @@ test("a live page that is down, or is not the open page, fails, and the service 
   // A build without the switch, the page that asked for a sign-in, and the page as it was up to 0.1.10.
   assert.deepEqual(await withPage(page('<section data-downloads="off">')), { failed: [GATE.open], detail: "it was built without PUBLIC_DOWNLOADS=open" });
   assert.deepEqual(await withPage(page('<section data-downloads="signin">')), { failed: [GATE.open], detail: "it asks for a sign-in" });
+  // The open page without one of its links, or with one that leads elsewhere, hands out nothing to that Mac.
+  const open = '<section data-downloads="open">';
+  assert.deepEqual(await withPage(page(open)), { failed: [GATE.open], detail: "without the address for arm64, x64" });
+  assert.deepEqual(await withPage(page(open + linkTo("arm64"))), { failed: [GATE.open], detail: "without the address for x64" });
+  assert.deepEqual(await withPage(page(open + linkTo("x64") + linkTo("arm64-old"))), { failed: [GATE.open], detail: "without the address for arm64" });
   assert.deepEqual((await withPage(page('<section data-release="example/releases" id="dl"><a href="https://github.com/example/releases/releases/latest">x</a>'))).failed, [GATE.open, GATE.noGithub]);
 });
 
@@ -177,6 +231,8 @@ test("an open page that still names a GitHub release fails alone, and a link to 
   assert.deepEqual(await naming("https://github.com/example/app-releases/releases/latest"), [GATE.noGithub]);
   assert.deepEqual(await naming("https://api.github.com/repos/x/y"), [GATE.noGithub]);
   assert.deepEqual(await naming("https://github.com/example/source"), []);
+  // The page as this build has it, so that the check reads the markup the live site will serve.
+  assert.deepEqual(await run(SITE_DOWNLOAD, () => new Response(downloadPage(join(ROOT, "dist")), { status: 200 })), []);
 });
 
 test("nothing of the old GitHub release check is left: its code, its matching, its fixture and its settings", () => {

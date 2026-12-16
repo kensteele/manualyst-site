@@ -147,10 +147,14 @@ for (const engine of engines()) {
           await answered(page);
           const second = first === "arm64" ? "x64" : "arm64";
           assert.deepEqual(await links(page), [link(first, true), link(second, false)], what);
-          const [a, b] = await Promise.all([first, second].map((arch) => page.locator(`[data-dl-link="${arch}"]`).boundingBox()));
-          assert.ok(a.x < b.x && a.y === b.y, `${what}: not first on the page`);
-          // One size, so that nothing moves when they change places after the first paint.
-          assert.deepEqual([a.width, a.height].map(Math.round), [b.width, b.height].map(Math.round), `${what}: two sizes`);
+          // Side by side in a wide window, one above the other in a narrow one.
+          for (const width of [1280, 390, 320]) {
+            await page.setViewportSize({ width, height: 900 });
+            const [a, b] = await Promise.all([first, second].map((arch) => page.locator(`[data-dl-link="${arch}"]`).boundingBox()));
+            assert.ok(width === 1280 ? a.x < b.x && a.y === b.y : a.y < b.y && a.x === b.x, `${what} at ${width} px: not first on the page`);
+            // One size, so that nothing moves when they change places after the first paint.
+            assert.deepEqual([a.width, a.height].map(Math.round), [b.width, b.height].map(Math.round), `${what} at ${width} px: two sizes`);
+          }
           assert.deepEqual([...errors, ...thrown], [], what);
         } finally {
           await context.close();
