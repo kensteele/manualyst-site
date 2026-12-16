@@ -827,7 +827,7 @@ describe("the routes without an account", () => {
       expect(await accountRows()).toEqual([]);
     });
 
-    it("a slow count holds nothing up:the file is answered while its insert still runs, in waitUntil", async () => {
+    it("a slow count holds nothing up: the file is answered while its insert still runs, in waitUntil", async () => {
       let finish;
       const slow = { prepare: () => ({ bind: () => ({ run: () => new Promise((resolve) => { finish = resolve; }) }) }) };
       const waited = [];

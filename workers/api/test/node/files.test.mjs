@@ -133,6 +133,10 @@ describe("wrangler.jsonc", () => {
     expect(start).toBeGreaterThan(0);
     expect(at[0]).toBeGreaterThan(0);
     expect(at).toEqual([...at].sort((a, b) => a - b));
+    // Each names the deploy's own config: the committed one holds placeholders, and wrangler reads it when none is named.
+    const commands = section.match(/\bwrangler (?:d1|secret|deploy|rollback)\b[^\n`]*/g);
+    expect(commands.map((c) => c.split(" ")[1])).toEqual(["d1", "secret", "deploy", "rollback"]);
+    for (const command of commands) expect(command).toMatch(/ --config wrangler\.deploy\.jsonc(?= |$)/);
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {

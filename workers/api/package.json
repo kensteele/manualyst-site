@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "version": "0.1.0",
-  "description": "The Worker behind api.manualyst.com: sign-in, accounts, encrypted shares and signed-in downloads. Deployed with wrangler, never by Vercel.",
+  "description": "The Worker behind api.manualyst.com: sign-in, accounts, encrypted shares and downloads, with an account or without. Deployed with wrangler, never by Vercel.",
   "scripts": {
     "test": "vitest run",
     "check:bundle": "wrangler deploy --dry-run --outdir .wrangler/dry-run",

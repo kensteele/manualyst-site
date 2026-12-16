@@ -16,9 +16,10 @@ export async function hit(db, kind, value, limit, windowSeconds, now) {
 }
 
 /**
- * `hit` for a network address, which it counts by limitKeyForIp, but with a stored key that cannot be
- * turned back: there are few enough IPv4 addresses to try every one against a plain hash. The key of the
- * hash is made from IP_LIMIT_KEY and the UTC date of `now`, so one day's rows match nothing of the next.
+ * `hit` for a network address, which it counts by limitKeyForIp, but with a stored key that only the
+ * service's secret could turn back into an address: there are few enough IPv4 addresses to try every one
+ * against a plain hash. The key of the hash is made from IP_LIMIT_KEY and the UTC date of `now`, so one day's
+ * rows match nothing of the next. The sweep deletes them within about two hours.
  * The price is that a count starts again at 00:00 UTC. Without a good secret it throws server_error and
  * counts nothing: never a hash under a key that anyone could guess.
  */

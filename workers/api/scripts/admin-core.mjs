@@ -423,7 +423,7 @@ const commands = {
   /**
    * The download counts (#192): one row is one signed link that was fetched at least once. With no
    * address, a line per version and a line per account; with one, that address's downloads by file. A
-   * download made without an account is in the version's line and the last one, and leads to no address.
+   * download made without an account is in the version's line and the last one, and belongs to no account.
    */
   async downloads(io, parsed) {
     if (parsed.args.length > 1) throw usage("downloads takes at most one email address");
