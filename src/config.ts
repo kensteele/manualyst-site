@@ -58,11 +58,12 @@ export const REQUIREMENTS =
 
 /**
  * What needs a Manualyst account, and that the download needs none: one sentence each, word for word the same on
- * every page that says it (test/static/requirements.test.mjs). ACCOUNT opens with "From 0.1.16" because the
- * site is read from an installed copy too: one at 0.1.11 to 0.1.15 still updates through the account.
+ * every page that says it (test/static/requirements.test.mjs). ACCOUNT says "from 0.1.16" of updating
+ * alone, because the site is read from an installed copy too: one at 0.1.11 to 0.1.15 still updates through the
+ * account, and no version needs one to be downloaded or to run.
  */
 export const ACCOUNT =
-  "From 0.1.16, downloading, running and updating the app need no Manualyst account; sharing a page through a private link does.";
+  "Downloading and running the app need no Manualyst account, and from 0.1.16 neither does updating it; sharing a page through a private link does.";
 export const FREE_DOWNLOAD = "The app is a free download, with no account.";
 
 /**

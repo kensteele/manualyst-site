@@ -3,7 +3,7 @@ title: "0.1.11: updates through a free account, private links to a page, and nam
 metaTitle: "0.1.11: updates, private links, speaker names"
 description: "The 0.1.11 release moves downloads and updates behind a free Manualyst account, shares a page through an encrypted link that expires, works out who is speaking in a recording, and reads a YouTube video's comments."
 pubDate: 2026-12-11
-updated: 2026-12-12
+updated: 2026-12-16
 tags: ["Releases", "Artifacts", "Citations"]
 draft: false
 ogAlt: "0.1.11: updates through a free account, private links to a page, and names for speakers"
@@ -34,6 +34,7 @@ Signed out, the app asks the service nothing and says **Sign in to get updates**
 The [download page](/download/mac) works the same way: sign in, then choose the build for your Mac. A
 download needs no approval, and an account that is still waiting for approval can download. Each download
 link is made for your account and is good for ten minutes.
+*Since then (December 16, 2026): from 0.1.16 the download page asks for no account, and neither does an update.*
 
 The app's main process never holds the sign-in. The update check and the installer ask through a child
 process and read only its answer. The session is kept in the macOS keychain, or else in a file only your

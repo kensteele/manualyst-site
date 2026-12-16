@@ -12,6 +12,9 @@ nothing else.
 
 ## The phone button
 
+The button is there once `cloudflared`, a free program of Cloudflare's, is installed. To install it, choose
+Manualyst > **Setup and Checks...** and, under **Optional**, press **Download cloudflared** (about 20 MB).
+
 1. Press **Phone link** in the top bar. It asks once, then starts the link.
 2. Wait for the link. Cloudflare has to open the link's address, and that can take several minutes. From
    0.1.16 the dialog says so until it has, and you can close it and go on: Manualyst tells you when the link
@@ -23,8 +26,8 @@ nothing else.
 4. Open it on your phone. The first time, the key in the link becomes a cookie and the address becomes
    clean; every request without the key is refused.
 
-This needs `cloudflared`, a free program of Cloudflare's: the link is a Cloudflare quick tunnel, so what
-your phone and your Mac send each other goes through Cloudflare. While the link is on, the top bar says
+The link is a Cloudflare quick tunnel, which `cloudflared` opens, so what your phone and your Mac send each
+other goes through Cloudflare. While the link is on, the top bar says
 **Shared over a tunnel**.
 
 The link closes after 12 hours, when you press **Turn off**, or when you quit the app. The next link has a

@@ -1053,8 +1053,8 @@ for review.
 24. **0.1.16 copy** (2026-12-16, written from the app at cc6d5ae and read again at the release commit 2329c15: its code, README
    Status rows, `docs/install-macos.md` and release note): the row "The site's text for 0.1.16" above says what changed. The
    release's day stands in `APP_RELEASED`; the day the comparison changed in `MODIFIED_ISO` (`src/lib/compare.ts`),
-   the list's in `INDEX_MODIFIED` (`src/lib/compare-index.ts`) and `updated` of six question pages. To correct if
-   the date slips; the docs pages' days (`src/lib/doc-dates.ts`) are git's and do not move with it.
+   the list's in `INDEX_MODIFIED` (`src/lib/compare-index.ts`) and `updated` of six question pages
+   and of the posts for 0.1.11 and 0.1.15, whose "Since then" notes have the day in words. To correct if the date slips; the docs pages' days (`src/lib/doc-dates.ts`) are git's and do not move with it.
 
 ## Screenshots for review
 
