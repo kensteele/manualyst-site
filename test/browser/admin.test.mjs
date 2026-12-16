@@ -31,10 +31,13 @@ const STATS = {
   generatedAt: "2026-12-10T12:00:00Z",
   days: 30,
   accounts: { total: 3, pending: 1, approved: 2, suspended: 0, banned: 0 },
-  totals: { signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 3, site: 1, app: 1, other: 1 } },
-  daily: Array.from({ length: 30 }, (_, i) => ({ day: day(i), signups: i === 0 ? 1 : 0, signins: i < 2 ? 2 : 0, downloads: i === 0 ? 1 : i === 1 ? 2 : 0 })),
-  versions: [{ version: "0.1.12", downloads: 3, accounts: 2 }, { version: "0.1.11", downloads: 1, accounts: 1 }],
+  totals: { signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 2, site: 1, app: 1, other: 0 }, publicDownloads: { total: 3, site: 1, app: 1, other: 1 } },
+  daily: Array.from({ length: 30 }, (_, i) => ({ day: day(i), signups: i === 0 ? 1 : 0, signins: i < 2 ? 2 : 0, downloads: i === 0 ? 2 : 0, publicDownloads: i === 0 ? 1 : i === 1 ? 2 : 0 })),
+  versions: [{ version: "0.1.12", downloads: 2, accounts: 1, publicDownloads: 3 }, { version: "0.1.11", downloads: 1, accounts: 1, publicDownloads: 0 }],
 };
+/** The same from a service of before the public downloads, which does not name them. */
+const OLDER = structuredClone(STATS);
+for (const o of [OLDER.totals, ...OLDER.daily, ...OLDER.versions]) delete o.publicDownloads;
 const ACTIVITY = {
   email: OTHER,
   accounts: [
@@ -146,6 +149,8 @@ const dataOf = (page) =>
     statsShown: !document.querySelector("[data-admin-stats]").hidden,
     input: document.querySelector("[data-admin-email]").value,
   }));
+/** The rows of one of the two tables, its headings first, without the soft hyphens that let them fit a phone. */
+const tableOf = (page, name) => page.evaluate((n) => [...document.querySelectorAll(`[data-admin-${n}] tr`)].map((tr) => [...tr.children].map((c) => c.textContent.replaceAll("\u00ad", ""))), name);
 const lookUp = async (page, address) => {
   await page.fill("#admin-email", address);
   await page.click('[data-admin-lookup] button[type="submit"]');
@@ -527,13 +532,14 @@ describe("the owner's page", () => {
       assert.equal(await text(page, "[data-admin-status]"), "");
       assert.equal(await text(page, "[data-account-line]"), `Signed in as ${EMAIL}.`);
       assert.equal(await text(page, "[data-admin-accounts]"), "3 accounts: 1 waiting for approval, 2 approved, 0 paused, 0 banned.");
-      assert.equal(await text(page, "[data-admin-totals]"), "In the last 30 days: 1 sign-up, sign-ins 4 (2 from the site, 1 from the app, 1 other), downloads 3 (1 from the site, 1 from the app, 1 other).");
-      const daily = await page.evaluate(() => [...document.querySelectorAll("[data-admin-daily] tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent)));
-      assert.equal(daily.length, 30);
-      assert.deepEqual(daily.slice(0, 3), [["2026-12-10", "1", "2", "1"], ["2026-12-09", "0", "2", "2"], ["2026-12-08", "0", "0", "0"]]);
-      assert.deepEqual(daily[29], ["2026-11-11", "0", "0", "0"]);
-      const versions = await page.evaluate(() => [...document.querySelectorAll("[data-admin-versions] tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent)));
-      assert.deepEqual(versions, [["0.1.12", "3", "2"], ["0.1.11", "1", "1"]]);
+      assert.equal(await text(page, "[data-admin-totals]"), "In the last 30 days: 1 sign-up, sign-ins 4 (2 from the site, 1 from the app, 1 other), downloads without an account 3 (1 from the site, 1 from the app, 1 other), with one 2 (1 from the site, 1 from the app, 0 other).");
+      // Each number under its own heading.
+      const daily = await tableOf(page, "daily");
+      assert.deepEqual(daily[0], ["Day", "Sign-ups", "Sign-ins", "Downloads, no account", "Downloads, signed in"]);
+      assert.equal(daily.length, 31);
+      assert.deepEqual(daily.slice(1, 4), [["2026-12-10", "1", "2", "1", "2"], ["2026-12-09", "0", "2", "2", "0"], ["2026-12-08", "0", "0", "0", "0"]]);
+      assert.deepEqual(daily[30], ["2026-11-11", "0", "0", "0", "0"]);
+      assert.deepEqual(await tableOf(page, "versions"), [["Version", "Downloads, no account", "Downloads, signed in", "Accounts"], ["0.1.12", "3", "2", "1"], ["0.1.11", "0", "1", "1"]]);
       assert.equal(await page.isVisible("[data-admin-versions-none]"), false);
       // One read of the stats, with the session's token; the address was never asked about anything.
       assert.equal(calls(net, "/admin/stats").length, 1);
@@ -701,6 +707,20 @@ describe("the owner's page", () => {
       assert.equal(await text(page, "[data-admin-status]"), "This page is for the site's owner.");
       const d = await dataOf(page);
       assert.deepEqual([d.rows, d.activity, d.statsShown], [0, 0, false]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("a service that does not name the downloads without an account yet: they are shown as 0, and the rest as it is", async () => {
+    const { context, open } = await session({ signedIn: true, api: service({ stats: [answer(200, OLDER)] }) });
+    try {
+      const { page, errors } = await open();
+      await state(page, "ready");
+      assert.ok((await text(page, "[data-admin-totals]")).endsWith("downloads without an account 0 (0 from the site, 0 from the app, 0 other), with one 2 (1 from the site, 1 from the app, 0 other)."));
+      assert.deepEqual((await tableOf(page, "daily")).slice(1, 3), [["2026-12-10", "1", "2", "0", "2"], ["2026-12-09", "0", "2", "0", "0"]]);
+      assert.deepEqual((await tableOf(page, "versions")).slice(1), [["0.1.12", "0", "2", "1"], ["0.1.11", "0", "1", "1"]]);
+      assert.deepEqual(errors, []);
     } finally {
       await context.close();
     }

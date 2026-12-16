@@ -1,8 +1,8 @@
 ---
 // admin.astro: the owner's page (app issue #203): how many accounts there are, and the sign-ups, sign-ins and
-// downloads of the last 30 days, with a lookup of one address's sign-ins and downloads, and the accounts one by
-// one with a button to approve, pause or resume each (app issue #208). It is the sign-in of
-// /signin (src/components/SignIn.astro) and public/share/admin.js, which asks the service; the service alone
+// downloads (without an account and with one) of the last 30 days, with a lookup of one address's sign-ins and
+// downloads, and the accounts one by one with a button to approve, pause or resume each (app issue #208). It is the
+// sign-in of /signin (src/components/SignIn.astro) and public/share/admin.js, which asks the service; the service alone
 // decides who the owner is, and anyone else reads one sentence and no data. As built, and without JavaScript,
 // the page holds no number and no address. It uses the bare layout, so it is noindex, has no site header and
 // loads no analytics; it is in no sitemap and nothing on the site links to it. vercel.json gives it the policy
@@ -52,7 +52,7 @@ import SignIn from "../components/SignIn.astro";
       <table data-admin-daily>
         <caption>Per day (UTC), newest first. A deleted account is in none of these numbers.</caption>
         <thead>
-          <tr><th scope="col">Day</th><th scope="col">Sign-ups</th><th scope="col">Sign-ins</th><th scope="col">Downloads</th></tr>
+          <tr><th scope="col">Day</th><th scope="col">Sign-ups</th><th scope="col">Sign-ins</th><th scope="col">Down&shy;loads, no account</th><th scope="col">Down&shy;loads, signed in</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -61,7 +61,7 @@ import SignIn from "../components/SignIn.astro";
       <table data-admin-versions>
         <caption>Every download still kept (12 months).</caption>
         <thead>
-          <tr><th scope="col">Version</th><th scope="col">Downloads</th><th scope="col">Accounts</th></tr>
+          <tr><th scope="col">Version</th><th scope="col">Down&shy;loads, no account</th><th scope="col">Down&shy;loads, signed in</th><th scope="col">Accounts</th></tr>
         </thead>
         <tbody></tbody>
       </table>
@@ -93,8 +93,8 @@ import SignIn from "../components/SignIn.astro";
   [data-admin] th, [data-admin] td { text-align: right; padding: 0.3em 0.3em; border-bottom: 1px solid var(--rule); font-weight: 400; font-size: var(--step--1); }
   /* A day stays on one line; the headings beside it may wrap, so the table still fits a 320 px phone. */
   [data-admin] th:first-child { text-align: left; white-space: nowrap; }
-  /* This page loads no web font, and a Linux or Android system font is wider than a Mac's: four columns need
-     smaller letters there to fit 320 px (#206). */
+  /* This page loads no web font, and a Linux or Android system font is wider than a Mac's: five columns need
+     smaller letters there to fit 320 px (#206), and "Downloads" may break at its soft hyphen. */
   @media (max-width: 24rem) { [data-admin] th, [data-admin] td { font-size: 0.78rem; padding-inline: 0.2em; } }
   [data-admin] thead th { font-weight: 650; border-bottom-color: var(--rule-strong); }
   [data-admin] [data-admin-activity] li { overflow-wrap: anywhere; }
