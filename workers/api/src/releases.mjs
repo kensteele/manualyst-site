@@ -5,10 +5,10 @@
 // download; only a banned account may not. Without an account: the newest release and no links
 // (GET /v1/public/releases/latest), a chip's .dmg as a redirect to a signed link (GET
 // /v1/public/download/:arch) and the feed (GET /v1/public/releases/:version/feed/:arch). Those links have
-// a key and a shape of their own, and making one is limited by network address. The checks on what the
-// bucket holds (the manifest, a feed) are exported, so the release script refuses to upload what these
-// routes would refuse to serve. The contracts are test/fixtures/download-contract-v1.json and, without an
-// account, download-contract-v2.json.
+// a key and a shape of their own and are counted in a table of their own, and making one is limited by
+// network address. The checks on what the bucket holds (the manifest, a feed) are exported, so the release
+// script refuses to upload what these routes would refuse to serve. The contracts are
+// test/fixtures/download-contract-v1.json and, without an account, download-contract-v2.json.
 import { requireAccount } from "./accounts.mjs";
 import { ApiError } from "./errors.mjs";
 import { hit, hitIp } from "./limits.mjs";

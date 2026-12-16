@@ -93,10 +93,14 @@ describe("wrangler.jsonc", () => {
     expect(config.r2_buckets).toEqual([{ binding: "SHARES", bucket_name: "manualyst-shares" }, { binding: "RELEASES", bucket_name: "manualyst-releases" }]);
   });
 
-  it("names the download signing key only in a comment: it is a Worker secret, never a var", () => {
+  it("names the download signing keys and the limit's key only in a comment: they are Worker secrets, never vars", () => {
     const text = read("wrangler.jsonc");
-    expect(text).toContain("DOWNLOAD_SIGNING_KEY");
-    expect(JSON.stringify(config)).not.toContain("DOWNLOAD_SIGNING_KEY");
+    for (const name of ["DOWNLOAD_SIGNING_KEY", "PUBLIC_DOWNLOAD_SIGNING_KEY", "IP_LIMIT_KEY"]) {
+      expect(text).toMatch(new RegExp(`\\b${name}\\b`));
+      expect(JSON.stringify(config)).not.toContain(name);
+      // And the README's table of secrets has each.
+      expect(read("README.md")).toContain(`\n| \`${name}\` | `);
+    }
     // The stand-in the tests sign with is the download fixture's first vector key, a made-up value.
     const fixture = JSON.parse(read("test/fixtures/download-contract-v1.json"));
     expect(read("vitest.config.mjs")).toContain(`DOWNLOAD_SIGNING_KEY: "${fixture.signature.vectors[0].key}"`);
@@ -119,6 +123,16 @@ describe("wrangler.jsonc", () => {
     expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE UNIQUE INDEX public_downloads_link ON public_downloads (version, file, exp, link);");
     // The yearly sweep and the owner's numbers read by time.
     expect(read("migrations", "0005_public_downloads.sql")).toContain("CREATE INDEX public_downloads_at ON public_downloads (at);");
+  });
+
+  it("the README sets up downloads without an account in the one safe order: the migration, the two secrets, the deploy", () => {
+    const readme = read("README.md");
+    const start = readme.indexOf("## Setting up downloads without an account");
+    const section = readme.slice(start, readme.indexOf("\n## ", start + 1));
+    const at = ["npx wrangler d1 migrations apply manualyst-api --remote", "for name in PUBLIC_DOWNLOAD_SIGNING_KEY IP_LIMIT_KEY; do", "npx wrangler deploy"].map((command) => section.indexOf(command));
+    expect(start).toBeGreaterThan(0);
+    expect(at[0]).toBeGreaterThan(0);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 
   it("starts approved-only with app code requests on, and holds placeholders, never a secret or a real project", () => {

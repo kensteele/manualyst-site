@@ -7,7 +7,7 @@
 // `stats` and `activity` (#203) only read, through the same functions as the Worker's admin routes
 // (src/stats.mjs), so the terminal and the owner's page show the same numbers. `approve`, `suspend` and
 // `unsuspend` take their rules and their SQL from src/status.mjs, as the owner's page does (#208).
-import { readActivity, readStats } from "../src/stats.mjs";
+import { readActivity, readStats, readVersions } from "../src/stats.mjs";
 import { CHANGES, HOLD_SQL, LIFT_SQL, changeStatements, mayChange } from "../src/status.mjs";
 import { ACCOUNT_ID, ID_PATTERN, normalEmail, sha256Hex } from "../src/util.mjs";
 
@@ -35,9 +35,10 @@ export const USAGE = `usage: node scripts/admin.mjs <command> [--config <wrangle
                 [--uploads-per-minute N] [--can-keep yes|no]   (N or "default"; no option: show)
   reports [--limit N]    the newest reports
   takedown <id> --yes    delete one share's bytes at once
-  downloads [<email>]    the download counts: per version and per account, or one address's by file
-  stats                  accounts by status; sign-ups, sign-ins and downloads per day for the last 30 days;
-                         downloads per version
+  downloads [<email>]    the download counts: per version (with an account and without) and per account,
+                         or one address's by file
+  stats                  accounts by status; sign-ups, sign-ins and downloads (with an account and without)
+                         per day for the last 30 days; downloads per version
   activity <email>       that address's sign-ins and downloads, each with its time and client
   notice <approved|suspended|unsuspended|banned|deleted> <email> --yes
                          send that notice by hand; changes no account
@@ -141,6 +142,9 @@ async function deleteBytes(io, where, now) {
   }
   return shares.length;
 }
+
+/** One version's line in `downloads` and `stats`: the accounts' downloads, then those without an account. */
+const versionLine = (v) => `${String(v.downloads).padStart(5)}  ${safe(v.version)}  ${v.accounts} account${v.accounts === 1 ? "" : "s"}; ${v.publicDownloads} more without an account`;
 
 const addressHash = async (email) => quote(await sha256Hex(email));
 
@@ -418,7 +422,8 @@ const commands = {
 
   /**
    * The download counts (#192): one row is one signed link that was fetched at least once. With no
-   * address, a line per version and a line per account; with one, that address's downloads by file.
+   * address, a line per version and a line per account; with one, that address's downloads by file. A
+   * download made without an account is in the version's line and the last one, and leads to no address.
    */
   async downloads(io, parsed) {
     if (parsed.args.length > 1) throw usage("downloads takes at most one email address");
@@ -435,21 +440,24 @@ const commands = {
       io.print(`${total} download${total === 1 ? "" : "s"} by ${email}`);
       return;
     }
-    const versions = await io.sql("SELECT version, COUNT(*) AS n, COUNT(DISTINCT account_id) AS accounts FROM downloads GROUP BY version ORDER BY MAX(at) DESC, version");
+    const versions = await readVersions(io.sql);
     const accounts = await io.sql("SELECT a.email, COUNT(*) AS n, MAX(d.at) AS last FROM downloads d JOIN accounts a ON a.id = d.account_id GROUP BY d.account_id ORDER BY n DESC, a.email");
     let total = 0;
-    for (const r of versions) {
-      total += r.n;
-      io.print(`${String(r.n).padStart(5)}  ${safe(r.version)}  ${r.accounts} account${r.accounts === 1 ? "" : "s"}`);
+    let open = 0;
+    for (const v of versions) {
+      total += v.downloads;
+      open += v.publicDownloads;
+      io.print(versionLine(v));
     }
     for (const r of accounts) io.print(`${String(r.n).padStart(5)}  ${safe(r.email)}  last ${day(r.last)}`);
-    io.print(`${total} download${total === 1 ? "" : "s"}`);
+    io.print(`${total} download${total === 1 ? "" : "s"} with an account, ${open} without`);
   },
 
   /**
    * The totals (#203), read only: accounts by status, then one line per day for the last 30 days (UTC,
    * newest first) with that day's sign-ups, sign-ins and downloads, the 30 days summed with their
-   * clients, and downloads per version. The data is src/stats.mjs `readStats`, as the admin route answers it.
+   * clients, and downloads per version; downloads with an account and without, each time. The data is
+   * src/stats.mjs `readStats`, as the admin route answers it.
    */
   async stats(io, parsed) {
     if (parsed.args.length) throw usage("stats takes no argument");
@@ -457,11 +465,11 @@ const commands = {
     const a = s.accounts;
     io.print(`accounts: ${a.total} (${a.pending} pending, ${a.approved} approved, ${a.suspended} suspended, ${a.banned} banned)`);
     const clients = (c) => `${c.total} (${c.site} site, ${c.app} app, ${c.other} other)`;
-    io.print(`last ${s.days} days: ${s.totals.signups} sign-up${s.totals.signups === 1 ? "" : "s"}, sign-ins ${clients(s.totals.signins)}, downloads ${clients(s.totals.downloads)}`);
-    io.print("day         sign-ups  sign-ins  downloads");
-    for (const d of s.daily) io.print(`${d.day}  ${String(d.signups).padStart(8)}  ${String(d.signins).padStart(8)}  ${String(d.downloads).padStart(9)}`);
+    io.print(`last ${s.days} days: ${s.totals.signups} sign-up${s.totals.signups === 1 ? "" : "s"}, sign-ins ${clients(s.totals.signins)}, downloads ${clients(s.totals.downloads)} with an account and ${clients(s.totals.publicDownloads)} without`);
+    io.print("day         sign-ups  sign-ins  downloads with account  without");
+    for (const d of s.daily) io.print(`${d.day}  ${String(d.signups).padStart(8)}  ${String(d.signins).padStart(8)}  ${String(d.downloads).padStart(22)}  ${String(d.publicDownloads).padStart(7)}`);
     io.print("downloads per version (every row still kept, 12 months):");
-    for (const v of s.versions) io.print(`${String(v.downloads).padStart(5)}  ${safe(v.version)}  ${v.accounts} account${v.accounts === 1 ? "" : "s"}`);
+    for (const v of s.versions) io.print(versionLine(v));
     if (s.versions.length === 0) io.print("    none");
   },
 

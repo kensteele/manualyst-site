@@ -1,8 +1,10 @@
 // wrangler.jsonc: the one Worker behind https://api.manualyst.com (sign-in, accounts, encrypted shares,
 // downloads). Nothing here is a secret: SUPABASE_SECRET_KEY, TURNSTILE_SECRET, DOWNLOAD_SIGNING_KEY
-// (32 random bytes as base64url, the key of the signed download links) and RESEND_API_KEY (the notice a
-// change on the owner's page sends) are Worker secrets (README.md says how they are set), and the values
-// in <angle brackets> are placeholders filled in at setup.
+// (32 random bytes as base64url, the key of an account's signed download links), PUBLIC_DOWNLOAD_SIGNING_KEY
+// (the same for the links made without an account), IP_LIMIT_KEY (the same form, the key of the hash that
+// those links are limited by) and RESEND_API_KEY (the notice a change on the owner's page sends) are Worker
+// secrets (README.md says how they are set), and the values in <angle brackets> are placeholders filled in
+// at setup.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "manualyst-api",
@@ -26,7 +28,7 @@
     }
   ],
   // Ciphertext only. Keys are exp/<id> (covered by the bucket's 31-day lifecycle rule) and keep/<id>.
-  // The second bucket holds the release files (#192): private too, read only by /v1/dl after a
+  // The second bucket holds the release files (#192): private too, a file read only by /v1/dl after a
   // signed link passes. Keys are latest.json and releases/<version>/<file>.
   "r2_buckets": [
     { "binding": "SHARES", "bucket_name": "manualyst-shares" },

@@ -2,9 +2,10 @@
 // account, shares, reports, and the release and download routes, signed in (#192) and without an account),
 // and wraps every answer the same way: a foreign or null Origin is refused, the common headers and CORS go
 // on, and an error becomes the contract's {error, message}. It serves JSON, ciphertext and release files
-// only, never HTML. The hourly Cron Trigger runs the sweep. A successful sign-in is noted for the owner's
-// stats (#203). The routes under /v1/admin are the owner's alone: those stats, the accounts list, and the
-// approve, suspend and unsuspend of one account (#208).
+// only, never HTML. The hourly Cron Trigger runs the sweep. A successful sign-in and a served download,
+// with an account or without, are noted for the owner's stats (#203). The routes under /v1/admin are the
+// owner's alone: those stats, the accounts list, and the approve, suspend and unsuspend of one account
+// (#208).
 import { ApiError, errorResponse } from "./errors.mjs";
 import { accountFor, accountJson, deleteAccount, heldStatus, requireAccount } from "./accounts.mjs";
 import { adminAccounts, adminChange } from "./admin-accounts.mjs";
