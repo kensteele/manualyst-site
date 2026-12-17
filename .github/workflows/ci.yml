@@ -28,7 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     # 25 before the two engines were added: their download and the viewer's checks in three engines add a
     # few minutes to a run that already took about 25.
-    timeout-minutes: 35
+    # 35 until 2026-12-16, when a run was cut off there in its last step, Lighthouse, with every test passed.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@v7
         with:
