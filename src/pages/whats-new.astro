@@ -16,7 +16,7 @@ const cmp = (a: string, b: string) => {
 type Point = [lead: string, text: string];
 type Item = { title: string; text?: string; points?: Point[]; post?: { href: string; version: string } };
 
-// The releases from 0.1.0 on, newest first, from desktop/release-notes/v<version>.md (0.1.4: app 4674e23; 0.1.5: app 463a27c; 0.1.6: app 682eb4e; 0.1.7: app d767ae9; 0.1.8: app bdc884c; 0.1.9: app 06f8359, the commit the release was built from, tagged v0.1.9 as its merge 779e839; 0.1.10: app 36dec23, the commit the release was built from, tagged v0.1.10 as its merge e05b3fd; 0.1.11: app 590ba0f, the commit the release is built from; the notes were added at d5c231a and are unchanged since; 0.1.12: app 98135e4, the commit the release was built from; 0.1.13: app 7613662, the commit the release was built from, tagged v0.1.13; 0.1.14: app 404e684, the commit the release was built from, tagged v0.1.14; 0.1.15: app 678d80e, the commit the release was built from, tagged v0.1.15; the notes are the release's v0.1.15.md).
+// The releases from 0.1.0 on, newest first, from desktop/release-notes/v<version>.md (0.1.4: app 4674e23; 0.1.5: app 463a27c; 0.1.6: app 682eb4e; 0.1.7: app d767ae9; 0.1.8: app bdc884c; 0.1.9: app 06f8359, the commit the release was built from, tagged v0.1.9 as its merge 779e839; 0.1.10: app 36dec23, the commit the release was built from, tagged v0.1.10 as its merge e05b3fd; 0.1.11: app 590ba0f, the commit the release is built from; the notes were added at d5c231a and are unchanged since; 0.1.12: app 98135e4, the commit the release was built from; 0.1.13: app 7613662, the commit the release was built from, tagged v0.1.13; 0.1.14: app 404e684, the commit the release was built from, tagged v0.1.14; 0.1.15: app 678d80e, the commit the release was built from, tagged v0.1.15; the notes are the release's v0.1.15.md; 0.1.16: app 2329c15, the release commit, whose v0.1.16.md the entry was read against; what a copy at 0.1.10 or earlier does is from its docs/install-macos.md).
 // Each has three to five short bullets, what a user would notice most; the release's post has the rest, and is linked
 // when this build has it (app issue #207). 0.1.0 to 0.1.3 have no post, so their bullets are all there is.
 // A release shows only once APP_VERSION has reached it, so an entry written ahead of its release stays out of the
@@ -24,12 +24,18 @@ type Item = { title: string; text?: string; points?: Point[]; post?: { href: str
 // group of its day or opens a new one; an older one keeps the date it was released (`date`), which it must have once
 // a newer one is out.
 const releases: { version: string; date?: string; points: Point[] }[] = [
-  { version: "0.1.15", points: [
+  { version: "0.1.16", points: [
+    ["Download and update without an account.", "Downloading Manualyst and getting its updates no longer need an account, and the daily update check sends nothing about you or your library. A Manualyst account is now only for Share link."],
+    ["The phone link is shown once it works.", "Cloudflare can take several minutes to open a new link's address. The app now waits, says so, and shows the link once the address answers."],
+    ["Zip files in Import Documents.", "The app's Import Documents... menu lists zip files and caption files. A zip opens the same preview as a dropped one."],
+    ["Guest links are gone.", "Manualyst no longer makes a second link for someone else to read and ask with. To show someone a page, use Share link."],
+    ["On 0.1.15 or earlier?", "A copy at 0.1.11 to 0.1.15 gets this update once it is signed in to a Manualyst account; or download 0.1.16 once from the site, with no account, and replace the app. A copy at 0.1.10 or earlier cannot find it: download it once. From 0.1.16 on, updates need no account."],
+  ] },
+  { version: "0.1.15", date: "2026-12-15", points: [
     ["Chat with a code repository.", "Paste a public GitHub repository's link among your links, or choose a folder of code on this Mac. Answers cite the file and its lines. Manualyst asks before it turns local tools on."],
     ["Import a whole folder.", "Choose or drop a folder of documents, or a zip of one. You see what will be imported, and what is skipped and why, before anything is added."],
     ["A phone link in the app.", "The phone button makes a key-protected link to this Mac's Manualyst for 12 hours, and turns it off again. It is off until you press it, and needs cloudflared."],
     ["Websites: lists, prices and comparisons.", "The products, plans and prices on a crawled site's pages go into its document graph with their numbers, and the chat can list, sort and compare them."],
-    ["On 0.1.10 or earlier?", "Those cannot find this update. Download 0.1.15 once from the site and replace the app; from then on, updates install from the app once you are signed in."],
   ] },
   { version: "0.1.14", date: "2026-12-14", points: [
     ["Chat with a website.", "Paste a site's address and Manualyst reads its pages into your project. A bare address crawls the site, 25 pages unless you choose more; an address with a path imports that one page. Each page is cited with its address, and Crawl again brings a site up to date."],
@@ -48,7 +54,7 @@ const releases: { version: string; date?: string; points: Point[] }[] = [
     ["Ready for Claude Code 2.1.346.", "Two built-in plugins added in recent Claude Code versions are turned off in Manualyst's own runs."],
   ] },
   { version: "0.1.11", date: "2026-12-11", points: [
-    ["Updates through a Manualyst account.", "Updates need a free Manualyst account: an email address and the 6-digit code sent to it. Apart from Share link, everything else works without one. Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days."],
+    ["Updates through a Manualyst account.", "Until 0.1.16, updates need a free Manualyst account: an email address and a 6-digit code. Apart from Share link, everything else works without one. Signed out, a copy before 0.1.16 asks for no updates and says Sign in to get updates, at launch at most once in 14 days."],
     ["Share link.", "A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days. Sharing needs an account that has been approved, and (until 0.1.13) the project's Publish setting turned on."],
     ["Names for a recording's speakers.", "Manualyst can work out who \"Speaker 1\" and \"Speaker 2\" are from what is said. Names you set are never changed."],
     ["A YouTube video's comments.", "Tick Read its comments when you import a video, and they become a searchable document, cited like any other."],
@@ -126,7 +132,7 @@ const entries: { date: string; items: Item[] }[] = [
   {
     date: "2026-11-30",
     items: [
-      { title: "What to know before you install it", text: "It needs Claude Code on your Mac, signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key. From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.11 on, updates install from the app once you are signed in to a free Manualyst account; an older copy needs one fresh download. From 0.1.15 the app can make a link for your phone; guest links work from the source, which is not public yet. The manualyst command can be installed from Setup and Checks. Windows comes later." },
+      { title: "What to know before you install it", text: "It needs Claude Code on your Mac, signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key. From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.16 updates need no account; a copy at 0.1.11 to 0.1.15 updates once it is signed in to a free Manualyst account, and an older copy needs one fresh download. From 0.1.15 the app can make a link for your phone. Guest links were removed in 0.1.16. The manualyst command can be installed from Setup and Checks. Windows comes later." },
     ],
   },
   {
@@ -149,7 +155,7 @@ const entries: { date: string; items: Item[] }[] = [
   {
     date: "2026-11-27",
     items: [
-      { title: "Guest links", text: "The tunnel prints a second link for someone who should read and ask but not change anything." },
+      { title: "Guest links", text: "The tunnel prints a second link for someone who should read and ask but not change anything. Removed in 0.1.16." },
       { title: "Install it as an app, read offline", text: "From the source: install the web UI as an app from Chrome or Edge (or Add to Home Screen on an iPhone); chats, pages and figures you have opened stay readable without a connection. Checked in desktop Chrome; a real phone is still to check." },
       { title: "From a paper to an animated explainer", text: "The assistant checks the pages it writes in a headless browser and fixes what breaks, with the documents' own figures inlined." },
       { title: "Publish to claude.ai", text: "Off by default, owner only and confirmed each time: send one page to your claude.ai account as a private artifact. A page that holds a serial number or cites a document marked not for publishing is refused." },
@@ -170,7 +176,7 @@ for (const r of releases.filter((r) => cmp(r.version, APP_VERSION) <= 0).reverse
 <Base title="What's new" description="Recent changes to Manualyst, from its development log.">
   <div class="wrap page">
     <h1>What's new</h1>
-    <p class="lede">Manualyst {APP_VERSION} for Mac is the newest release (<a href="/download/mac">download it here</a>, signed in with a free Manualyst account; 0.1.0 was the first public one). From 0.1.11 the app gets its updates through that account; on 0.1.10 or earlier, download the newest one once and replace the app. Below it is the development log: changes to the app as it was built, with the dates they were recorded. Some of them, such as guest links, work from the source today and are not in the downloadable app yet.</p>
+    <p class="lede">Manualyst {APP_VERSION} for Mac is the newest release (<a href="/download/mac">download it here</a>, with no account; 0.1.0 was the first public one). From 0.1.16 its updates need no account. A copy at 0.1.11 to 0.1.15 updates once it is signed in to a free Manualyst account; on 0.1.10 or earlier, download the newest one once and replace the app. Below it is the development log: changes to the app as it was built, with the dates they were recorded. Some of them, such as starting Manualyst with a tunnel, work from the source and are not in the downloadable app.</p>
     <ol class="log">
       {entries.map((e) => (
         <li>

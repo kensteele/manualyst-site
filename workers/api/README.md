@@ -32,12 +32,12 @@ Cloudflare, Supabase or Turnstile.
 | Admin script: accounts, approve, suspend, unsuspend, ban, unban, delete, quota, reports, takedown, downloads, stats, activity | Built, tested with `--local`; never run with `--remote` yet. |
 | The sign-in code email (#200): `emails/code.html`, the logo, `npm run email:push` with `--check` and `--dry-run` | Built, tested against a stand-in for Supabase's API. Not pushed yet: the live templates are still the four-line ones. Live checks 21 and 22. BIMI, the DMARC policy and a mark certificate are left for later (Emails, below). |
 | Account notices (#201): one email through Resend when `approve`, `suspend`, `unsuspend`, `ban` or `delete` really changes an account; a reply goes to `support@manualyst.com` unless `NOTICE_REPLY_TO` says otherwise | Built, tested against a stand-in for Resend. Never sent for real. Live check 23. |
-| Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Not live: the bucket `manualyst-releases`, the secret `DOWNLOAD_SIGNING_KEY` and migration `0003` are the coordinator's to create and apply ("Setting up downloads", below). Live checks 24 to 33. |
-| Downloads and updates without an account: `GET /v1/public/releases/latest`, `GET` and `HEAD /v1/public/download/:arch`, `GET /v1/public/releases/:version/feed/:arch`, and `/v1/dl` for the links they make; 60 links an hour per network address, under a keyed hash that changes daily; counted apart from an account's downloads; migration `0005` | Built, not yet live-checked: from 0.1.16 the update check and Download and Install ask the service's public routes with no token; 0.1.11 to 0.1.15 keep the signed-in routes. Here: tested on local D1 and R2 (Miniflare) against `download-contract-v2.json`, and the signed-in routes' tests pass unedited. Not live: migration `0005`, the secrets `PUBLIC_DOWNLOAD_SIGNING_KEY` and `IP_LIMIT_KEY`, and the deploy are the coordinator's, in that order ("Setting up downloads without an account", below). Live checks 47 and 48. |
+| Downloads (#192): `GET /v1/releases/latest`, `/v1/releases/:version/feed/:arch` (signed in, any status but banned) and `/v1/dl/:version/:file` (a ten-minute signed link, streamed from the private bucket, with ranges); one count per link; migration `0003` | Built, tested on local D1 and R2 (Miniflare) against `download-contract-v1.json`. Live since 2026-12-11, the day of 0.1.11, whose updates come through these routes. How it was set up is below ("Setting up downloads"). Live checks 24 to 33. |
+| Downloads and updates without an account: `GET /v1/public/releases/latest`, `GET` and `HEAD /v1/public/download/:arch`, `GET /v1/public/releases/:version/feed/:arch`, and `/v1/dl` for the links they make; 60 links an hour per network address, under a keyed hash that changes daily; counted apart from an account's downloads; migration `0005` | Built and live since 2026-12-16: from 0.1.16 the update check and Download and Install ask the service's public routes with no token; 0.1.11 to 0.1.15 keep the signed-in routes. Here: tested on local D1 and R2 (Miniflare) against `download-contract-v2.json`, and the signed-in routes' tests pass unedited. How it was set up is below ("Setting up downloads without an account"). Live checks 47 and 48. |
 | Release script (#192): `npm run release -- publish`, `verify`, `latest`, `list` | Built, tested against a stand-in for wrangler and with `--local`; never run with `--remote`. `list` shows only the latest release (wrangler cannot list a bucket). Live checks 32 and 33. |
-| The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Not live: migration `0004` and the real `ADMIN_EMAILS` are the coordinator's to apply and set ("Setting up the stats", below). Live checks 34 to 38. |
-| The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration. After its security review: a token with a phone changes nothing, the admin script says a change was made only when its own statement made it, and a changed address never undoes a pause or a ban (#213) | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Not live: the secret `RESEND_API_KEY` is the coordinator's to set ("Setting up the accounts list", below). Live checks 39 to 46. |
-| Deployed | No. Nothing has been created in Cloudflare or Supabase. |
+| The owner's stats (#203): a row per successful sign-in (account, time, client) and each download's client; both kept 12 months; `npm run admin -- stats` and `activity <email>`; `GET /v1/admin/stats` and `/v1/admin/activity?email=` for the addresses in `ADMIN_EMAILS`; migration `0004` | Built, tested on local D1 (Miniflare) and through wrangler's local D1. Live since 2026-12-11. How it was set up is below ("Setting up the stats"). Live checks 34 to 38. |
+| The accounts list on the owner's page (#208): `GET /v1/admin/accounts`, and `POST /v1/admin/accounts/:id/approve`, `/suspend` and `/unsuspend` for an admin whose emailed code is at most ten minutes old; the admin script's rules, SQL and notice; no migration. After its security review: a token with a phone changes nothing, the admin script says a change was made only when its own statement made it, and a changed address never undoes a pause or a ban (#213) | Built, tested on local D1 (Miniflare) against stand-ins for Supabase and Resend. Live; its code is of 2026-12-12, and the day of the deploy was not written down here. How it was set up is below ("Setting up the accounts list"). Live checks 39 to 46. |
+| Deployed | Yes, at `https://api.manualyst.com`: sign-in, accounts and shares (#190) since 2026-12-10, the signed-in downloads and the stats since 2026-12-11, the routes without an account since 2026-12-16. |
 
 ## Layout
 
@@ -672,7 +672,7 @@ These are decisions made here that the contract does not settle. Each is small t
 | Downloads: a manifest with fewer than four files | Served as it is (the routes ask only that each file be one of the release's own names, once). The release script always writes four. |
 | Downloads: an account's first request | `/v1/releases/latest` makes the account row, pending, as `/v1/account` does: signing in on the download page is enough. |
 
-## Setup (each step needs the owner's go; nothing here has been run)
+## Setup (live since 2026-12-10; each step needed the owner's go)
 
 From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment (never on a command line).
 
@@ -711,7 +711,7 @@ Also at setup, outside this folder: the Turnstile widget for `manualyst.com` and
 (its secret is step 6's `TURNSTILE_SECRET`; the site's widgets should name the actions `signin` and
 `report`), and Supabase Auth's settings as the contract's section 4 lists them.
 
-## Setting up downloads (#192; each step needs the owner's go; nothing here has been run)
+## Setting up downloads (#192; live since 2026-12-11; each step needed the owner's go)
 
 The Worker is already live, so these go in this order, from `workers/api` with
 `CLOUDFLARE_API_TOKEN` in the environment. `wrangler.deploy.jsonc` is the owner's copy of
@@ -753,7 +753,7 @@ What each order protects against:
 - **Changing the key later** is the same pipe: every outstanding link stops passing, and none lives
   longer than ten minutes anyway. Nobody needs to know the key, so it is kept nowhere else.
 
-## Setting up the stats (#203; each step needs the owner's go; nothing here has been run)
+## Setting up the stats (#203; live since 2026-12-11; each step needed the owner's go)
 
 The Worker is already live, so the order matters. From `workers/api`, with `CLOUDFLARE_API_TOKEN` in
 the environment:
@@ -783,7 +783,7 @@ npx wrangler deploy --config wrangler.deploy.jsonc
 - **The app's part** is one field: the app's `verifyCode` sends `"client": "app"` with the email and
   the code. Without it the app's sign-ins are counted as `other`; nothing else changes.
 
-## Setting up the accounts list (#208; each step needs the owner's go; nothing here has been run)
+## Setting up the accounts list (#208; live; each step needed the owner's go)
 
 No migration, no new var. From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment:
 
@@ -808,7 +808,7 @@ npx wrangler deploy --config wrangler.deploy.jsonc
   one ("A token with a phone", above). Read from the project on 2026-12-12: provider keys empty, the hook off,
   test codes empty, phone sign-in off. Look again whenever the project's Auth settings change.
 
-## Setting up downloads without an account (each step needs the owner's go; nothing here has been run)
+## Setting up downloads without an account (live since 2026-12-16; each step needed the owner's go)
 
 One migration, two secrets, no new var and no new binding. The Worker is already live, so the order matters.
 From `workers/api`, with `CLOUDFLARE_API_TOKEN` in the environment:
@@ -830,8 +830,8 @@ npx wrangler deploy --config wrangler.deploy.jsonc
 - **The migration goes before the deploy.** Deployed first, files are served and their counts are lost: each is
   logged as `download.count` and never made up later. Until the migration is applied the owner's stats answer
   500 on the page, and each hourly sweep logs one failure (`sweep.stats`) for the missing table; the old
-  sign-in rows and the accounts' old download rows are still deleted. The Worker that is live now never looks at
-  the new table, so applying it early changes nothing.
+  sign-in rows and the accounts' old download rows are still deleted. The Worker from before this never looks at
+  the new table, so applying it early changed nothing.
 - **The migration before the admin script too.** `stats` and `downloads` without an address read the new
   table, so with `--remote` they fail until it is there, whichever Worker is deployed.
 - **The secrets before the deploy** only add unused secrets to the code that is live. Deployed first, the two

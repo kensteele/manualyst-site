@@ -181,6 +181,12 @@ describe("the corrected claims stay corrected", () => {
       const t = textOf(path);
       for (const s of says) assert.ok(t.includes(`${since} ${s}`) || (t.includes(since) && t.includes(s)), `${path}: ${s}`);
     }
+    // What 0.1.16 changed, each note right after the words it is about.
+    for (const [path, s] of [
+      ["/blog/release-0-1-11", "Each download link is made for your account and is good for ten minutes. Since then (December 16, 2026): from 0.1.16 the download page asks for no account, and neither does an update."],
+      ["/blog/release-0-1-15", "when it refuses, wait a few minutes. Since then (December 16, 2026): the link has been opened on a real phone, and from 0.1.16 it is shown only once its address answers; 0.1.15 showed it at once."],
+      ["/blog/release-0-1-15", "or use its Choose files. Since then (December 16, 2026): from 0.1.16 the menu lists zip files too."],
+    ]) assert.ok(textOf(path).includes(s), `${path}: ${s}`);
     // The limits stay as they were written: news is not rewritten.
     assert.ok(textOf("/blog/release-0-1-11").includes("Sharing needs more than a download does: an account that has been approved, and the project's Publish setting turned on"));
     assert.ok(textOf("/blog/release-0-1-5").includes("Voice input does not work in the app, and Windows and Linux come later."));
@@ -251,15 +257,17 @@ describe("the author and the organization are one entity each", () => {
 
 describe("Updated only where the content changed", () => {
   // The posts this review changed carry its day; the others keep theirs (none, or an earlier one).
-  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-6", "release-0-1-7", "release-0-1-8", "release-0-1-11"];
+  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-6", "release-0-1-7", "release-0-1-8"];
+  // The two that got a dated note with 0.1.16.
+  const NOTED = ["release-0-1-11", "release-0-1-15"];
   const UNCHANGED = ["docling-mlx-whisper", "release-0-1-9", "release-0-1-10", "release-0-1-12", "release-0-1-13"];
   const front = (slug) => /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${slug}.md`), "utf8"))[1];
-  test("a changed post shows Updated December 12, 2026 and has it as dateModified; an unchanged one has no Updated", () => {
-    for (const slug of CHANGED) {
-      assert.match(front(slug), /^updated: 2026-12-12$/m, slug);
+  test("a changed post shows the day of its last change as Updated and has it as dateModified; an unchanged one has no Updated", () => {
+    for (const [slugs, iso, day] of [[CHANGED, "2026-12-12", "December 12, 2026"], [NOTED, "2026-12-16", "December 16, 2026"]]) for (const slug of slugs) {
+      assert.ok(front(slug).split("\n").includes(`updated: ${iso}`), slug);
       const p = page(`/blog/${slug}`);
-      assert.ok(clean(p.root.querySelector(".meta").text).includes("Updated December 12, 2026"), slug);
-      assert.equal(graphOf(p).find((n) => n["@type"] === "BlogPosting").dateModified.slice(0, 10), "2026-12-12", slug);
+      assert.ok(clean(p.root.querySelector(".meta").text).includes(`Updated ${day}`), slug);
+      assert.equal(graphOf(p).find((n) => n["@type"] === "BlogPosting").dateModified.slice(0, 10), iso, slug);
     }
     for (const slug of UNCHANGED) {
       assert.doesNotMatch(front(slug), /^updated:/m, slug);

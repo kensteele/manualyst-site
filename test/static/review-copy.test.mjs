@@ -35,14 +35,18 @@ const CORRECTED = [
   // The app makes guides and explainers, and a quiz when asked: "no study features" was wrong (12 December 2026).
   ["/compare/notebooklm", /no audio, video or study features|Slides, YouTube and web pages as sources|has no study features/, "it makes no audio or video overviews; study aids such as a quiz are pages you ask for, not built-in tools."],
   ["/compare/notebooklm", /From the source today; a public/, "gives Claude Code, Claude Desktop or another MCP client read-only tools for a project"],
-  ["/compare/notebooklm", /The Mac app is a free download\./, "The Mac app is a free download for a free Manualyst account."],
+  ["/compare/notebooklm", /free download for a free Manualyst account/, "The app is a free download, with no account."],
+  // The app makes its own phone link from 0.1.15, so it is not from the source alone (found with 0.1.16).
+  ["/", /that is not in the downloadable app yet/, "from 0.1.15 the Mac app can make a key-protected link to itself for your own phone."],
+  ["/compare/notebooklm", /From the source, also a private, key-protected link/, "From 0.1.15, also a key-protected link to the whole app for your own phone."],
+  ["/use-cases/documentation-chatbot", /not in the downloadable app yet|can print a guest link/, "No. From 0.1.15 the Mac app can make a key-protected link to itself for your own phone"],
+  // The doctor's report, which people paste into issues.
+  ["/docs/cli", null, "manualyst doctor --names says which project or document each note is about. In 0.1.15 and earlier the report itself has those names, so read it before you share it."],
   ["/blog/recordings-cited-transcripts", null, "Since this post: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
-  ["/docs/install-mac", /The page asks you to sign in|a download needs no approval/, "a Processor is Intel.) No account is needed. Open the .dmg"],
-  // The question on the account says the same as step 1, and what today's versions still need one for.
-  ["/docs/install-mac", /Downloading it and getting its updates need/, "Not to download it or to run it. Updates from inside the app and Share link need a free Manualyst account: an email address and the 6-digit code sent to it. Everything else works without one"],
-  ["/signin", /Sharing a page through a private link needs an account|for downloading Manualyst/, "One free account for updating Manualyst and sharing a page through a private link. Sharing also waits for approval."],
+  ["/docs/install-mac", /The page asks you to sign in|a download needs no approval|Downloading it and getting its updates need/, "a Processor is Intel.) No account is needed. Open the .dmg"],
+  ["/signin", /Sharing a page through a private link needs an account|for downloading Manualyst|One free account for updating Manualyst/, "A free account for sharing a page through a private link, once it is approved. A copy of the app at 0.1.11 to 0.1.15 also updates through it; from 0.1.16 updates need no account."],
   ["/docs", /user parts of the app's README|research papers or patents\)/, "research papers, patents, recordings or legal papers"],
   ["/docs/share-link", /Share links were tested against stand-ins|The project's Publish setting turned on/, "In 0.1.11 and 0.1.12 it refused unless that setting was on."],
   ["/docs/share-link", null, "A page can be up to 3 MB, and an account can make 100 links a day."],

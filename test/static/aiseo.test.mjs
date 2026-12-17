@@ -83,6 +83,7 @@ describe("the new docs pages", () => {
       "no local model has been tried with Manualyst",
       "No built-in tools:",
       "Read-only document tools",
+      "Manualyst's own service sees downloads and update checks. A download from this website goes with no account, and from 0.1.16 so does an update; a copy at 0.1.11 to 0.1.15 asks for its updates as your Manualyst account.",
     ]) assert.ok(t.includes(s), `/docs/claude-plan does not say: ${s}`);
   });
 
@@ -169,8 +170,9 @@ describe("the comparison", () => {
     const web = ld("/compare/notebooklm").find((n) => n["@type"] === "WebPage");
     assert.ok(web);
     // Google's pages were read again on 2026-12-14 (every quote still matched), the day the title, two questions,
-    // the byline and the author note changed (Semrush checklist P1-1 and P2-3).
-    assert.equal(MODIFIED_ISO, "2026-12-14");
+    // the byline and the author note changed (Semrush checklist P1-1 and P2-3). With 0.1.16 Manualyst's side changed
+    // and Google's pages were not read again: so one day moved and the other did not.
+    assert.ok(MODIFIED_ISO >= "2026-12-16", MODIFIED_ISO);
     assert.equal(CHECKED_ISO, "2026-12-14");
     assert.equal(web.dateModified, MODIFIED_ISO);
     assert.ok(clean(page("/compare/notebooklm").root.querySelector("main").text).includes(`Checked against Google's own pages on ${long(CHECKED_ISO)}`));

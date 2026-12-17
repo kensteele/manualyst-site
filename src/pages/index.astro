@@ -9,7 +9,7 @@ import PhoneClip from "../components/PhoneClip.astro";
 import Screen from "../components/Screen.astro";
 import TermClip from "../components/TermClip.astro";
 import Icon from "../components/Icon.astro";
-import { APP_VERSION, DEFINITION, GITHUB_ON, REQUIREMENTS, github } from "../config";
+import { ACCOUNT, APP_VERSION, DEFINITION, FREE_DOWNLOAD, GITHUB_ON, REQUIREMENTS, github } from "../config";
 import { faqPage } from "../lib/seo";
 import { posts } from "../lib/drafts";
 
@@ -31,7 +31,7 @@ const faq = [
   // was read as a misspelling of the dictionary word (Google, 2026-12-12).
   { q: "What is Manualyst?", a: `${DEFINITION} Tap a reference and that page opens. The name is spelled with a y; it is not the word "manualist".` },
   { q: "What do I need to run Manualyst?", a: `A Mac with macOS 13 or later (Apple silicon or Intel). ${REQUIREMENTS} The app's setup screen checks for Claude Code and its sign-in and says how to fix what is missing. It also installs Docling, for better tables and the figures in PDFs, after asking once; you can say no. Recordings need Apple silicon and macOS 14 or later.`, link: { href: "/docs/claude-plan", text: "Your Claude plan, an API key or a local model: what each takes." } },
-  { q: "Does it cost anything?", a: `${REQUIREMENTS} The app is a free download, for a free Manualyst account: an email address and the 6-digit code sent to it. Manualyst has no subscription of its own. On a Claude plan, answers count against your plan's usage limits; with an API key they are billed at the API's rates. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.` },
+  { q: "Does it cost anything?", a: `${REQUIREMENTS} ${FREE_DOWNLOAD} Manualyst has no subscription of its own. On a Claude plan, answers count against your plan's usage limits; with an API key they are billed at the API's rates. ${ACCOUNT}` },
   { q: "Where do my documents go?", a: "Your documents, search index, chats and profiles stay in one folder on your Mac. Your question, the project's profile and the pages the assistant reads go to Claude, under your own account, to write the answer. Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go. A recall lookup sends at most the maker, model and year, never a serial number or VIN." },
   { q: "Which documents can I import?", a: "PDF manuals and papers, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling. A PDF keeps the page numbers printed in it, so references match the paper copy. A photo or screenshot (PNG, JPEG, WebP or HEIC) is one page, and with Docling its text is read from the picture. Audio and video files and YouTube links, up to 9 hours 45 minutes each (a YouTube video up to 4 hours), are transcribed on your Mac and cited by the moment." },
   // People ask this (US, 1,600 a month, Semrush, 13 December 2026), so the question stays as they ask it. The answer
@@ -40,8 +40,8 @@ const faq = [
   { q: "Which AI is best at reading PDFs?", a: `No single tool has been shown to be best at reading PDFs, and Manualyst has not been measured against the others. What it does show is an answer you can check. Manualyst answers through Claude and cites the page number printed in the PDF, and a tap opens that page. Check sources then looks up each number and quote of the answer on the page it cites, with plain code and no second model, and says what it could not find there. On three guides the assistant wrote, measured on 27 November 2026, ${meters.map((m) => `${m.found} of ${m.total}`).join(", ").replace(/, ([^,]+)$/, " and $1")} values were found on their cited pages.`, link: { href: "/docs/check-sources", text: "How Check sources works, and what it cannot find." } },
   { q: "Does it work with manuals in other languages?", a: "Yes. A document that is not in English has its pages translated into English after import, so an English question finds the page. Quotes stay in the original language, with the translation marked as a machine translation." },
   { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. It also installs updates from the app: it checks once a day, and when you choose Download and Install it downloads the new version, checks it and installs it when you restart or next quit.` },
-  { q: "How do updates work, and what if I have an older copy?", a: `Updates come through a free Manualyst account: an email address and the 6-digit code sent to it. Choose Manualyst account in the app's menu, or Sign In... when the app asks. Signed out, the app asks for no updates and says Sign in to get updates; apart from Share link, everything else works without an account, and your library and chats stay on your computer. A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.` },
-  { q: "Is there a Windows version or a phone app?", a: "Not yet. A Windows version is planned. From the source, the same web UI reaches a phone through a private, key-protected link; that is not in the downloadable app yet." },
+  { q: "How do updates work, and what if I have an older copy?", a: `Once a day at launch, and whenever you choose Check for Updates..., the app asks Manualyst's own service for a newer version. From 0.1.16 that needs no account. Nothing is downloaded until you choose Download and Install. A copy at 0.1.11 to 0.1.15 gets its updates through a free Manualyst account: sign in with Manualyst account in the app, or download the current version once from the download page and replace the app. A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.` },
+  { q: "Is there a Windows version or a phone app?", a: "Not yet. A Windows version is planned. There is no phone app, but from 0.1.15 the Mac app can make a key-protected link to itself for your own phone." },
   // Manualyst's case first; the comparison itself is linked here and from the footer, not the top nav.
   { q: "How is it different from NotebookLM?", a: "Manualyst answers with the page number printed in your document, and checks the numbers and quotes against that page, on your Mac. Gemini Notebook (formerly NotebookLM) is Google's notebook that starts free in a browser, with audio and video overviews and study tools.", link: { href: "/compare/notebooklm", text: "Compare them, with Google's own pages as sources." } },
 ] as { q: string; a: string; link?: { href: string; text: string } }[];
@@ -66,7 +66,7 @@ const faq = [
         </div>
         <p class="small cta-note reveal d4">
           {REQUIREMENTS} <a href="/docs/claude-plan">What each setup takes</a>. <a href="/docs/limits">What it does, and its limits</a>. <a href="/docs/install-mac">Signed and notarized by Apple</a>.
-          The download and the app's updates need a free Manualyst account; apart from Share link, everything else works without one.
+          The download needs no account, and from 0.1.16 neither do the app's updates.
         </p>
       </div>
       <div class="hero-devices" aria-label="Manualyst on a Mac and on a phone">
@@ -184,7 +184,7 @@ const faq = [
           <h3>Your library stays on your Mac</h3>
           <p>
             The documents you import, the search index, your chats and the profiles of the things you own live in one folder on
-            your Mac. Running the app needs no Manualyst account; downloading it, updating it and sharing a page do. Answers come from Claude, through Claude Code with
+            your Mac. {ACCOUNT} Answers come from Claude, through Claude Code with
             your own Claude plan or API key: your question, the project's profile and the pages the assistant reads go to Claude to write the answer.
           </p>
           <ul class="facts" role="list">

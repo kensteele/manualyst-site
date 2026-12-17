@@ -85,6 +85,11 @@ An image's figure is a converted copy when the file is a HEIC photo, lies on its
 on a Mac by default, never one from PATH). `manualyst doctor` has an Images line that says which
 converter is used, or what is refused without one.
 
+`manualyst doctor` checks what Manualyst needs on your Mac. From 0.1.16 its report names no project and no
+document: it says how many have a problem, and writes your home folder as `~`, so you can paste it into an
+issue. `manualyst doctor --names` says which project or document each note is about. In 0.1.15 and
+earlier the report itself has those names, so read it before you share it.
+
 ## A video's comments
 
 ```bash

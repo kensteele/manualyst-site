@@ -302,7 +302,7 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     assert.equal(sums.getAttribute("open"), undefined);
     assert.equal(sums.getAttribute("hidden"), undefined);
     assert.equal(clean(sums.querySelector("summary").text), "Checksums");
-    assert.equal(clean(sums.querySelector("p").text), "No checksums to show yet. The page reads them from our service, which takes JavaScript and an answer from the service.");
+    assert.equal(clean(sums.querySelector("p").text), "No checksums to show yet. They come from our service, and this page needs JavaScript to read them.");
     // The page's script and styles are fingerprinted copies in /_astro/ (scripts/fingerprint-assets.mjs).
     // Render-blocking, in the head: what it adds is there at the first paint, so nothing moves after it.
     assert.equal(page.querySelectorAll(`head script[type="module"][blocking="render"][src="${fingerprinted(DIST, "site-download", ".js")}"]`).length, 1);
@@ -314,11 +314,11 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     const REQUIREMENTS = /export const REQUIREMENTS =\s*"([^"]+)";/.exec(config)[1];
     const needs = section.querySelector("[data-dl-needs]");
     assert.equal(clean(needs.text), `${REQUIREMENTS} No account needed.`);
-    // What an installed copy does is true of the released versions only: none of them updates without an
-    // account yet. 0.1.16's wording comes with 0.1.16.
+    // What an installed copy does, for each kind there is: no account from 0.1.16, the account at 0.1.11 to 0.1.15,
+    // and no update found at 0.1.10 or earlier.
     const older = needs.nextElementSibling;
     assert.equal(older.getAttribute("data-dl-older"), "");
-    assert.equal(clean(older.text), "Already have Manualyst? A copy at 0.1.11 or later updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.");
+    assert.equal(clean(older.text), "Already have Manualyst? From 0.1.16 it updates from the app, with no account. A copy at 0.1.11 to 0.1.15 updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.");
     const which = section.querySelector("details.which");
     assert.equal(clean(which.querySelector("summary").text), "Which Mac do I have?");
     assert.match(clean(which.text), /Apple M1 or later\), you have Apple silicon\. .* take the Intel build\.$/);
@@ -349,14 +349,14 @@ describe("the build with PUBLIC_DOWNLOADS=open (dist/, as the live site is built
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
   });
 
-  test("Privacy names the two uses of an account, /signin does not speak of downloads, and Turnstile is on the three pages Privacy names", () => {
+  test("Privacy names the one use of an account from 0.1.16 and the one before it, /signin does not speak of downloads, and Turnstile is on the three pages Privacy names", () => {
     const text = clean(parse(readFileSync(join(DIST, "privacy", "index.html"), "utf8")).querySelector("main").text);
     // Whole sentences: a reworded claim has to be checked again.
     for (const s of [
-      "Short version: this website keeps nothing that says who you are unless you type it in, to sign in or to report a page, and the app keeps your library on your own computer.",
-      "Two things need an account with our service: the app's check for updates, and sharing a page the assistant wrote through a private link. With an account, a link can be traced to someone when it is abused. The download page uses the same service and needs no account.",
+      "Short version: this website keeps nothing that says who you are except what you type in to sign in or to report a page, and the app keeps your library on your own computer.",
+      "One thing needs an account with our service: sharing a page the assistant wrote through a private link. With an account, a link can be traced to someone when it is abused. A copy of the app at 0.1.11 to 0.1.15 also asks for updates as that account. The download page, and the app's updates from 0.1.16, use the same service and need no account.",
       "Cloudflare Turnstile checks that the sign-in and Report forms are used by a person; it runs only on the pages that have one: sign-in, Report and the site owner's own page.",
-      "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. The request carries your Manualyst account's sign-in and nothing about your library; signed out of that account, the app asks nothing.",
+      "Once a day at launch, and when you choose Check for Updates..., the Mac app asks our service whether a newer release is out. From 0.1.16 the request carries no sign-in and nothing about you, your Mac or your library, and the service stores nothing of it. Versions 0.1.11 to 0.1.15 ask as your Manualyst account, and ask nothing while signed out.",
       "Older versions of the app ask GitHub instead, with nothing about you.",
     ]) assert.ok(text.includes(s), `the privacy page does not say: ${s}`);
     assert.ok(!text.includes("Downloading the app needs an account"));

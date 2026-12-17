@@ -48,9 +48,8 @@ Transcribing recordings and dictating a question need Apple silicon and macOS 14
 
 ### Do I need an account to use Manualyst?
 
-Not to download it or to run it. Updates from inside the app and Share link need a free Manualyst account:
-an email address and the 6-digit code sent to it. Everything else works without one, and your library and
-chats stay on your Mac.
+No. Downloading and running it need none, and from 0.1.16 neither does updating it. Share link does need a free
+Manualyst account: an email address and the 6-digit code sent to it. Your library and chats stay on your Mac.
 
 ### How do I update from 0.1.10 or earlier?
 

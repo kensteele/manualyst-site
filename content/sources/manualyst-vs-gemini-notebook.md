@@ -70,7 +70,7 @@ first words.
 | --- | --- | --- |
 | A Mac app, macOS 13 or later, Apple silicon and Intel | NOTES-0.1.12, "macOS 13 is the minimum" | verified in repo |
 | Manualyst is free; answers run through Claude Code with a Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan has no Claude Code (12 December 2026, replacing "no free tier") | the site's requirements sentence, sourced in content/sources/claude-plan.md (app lib/claude.mjs runEnv; https://claude.com/pricing read 2026-12-12) | verified in repo and on the page |
-| A free Manualyst account to download, update and share | NOTES-0.1.11, "Updates through a Manualyst account"; ROW "Share link" | verified in repo |
+| From 0.1.16 no account to download, run or update; sharing a page through a private link needs one (16 December 2026, replacing "to download, update and share") | `src/config.ts` ACCOUNT and FREE_DOWNLOAD; the app README's Status row "Downloads and updates without an account"; ROW "Share link" | verified in repo |
 | Recordings and YouTube links transcribed on the Mac (Apple silicon, macOS 14 or later), cited by the moment and played from there; caption files without audio | NOTES-0.1.4; NOTES-0.1.5, "Transcripts without a recording", "Recordings over an hour" | verified in repo |
 | Up to 9 hours 45 minutes, a YouTube video up to 4 hours | NOTES-0.1.5, "Recordings over an hour" | verified in repo |
 | Speakers labeled after a one-time setup, and named | NOTES-0.1.5, "Speaker labels from the app"; NOTES-0.1.11, "Names for a recording's speakers" | verified in repo |
@@ -82,7 +82,7 @@ first words.
 | The Map of the documents, with a document graph (graphify, Apple silicon) | NOTES-0.1.5, "Document graphs", "Map of the documents" | verified in repo |
 | Share link: encrypted on the Mac, 1, 7 or 30 days, revocable, an approved account, not the Publish setting from 0.1.13, tested against stand-ins | NOTES-0.1.11; NOTES-0.1.13, "Share link works with Publish turned off"; ROW "Share link" ("nothing has run against the real service yet") | verified in repo |
 | Check sources looks up each value with a unit and each quote on the page it cites, with no model call | NOTES-0.1.4; ROW "Check sources for chat answers (#49)" | verified in repo |
-| From the source, a private link reaches your phone | the site's `/docs/phone` | verified in repo |
+| From 0.1.15 the app can make a key-protected link to itself for your own phone (16 December 2026, replacing "from the source") | the site's `/docs/phone`; the app's `desktop/release-notes/v0.1.15.md` ("A phone link") | verified in repo |
 
 ## Update of 2026-12-12 (the content review for AI search), app commit 528bfb3
 

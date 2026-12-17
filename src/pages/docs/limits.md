@@ -80,7 +80,7 @@ can make a [link for your own phone](/docs/phone); there is no phone app.
 
 ### Is Manualyst free?
 
-The app is free to download for a free Manualyst account, and it has no subscription of its own. The answers are not
+The app is a free download, with no account. It has no subscription of its own. The answers are not
 free: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's
 free plan does not include Claude Code. If you already pay for Claude, Manualyst adds no cost of its own.
 

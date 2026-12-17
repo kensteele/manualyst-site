@@ -5,7 +5,7 @@ metaTitle: "ChatPDF alternative for Mac, compared"
 description: "A ChatPDF alternative for Mac, compared fairly: ChatPDF is free in a browser with no account; Manualyst cites the printed page and runs on your Claude plan."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-16"
 checked: "14 December 2026"
 ---
 
@@ -39,8 +39,8 @@ The table shows ChatPDF as its pages read on 14 December 2026, and Manualyst as 
 ChatPDF is the better pick when you want an answer in the next minute and pay nothing.
 
 - **Free, without an account.** [ChatPDF's home page](https://www.chatpdf.com/) says its free plan "lets you
-  analyze 2 documents every day", and that it "requires no account to get started". Manualyst's download needs a
-  free Manualyst account, and its answers a paid Claude plan or an API key.
+  analyze 2 documents every day", and that it "requires no account to get started". Manualyst's answers need
+  a paid Claude plan or an API key.
 - **The web and phones.** ChatPDF says "all you need is a web browser", and offers a mobile app to "chat with your
   documents and study flashcards from your phone". Manualyst has no phone app.
 - **Folders.** With a free account you "create a folder, add your files", and one chat can compare them. ChatPDF
@@ -123,5 +123,5 @@ paper copy.
 
 The app is; the answers are not. Manualyst is free, and its answers run through Claude Code on your Mac with your
 own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The
-download is for a free Manualyst account, and Manualyst has no subscription of its own.
+app is a free download, with no account. Manualyst has no subscription of its own.
 [What each setup takes](/docs/claude-plan).

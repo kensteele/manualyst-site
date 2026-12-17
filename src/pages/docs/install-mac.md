@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 528bfb3); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app 2329c15); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -60,12 +60,14 @@ conditions and signing in with `hf auth login`.
 ## Updates
 
 Once a day at launch, and whenever you choose Manualyst > **Check for Updates...**, Manualyst asks
-its own service (api.manualyst.com) whether a newer release is out, as your Manualyst account: free,
-an email address and the 6-digit code sent to it. Sign in with **Manualyst account** in the menu, or
-**Sign In...** when the app asks. The request carries the account's sign-in and nothing about your
-library. Signed out, Manualyst asks for no updates and says **Sign in to get updates** (at launch at
-most once in 14 days); apart from Share link, everything else works without an account. When there is a newer release, it shows the version and what is new. Manualyst > **Check for Updates
-Automatically** turns the daily check off.
+its own service (api.manualyst.com) whether a newer release is out. From 0.1.16 the request needs no
+account and carries nothing about you or your library. A copy at 0.1.11 to 0.1.15 asks as your
+Manualyst account, and asks nothing while signed out: sign in with **Manualyst account** at the
+top of Manualyst's window, or download the newest version once and replace the app. Only Share link
+uses a free Manualyst account from 0.1.16 on: an email address and the 6-digit code sent to it.
+
+When there is a newer release, Manualyst shows its version and what is new. Manualyst > **Check for
+Updates Automatically** turns the daily check off.
 
 If your copy of Manualyst is the signed one from the download page, sits in your Applications
 folder, and your macOS account may replace it there (an administrator account can; a standard
@@ -116,9 +118,8 @@ Transcribing recordings and dictating a question need Apple silicon and macOS 14
 
 ### Do I need an account to use Manualyst?
 
-Not to download it or to run it. Updates from inside the app and Share link need a free Manualyst account:
-an email address and the 6-digit code sent to it. Everything else works without one, and your library and
-chats stay on your Mac.
+No. Downloading and running it need none, and from 0.1.16 neither does updating it. Share link does need a free
+Manualyst account: an email address and the 6-digit code sent to it. Your library and chats stay on your Mac.
 
 ### How do I update from 0.1.10 or earlier?
 

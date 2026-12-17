@@ -5,7 +5,7 @@ metaTitle: "Documentation chatbot for Mac, pages cited"
 description: "A documentation chatbot for your Mac: Manualyst answers from the manuals and docs site you import and cites the page. It is not a widget for your own website."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-16"
 ---
 
 Manualyst is a free Mac app that works as a documentation chatbot for you, the reader: import a product's
@@ -26,7 +26,7 @@ later, Apple silicon and Intel) with no phone app, and its web UI listens on you
 | To ask a product's manuals and docs yourself, and see the page behind each answer | Yes: this is what it is for |
 | A chat widget on your own site that answers your customers | No: it is an app on your Mac, for you |
 | To let Claude Code or Claude Desktop read the same documents | Yes, from 0.1.5, through a read-only MCP server on your Mac |
-| A phone app | No. From the source, the web UI reaches your own phone through a private link; that is not in the downloadable app yet |
+| A phone app | No. From 0.1.15 the Mac app can make a key-protected link to itself for your own phone |
 
 ## Which documentation can I chat with?
 
@@ -138,10 +138,9 @@ Check sources then looks up each value and quote on the page it cites.
 
 ### Can other people ask my documentation chatbot?
 
-Not from the downloadable app. From the source, a tunnel can print a guest link that can read and ask
-but not change anything. A guest's questions run on your Claude subscription, and whether that fits
-Anthropic's terms for a plan is an open question, so the site does not recommend handing one out.
-[Phone access](/docs/phone) has the details.
+No. Manualyst answers for the person at the Mac, on that person's own Claude plan. Guest links, a second
+link that could read and ask, were removed in 0.1.16, in the app and from the source. To show someone a
+result, share a page the assistant made through a private link: [Share link](/docs/share-link).
 
 ### Does it keep up when the documentation changes?
 

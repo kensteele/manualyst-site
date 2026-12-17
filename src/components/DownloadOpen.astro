@@ -10,7 +10,8 @@
 // until it has read them.
 // That script and the styles (public/share/download.css) are files of their own, loaded by mac.astro's head, so
 // that a page built without the switch carries none of them.
-// The line for a copy already installed says what the released versions do: none updates without an account yet.
+// The line for a copy already installed says what each does: from 0.1.16 no account, at 0.1.11 to 0.1.15 the account,
+// and one at 0.1.10 or earlier never finds a newer version.
 import { APP_RELEASED, APP_VERSION, REQUIREMENTS } from "../config";
 import { longDate } from "../lib/doc-dates";
 
@@ -32,13 +33,13 @@ const DOWNLOAD = "https://api.manualyst.com/v1/public/download";
   </details>
 
   <p class="small" data-dl-needs>{REQUIREMENTS} No account needed.</p>
-  <p class="small" data-dl-older>Already have Manualyst? A copy at 0.1.11 or later updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.</p>
+  <p class="small" data-dl-older>Already have Manualyst? From 0.1.16 it updates from the app, with no account. A copy at 0.1.11 to 0.1.15 updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.</p>
   <details class="which">
     <summary>Which Mac do I have?</summary>
     <p>Choose the Apple menu &gt; About This Mac. If it lists a <strong>Chip</strong> (Apple M1 or later), you have Apple silicon. If it lists a <strong>Processor</strong> (Intel), take the Intel build.</p>
   </details>
   <details data-dl-sums>
     <summary>Checksums</summary>
-    <p>No checksums to show yet. The page reads them from our service, which takes JavaScript and an answer from the service.</p>
+    <p>No checksums to show yet. They come from our service, and this page needs JavaScript to read them.</p>
   </details>
 </section>

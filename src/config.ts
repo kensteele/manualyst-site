@@ -57,6 +57,16 @@ export const REQUIREMENTS =
   "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
 
 /**
+ * What needs a Manualyst account, and that the download needs none: one sentence each, word for word the same on
+ * every page that says it (test/static/requirements.test.mjs). ACCOUNT says "from 0.1.16" of updating
+ * alone, because the site is read from an installed copy too: one at 0.1.11 to 0.1.15 still updates through the
+ * account, and no version needs one to be downloaded or to run.
+ */
+export const ACCOUNT =
+  "Downloading and running the app need no Manualyst account, and from 0.1.16 neither does updating it; sharing a page through a private link does.";
+export const FREE_DOWNLOAD = "The app is a free download, with no account.";
+
+/**
  * What Manualyst is, in one sentence: the home page's lede opens with it, and the home page's "What is
  * Manualyst?", the Organization's and the app's JSON-LD descriptions, llms.txt and llms-full.txt say the same
  * words, so a search engine that reads the name finds one definition of the app and not the dictionary word
@@ -85,5 +95,5 @@ export const YEAR = new Date().getFullYear();
  * newest one in place of this, so that page is right before the site's next build too.
  * test/static/version.test.mjs fails a build that names another version anywhere but the small print about 0.1.0.
  */
-export const APP_VERSION = "0.1.15";
-export const APP_RELEASED = "2026-12-15";
+export const APP_VERSION = "0.1.16";
+export const APP_RELEASED = "2026-12-16";

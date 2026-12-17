@@ -5,7 +5,7 @@ metaTitle: "Owner's manual: find it online, then ask it"
 description: "To find an owner's manual online, look up the model number and get the PDF from the maker's own support site. Then import it into Manualyst and ask questions."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-16"
 ---
 
 To find your owner's manual online, read the model number off the product's label or its settings
@@ -99,7 +99,7 @@ and it does not invent repair steps, wiring, part numbers or specifications it h
 ## What does it cost, and what leaves my Mac?
 
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
-Downloading the app needs a free Manualyst account: an email address and the 6-digit code sent to it.
+The app is a free download, with no account.
 
 The manual, its pages, the search index and your chats are kept in one folder on your Mac. With every
 question, the question, your profile and the pages the assistant reads go to Claude under your own plan
@@ -124,10 +124,10 @@ before it answers. Where the manual is silent, it says so. It runs on a Mac with
 
 ### Can I ask questions about a user manual PDF for free?
 
-The app is free, and Manualyst has no subscription of its own. Its answers need Claude Code with your own
+The app is a free download, with no account. Manualyst has no subscription of its own. Its answers need Claude Code with your own
 Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude
 Code. On a plan, answers count against your plan's usage limits; with an API key they're billed at the
-API's rates. Downloading the app needs a free Manualyst account, and running it needs none.
+API's rates.
 
 ### Does it work with a car manual?
 

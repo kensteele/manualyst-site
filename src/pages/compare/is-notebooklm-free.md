@@ -5,7 +5,7 @@ metaTitle: "Is NotebookLM free? Pricing and limits"
 description: "Yes. Gemini Notebook, formerly NotebookLM, is free with a Google account and 50 sources per notebook. Google's US plan prices, and where Manualyst fits."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-16"
 checked: "14 December 2026"
 ---
 
@@ -69,8 +69,8 @@ for the Google AI plans.
 ## Is there a free NotebookLM alternative for a Mac?
 
 Gemini Notebook runs in the browser and in apps for Android and for iPhone and iPad; Google names no Mac or Windows
-app. [Manualyst](/compare/notebooklm) is a Mac app, and the app itself is free: a free download for a free
-Manualyst account, with no subscription of its own. Its answers are not free, though: they run through Claude Code
+app. [Manualyst](/compare/notebooklm) is a Mac app. The app is a free download, with no account. It has no
+subscription of its own. Its answers are not free, though: they run through Claude Code
 with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude
 Code. [What each setup takes](/docs/claude-plan).
 

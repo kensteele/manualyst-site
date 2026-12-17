@@ -2,6 +2,7 @@
 // word for word the same on every page that says it, in the JSON-LD and in llms.txt and llms-full.txt; no page says
 // "no free tier" any more; llms.txt says "Price: free"; and the default description says the app is free and names the
 // paid plans. The sentence was checked against the app's code and Claude's pricing page (content/sources/claude-plan.md).
+// The same for what needs a Manualyst account (ACCOUNT) and for the free download (FREE_DOWNLOAD), from 0.1.16.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -80,6 +81,32 @@ test("no page, text file or post says there is no free tier, or that the app nee
   assert.doesNotMatch(readFileSync(join(DIST, "whats-new", "index.html"), "utf8"), /free tier/i);
   for (const f of files(join(ROOT, "src", "content", "blog"))) if (/free tier/i.test(readFileSync(join(ROOT, "src", "content", "blog", f), "utf8"))) problems.push(`src/content/blog/${f}`);
   assert.deepEqual(problems, []);
+});
+
+const constant = (name) => new RegExp(`export const ${name} =\\s*"([^"]+)";`).exec(config)?.[1] ?? assert.fail(`no ${name} in src/config.ts`);
+const file = (name) => clean(readFileSync(join(DIST, name), "utf8"));
+
+test("what needs a Manualyst account is one sentence, and it is true of a copy at 0.1.15 too", () => {
+  const ACCOUNT = constant("ACCOUNT");
+  // "From 0.1.16" is for updating alone: a copy at 0.1.11 to 0.1.15 still updates through the account, and is downloaded and run without one.
+  assert.equal(ACCOUNT, "Downloading and running the app need no Manualyst account, and from 0.1.16 neither does updating it; sharing a page through a private link does.");
+  for (const p of all) assert.doesNotMatch(p.html, /From 0\.1\.16,? downloading/i, p.path);
+  for (const path of ["/", "/how-it-works", "/compare/notebooklm", "/privacy"]) assert.ok(text(path).includes(ACCOUNT), path);
+  assert.ok(text("/").split(ACCOUNT).length - 1 >= 2, "the home page says it in the answer about cost and beside the library");
+  for (const f of ["llms.txt", "llms-full.txt", "pricing.md"]) assert.ok(file(f).includes(ACCOUNT), f);
+});
+
+test("the free download is one sentence, with no account in it, wherever the cost is said", () => {
+  const FREE = constant("FREE_DOWNLOAD");
+  assert.equal(FREE, "The app is a free download, with no account.");
+  const where = ["/", "/compare/notebooklm", "/compare/chatpdf", "/compare/is-notebooklm-free", "/docs/limits", "/guides/ai-pdf-summarizer", "/guides/owners-manual", "/claude/plan-and-limits"];
+  for (const path of where) assert.ok(text(path).includes(FREE), path);
+  for (const f of ["llms.txt", "llms-full.txt", "pricing.md"]) assert.ok(file(f).includes(FREE), f);
+  // In the structured answers too: the FAQPage of the home page and of the comparison.
+  for (const [path, q] of [["/", "Does it cost anything?"], ["/compare/notebooklm", "Is Manualyst a free NotebookLM alternative?"]]) {
+    const answer = ld(path).find((n) => n["@type"] === "FAQPage").mainEntity.find((e) => e.name === q);
+    assert.ok(answer.acceptedAnswer.text.includes(FREE), `${path}: ${q}`);
+  }
 });
 
 test("the default description says the app is free and names the paid plans", () => {

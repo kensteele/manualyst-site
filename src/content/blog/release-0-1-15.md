@@ -2,6 +2,7 @@
 title: "0.1.15: chat with a code repository"
 description: "The 0.1.15 release answers questions about a GitHub repository or a folder of code, imports whole folders, makes a link for your phone, and reads a website's lists and prices into its graph."
 pubDate: 2026-12-15
+updated: 2026-12-16
 tags: ["Releases", "Citations", "Graphs"]
 draft: false
 ogAlt: "0.1.15: chat with a code repository"
@@ -81,10 +82,12 @@ GitHub account. The app sends nothing.
   then read for free; having Claude read the pages again is a paid build.
 - The phone link's page, key and timer have been tested on the Mac, but the link has not been opened on a real
   phone yet. Cloudflare limits how often a free link can be made: when it refuses, wait a few minutes.
+  *Since then (December 16, 2026): the link has been opened on a real phone, and from 0.1.16 it is shown
+  only once its address answers; 0.1.15 showed it at once.*
 - The new website graph has been tested on invented pages and on a copy of one real site, not yet with a paid
   build of a real site.
 - **Import Documents...** in the app's menu does not list zip files: drop the zip on the Library, or use its
-  **Choose files**.
+  **Choose files**. *Since then (December 16, 2026): from 0.1.16 the menu lists zip files too.*
 - Windows and Linux come later.
 
 [What's new](/whats-new) has every release in short.

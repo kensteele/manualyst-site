@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Share link and the Manualyst account"
-description: "Share a page the assistant made through a private, encrypted link that expires, and what the free Manualyst account is for: sharing, downloads and updates."
+description: "Share a page the assistant made through a private, encrypted link that expires, and what the free Manualyst account is for."
 ---
 
 From 0.1.11, a page the assistant made for you (an artifact) can be passed on with a private link.
@@ -52,16 +52,13 @@ with the key from the link, and shows it under a banner that says when the link 
 
 ## The Manualyst account
 
-One account serves three things, and nothing else in the app needs it:
+From 0.1.16 the account serves one thing, Share link, and has to be approved for it, as above. Downloading
+and running the app need no account, and from 0.1.16 neither does updating it.
 
-- **Updates.** From 0.1.11 the app checks for and downloads updates with the account. Choose
-  **Manualyst account** in the menu, or **Sign In...** when the app asks. Signed out, the app asks for
-  no updates and says **Sign in to get updates**, at launch at most once in 14 days.
-  [Installing Manualyst on a Mac](/docs/install-mac#updates) has the details, and what to do with
-  a copy at 0.1.10 or earlier.
-- **Downloads.** The [download page](/download/mac) asks you to sign in. A confirmed email address is
-  enough; a download does not wait for approval.
-- **Share link.** Needs the account approved, as above.
+A copy at 0.1.11 to 0.1.15 also gets its updates through the account. There, choose **Manualyst account** in
+the app, or **Sign In...** when the app asks. Updates do not wait for approval.
+[Installing Manualyst on a Mac](/docs/install-mac#updates) has the details, and what to do with a copy at
+0.1.10 or earlier.
 
 Your library and chats stay on your computer whether you are signed in or not. In the app, the
 sign-in is kept in the macOS keychain, or else in a file only your macOS account can read. On this website it is kept in the browser tab and ends when

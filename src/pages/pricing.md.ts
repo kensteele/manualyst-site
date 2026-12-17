@@ -4,7 +4,7 @@
 // Manualyst has one price, free; the cost of answers is the user's own Claude plan or API key, whose prices are
 // Anthropic's and are linked, not copied, since they change on Anthropic's page.
 import type { APIRoute } from "astro";
-import { APP_RELEASED, APP_VERSION, REQUIREMENTS, SITE } from "../config";
+import { ACCOUNT, APP_RELEASED, APP_VERSION, FREE_DOWNLOAD, REQUIREMENTS, SITE } from "../config";
 
 export const GET: APIRoute = () => {
   const u = (p: string) => new URL(p, SITE.url).toString();
@@ -13,10 +13,10 @@ export const GET: APIRoute = () => {
 Manualyst ${APP_VERSION} for Mac (released ${APP_RELEASED}). ${REQUIREMENTS}
 
 ## The app
-- Price: $0. A free download for a free Manualyst account (an email address and the 6-digit code sent to it).
+- Price: $0. ${FREE_DOWNLOAD}
 - Subscription: none. Manualyst has no subscription, plan or tier of its own.
 - Platforms: macOS 13 or later, Apple silicon and Intel. Windows: not available (planned).
-- Account: running the app needs no Manualyst account; downloading it, updating it and sharing a page do.
+- Account: ${ACCOUNT}
 
 ## The answers
 - Answers run through Claude Code on the Mac, with the user's own Claude plan or Anthropic API key.
