@@ -51,7 +51,7 @@ describe("from 0.1.16 updates and the download need no account; 0.1.11 to 0.1.15
       "or download the newest version once and replace the app. Only Share link uses a free Manualyst account from 0.1.16 on: an email address and the 6-digit code sent to it.",
       "Manualyst > Check for Updates Automatically turns the daily check off.",
       // The question of the site's own, which the sync script writes.
-      "No. From 0.1.16, downloading, running and updating it need none. Only Share link uses a free Manualyst account",
+      "No. Downloading and running it need none, and from 0.1.16 neither does updating it. Share link does need a free Manualyst account: an email address and the 6-digit code sent to it.",
       // The site's one addition, which the sync script puts at the end of step 1.
       "a Processor is Intel.) No account is needed. Open the .dmg",
       "offers Open Download Page instead",
@@ -154,7 +154,7 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
-    "/whats-new": "On 0.1.15 or earlier? A copy at 0.1.11 to 0.1.15 gets this update in the app once it is signed in to a Manualyst account; or download 0.1.16 once from the site, with no account, and replace the app. A copy at 0.1.10 or earlier cannot find it: download it once. From 0.1.16 on, updates need no account.",
+    "/whats-new": "On 0.1.15 or earlier? A copy at 0.1.11 to 0.1.15 gets this update once it is signed in to a Manualyst account; or download 0.1.16 once from the site, with no account, and replace the app. A copy at 0.1.10 or earlier cannot find it: download it once. From 0.1.16 on, updates need no account.",
   };
   for (const [path, sentence] of Object.entries(WHERE)) {
     test(`${path} says it`, () => says(textOf(path), [sentence], path));
@@ -192,6 +192,9 @@ describe("What's new has 0.1.16 first, then 0.1.15, 0.1.14, 0.1.13, 0.1.12 and 0
     // lib/phonelink.mjs and lib/tunnel.mjs; the source's own tunnel prints its link at once (server/server.mjs).
     const phone = textOf("/docs/phone", "article.prose");
     says(phone, [
+      // The button's condition (lib/phonelink.mjs `available`, phoneView) and where to meet it: the menu's item
+      // (desktop/lib/menus.mjs), the screen's section (desktop/setup/index.html), the button's own words (setup/checks.mjs).
+      "The button is there once cloudflared, a free program of Cloudflare's, is installed. To install it, choose Manualyst > Setup and Checks... and, under Optional, press Download cloudflared (about 20 MB). Press Phone link in the top bar.",
       "From 0.1.16 the dialog says so until it has, and you can close it and go on: Manualyst tells you when the link is ready.",
       "The link is shown once its address has answered a check from your Mac (in 0.1.15, at once).",
       "says that this computer could not check it.",
@@ -347,8 +350,8 @@ describe("What's new has 0.1.16 first, then 0.1.15, 0.1.14, 0.1.13, 0.1.12 and 0
   test("its entry has the notes' main additions in short, and its post has the rest", () => {
     assert.equal(entry.querySelector("h3").text, "Manualyst 0.1.11 for Mac");
     says(entry.text.replace(/\s+/g, " "), [
-      "Updates through a Manualyst account. Updates need a free Manualyst account: an email address and the 6-digit code sent to it.",
-      "Signed out, the app asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
+      "Updates through a Manualyst account. Until 0.1.16, updates need a free Manualyst account: an email address and a 6-digit code.",
+      "Signed out, a copy before 0.1.16 asks for no updates and says Sign in to get updates, at launch at most once in 14 days.",
       "Share link. A page the assistant made can be shared with a private link. It is encrypted on your Mac before it is uploaded, and lasts 1, 7 or 30 days.",
       "Sharing needs an account that has been approved, and (until 0.1.13) the project's Publish setting turned on.",
       "Names for a recording's speakers.",
@@ -397,7 +400,7 @@ describe("the pages for what 0.1.11 added", () => {
       "How long it lasts: 1 day, 7 days (the default) or 30 days.",
       "Only the first view: tick it, and the link opens once.",
       "Deleting the chat or the project revokes its links first.",
-      "From 0.1.16 the account serves one thing, Share link, and has to be approved for it, as above. Downloading, running and updating the app need no account.",
+      "From 0.1.16 the account serves one thing, Share link, and has to be approved for it, as above. Downloading and running the app need no account, and from 0.1.16 neither does updating it.",
       "A copy at 0.1.11 to 0.1.15 also gets its updates through the account.",
     ], "/docs/share-link");
     // The three hosts are the viewer's policy's, as Privacy lists them (test/static/share.test.mjs pins those).
@@ -518,7 +521,7 @@ describe("scripts/sync-docs.mjs", () => {
     const sourced = sync(`${head}## Updates\n\nText.\n\n## Sources\n\n- Apple.\n`);
     assert.match(sourced.written, /are kept, since they are not inside the app\.\n\n## Sources\n\n- Apple\.\n$/);
     // The question on accounts is the script's own, so it is true of 0.1.16 whatever the app's doc says.
-    assert.ok(r.written.includes("No. From 0.1.16, downloading, running and updating it need none. Only Share link uses a free Manualyst\naccount:"));
+    assert.ok(r.written.includes("No. Downloading and running it need none, and from 0.1.16 neither does updating it. Share link does need a free\nManualyst account:"));
     const named = sync(`${head}## Updates\n\nText.\n`, { MANUALYST_REV: "8556256" });
     assert.match(named.written, /^# From the app's docs\/install-macos\.md \(app 8556256\); "No account is needed\." at step 1 is the site's\.$/m);
     assert.notEqual(sync(`${head}Text.\n`, { MANUALYST_REV: "main; rm" }).status, 0);

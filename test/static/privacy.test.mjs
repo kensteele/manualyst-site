@@ -174,7 +174,9 @@ describe("what the service's log has", () => {
 
 describe("the hash of a banned or paused account's address", () => {
   test("it is a plain SHA-256, so Privacy says a hash and not one-way", () => {
-    assert.ok(text.includes("only if the account was banned or paused, a hash of its email address with that status"));
+    assert.ok(text.includes("only if the account was banned or paused, a hash of its email address with that status and the time it was kept, so that"));
+    // The sentence is the row's columns: the hash, the status, the time.
+    assert.deepEqual(columnsOf("held_addresses"), ["hash", "status", "held_at"]);
     assert.match(body(worker("src", "accounts.mjs"), "deleteAccount"), /prepare\(HOLD_SQL\)\.bind\(await sha256Hex\(row\.email\), row\.status, now\)/);
     assert.match(body(worker("src", "status.mjs"), "changeStatements"), /HOLD_FOR_SQL, values: \[\.\.\.still, await sha256Hex\(email\), "suspended", now\]/);
     assert.match(worker("scripts", "admin-core.mjs"), /const holdSql = async \(email, status, now\) => inline\(HOLD_SQL, \[await sha256Hex\(email\), status, now\]\);/);
@@ -183,7 +185,7 @@ describe("the hash of a banned or paused account's address", () => {
 
 describe("what asking for a code gives away", () => {
   test("Supabase has the address from then on, entered code or not", () => {
-    assert.equal(item("code-request"), "Supabase keeps your address from the moment you ask for a code, even if you never enter it.");
+    assert.equal(item("code-request"), "Supabase, which runs our sign-in, keeps your address from the moment you ask for a code, even if you never enter it.");
     // The sign-in record is made with the request for a code, not with the code.
     assert.match(body(worker("src", "supabase.mjs"), "requestCode"), /call\(env, "\/otp", \{[^}]*body: \{ email, create_user: true \} \}\)/);
   });
@@ -247,11 +249,13 @@ describe("what is kept of a download", () => {
     assert.match(body(releases, "download"), /const ofAccount = kind === "a";/);
   });
 
-  test("the service's README says that the routes without an account are live", () => {
-    const row = worker("README.md").split("\n").filter((l) => l.startsWith("| Downloads and updates without an account:"));
+  test("the service's README says that the service is live, its routes without an account too", () => {
+    const readme = worker("README.md");
+    const row = readme.split("\n").filter((l) => l.startsWith("| Downloads and updates without an account:"));
     assert.equal(row.length, 1);
     assert.match(row[0], /Built and live since 2026-12-16/);
-    assert.doesNotMatch(row[0], /not live|not yet live/i);
+    assert.match(readme, /^\| Deployed \| Yes, at `https:\/\/api\.manualyst\.com`/m);
+    assert.doesNotMatch(readme, /not live|not yet live|Nothing has been created|nothing here has been run/i);
   });
 
   test("a download as an account, an update of 0.1.11 to 0.1.15 or one made here before: the sentence is the row's columns, word for word", () => {

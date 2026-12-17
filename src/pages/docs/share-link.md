@@ -52,8 +52,8 @@ with the key from the link, and shows it under a banner that says when the link 
 
 ## The Manualyst account
 
-From 0.1.16 the account serves one thing, Share link, and has to be approved for it, as above. Downloading,
-running and updating the app need no account.
+From 0.1.16 the account serves one thing, Share link, and has to be approved for it, as above. Downloading
+and running the app need no account, and from 0.1.16 neither does updating it.
 
 A copy at 0.1.11 to 0.1.15 also gets its updates through the account. There, choose **Manualyst account** in
 the app, or **Sign In...** when the app asks. Updates do not wait for approval.

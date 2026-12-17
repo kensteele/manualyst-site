@@ -106,9 +106,10 @@ import, and two switches in a project's settings turn that off. More on each:
   on your Mac that refuses addresses on your own network. A recall lookup sends at most the maker, model
   and year, never a serial number or VIN.
 - The documents, the search index, your chats and profiles stay in one folder on your Mac. Manualyst's
-  own service sees downloads and update checks, from 0.1.16 with no account. When you use Share link, it also
-  sees your account and the pages you share (encrypted on your Mac, so it cannot read them). It never sees
-  a question.
+  own service sees downloads and update checks. A download from this website goes with no account, and from
+  0.1.16 so does an update; a copy at 0.1.11 to 0.1.15 asks for its updates as your Manualyst account. When
+  you use Share link, the service also sees your account and the pages you share (encrypted on your Mac, so
+  it cannot read them). It never sees a question.
 - Claude Code's telemetry and error reports are switched off in every run the app starts, except your own
   chat with an advisor, which keeps telemetry on (the advisor needs it) and error reports off.
 

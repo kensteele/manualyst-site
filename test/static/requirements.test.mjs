@@ -88,8 +88,9 @@ const file = (name) => clean(readFileSync(join(DIST, name), "utf8"));
 
 test("what needs a Manualyst account is one sentence, and it is true of a copy at 0.1.15 too", () => {
   const ACCOUNT = constant("ACCOUNT");
-  // "From 0.1.16": a copy at 0.1.11 to 0.1.15 still updates through the account.
-  assert.equal(ACCOUNT, "From 0.1.16, downloading, running and updating the app need no Manualyst account; sharing a page through a private link does.");
+  // "From 0.1.16" is for updating alone: a copy at 0.1.11 to 0.1.15 still updates through the account, and is downloaded and run without one.
+  assert.equal(ACCOUNT, "Downloading and running the app need no Manualyst account, and from 0.1.16 neither does updating it; sharing a page through a private link does.");
+  for (const p of all) assert.doesNotMatch(p.html, /From 0\.1\.16,? downloading/i, p.path);
   for (const path of ["/", "/how-it-works", "/compare/notebooklm", "/privacy"]) assert.ok(text(path).includes(ACCOUNT), path);
   assert.ok(text("/").split(ACCOUNT).length - 1 >= 2, "the home page says it in the answer about cost and beside the library");
   for (const f of ["llms.txt", "llms-full.txt", "pricing.md"]) assert.ok(file(f).includes(ACCOUNT), f);

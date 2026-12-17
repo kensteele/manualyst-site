@@ -83,6 +83,7 @@ describe("the new docs pages", () => {
       "no local model has been tried with Manualyst",
       "No built-in tools:",
       "Read-only document tools",
+      "Manualyst's own service sees downloads and update checks. A download from this website goes with no account, and from 0.1.16 so does an update; a copy at 0.1.11 to 0.1.15 asks for its updates as your Manualyst account.",
     ]) assert.ok(t.includes(s), `/docs/claude-plan does not say: ${s}`);
   });
 
