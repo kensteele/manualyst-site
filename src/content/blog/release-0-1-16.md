@@ -3,7 +3,7 @@ title: "0.1.16: download without an account"
 description: "With the 0.1.16 release the Mac download is one click and updates need no account, the phone link is shown once it works, and the app's import menu takes zip files."
 pubDate: 2026-12-16
 tags: ["Releases"]
-draft: true
+draft: false
 ogAlt: "0.1.16: download without an account"
 ---
 
