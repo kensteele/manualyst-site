@@ -1,6 +1,6 @@
 // signin.js: the sign-in parts (src/components/SignIn.astro is their markup): the email, then the 6-digit code
 // the service mails, then the account's state, with sign-out and Delete my account. /signin mounts them; the
-// download page of #192 (download.js) mounts the same parts and passes `onAccount` to go on from there. The service is the
+// owner's page (admin.js) mounts the same parts and passes `onAccount` to go on from there. The service is the
 // contract on #190: /v1/auth/code (with a Turnstile token), /v1/auth/verify, /v1/account (GET, and DELETE
 // with X-Confirm), /v1/auth/logout. Everything shown is set with `textContent`.
 import { call, errorText } from "./api.js";
@@ -31,8 +31,8 @@ export const looksLikeEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.l
 /**
  * Wires one [data-signin] block. Returns once the first state is shown.
  * @param {HTMLElement} root
- * `detail` lets a page say its own line under "Signed in as" (the download page speaks of downloading, not
- * of sharing). The returned `signedOut(text)` is for a page that learns by itself that the session is over.
+ * `detail` lets a page say its own line under "Signed in as" (the owner's page has none, where
+ * /signin speaks of sharing). The returned `signedOut(text)` is for a page that learns by itself that the session is over.
  * @param {{ onAccount?: (account: object | null) => void, detail?: (account: object) => string }} [opts]
  * @returns {Promise<{ signedOut: (text: string) => void }>}
  */

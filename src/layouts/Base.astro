@@ -9,9 +9,9 @@ import sansLatin from "@fontsource-variable/atkinson-hyperlegible-next/files/atk
 import Logo from "../components/Logo.astro";
 import Icon from "../components/Icon.astro";
 import DownloadButton from "../components/DownloadButton.astro";
-// DOWNLOADS_SIGNIN: once downloads need an account (#192) no release is on GitHub, so the footer's Releases
+// DOWNLOADS_OPEN: the app's files come from the service and no release is on GitHub, so the footer's Releases
 // link to the source repository's releases is left out; its GitHub and Issues links stay.
-import { SITE, YEAR, github, GITHUB_ON, DOWNLOADS_SIGNIN } from "../config";
+import { SITE, YEAR, github, GITHUB_ON, DOWNLOADS_OPEN } from "../config";
 import { graph, organization, person, website } from "../lib/seo";
 import { posts } from "../lib/drafts";
 import { GUIDES } from "../lib/guides";
@@ -63,7 +63,7 @@ const nav = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/showcase", label: "Showcase" },
   // The index of every comparison (src/pages/compare/index.astro), not the one with Gemini Notebook. Compare was out of
-  // the bar from 2026-12-12; the owner took the PRD's word on 2026-12-15 and put it back, third.
+  // the bar from 2026-12-12; the owner put it back on 2026-12-15, third.
   { href: "/compare", label: "Compare" },
   ...(blogOn ? [{ href: "/blog", label: "Blog" }] : []),
   { href: "/docs", label: "Docs" },
@@ -208,7 +208,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
               <li><a href={`mailto:${SITE.support}`}>Support</a></li>
               <li><a href="/llms.txt">llms.txt</a></li>
               {GITHUB_ON && github && <li><a href={github.repo}>GitHub</a></li>}
-              {GITHUB_ON && github && !DOWNLOADS_SIGNIN && <li><a href={github.releases}>Releases</a></li>}
+              {GITHUB_ON && github && !DOWNLOADS_OPEN && <li><a href={github.releases}>Releases</a></li>}
               {GITHUB_ON && github && <li><a href={github.issues}>Issues</a></li>}
             </ul>
           </div>

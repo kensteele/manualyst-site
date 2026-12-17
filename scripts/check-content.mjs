@@ -156,16 +156,15 @@ if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
       problems.push(`${file}: ANALYTICS_TOKEN is the placeholder, or not a token, in a production build on Vercel: set it to the token of the site in Cloudflare Web Analytics`);
   }
 }
-// Downloads behind sign-in (#192): from 0.1.11 the site's text says that the download and the app's updates
-// need a Manualyst account, on pages that are not behind PUBLIC_DOWNLOADS. A production build on Vercel
-// without PUBLIC_DOWNLOADS=signin would put that text above a page that offers no download, without a
-// word. So that build fails unless the page it made is the sign-in one. Local builds, CI and previews are
-// not stopped: the tests build the page without the switch on purpose.
+// The download page: every other page sends its reader there for the app. A production build on Vercel
+// without PUBLIC_DOWNLOADS=open would put up a page that offers no download, without a word. So that build
+// fails unless the page it made is the open one. Local builds, CI and previews are not stopped: the tests
+// build the page without the switch on purpose.
 if (process.env.VERCEL_ENV === "production" && process.env.VERCEL === "1") {
   const page = join(root, "download", "mac", "index.html");
-  if (!existsSync(page)) problems.push(`${page}: missing in a production build on Vercel, so the download page cannot be checked for sign-in`);
-  else if (!/\bdata-downloads="signin"/.test(readFileSync(page, "utf8")))
-    problems.push(`${page}: not the sign-in download page in a production build on Vercel: set PUBLIC_DOWNLOADS=signin for Production in the Vercel project`);
+  if (!existsSync(page)) problems.push(`${page}: missing in a production build on Vercel, so the download page cannot be checked`);
+  else if (!/\bdata-downloads="open"/.test(readFileSync(page, "utf8")))
+    problems.push(`${page}: not the open download page in a production build on Vercel: set PUBLIC_DOWNLOADS=open for Production in the Vercel project`);
 }
 if (problems.length) {
   console.error(`check-content: ${problems.length} problem(s)\n` + problems.join("\n"));

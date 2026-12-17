@@ -34,10 +34,13 @@ const STATS = {
   generatedAt: "2026-12-10T12:00:00Z",
   days: 30,
   accounts: { total: 3, pending: 1, approved: 2, suspended: 0, banned: 0 },
-  totals: { signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 3, site: 1, app: 1, other: 1 } },
-  daily: [{ day: "2026-12-10", signups: 1, signins: 2, downloads: 1 }, { day: "2026-12-09", signups: 0, signins: 2, downloads: 2 }],
-  versions: [{ version: "0.1.12", downloads: 3, accounts: 2 }],
+  totals: { signups: 1, signins: { total: 4, site: 2, app: 1, other: 1 }, downloads: { total: 2, site: 1, app: 1, other: 0 }, publicDownloads: { total: 3, site: 1, app: 1, other: 1 } },
+  daily: [{ day: "2026-12-10", signups: 1, signins: 2, downloads: 2, publicDownloads: 1 }, { day: "2026-12-09", signups: 0, signins: 2, downloads: 0, publicDownloads: 2 }],
+  versions: [{ version: "0.1.12", downloads: 2, accounts: 1, publicDownloads: 3 }],
 };
+/** The same from a service of before the public downloads, which does not name them. */
+const OLDER = structuredClone(STATS);
+for (const o of [OLDER.totals, ...OLDER.daily, ...OLDER.versions]) delete o.publicDownloads;
 const ACTIVITY = {
   email: "person@example.com",
   accounts: [{ status: "approved", createdAt: "2026-12-10T00:00:00Z", signins: [{ at: "2026-12-10T12:00:00Z", client: "site" }], downloads: [{ at: "2026-12-10T11:59:30Z", version: "0.1.12", file: "Manualyst-0.1.12-arm64.dmg", client: "site" }] }],
@@ -137,10 +140,22 @@ describe("public/share/admin.js", () => {
     assert.equal(checkedActivity({ ...ACTIVITY, accounts: [{ ...ACTIVITY.accounts[0], createdAt: "yesterday" }] }), null);
   });
 
+  test("the downloads without an account may be missing, as from an older service, and are 0 then; there, they are counts", () => {
+    assert.equal(checkedStats(OLDER), OLDER);
+    assert.ok(totalsLine(OLDER).endsWith("downloads without an account 0 (0 from the site, 0 from the app, 0 other), with one 2 (1 from the site, 1 from the app, 0 other)."), totalsLine(OLDER));
+    for (const bad of [-1, "3", 1.5, null]) {
+      for (const where of [(s) => (s.totals.publicDownloads = bad), (s) => (s.totals.publicDownloads.app = bad), (s) => (s.daily[1].publicDownloads = bad), (s) => (s.versions[0].publicDownloads = bad)]) {
+        const s = structuredClone(STATS);
+        where(s);
+        assert.equal(checkedStats(s), null, `${bad} in ${where}`);
+      }
+    }
+  });
+
   test("what it says: the accounts, the 30 days with their clients, a time in UTC, a status in the site's words", () => {
     assert.equal(accountsLine(STATS.accounts), "3 accounts: 1 waiting for approval, 2 approved, 0 paused, 0 banned.");
     assert.equal(accountsLine({ total: 1, pending: 0, approved: 1, suspended: 0, banned: 0 }), "1 account: 0 waiting for approval, 1 approved, 0 paused, 0 banned.");
-    assert.equal(totalsLine(STATS), "In the last 30 days: 1 sign-up, sign-ins 4 (2 from the site, 1 from the app, 1 other), downloads 3 (1 from the site, 1 from the app, 1 other).");
+    assert.equal(totalsLine(STATS), "In the last 30 days: 1 sign-up, sign-ins 4 (2 from the site, 1 from the app, 1 other), downloads without an account 3 (1 from the site, 1 from the app, 1 other), with one 2 (1 from the site, 1 from the app, 0 other).");
     assert.equal(minute("2026-12-10T11:59:30Z"), "2026-12-10 11:59 UTC");
     assert.deepEqual(STATUS_TEXT, { pending: "waiting for approval", approved: "approved", suspended: "paused", banned: "banned" });
   });
@@ -327,6 +342,9 @@ describe("the built page", () => {
     // The stats are hidden and empty until the service has answered the owner.
     const stats = main.querySelector("[data-admin-stats]");
     assert.notEqual(stats.getAttribute("hidden"), undefined);
+    const heads = (table) => main.querySelectorAll(`[data-admin-${table}] thead th`).map((th) => th.text.replaceAll("\u00ad", "").replaceAll("&shy;", ""));
+    assert.deepEqual(heads("daily"), ["Day", "Sign-ups", "Sign-ins", "Downloads, no account", "Downloads, signed in"]);
+    assert.deepEqual(heads("versions"), ["Version", "Downloads, no account", "Downloads, signed in", "Accounts"]);
     for (const sel of ["[data-admin-accounts]", "[data-admin-totals]", "[data-admin-daily] tbody", "[data-admin-versions] tbody", "[data-admin-activity]", "[data-admin-lookup-status]", "[data-admin-list]", "[data-admin-list-status]", "[data-admin-code-why]", "[data-admin-code-status]"]) assert.equal(main.querySelector(sel).text.trim(), "", sel);
     // The new code is asked for only when the service wants one.
     assert.notEqual(main.querySelector("[data-admin-code]").getAttribute("hidden"), undefined);

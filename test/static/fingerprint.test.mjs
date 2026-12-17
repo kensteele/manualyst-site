@@ -47,9 +47,10 @@ describe("the built pages", () => {
     assert.doesNotMatch(shipped, /\bimport\s*[{*"'`]|\bfrom\s*["'`]\.\//);
     assert.doesNotMatch(shipped, /\bimport\(/);
     assert.ok(!comment.test(shipped), "a comment is left");
-    // What the modules it imports bring: the service's address (api.js), the session's key (session.js),
-    // Turnstile's site key and wording (turnstile.js, through signin.js).
-    for (const s of ["https://api.manualyst.com", SESSION_KEY, TURNSTILE_SITEKEY, CHECK_MISSING]) assert.ok(shipped.includes(s), s);
+    // What the module it imports brings: the service's address (api.js). And nothing of the sign-in the page had
+    // up to 0.1.15: the session's key (session.js), Turnstile's site key and wording (turnstile.js, through signin.js).
+    assert.ok(shipped.includes("https://api.manualyst.com"));
+    for (const s of [SESSION_KEY, TURNSTILE_SITEKEY, CHECK_MISSING]) assert.ok(!shipped.includes(s), s);
   });
 
   test("vercel.json serves the hashed copies as immutable for a year", () => {

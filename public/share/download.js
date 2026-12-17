@@ -1,51 +1,38 @@
-// download.js: the download page once downloads need an account (#192; src/pages/download/mac.astro built with
-// PUBLIC_DOWNLOADS=signin). It mounts the sign-in parts (signin.js) and, for a signed-in account that may
-// download, asks the service for the newest release (GET /v1/releases/latest) and offers the .dmg for this
-// Mac's chip and the other one, with each file's sha256. The buttons are buttons, not links: a click asks for
-// the release again and goes to the link of that answer, which is good for ten minutes, so a page left open
-// never offers an expired one. The page puts no link and no token in its markup, in its own address or in
-// storage of its own; everything shown is set with `textContent`. One limit: the download is the tab going to
-// the link. A file answer leaves the page in place, but should the service answer that link with an error (it
-// expired on the way, the account was banned), the tab shows that answer under the link's address, and the
-// link is then in the tab's history until it expires ten minutes after it was made.
-import { ApiError, call, errorText } from "./api.js";
-import { currentAccount, sessionStore } from "./session.js";
-import { mountSignIn } from "./signin.js";
+// download.js: what a script adds to the download page (src/components/DownloadOpen.astro), which is whole without
+// it. On a Mac it puts the link for this Mac's chip first. Anywhere else, where the app does not run, it says so,
+// offers one button that sends the page's address to the Mac, and puts the two links in a closed part. Then it
+// asks the service once for the newest release (GET /v1/public/releases/latest, the contract of
+// test/fixtures/download-contract-v2.json: no account, no token) and shows its version, date, sizes and checksums
+// in place of the ones the page was built with. The links are placed before that read and never wait for it, and
+// the script changes no address: they are the service's stable ones, in the markup. When the read fails in any
+// way, the page stays as it was built and shows no error, since nothing the visitor came for is missing.
+// Everything shown is set with `textContent`.
+import { call } from "./api.js";
 
-// The contract's patterns (test/fixtures/download-contract-v1.json, `patterns.file` and `patterns.signedUrl`;
-// test/static/release.test.mjs holds them to it). The page goes only to an address of exactly this shape,
-// whatever the answer holds: the service's own host, a release file, and the three signature parts in order.
+// The contract's pattern of a release file (test/static/download.test.mjs holds it to it).
 export const FILE_RE = /^Manualyst-(\d{1,6}\.\d{1,6}\.\d{1,6})-(arm64|x64)\.(dmg|zip)$/;
-export const SIGNED_URL_RE = /^https:\/\/api\.manualyst\.com\/v1\/dl\/(\d{1,6}\.\d{1,6}\.\d{1,6})\/Manualyst-\1-(arm64|x64)\.(dmg|zip)\?e=[0-9]{1,12}&a=[A-Za-z0-9_-]{22}&s=[A-Za-z0-9_-]{43}$/;
 const VERSION_RE = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/;
 const SHA256_RE = /^[0-9a-f]{64}$/;
+// The contract's form of a date, as the service holds a release to it. `Date.parse` alone takes "1" for one.
+const DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 
+// What is sent to the Mac: the live page, never this copy's own address (a preview's, or one with a query).
+const PAGE = "https://manualyst.com/download/mac";
 export const TEXT = {
-  checking: "Checking your sign-in.",
-  need: "Downloading Manualyst needs a free account with a confirmed email address. Sign in below.",
-  finding: "Finding the newest version.",
-  // The contract's sentence for a banned account (`messages.banned`); api.js's own is about sharing.
-  banned: "This account cannot download Manualyst.",
-  none: "No release yet.",
-  choose: "Choose your build.",
-  notMac: "Manualyst is a Mac app. Open this page on your Mac, or download it here to copy it over.",
-  fresh: "Getting a fresh link.",
-  again: "Sign in again.",
-  canDownload: "This account can download Manualyst.",
+  phone: "Manualyst is a Mac app. Open manualyst.com/download/mac on your Mac.",
+  send: "Send this page to my Mac",
+  copy: "Copy the link",
+  copied: "Copied.",
+  anyway: "Download it here anyway",
 };
-export const LABEL = { arm64: "Apple silicon", x64: "Intel" };
-// The two words of the header's account link (src/layouts/Base.astro writes the same two).
-export const LINK_TEXT = { signIn: "Sign in", account: "Account" };
-
-/** The detail line under "Signed in as": about downloading, where signin.js's own speaks of sharing. */
-export const downloadDetail = (account) => (mayDownload(account) ? TEXT.canDownload : TEXT.banned);
-
-/** A confirmed email is enough: pending, approved and paused accounts download; only a banned one does not. */
-export const mayDownload = (account) => Boolean(account) && account.status !== "banned" && account.canDownload !== false;
+const CHIPS = { arm64: "Apple silicon", x64: "Intel" };
 
 export const mb = (n) => `${Math.round(n / 1048576)} MB`;
 
-/** The answer of /releases/latest when it has the contract's shape, else null. */
+/** "27 December 2026", as src/lib/doc-dates.ts writes the date this one takes the place of. */
+export const longDate = (iso) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+/** The answer of /public/releases/latest when it has the contract's shape, else null. */
 export function checkedRelease(r) {
   if (!r || typeof r.version !== "string" || !VERSION_RE.test(r.version) || !Array.isArray(r.files)) return null;
   const files = r.files.filter((f) => f && typeof f.name === "string" && FILE_RE.exec(f.name)?.[1] === r.version && Number.isSafeInteger(f.size) && f.size > 0 && typeof f.sha256 === "string" && SHA256_RE.test(f.sha256));
@@ -60,45 +47,24 @@ export function checkedRelease(r) {
  */
 export const dmgFor = (release, arch) => release.files.find((f) => f.name === `Manualyst-${release.version}-${arch}.dmg`);
 
-/** The address to go to for a file of the answer: its `url` when it is a signed link for that very file, else null. */
-export function linkFor(release, file) {
-  if (!file || typeof file.url !== "string" || !SIGNED_URL_RE.test(file.url)) return null;
-  return file.url.startsWith(`https://api.manualyst.com/v1/dl/${release.version}/${file.name}?`) ? file.url : null;
-}
-
-/** "Version 0.1.12, released December 20, 2026." (the date in the visitor's own format). */
-export function releaseLine(release, locale) {
-  const d = new Date(release.date);
-  if (Number.isNaN(d.getTime())) return `Version ${release.version}.`;
-  return `Version ${release.version}, released ${d.toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}.`;
-}
-
-/** What the page says when the service refuses or fails: { state, text }. */
-export function failure(err) {
-  if (err instanceof ApiError && err.code === "banned") return { state: "banned", text: TEXT.banned };
-  if (err instanceof ApiError && err.code === "gone") return { state: "none", text: TEXT.none };
-  return { state: "error", text: errorText(err) };
-}
-
 /**
- * The newest release for the signed-in account: { release } or { signedOut: true }. The account is read first
- * (session.js refreshes a token that is nearly over, and once more after a 401), so a page left open past the
- * token's life still gets its link; a 401 on the release itself ends the session here. Throws ApiError otherwise.
+ * The newest release, or null when the service did not tell a whole one: an error, no connection, a page of
+ * Cloudflare's in place of the answer, or a release without a date or without one chip's .dmg, which would put
+ * new facts beside old ones.
  */
-export async function latestRelease({ store = sessionStore(), fetchImpl, now } = {}) {
-  if (!(await currentAccount({ store, fetchImpl, now }))) return { signedOut: true };
-  let answer;
+export async function newestRelease({ fetchImpl } = {}) {
+  let release;
   try {
-    answer = await call("GET", "/releases/latest", { token: store.load()?.accessToken, fetchImpl });
-  } catch (e) {
-    if (!(e instanceof ApiError) || e.code !== "unauthorized") throw e;
-    store.clear();
-    return { signedOut: true };
+    release = checkedRelease(await call("GET", "/public/releases/latest", { fetchImpl }));
+  } catch {
+    return null;
   }
-  const release = checkedRelease(answer);
-  if (!release) throw new ApiError("server_error");
-  return { release };
+  if (!release || !DATE_RE.test(release.date) || Number.isNaN(Date.parse(release.date))) return null;
+  return Object.keys(CHIPS).every((arch) => dmgFor(release, arch)) ? release : null;
 }
+
+/** Whether this is a Mac. iPadOS Safari says "Macintosh" too; it has touch points, a Mac does not. */
+export const onMac = (navigator) => /Macintosh/.test(navigator.userAgent) && !/iPhone|iPad|iPod/.test(navigator.userAgent) && (navigator.maxTouchPoints ?? 0) < 2;
 
 /** Which chip this Mac has. Chromium says; elsewhere WebGL's renderer may; Safari hides both: Apple silicon then. */
 export async function chip(win = window) {
@@ -121,144 +87,93 @@ export async function chip(win = window) {
 }
 
 /**
- * Wires the page's [data-downloads="signin"] section. `navigate` is where a download starts (the tab goes to
- * the link; its Content-Disposition keeps the page in place).
- * @param {HTMLElement} root
- * @param {{ navigate?: (url: string) => void, win?: Window }} [opts]
+ * On an Intel Mac: its link first and filled. The page is built with Apple silicon's that way. Chrome tells the
+ * chip after the first paint, so this is seen: the two links have boxes of one size (download.css), and both are
+ * put in anew, so each box stays where it is and only what it says changes.
  */
-export async function mountDownload(root, { navigate = (url) => window.location.assign(url), win = window } = {}) {
-  const q = (sel) => root.querySelector(sel);
-  const status = q("[data-dl-status]");
-  const ready = q("[data-dl-ready]");
-  const retry = q("[data-dl-retry]");
-  const buttons = { primary: q("[data-dl-primary]"), other: q("[data-dl-other]") };
-  const ua = win.navigator.userAgent;
-  // iPadOS Safari says "Macintosh" too; it has touch points, a Mac does not.
-  const onMac = /Macintosh/.test(ua) && !/iPhone|iPad|iPod/.test(ua) && win.navigator.maxTouchPoints < 2;
-  const arch = await chip(win);
-  const otherArch = arch === "arm64" ? "x64" : "arm64";
-  const store = sessionStore();
-  let signin = null;
-  let account = null;
+function intelFirst(root) {
+  const [intel, other] = ["x64", "arm64"].map((arch) => root.querySelector(`[data-dl-link="${arch}"]`));
+  intel.classList.replace("btn-quiet", "btn-primary");
+  other.classList.replace("btn-primary", "btn-quiet");
+  other.parentElement.replaceChildren(intel, other);
+}
 
-  const show = (state, text) => {
-    root.dataset.dlState = state;
-    status.textContent = text;
-    ready.hidden = state !== "ready";
-    retry.hidden = state !== "error";
-  };
-  const busy = (on) => {
-    for (const b of [buttons.primary, buttons.other, retry]) b.disabled = on;
-  };
-
-  const render = (release) => {
-    const mine = dmgFor(release, arch);
-    const theirs = dmgFor(release, otherArch);
-    if (!mine && !theirs) return show("none", TEXT.none);
-    const set = (button, file, a, text) => {
-      button.hidden = !file;
-      button.dataset.arch = a;
-      button.textContent = file ? `${text} (${mb(file.size)})` : "";
-    };
-    set(buttons.primary, mine, arch, `Download for ${LABEL[arch]}`);
-    set(buttons.other, theirs, otherArch, mine ? `Download for ${LABEL[otherArch]} instead` : `Download for ${LABEL[otherArch]}`);
-    q("[data-dl-meta]").textContent = releaseLine(release);
-    const sums = q("[data-dl-sums]");
-    sums.textContent = "";
-    for (const file of [mine, theirs].filter(Boolean)) {
-      const item = win.document.createElement("li");
-      const add = (tag, text) => {
-        const el = win.document.createElement(tag);
-        el.textContent = text;
-        item.append(el);
-        return el;
-      };
-      add("span", `${file.name}, to check after the download: `);
-      add("code", `shasum -a 256 ${file.name}`);
-      add("span", " prints ");
-      add("code", file.sha256).dataset.sha256 = file.name;
-      sums.append(item);
-    }
-    show("ready", onMac ? TEXT.choose : TEXT.notMac);
-  };
-
-  const fail = (err) => {
-    const f = failure(err);
-    // An account banned after the page read it: the line under "Signed in as" must not go on saying it can.
-    if (f.state === "banned") q("[data-account-detail]").textContent = TEXT.banned;
-    show(f.state, f.text);
-  };
-  // The session is over: back to the sign-in step, which calls onAccount(null) and so shows the signed-out state.
-  const over = () => (signin ? signin.signedOut(TEXT.again) : onAccount(null));
-
-  // Every change of the account starts a new turn. An answer that was asked for in an earlier turn (someone
-  // signed out, or in as another account, while it was on its way) is dropped: it must not draw the buttons
-  // of an account that is gone, nor start its download.
-  let turn = 0;
-
-  const load = async () => {
-    const mine = turn;
-    show("loading", TEXT.finding);
-    busy(true);
-    try {
-      const r = await latestRelease({ store });
-      if (mine !== turn) return;
-      if (r.signedOut) over();
-      else render(r.release);
-    } catch (err) {
-      if (mine === turn) fail(err);
-    } finally {
-      if (mine === turn) busy(false);
-    }
-  };
-
-  const start = async (button) => {
-    const mine = turn;
-    busy(true);
-    status.textContent = TEXT.fresh;
-    try {
-      const r = await latestRelease({ store });
-      if (mine !== turn) return;
-      if (r.signedOut) return over();
-      // The answer of this click is what the page shows and what it goes to: a newer release takes over.
-      render(r.release);
-      const file = dmgFor(r.release, button.dataset.arch);
-      const url = linkFor(r.release, file);
-      if (root.dataset.dlState !== "ready" || !file) return;
-      if (!url) throw new ApiError("server_error");
-      status.textContent = `Your download of ${file.name} should start in a moment.`;
-      navigate(url);
-    } catch (err) {
-      if (mine === turn) fail(err);
-    } finally {
-      if (mine === turn) busy(false);
-    }
-  };
-
-  function onAccount(next) {
-    turn++;
-    account = next;
-    // The header's account link was drawn before anyone signed in or out on this page (the layout's script
-    // reads the session once, as the page loads): keep it true to what happened here.
-    for (const a of win.document.querySelectorAll("[data-account-link]")) a.textContent = account ? LINK_TEXT.account : LINK_TEXT.signIn;
-    busy(false);
-    if (!account) return show("signedout", TEXT.need);
-    if (!mayDownload(account)) return show("banned", TEXT.banned);
-    load();
+/** Away from a Mac: the sentence, the button that sends the page there, and the links in their closed part. */
+function sendToMac(root, navigator) {
+  const status = root.querySelector("[data-dl-status]");
+  const button = root.querySelector("[data-dl-send]");
+  const anyway = root.querySelector("[data-dl-anyway]");
+  // What this browser can do with the address, the best first.
+  const ways = [];
+  if (typeof navigator.share === "function") ways.push({ label: TEXT.send, go: () => navigator.share({ url: PAGE }) });
+  if (typeof navigator.clipboard?.writeText === "function") {
+    ways.push({
+      label: TEXT.copy,
+      go: async () => {
+        await navigator.clipboard.writeText(PAGE);
+        // In the status line, which a screen reader reads out, after the sentence it is about.
+        status.textContent = `${TEXT.phone} ${TEXT.copied}`;
+      },
+    });
   }
+  const offer = () => {
+    button.hidden = !ways.length;
+    if (ways.length) button.textContent = ways[0].label;
+  };
+  button.addEventListener("click", async () => {
+    try {
+      await ways[0].go();
+    } catch (err) {
+      // The visitor closed the sheet, or tapped again while it was open. Anything else means that this way does
+      // not work here: the next one takes the button, and with none left the sentence says the address.
+      if (err?.name === "AbortError" || err?.name === "InvalidStateError") return;
+      ways.shift();
+      offer();
+    }
+  });
+  offer();
+  status.textContent = TEXT.phone;
+  anyway.append(root.querySelector(".choices"));
+  anyway.hidden = false;
+  root.querySelector("[data-dl-phone]").hidden = false;
+}
 
-  for (const b of [buttons.primary, buttons.other]) b.addEventListener("click", () => start(b));
-  // Try again: the release once more; when even the account could not be read, the page from its start.
-  retry.addEventListener("click", () => (account ? load() : win.location.reload()));
+/** The service's facts in the places of the built ones. */
+function showRelease(root, release) {
+  const doc = root.ownerDocument;
+  const make = (tag, ...children) => {
+    const el = doc.createElement(tag);
+    el.append(...children);
+    return el;
+  };
+  root.querySelector("[data-dl-version]").textContent = release.version;
+  const time = root.querySelector("[data-dl-facts] time");
+  time.dateTime = new Date(release.date).toISOString().slice(0, 10);
+  time.textContent = longDate(release.date);
+  const sums = Object.entries(CHIPS).map(([arch, name]) => {
+    const file = dmgFor(release, arch);
+    return make("li", `${name}, ${mb(file.size)}. After the download, `, make("code", `shasum -a 256 ${file.name}`), " prints ", make("code", file.sha256));
+  });
+  root.querySelector("[data-dl-sums] p").replaceWith(make("ul", ...sums));
+}
 
-  signin = await mountSignIn(q("[data-signin]"), { onAccount, detail: downloadDetail });
-  // The sign-in parts call onAccount only when the account changes. Still loading here means they never did:
-  // nobody is signed in (no session in this tab), or there is a session and the account could not be read
-  // (the service is down, a limit), which they said themselves.
-  if (root.dataset.dlState === "loading" && !account) store.load() ? show("error", "") : show("signedout", TEXT.need);
+/**
+ * Wires the page's [data-downloads="open"] section.
+ * @param {HTMLElement} root
+ * @param {{ win?: Window }} [opts]
+ */
+export async function mountDownload(root, { win = window } = {}) {
+  try {
+    if (!onMac(win.navigator)) sendToMac(root, win.navigator);
+    else if ((await chip(win)) === "x64") intelFirst(root);
+  } catch {
+    // The links are in the markup and stay. What the service says of the release is still worth showing.
+  }
+  const release = await newestRelease({ fetchImpl: (...args) => win.fetch(...args) });
+  if (release) showRelease(root, release);
 }
 
 if (typeof document !== "undefined") {
-  const root = document.querySelector('[data-downloads="signin"]');
+  const root = document.querySelector('[data-downloads="open"]');
   if (root) mountDownload(root);
 }

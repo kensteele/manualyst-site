@@ -18,12 +18,12 @@ if (md.includes("—")) throw new Error("install-macos.md has an em dash; fix it
 if (/asks\s+GitHub whether a newer release is out|Open Release Page/.test(md)) {
   throw new Error("install-macos.md still says updates ask GitHub (or Open Release Page); fix it upstream first, or the site's Updates section is lost");
 }
-// The first of three things the site adds (the other two are below): the app's doc sends the reader to the site's download page, and only the
-// site knows that this page asks for a sign-in first. It goes at the end of step 1; a doc whose step 1 no
-// longer ends as expected stops the sync, so the sentence is never dropped without a word.
+// The first of three things the site adds (the other two are below): the app's doc sends the reader to the site's
+// download page, and only the site knows that this page asks for no account. It goes at the end of step 1; a doc
+// whose step 1 no longer ends as expected stops the sync, so the sentence is never dropped without a word.
 const STEP_ONE_END = /(\*\*Processor\*\* is Intel\.\))\n/;
-if (!STEP_ONE_END.test(md)) throw new Error("install-macos.md: step 1 no longer ends with the Chip and Processor note; move the site's sign-in sentence in scripts/sync-docs.mjs");
-md = md.replace(STEP_ONE_END, "$1 The page asks you to sign in with a Manualyst\n   account first: it is free, an email address and the 6-digit code sent to it, and a download needs\n   no approval.\n");
+if (!STEP_ONE_END.test(md)) throw new Error("install-macos.md: step 1 no longer ends with the Chip and Processor note; move the site's account sentence in scripts/sync-docs.mjs");
+md = md.replace(STEP_ONE_END, "$1 No account is needed.\n");
 
 // Two more additions of the site's (the content review of 2026-12-12): an opening sentence that answers "what does it
 // need" before step 1, since the app's doc starts on step 1 and never names the minimum macOS (the app's
@@ -48,9 +48,9 @@ Transcribing recordings and dictating a question need Apple silicon and macOS 14
 
 ### Do I need an account to use Manualyst?
 
-Downloading it and getting its updates need a free Manualyst account: an email address and the 6-digit
-code sent to it. Apart from Share link, everything else works without one, and your library and chats stay
-on your Mac.
+Not to download it or to run it. Updates from inside the app and Share link need a free Manualyst account:
+an email address and the 6-digit code sent to it. Everything else works without one, and your library and
+chats stay on your Mac.
 
 ### How do I update from 0.1.10 or earlier?
 
@@ -76,7 +76,7 @@ const out = `---
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md${rev ? ` (app ${rev})` : ""}; the sign-in sentence at step 1 is the site's.
+# From the app's docs/install-macos.md${rev ? ` (app ${rev})` : ""}; "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---

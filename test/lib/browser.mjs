@@ -1,7 +1,8 @@
 // browser.mjs: what the browser tests share. `startPreview` serves dist/ with `astro preview` on a free port
 // on 127.0.0.1 (stopped by its PID); `launch` starts Chrome through Playwright (the installed Google Chrome,
 // or CHROME_PATH); `openContext` wires a context so the site never reaches the network (Turnstile's script
-// gets an empty stand-in, anything else external is refused and recorded);
+// gets an empty stand-in, the download page's read of the newest release the contract's answer, and anything
+// else external is refused and recorded);
 // `frameProblems` is the device-frame check: each phone or Mac frame's media has the frame's aspect ratio
 // within 1% and fills the frame.
 import { spawn } from "node:child_process";
@@ -9,6 +10,7 @@ import { createServer } from "node:net";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { ROOT } from "./build.mjs";
+import { LATEST, LATEST_PATH } from "./download.mjs";
 
 export const WIDTHS = [320, 390, 1440];
 export const THEMES = ["light", "dark"];
@@ -69,7 +71,8 @@ export function launch() {
 
 /**
  * A context at a width and theme whose requests stay on the preview server. `external` collects anything
- * the site tried to load from elsewhere; `turnstile` the pages that asked for Turnstile's script.
+ * the site tried to load from elsewhere; `turnstile` the pages that asked for Turnstile's script; `latest` the
+ * pages that asked the service for the newest release.
  * @param {{ userAgent?: string }} [opts]
  */
 export async function openContext(browser, origin, { width = 1440, theme = "light", userAgent } = {}) {
@@ -81,6 +84,7 @@ export async function openContext(browser, origin, { width = 1440, theme = "ligh
   });
   const external = [];
   const turnstile = [];
+  const latest = [];
   await context.route("**/*", async (route) => {
     const url = route.request().url();
     if (url.startsWith(origin + "/") || url === origin) return route.continue();
@@ -90,10 +94,14 @@ export async function openContext(browser, origin, { width = 1440, theme = "ligh
       turnstile.push(new URL(route.request().frame().url()).pathname);
       return route.fulfill({ status: 200, contentType: "text/javascript", body: "" });
     }
+    if (url === `https://api.manualyst.com/v1${LATEST_PATH}`) {
+      latest.push(new URL(route.request().frame().url()).pathname);
+      return route.fulfill({ status: 200, contentType: "application/json; charset=utf-8", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(LATEST) });
+    }
     external.push(url);
     return route.abort("blockedbyclient");
   });
-  return { context, external, turnstile };
+  return { context, external, turnstile, latest };
 }
 
 /**

@@ -1,85 +1,44 @@
 // download.test.mjs: the built /download/mac page in real browsers, served the way vercel.json says
-// (test/lib/vercel-serve.mjs), so the page runs under the policy the live site gives it. (The page that read
-// a GitHub release, up to 0.1.10, and its tests went when those releases were deleted.)
-//
-// The page built with PUBLIC_DOWNLOADS=signin (dist/ itself, as the live site is from 0.1.11), in Chromium, Firefox
-// and WebKit, against a stand-in for the service inside the browser (test/lib/share.mjs) that answers from
-// the shared fixture (test/fixtures/download-contract-v1.json): every state of the page; signed out, neither
-// the page nor its requests hold a file; a click asks for the release again and goes to exactly that answer's
-// link; the sha256 shown is the answer's; a 401 on the click returns to the sign-in step; a banned account
-// gets no button; no token and no link is ever in the markup or the address; axe finds nothing. An engine
-// whose Playwright build is not installed is skipped by name (and fails in CI).
+// (test/lib/vercel-serve.mjs), so the page runs under the policy the live site gives it. dist/ is built with
+// PUBLIC_DOWNLOADS=open, as the live site is. In Chromium, Firefox and WebKit, against a stand-in for the
+// service inside the browser (test/lib/share.mjs), on a device each test names (`device`, test/lib/download.mjs):
+// - without JavaScript, on a Mac and on a phone, both links are there and work;
+// - with it, the link for this Mac's chip is first, a click asks the service for exactly that link's address with
+//   no token, and the version, the date, the sizes and the checksums are the service's;
+// - when the read of the newest release fails, never ends or lacks a chip's file, the page is as it was built;
+// - a phone, an iPad and a computer that is no Mac get one sentence, one button that sends the page's address
+//   to the Mac, and the links in a closed part.
+// No download starts by itself, and nothing is asked of any other host. axe finds nothing. An engine whose
+// Playwright build is not installed is skipped by name (and fails in CI).
 import { test as nodeTest, describe, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { launch } from "../lib/browser.mjs";
+import { join } from "node:path";
+import { ROOT } from "../lib/build.mjs";
+import { ARM_ONLY, device, downloadPage, LATEST, LATEST_PATH, newestRelease, publicRefusal, UA } from "../lib/download.mjs";
+import { fingerprinted } from "../lib/site.mjs";
 import { startSite } from "../lib/vercel-serve.mjs";
-import { engines, errorAnswer, eventually, example, missingEngine, standIn, STAND_IN_TOKEN } from "../lib/share.mjs";
-import { DOWNLOAD_FIXTURE as FIXTURE, LATEST, refusal } from "../lib/download.mjs";
+import { engines, eventually, missingEngine, standIn } from "../lib/share.mjs";
 
 // A deadline per test, so a page that never reaches its state fails instead of waiting for ever.
 const test = (name, a, b) => nodeTest(name, { timeout: 90_000, ...(typeof a === "object" ? a : {}) }, typeof a === "function" ? a : b);
 const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const MAC_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
-const LINUX_UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36";
+const BUILT = downloadPage(join(ROOT, "dist"));
+const SCRIPT = fingerprinted(join(ROOT, "dist"), "site-download", ".js");
+const NAMES = { arm64: "Download for Mac (Apple silicon)", x64: "Download for Mac (Intel)" };
+const PHONE = "Manualyst is a Mac app. Open manualyst.com/download/mac on your Mac.";
+const PAGE = "https://manualyst.com/download/mac";
+const dmg = (arch) => LATEST.files.find((f) => f.name === `Manualyst-${LATEST.version}-${arch}.dmg`);
 
-// The page built with PUBLIC_DOWNLOADS=signin.
-const EMAIL = example("auth.verify").body.email;
-const CODE = example("auth.verify").body.code;
-const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
-const ACCOUNT = { ...FIXTURE.accounts.mayDownload.account, email: EMAIL };
-const BANNED = FIXTURE.accounts.banned.account;
-const answer = (status, body) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
-const refused = (name) => ({ status: refusal(name).status, contentType: "application/json", body: JSON.stringify(refusal(name).response), headers: refusal(name).responseHeaders ?? {} });
-// A second answer of the service, a minute later: other links than the first, so a click that reused the
-// first answer's link would be seen.
-const LATER = { ...LATEST, files: LATEST.files.map((f) => ({ ...f, url: f.url.replace(/e=\d+/, "e=1797846060").replace(/s=.{6}/, "s=LATER_"), expiresAt: "2026-12-21T09:41:00Z" })) };
-const urlOf = (rel, arch) => rel.files.find((f) => f.name === `Manualyst-${rel.version}-${arch}.dmg`).url;
-const fileOf = (arch) => LATEST.files.find((f) => f.name === `Manualyst-${LATEST.version}-${arch}.dmg`);
-const otherOf = (arch) => (arch === "arm64" ? "x64" : "arm64");
-// An answer of /releases/latest that takes its time, so a test can change the account while it is on its
-// way. `late.sent` counts the ones the stand-in has handed over.
-const late = { sent: 0 };
-const slow = (a, ms = 1200) => () =>
-  new Promise((resolve) =>
-    setTimeout(() => {
-      late.sent++;
-      resolve(a);
-    }, ms),
-  );
-// The header's account link, in the bar and in the phone menu.
-const accountLinks = (page) => page.evaluate(() => [...document.querySelectorAll("[data-account-link]")].map((a) => a.textContent));
+// A download answers with a file, which leaves the page where it is. So does a 204, and nothing is downloaded:
+// the request is what the tests look at.
+const file = (c) => (c.method === "GET" && c.path.startsWith("/public/download/") ? { status: 204, body: "" } : undefined);
+/** The service with another answer to the read. */
+const answering = (answer) => (c) => (c.path === LATEST_PATH ? answer() : file(c));
+const jsonAnswer = (status, body) => () => ({ status, contentType: "application/json; charset=utf-8", body: JSON.stringify(body) });
+const htmlAnswer = (status) => () => ({ status, contentType: "text/html; charset=utf-8", body: "<!DOCTYPE html><title>Just a moment...</title>" });
 
-/**
- * A stand-in for the service: sign-in with one address and code, the account, and the newest release.
- * `latest` is a list of answers for /releases/latest, used in order (the last one repeats); `accountAnswers`
- * the same for /account.
- */
-function service({ account = ACCOUNT, latest = [answer(200, LATEST)], accountAnswers = [] } = {}) {
-  const api = (c) => {
-    const body = c.body ? JSON.parse(c.body) : null;
-    if (c.method === "POST" && c.path === "/auth/code") return answer(202, { sent: true });
-    if (c.method === "POST" && c.path === "/auth/verify") return body.email === EMAIL && body.code === CODE ? answer(200, { session: SESSION, account }) : errorAnswer("code_invalid");
-    if (c.method === "POST" && c.path === "/auth/refresh") return errorAnswer("unauthorized");
-    if (c.method === "POST" && c.path === "/auth/logout") return { status: 204, body: "" };
-    if (c.method === "GET" && c.path === "/account") {
-      if (accountAnswers.length) return accountAnswers.length > 1 ? accountAnswers.shift() : accountAnswers[0];
-      return c.headers.authorization === `Bearer ${SESSION.accessToken}` ? answer(200, account) : errorAnswer("unauthorized");
-    }
-    if (c.method === "GET" && c.path === "/releases/latest") {
-      if (c.headers.authorization !== `Bearer ${SESSION.accessToken}`) return refused("latest.signedOut");
-      const next = latest.length > 1 ? latest.shift() : latest[0];
-      return typeof next === "function" ? next() : next;
-    }
-    // A file: nothing is downloaded, the request is what the tests look at.
-    if (c.method === "GET" && c.path.startsWith("/dl/")) return { status: 204, body: "" };
-    return undefined;
-  };
-  return api;
-}
-
-// dist/ is built with the switch (test/lib/build.mjs), as the live site is.
 let site;
 before(async () => {
   site = await startSite();
@@ -90,7 +49,7 @@ after(async () => {
 
 for (const engine of engines()) {
   const missing = missingEngine(engine);
-  describe(`sign in to download in ${engine.name}`, { skip: missing?.skip ?? false }, () => {
+  describe(`the download page in ${engine.name}`, { skip: missing?.skip ?? false }, () => {
     if (missing?.fail) {
       // In CI a missing build fails here, by name, instead of passing as a skip.
       test("its browser build is installed", () => assert.fail(missing.fail));
@@ -103,399 +62,295 @@ for (const engine of engines()) {
     after(() => browser?.close());
 
     /**
-     * A context with the stand-ins. `signedIn` puts a session in the tab's sessionStorage before the page's
-     * scripts run. Returns { context, net, requests, open }: `requests` is every URL the context asked for.
+     * The page in a context of its own, on an Apple silicon Mac unless `userAgent` and `on` (device's options) say
+     * otherwise. Returns { context, net, page, errors, thrown }: `errors` is what the console got, `thrown` the
+     * script's own exceptions, a promise nobody caught included.
      */
-    async function session({ api = service(), signedIn = false, userAgent, turnstile, javaScriptEnabled = true, width = 1280, colorScheme = "light" } = {}) {
-      const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "en-US", timezoneId: "UTC", colorScheme, javaScriptEnabled, ...(userAgent ? { userAgent } : {}) });
-      if (signedIn) {
-        // Once per tab: a session the page deleted must stay deleted when the page starts over.
-        await context.addInitScript((s) => {
-          if (sessionStorage.getItem("test-seeded")) return;
-          sessionStorage.setItem("test-seeded", "1");
-          sessionStorage.setItem("manualyst-session", s);
-        }, JSON.stringify(SESSION));
-      }
-      const net = await standIn(context, site.url, { api, turnstile });
-      const requests = [];
-      context.on("request", (r) => requests.push(r.url()));
-      const open = async (path = "/download/mac") => {
-        const page = await context.newPage();
-        const errors = [];
-        page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-        page.on("pageerror", (e) => errors.push(`exception: ${e.message}`));
-        const res = await page.goto(site.url + path, { waitUntil: "load" });
-        return { page, res, errors };
-      };
-      return { context, net, requests, open };
+    async function open({ javaScriptEnabled = true, width = 1280, colorScheme = "light", userAgent = UA.mac, on = {}, api } = {}) {
+      const context = await browser.newContext({ viewport: { width, height: 900 }, locale: "en-US", timezoneId: "UTC", colorScheme, javaScriptEnabled, userAgent });
+      if (javaScriptEnabled) await device(context, on);
+      const net = await standIn(context, site.url, { api: api ?? ((c) => newestRelease(c) ?? file(c)) });
+      const page = await context.newPage();
+      const errors = [];
+      const thrown = [];
+      page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+      page.on("pageerror", (e) => thrown.push(e.message));
+      await page.goto(site.url + "/download/mac", { waitUntil: "load" });
+      return { context, net, page, errors, thrown };
     }
-    const state = (page, want) => page.waitForFunction((w) => document.querySelector("[data-downloads]").dataset.dlState === w, want);
-    const text = (page, sel) => page.textContent(sel);
-    const calls = (net, path) => net.calls.filter((c) => c.path === path);
-    const fileCalls = (net) => net.calls.filter((c) => c.path.startsWith("/dl/"));
-    const signIn = async (page) => {
-      await page.waitForSelector("[data-stand-in-check]");
-      await page.fill("#signin-email", EMAIL);
-      await page.click('[data-step="email"] button[type="submit"]');
-      await page.waitForSelector('[data-step="code"]:not([hidden])');
-      await page.fill("#signin-code", CODE);
-      await page.click('[data-step="code"] button[type="submit"]');
-      await page.waitForSelector('[data-step="account"]:not([hidden])');
-    };
-    const archOf = (page) => page.getAttribute("[data-dl-primary]", "data-arch");
+    const links = (page) => page.evaluate(() => [...document.querySelectorAll("[data-dl-link]")].map((a) => [a.dataset.dlLink, a.getAttribute("href"), a.textContent, a.classList.contains("btn-primary")]));
+    const link = (arch, primary) => [arch, `https://api.manualyst.com/v1/public/download/${arch}`, NAMES[arch], primary];
+    const status = (page) => page.textContent("[data-dl-status]");
+    const reads = (net) => net.calls.filter((c) => c.path === LATEST_PATH);
+    const answered = (page) => eventually(async () => (await page.locator("[data-dl-sums] li").count()) === 2, "the checksums of the answer");
 
-    test("signed out: one sentence and the sign-in step, and neither the page nor its requests hold a file", async () => {
-      const { context, net, requests, open } = await session();
-      try {
-        const { page, res, errors } = await open();
-        const csp = res.headers()["content-security-policy"];
-        assert.match(csp, /^default-src 'none'; script-src 'self' 'sha256-/);
-        assert.match(csp, /connect-src https:\/\/api\.manualyst\.com/);
-        assert.doesNotMatch(csp, /unsafe-inline'? https|script-src[^;]*'unsafe-inline'/);
-        assert.equal(res.headers()["referrer-policy"], "strict-origin");
-        assert.equal(res.headers()["x-robots-tag"], undefined);
-        await state(page, "signedout");
-        assert.equal(await text(page, "[data-dl-status]"), "Downloading Manualyst needs a free account with a confirmed email address. Sign in below.");
-        await page.waitForSelector('[data-step="email"]:not([hidden])');
-        await page.waitForSelector("[data-stand-in-check]");
-        assert.equal(await page.isVisible("[data-dl-ready]"), false);
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await page.isVisible("[data-dl-retry]"), false);
-        // Nobody is signed in, so the service was asked nothing; and nothing anywhere names a file.
-        assert.deepEqual(net.calls, []);
-        const section = await page.evaluate(() => document.querySelector("[data-downloads]").outerHTML);
-        for (const re of [/\.dmg/, /\.zip/, /\/v1\/dl\//, /Manualyst-\d/]) assert.doesNotMatch(section, re);
-        const html = await page.content();
-        for (const re of [/\.zip/, /\/v1\/dl\//, /Manualyst-\d/, /href="[^"]*\.dmg/, /github/i]) assert.doesNotMatch(html, re);
-        for (const u of requests) assert.doesNotMatch(u, /\.dmg|\.zip|\/v1\/dl\/|github/, u);
-        // The sign-in widget named its action, as the Worker expects of this form.
-        assert.deepEqual((await page.evaluate(() => window.__turnstile)).renders, [{ sitekey: "0x4AAAAAAGqTl2Ku0HISsiyA", action: "signin" }]);
-        // The layout's own scripts ran under the policy (the theme toggle's state is set by one of them).
-        assert.match(await page.getAttribute("[data-theme-toggle]", "data-current"), /^(light|dark)$/);
-        assert.deepEqual(net.external, []);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-    });
-
-    test("signing in here as an account that waits for approval shows the release, both builds and their sha256", async () => {
-      const { context, net, open } = await session();
-      try {
-        const { page, errors } = await open();
-        await state(page, "signedout");
-        assert.deepEqual(await accountLinks(page), ["Sign in", "Sign in"]);
-        await signIn(page);
-        assert.equal(JSON.parse(net.calls.find((c) => c.path === "/auth/code").body).captchaToken, `${STAND_IN_TOKEN}-1`);
-        await state(page, "ready");
-        // The header's link was drawn before the sign-in; signing in here makes it say so, in both places.
-        assert.deepEqual(await accountLinks(page), ["Account", "Account"]);
-        // The account is pending on purpose: a confirmed email is enough, and the page says so in its own words.
-        assert.equal(ACCOUNT.status, "pending");
-        assert.equal(await text(page, "[data-account-line]"), `Signed in as ${EMAIL}.`);
-        assert.equal(await text(page, "[data-account-detail]"), "This account can download Manualyst.");
-        const arch = await archOf(page);
-        const other = otherOf(arch);
-        const label = { arm64: "Apple silicon", x64: "Intel" };
-        const mb = (n) => `${Math.round(n / 1048576)} MB`;
-        assert.equal(await text(page, "[data-dl-primary]"), `Download for ${label[arch]} (${mb(fileOf(arch).size)})`);
-        assert.equal(await text(page, "[data-dl-other]"), `Download for ${label[other]} instead (${mb(fileOf(other).size)})`);
-        assert.equal(await page.getAttribute("[data-dl-other]", "data-arch"), other);
-        assert.equal(await text(page, "[data-dl-meta]"), "Version 0.1.12, released December 20, 2026.");
-        // Each build's sha256 is the answer's, beside the command that prints it.
-        const sums = await page.evaluate(() => [...document.querySelectorAll("[data-dl-sums] li")].map((li) => ({ file: li.querySelector("[data-sha256]").dataset.sha256, sha256: li.querySelector("[data-sha256]").textContent, text: li.textContent })));
-        assert.deepEqual(sums.map((s) => [s.file, s.sha256]), [arch, other].map((a) => [fileOf(a).name, fileOf(a).sha256]));
-        for (const s of sums) assert.ok(s.text.includes(`shasum -a 256 ${s.file}`), s.text);
-        // Sign out is there, the release was asked for once with the token, and no file was asked for.
-        assert.ok(await page.isVisible("[data-signout]"));
-        assert.equal(calls(net, "/releases/latest").length, 1);
-        assert.equal(calls(net, "/releases/latest")[0].headers.authorization, `Bearer ${SESSION.accessToken}`);
-        assert.deepEqual(fileCalls(net), []);
-        // No link and no token in the markup, in an attribute, or in the address.
-        const html = await page.content();
-        for (const secret of ["/v1/dl/", "?e=", "&s=", SESSION.accessToken, SESSION.refreshToken, FIXTURE.accounts.mayDownload.downloadKey]) assert.ok(!html.includes(secret), `the markup holds ${secret}`);
+    /** Clicks both links: each asks the service for its own address once, and the page stays where it is. */
+    async function bothLinksWork(page, net) {
+      for (const arch of Object.keys(NAMES)) {
+        const n = net.calls.length;
+        await page.click(`[data-dl-link="${arch}"]`);
+        await eventually(() => net.calls.length > n, `the request of the ${arch} link`);
+        assert.deepEqual(net.calls.slice(n).map((c) => [c.method, c.path, c.query, c.headers.authorization]), [["GET", `/public/download/${arch}`, "", undefined]]);
         assert.equal(page.url(), site.url + "/download/mac");
-        assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage)), ["manualyst-session"]);
-        assert.deepEqual(Object.keys(await page.evaluate(() => JSON.parse(sessionStorage.getItem("manualyst-session")))).sort(), ["accessToken", "expiresAt", "refreshToken"]);
-        assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter((k) => k !== "manualyst-theme"), document.cookie]), [[], ""]);
-        assert.deepEqual(net.external, []);
-        assert.deepEqual(errors, []);
-        // Signing out takes the buttons away again.
-        await page.click("[data-signout]");
-        await state(page, "signedout");
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await page.evaluate(() => document.querySelector("[data-dl-sums]").closest("[hidden]") !== null), true);
-        // And the header's link goes back with it.
-        assert.deepEqual(await accountLinks(page), ["Sign in", "Sign in"]);
-      } finally {
-        await context.close();
       }
-    });
+    }
 
-    test("a click asks for the release again and goes to exactly that answer's link, for either build", async () => {
-      const { context, net, open } = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), answer(200, LATER)] }) });
-      try {
-        const { page, errors } = await open();
-        await state(page, "ready");
-        const arch = await archOf(page);
-        assert.deepEqual(fileCalls(net), [], "nothing starts by itself");
-        await page.click("[data-dl-primary]");
-        await eventually(() => fileCalls(net).length === 1, "the first file request");
-        await page.waitForFunction(() => !document.querySelector("[data-dl-primary]").disabled);
-        assert.equal(calls(net, "/releases/latest").length, 2, "the click asked for the release again");
-        const got = fileCalls(net).map((c) => `${FIXTURE.api.base}${c.path}${c.query}`);
-        assert.deepEqual(got, [urlOf(LATER, arch)]);
-        assert.notEqual(urlOf(LATER, arch), urlOf(LATEST, arch));
-        // The file's request is a plain navigation: no token goes with it, and the referrer is the origin alone.
-        const dl = fileCalls(net)[0];
-        assert.equal(dl.headers.authorization, undefined);
-        assert.ok([undefined, `${site.url}/`].includes(dl.headers.referer), dl.headers.referer);
-        assert.equal(await text(page, "[data-dl-status]"), `Your download of ${fileOf(arch).name} should start in a moment.`);
-        // The page stays where it is, and the other build goes to its own link.
-        assert.equal(page.url(), site.url + "/download/mac");
-        await page.click("[data-dl-other]");
-        await eventually(() => fileCalls(net).length === 2, "the second file request");
-        assert.deepEqual(fileCalls(net).map((c) => `${FIXTURE.api.base}${c.path}${c.query}`), [urlOf(LATER, arch), urlOf(LATER, otherOf(arch))]);
-        assert.equal(calls(net, "/releases/latest").length, 3);
-        const html = await page.content();
-        for (const secret of ["/v1/dl/", "&s=", SESSION.accessToken]) assert.ok(!html.includes(secret), `the markup holds ${secret}`);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-    });
-
-    test("a 401 on the click returns to the sign-in step and starts nothing", async () => {
-      const { context, net, open } = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), refused("latest.signedOut")] }) });
-      try {
-        const { page } = await open();
-        await state(page, "ready");
-        await page.click("[data-dl-primary]");
-        await state(page, "signedout");
-        await page.waitForSelector('[data-step="email"]:not([hidden])');
-        assert.equal(await text(page, "[data-signin-status]"), "Sign in again.");
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await page.isVisible('[data-step="account"]'), false);
-        assert.equal(await page.evaluate(() => sessionStorage.getItem("manualyst-session")), null);
-        assert.deepEqual(fileCalls(net), []);
-      } finally {
-        await context.close();
-      }
-    });
-
-    test("a banned account is told so and gets no button, and the release is never asked for", async () => {
-      const { context, net, open } = await session({ signedIn: true, api: service({ account: BANNED }) });
-      try {
-        const { page, errors } = await open();
-        await state(page, "banned");
-        assert.equal(await text(page, "[data-dl-status]"), FIXTURE.messages.banned);
-        assert.equal(await text(page, "[data-dl-status]"), "This account cannot download Manualyst.");
-        assert.equal(await text(page, "[data-account-detail]"), "This account cannot download Manualyst.");
-        for (const sel of ["[data-dl-primary]", "[data-dl-other]", "[data-dl-retry]"]) assert.equal(await page.isVisible(sel), false, sel);
-        assert.deepEqual(calls(net, "/releases/latest"), []);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-      // The service's own refusal, for an account banned after the page read it, says the same, and the
-      // line under "Signed in as" stops saying that it can download.
-      const late = await session({ signedIn: true, api: service({ latest: [refused("latest.banned")] }) });
-      try {
-        const { page } = await late.open();
-        await state(page, "banned");
-        assert.equal(await text(page, "[data-dl-status]"), FIXTURE.messages.banned);
-        assert.equal(await text(page, "[data-account-detail]"), FIXTURE.messages.banned);
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-      } finally {
-        await late.context.close();
-      }
-      // Banned between the release shown and the click: the same, and nothing starts.
-      const mid = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), refused("latest.banned")] }) });
-      try {
-        const { page } = await mid.open();
-        await state(page, "ready");
-        assert.equal(await text(page, "[data-account-detail]"), "This account can download Manualyst.");
-        await page.click("[data-dl-primary]");
-        await state(page, "banned");
-        assert.equal(await text(page, "[data-account-detail]"), FIXTURE.messages.banned);
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.deepEqual(fileCalls(mid.net), []);
-      } finally {
-        await mid.context.close();
-      }
-    });
-
-    test("signing out while the release is on its way drops that answer: no buttons, no download", async () => {
-      const sentBefore = late.sent;
-      // The page's first read of the release, answered late, after the sign-out.
-      const first = await session({ signedIn: true, api: service({ latest: [slow(answer(200, LATEST))] }) });
-      try {
-        const { page, errors } = await first.open();
-        await page.waitForSelector('[data-step="account"]:not([hidden])');
-        await eventually(() => calls(first.net, "/releases/latest").length === 1, "the release was asked for");
-        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "loading");
-        await page.click("[data-signout]");
-        await state(page, "signedout");
-        await eventually(() => late.sent === sentBefore + 1, "the late answer was sent", { timeout: 5000 });
-        await page.waitForTimeout(400);
-        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "signedout");
-        assert.equal(await page.isVisible("[data-dl-ready]"), false);
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await text(page, "[data-dl-status]"), "Downloading Manualyst needs a free account with a confirmed email address. Sign in below.");
-        assert.equal(await page.evaluate(() => document.querySelector("[data-dl-sums]").children.length), 0, "the late answer drew the checksums");
-        assert.deepEqual(errors, []);
-      } finally {
-        await first.context.close();
-      }
-      // A click's read, answered late, after the sign-out: the download never starts.
-      const click = await session({ signedIn: true, api: service({ latest: [answer(200, LATEST), slow(answer(200, LATER))] }) });
-      try {
-        const { page } = await click.open();
-        await state(page, "ready");
-        await page.click("[data-dl-primary]");
-        await eventually(() => calls(click.net, "/releases/latest").length === 2, "the click asked for the release");
-        await page.click("[data-signout]");
-        await state(page, "signedout");
-        await eventually(() => late.sent === sentBefore + 2, "the late answer was sent", { timeout: 5000 });
-        await page.waitForTimeout(400);
-        assert.deepEqual(fileCalls(click.net), [], "a download started for an account that had signed out");
-        assert.equal(await page.getAttribute("[data-downloads]", "data-dl-state"), "signedout");
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(page.url(), site.url + "/download/mac");
-      } finally {
-        await click.context.close();
-      }
-    });
-
-    test("no release yet, a limit with Try again, and an answer that holds no signed link", async () => {
-      const none = await session({ signedIn: true, api: service({ latest: [refused("latest.unknownRelease")] }) });
-      try {
-        const { page } = await none.open();
-        await state(page, "none");
-        assert.equal(await text(page, "[data-dl-status]"), "No release yet.");
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await page.isVisible("[data-dl-retry]"), false);
-      } finally {
-        await none.context.close();
-      }
-      const limited = await session({ signedIn: true, api: service({ latest: [refused("latest.rateLimited"), refused("latest.badManifest"), answer(200, LATEST)] }) });
-      try {
-        const { page } = await limited.open();
-        await state(page, "error");
-        assert.equal(await text(page, "[data-dl-status]"), "Too many tries. Try again in 30 minutes.");
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        await page.click("[data-dl-retry]");
-        await page.waitForFunction(() => document.querySelector("[data-dl-status]").textContent === "Something went wrong.");
-        await page.waitForFunction(() => !document.querySelector("[data-dl-retry]").disabled);
-        await page.click("[data-dl-retry]");
-        await state(page, "ready");
-        assert.equal(await page.isVisible("[data-dl-retry]"), false);
-        // The session was kept through both failures.
-        assert.notEqual(await page.evaluate(() => sessionStorage.getItem("manualyst-session")), null);
-      } finally {
-        await limited.context.close();
-      }
-      // A link that is not the service's signed link for that file is never followed.
-      const forged = { ...LATEST, files: LATEST.files.map((f) => ({ ...f, url: `https://downloads.example.net/${f.name}` })) };
-      const bad = await session({ signedIn: true, api: service({ latest: [answer(200, forged)] }) });
-      try {
-        const { page } = await bad.open();
-        await state(page, "ready");
-        await page.click("[data-dl-primary]");
-        await state(page, "error");
-        assert.equal(await text(page, "[data-dl-status]"), "Something went wrong.");
-        assert.deepEqual(bad.net.external, []);
-        assert.deepEqual(fileCalls(bad.net), []);
-        assert.equal(page.url(), site.url + "/download/mac");
-      } finally {
-        await bad.context.close();
-      }
-    });
-
-    test("when the service cannot be reached the page says so, offers Try again, and keeps the session", async () => {
-      const down = { abort: true };
-      const { context, open } = await session({ signedIn: true, api: service({ accountAnswers: [down, down, answer(200, ACCOUNT)] }) });
-      try {
-        const { page } = await open();
-        await state(page, "error");
-        assert.equal(await text(page, "[data-signin-status]"), "The service could not be reached. Check your connection and try again.");
-        assert.ok(await page.isVisible("[data-dl-retry]"));
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.notEqual(await page.evaluate(() => sessionStorage.getItem("manualyst-session")), null);
-        // Try again starts the page over; the second try fails the same way, the third reads the account.
-        await page.click("[data-dl-retry]");
-        await page.waitForLoadState("load");
-        await state(page, "error");
-        await page.click("[data-dl-retry]");
-        await page.waitForLoadState("load");
-        await state(page, "ready");
-      } finally {
-        await context.close();
-      }
-    });
-
-    test("it starts nothing by itself on a Mac, and says where the app runs on another computer", async () => {
-      for (const [userAgent, want] of [[MAC_UA, "Choose your build."], [LINUX_UA, "Manualyst is a Mac app. Open this page on your Mac, or download it here to copy it over."]]) {
-        const { context, net, open } = await session({ signedIn: true, userAgent });
+    for (const [who, userAgent, width] of [["a Mac", UA.mac, 1280], ["a narrow window", UA.mac, 390], ["a phone", UA.iPhone, 390]])
+      test(`without JavaScript, on ${who}: both links are there and work, and the service is asked nothing else`, async () => {
+        const { context, net, page, errors } = await open({ javaScriptEnabled: false, userAgent, width });
         try {
-          const { page } = await open();
-          await state(page, "ready");
-          assert.equal(await text(page, "[data-dl-status]"), want);
+          for (const [arch, name] of Object.entries(NAMES)) {
+            assert.ok(await page.isVisible(`[data-dl-link="${arch}"]`), arch);
+            assert.equal(await page.textContent(`[data-dl-link="${arch}"]`), name);
+          }
+          // What only the script may show: the part for a phone, and the closed home of its two links.
+          for (const sel of ["[data-dl-phone]", "[data-dl-send]", "[data-dl-anyway]"]) assert.equal(await page.isVisible(sel), false, sel);
           await page.waitForTimeout(300);
-          assert.deepEqual(fileCalls(net), [], userAgent);
+          assert.deepEqual(net.calls, [], "something started by itself");
+          await bothLinksWork(page, net);
+          assert.deepEqual([...net.external, ...errors], []);
+        } finally {
+          await context.close();
+        }
+      });
+
+    for (const width of [390, 1280])
+      test(`on a Mac at ${width} px: one read with no token, no download by itself, and a click asks for that file's stable address`, async () => {
+        const { context, net, page, errors, thrown } = await open({ width });
+        try {
+          await answered(page);
+          await page.waitForTimeout(300);
+          assert.deepEqual(net.calls.map((c) => [c.method, c.path, c.query, c.headers.authorization, c.body]), [["GET", LATEST_PATH, "", undefined, null]]);
+          assert.deepEqual(await links(page), [link("arm64", true), link("x64", false)]);
+          for (const arch of Object.keys(NAMES)) assert.ok(await page.isVisible(`[data-dl-link="${arch}"]`), arch);
+          for (const sel of ["[data-dl-phone]", "[data-dl-anyway]"]) assert.equal(await page.isVisible(sel), false, sel);
+          assert.equal(await status(page), "");
+          await bothLinksWork(page, net);
+          assert.equal(reads(net).length, 1, "a click reads the release again");
+          assert.deepEqual([...net.external, ...errors, ...thrown], []);
+          assert.equal(net.count.turnstile, 0);
+        } finally {
+          await context.close();
+        }
+      });
+
+    test("the link for this Mac's chip is the filled one and stands first; Apple silicon's where the chip cannot be told", async () => {
+      for (const [what, on, first] of [
+        ["an Intel Mac whose browser says so", { architecture: "x86" }, "x64"],
+        ["an Intel Mac by its graphics", { architecture: null, renderer: "Intel(R) Iris(TM) Plus Graphics 655" }, "x64"],
+        ["Apple silicon whose browser says so", { architecture: "arm" }, "arm64"],
+        ["Apple silicon by its graphics", { architecture: null, renderer: "Apple M3" }, "arm64"],
+        ["a browser that hides both", { architecture: null }, "arm64"],
+      ]) {
+        const { context, page, errors, thrown } = await open({ on });
+        try {
+          await answered(page);
+          const second = first === "arm64" ? "x64" : "arm64";
+          assert.deepEqual(await links(page), [link(first, true), link(second, false)], what);
+          // Side by side in a wide window, one above the other in a narrow one.
+          for (const width of [1280, 390, 320]) {
+            await page.setViewportSize({ width, height: 900 });
+            const [a, b] = await Promise.all([first, second].map((arch) => page.locator(`[data-dl-link="${arch}"]`).boundingBox()));
+            assert.ok(width === 1280 ? a.x < b.x && a.y === b.y : a.y < b.y && a.x === b.x, `${what} at ${width} px: not first on the page`);
+            // One size, so that nothing moves when they change places after the first paint.
+            assert.deepEqual([a.width, a.height].map(Math.round), [b.width, b.height].map(Math.round), `${what} at ${width} px: two sizes`);
+          }
+          assert.deepEqual([...errors, ...thrown], [], what);
         } finally {
           await context.close();
         }
       }
     });
 
-    test("without JavaScript it says that downloading needs it, and shows no form and no button", async () => {
-      const { context, net, open } = await session({ javaScriptEnabled: false });
+    test("the version, the date, the sizes and the checksums are the service's", async () => {
+      const { context, page } = await open();
       try {
-        const { page } = await open();
-        assert.ok(await page.isVisible("[data-dl-noscript]"));
-        assert.equal(await page.textContent("[data-dl-noscript]"), "Downloading needs JavaScript, to sign in.");
-        assert.equal(await page.isVisible("[data-dl-status]"), false);
-        assert.equal(await page.isVisible("#signin-email"), false);
-        assert.equal(await page.isVisible("[data-dl-primary]"), false);
-        assert.equal(await page.isVisible("[data-signin] noscript p"), false);
-        assert.deepEqual(net.calls, []);
+        await answered(page);
+        assert.match(await page.textContent("[data-dl-facts]"), /^Manualyst 0\.1\.16 for Mac, released 27 December 2026: free, for macOS 13 or later/);
+        assert.equal(await page.getAttribute("[data-dl-facts] time", "datetime"), "2026-12-27");
+        // Closed until someone wants them, and then both files', each with the command that checks it.
+        assert.equal(await page.isVisible("[data-dl-sums] li"), false);
+        await page.click("[data-dl-sums] summary");
+        assert.ok(await page.isVisible("[data-dl-sums] li"));
+        assert.deepEqual(await page.locator("[data-dl-sums] li").allTextContents(), [
+          `Apple silicon, 117 MB. After the download, shasum -a 256 ${dmg("arm64").name} prints ${dmg("arm64").sha256}`,
+          `Intel, 124 MB. After the download, shasum -a 256 ${dmg("x64").name} prints ${dmg("x64").sha256}`,
+        ]);
+        assert.ok(!(await page.textContent("[data-dl-sums]")).includes("No checksums to show yet"));
       } finally {
         await context.close();
       }
     });
 
-    test("when Turnstile's script is blocked the sign-in step says so, and the page still shows its sentence", async () => {
-      const { context, net, open } = await session({ turnstile: "blocked" });
+    for (const [what, answer] of [
+      ["is a 500", jsonAnswer(500, { error: "server_error", message: "Something went wrong." })],
+      ["is an HTML page with a 200", htmlAnswer(200)],
+      ["is an HTML page with a 403", htmlAnswer(403)],
+      ["is that there is no release", jsonAnswer(publicRefusal("public.latest.none").status, publicRefusal("public.latest.none").response)],
+      ["names no Intel .dmg", jsonAnswer(200, ARM_ONLY)],
+      ["cannot be reached", () => ({ abort: true })],
+      ["never comes", () => new Promise(() => {})],
+    ])
+      test(`when the answer ${what}, the page is as it was built, with both links and no error`, async () => {
+        const { context, net, page, thrown } = await open({ api: answering(answer) });
+        try {
+          await eventually(() => reads(net).length === 1, "the read of the newest release");
+          await page.waitForTimeout(300);
+          // Everything of the section: its links, its static facts, its empty status line, its closed checksums.
+          const [now, built] = await page.evaluate((html) => {
+            const section = (doc) => doc.querySelector('[data-downloads="open"]').outerHTML;
+            return [section(document), section(new DOMParser().parseFromString(html, "text/html"))];
+          }, BUILT);
+          assert.equal(now, built);
+          assert.deepEqual(thrown, []);
+          await bothLinksWork(page, net);
+          assert.equal(reads(net).length, 1, "the page asks again and again");
+        } finally {
+          await context.close();
+        }
+      });
+
+    test("a script that cannot be loaded holds nothing up: the page is painted with its two links, on a phone too", async () => {
+      const context = await browser.newContext({ viewport: { width: 390, height: 900 }, userAgent: UA.iPhone });
       try {
-        const { page } = await open();
-        await state(page, "signedout");
-        await page.waitForFunction(() => /could not load/.test(document.querySelector("[data-signin-status]").textContent), null, { timeout: 20000 });
-        assert.match(await text(page, "[data-dl-status]"), /needs a free account/);
-        assert.deepEqual(net.calls, []);
+        const net = await standIn(context, site.url, { api: file });
+        let refused = 0;
+        await context.route(site.url + SCRIPT, (route) => (refused++, route.abort()));
+        const page = await context.newPage();
+        await page.goto(site.url + "/download/mac", { waitUntil: "load" });
+        await eventually(() => page.evaluate(() => performance.getEntriesByName("first-contentful-paint").length === 1), "the first paint");
+        assert.equal(refused, 1);
+        await bothLinksWork(page, net);
       } finally {
         await context.close();
       }
     });
 
-    test("axe finds nothing signed out and with the release shown, at 390 and 1440 px, light and dark", { skip: engine.name !== "chromium" && "axe runs once, in Chrome" }, async () => {
+    test("the links and the part for a phone are placed before the service has answered", async () => {
+      const never = answering(() => new Promise(() => {}));
+      const intel = await open({ on: { architecture: "x86" }, api: never });
+      try {
+        await eventually(() => reads(intel.net).length === 1, "the read of the newest release");
+        assert.deepEqual(await links(intel.page), [link("x64", true), link("arm64", false)]);
+      } finally {
+        await intel.context.close();
+      }
+      const phone = await open({ userAgent: UA.iPhone, width: 390, on: { touch: 5, architecture: null, share: "works" }, api: never });
+      try {
+        assert.equal(await status(phone.page), PHONE);
+        assert.ok(await phone.page.isVisible("[data-dl-send]"));
+      } finally {
+        await phone.context.close();
+      }
+    });
+
+    for (const [who, userAgent, touch, width] of [["an iPhone", UA.iPhone, 5, 390], ["an Android phone", UA.android, 5, 390], ["an iPad that says it is a Macintosh", UA.iPad, 5, 820], ["a Windows computer", UA.windows, 0, 1280]])
+      test(`on ${who}: the sentence, one button that shares the page, and the links in a closed part`, async () => {
+        const { context, net, page, errors, thrown } = await open({ userAgent, width, on: { touch, architecture: null, share: "works", clipboard: "works" } });
+        try {
+          await answered(page);
+          assert.equal(await status(page), PHONE);
+          assert.deepEqual(await page.locator('[data-downloads="open"] button:visible').allTextContents(), ["Send this page to my Mac"]);
+          assert.equal(await page.textContent("[data-dl-anyway] summary"), "Download it here anyway");
+          for (const arch of Object.keys(NAMES)) assert.equal(await page.isVisible(`[data-dl-link="${arch}"]`), false, `${arch} is not in the closed part`);
+          await page.click("[data-dl-send]");
+          // The page's own address on the live site, wherever this copy of the page is served from.
+          assert.deepEqual(await page.evaluate(() => [window.__shared, window.__copied]), [[{ url: PAGE }], []]);
+          assert.equal(await status(page), PHONE);
+          assert.equal(reads(net).length, net.calls.length, "something else was asked of the service");
+          await page.click("[data-dl-anyway] summary");
+          assert.deepEqual(await links(page), [link("arm64", true), link("x64", false)]);
+          await bothLinksWork(page, net);
+          assert.deepEqual([...net.external, ...errors, ...thrown], []);
+        } finally {
+          await context.close();
+        }
+      });
+
+    const onPhone = (on) => open({ userAgent: UA.iPhone, width: 390, on: { touch: 5, architecture: null, ...on } });
+
+    test("when the script breaks on this browser, the links stay, and the newest release is still read and shown", async () => {
+      const { context, net, page, errors, thrown } = await onPhone({ share: "throws" });
+      try {
+        await answered(page);
+        assert.equal(reads(net).length, 1);
+        await bothLinksWork(page, net);
+        assert.deepEqual([...errors, ...thrown], []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("a phone with no share sheet copies the link and says so", async () => {
+      const { context, page, errors, thrown } = await onPhone({ clipboard: "works" });
+      try {
+        assert.equal(await page.textContent("[data-dl-send]"), "Copy the link");
+        await page.click("[data-dl-send]");
+        await eventually(async () => (await status(page)) === `${PHONE} Copied.`, "the word that it is copied");
+        assert.deepEqual(await page.evaluate(() => window.__copied), [PAGE]);
+        assert.deepEqual([...errors, ...thrown], []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("a phone with neither a share sheet nor a clipboard has no button, and the sentence stays", async () => {
+      const { context, page, errors, thrown } = await onPhone({});
+      try {
+        assert.equal(await status(page), PHONE);
+        // .btn has a display of its own: hidden has to win over it.
+        assert.equal(await page.isVisible("[data-dl-send]"), false);
+        assert.ok(await page.isVisible("[data-dl-anyway] summary"));
+        assert.deepEqual([...errors, ...thrown], []);
+      } finally {
+        await context.close();
+      }
+    });
+
+    test("a share sheet closed again changes nothing; one that is refused gives way to copying, and that to the sentence", async () => {
+      const closed = await onPhone({ share: "cancelled", clipboard: "works" });
+      try {
+        await closed.page.click("[data-dl-send]");
+        await closed.page.waitForTimeout(200);
+        assert.equal(await closed.page.textContent("[data-dl-send]"), "Send this page to my Mac");
+        assert.equal(await status(closed.page), PHONE);
+        assert.deepEqual(closed.thrown, []);
+      } finally {
+        await closed.context.close();
+      }
+      const refused = await onPhone({ share: "refused", clipboard: "refused" });
+      try {
+        await refused.page.click("[data-dl-send]");
+        await eventually(async () => (await refused.page.textContent("[data-dl-send]")) === "Copy the link", "the button that copies");
+        await refused.page.click("[data-dl-send]");
+        await eventually(async () => !(await refused.page.isVisible("[data-dl-send]")), "no button that does nothing");
+        assert.equal(await status(refused.page), PHONE);
+        assert.deepEqual(refused.thrown, []);
+      } finally {
+        await refused.context.close();
+      }
+    });
+
+    test("axe finds nothing, and nothing sticks out sideways, at 320, 390 and 1440 px, light and dark, on a Mac and on a phone, closed and open", { skip: engine.name !== "chromium" && "axe runs once, in Chrome" }, async () => {
       const problems = [];
+      const visitors = { Mac: {}, phone: { userAgent: UA.iPhone, on: { touch: 5, architecture: null, share: "works" } } };
       for (const colorScheme of ["light", "dark"])
-        for (const width of [390, 1440])
-          for (const signedIn of [false, true]) {
-            const { context, open } = await session({ signedIn, width, colorScheme });
+        for (const width of [320, 390, 1440])
+          for (const [who, visitor] of Object.entries(visitors)) {
+            const { context, page } = await open({ width, colorScheme, ...visitor });
             try {
-              const { page } = await open();
-              await state(page, signedIn ? "ready" : "signedout");
-              if (!signedIn) await page.waitForSelector("[data-stand-in-check]");
               await page.evaluate(() => document.fonts.ready);
+              await answered(page);
               // Evaluated, not added as a tag: the page's policy refuses an inline script, as it should.
               await page.evaluate(AXE);
-              const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`));
-              problems.push(...v.map((p) => `${colorScheme} ${width} ${signedIn ? "ready" : "signed out"}: ${p}`));
-              // Nothing sticks out sideways on a phone.
-              const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-              if (extra > 0) problems.push(`${colorScheme} ${width} ${signedIn ? "ready" : "signed out"}: the page scrolls sideways by ${extra} px`);
+              for (const state of ["closed", "open"]) {
+                if (state === "open") await page.evaluate(() => document.querySelectorAll('[data-downloads="open"] details').forEach((d) => (d.open = true)));
+                const where = `${colorScheme} ${width} ${who} ${state}`;
+                const v = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ["violations"] })).violations.map((x) => `${x.id}: ${x.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`));
+                problems.push(...v.map((p) => `${where}: ${p}`));
+                const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+                if (extra > 0) problems.push(`${where}: the page scrolls sideways by ${extra} px`);
+              }
             } finally {
               await context.close();
             }

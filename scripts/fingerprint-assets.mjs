@@ -6,9 +6,8 @@
 //
 // The sources stay in public/ under their own names: the tests import them from there, and a page cached
 // before a deploy may still ask for them, so dist/ keeps those copies too. Only the pages' references move.
-// download.js imports api.js, session.js and signin.js (and through it turnstile.js) by relative paths, which
-// would not resolve from /_astro/, so it is bundled into one file with them. Nothing else on /download/mac
-// loads those modules, so the bundle holds the only copy the page runs.
+// download.js imports api.js by a relative path, which would not resolve from /_astro/, so it is bundled into one
+// file with it. Nothing else on /download/mac loads that module, so the bundle holds the only copy the page runs.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";

@@ -668,17 +668,15 @@ describe("the built pages", () => {
     // code: a reworded claim has to be checked again, so the words are pinned, not patterns of them.
     const sentences = [
       "The account row keeps: an id, your email address (to send the sign-in code and notices about the account, and for the approval list), when you signed up, the account's status (waiting for approval, approved, paused or banned), whether it may make links that do not expire, any limits set for it alone, and a random value kept for signed download links. Nothing else.",
-      "Signing in is a 6-digit code sent to your email address. There is no password. On this website the sign-in is kept in the browser tab and ends when you close it.",
-      // The Worker sweeps counts older than an hour, once an hour: so within about two.
-      "To count sign-in codes, code checks, sign-in renewals, uploads, reports, and the app's update checks and the download page's reads of the newest release, the service keeps a one-way hash of the email address, the IP address or the account being counted, never the value itself. A count is deleted within about two hours.",
-      "Its own logs hold no IP address, no email address and no full link id.",
+      "Signing in is a 6-digit code sent to your email address. There is no password. Asking for a code is enough for Supabase, which has it sent, to keep the address, even if you never enter the code. On this website the sign-in is kept in the browser tab and ends when you close it.",
+      // What the limits count and what the logs have are pinned with the Worker's code in test/static/privacy.test.mjs.
       "A shared page is encrypted before it leaves the computer of the person sharing it. The key is the part of the link after #k=, which a browser never sends to any server. We cannot read the page, its name or its title.",
       "A share's record keeps: the link's id, the account that made it, the encrypted page's size, whether it opens once or does not expire, when it was made, when it expires, when it was opened if it opens once, when it was revoked, when its encrypted page was deleted, and a one-way hash of the token that revokes it.",
       "The viewer sets no cookies, keeps nothing in the browser's storage, loads no script from anyone else and sends no referrer. It takes the key out of the address bar and holds it in that tab's own history entry, where the shared page cannot read it.",
       "A shared page can load code libraries, styles, images and fonts from three public hosts and from nowhere else: cdnjs.cloudflare.com, cdn.jsdelivr.net and unpkg.com. When it does, that host sees your IP address, as any website you visit does.",
       "Sign in at manualyst.com/signin and choose Delete my account. That deletes the account row, every page it shared with its record, the notes of its sign-ins and downloads, and the sign-in record.",
       // Deleted ids older than two hours go in the hourly sweep; a report row keeps the sharing account's id.
-      "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it.",
+      "Three things outlive it: the account's id, kept by itself for two to three hours, so that a sign-in from before the delete cannot bring the account back; reports made about its pages, each with that id and nothing else of the account; and, only if the account was banned or paused, a one-way hash of its email address with that status, so that signing up again does not lift it. The counts of downloads made without an account stay too, since nothing in them says whose they are.",
       "A report keeps the link's id, the reason you chose, the details you typed, the account that shared the page and the time; it asks for no name and no address, and it is kept after the page is gone.",
       "Cloudflare runs the service, stores the account, share and report records, the notes of sign-ins and downloads and the encrypted pages, provides Turnstile, and counts this website's page visits. Supabase holds the sign-in record, which is your email address. Resend sends the code emails for Supabase, from mail.manualyst.com, so it handles your email address and the code. Resend also sends the notice when we approve, pause, resume, ban or delete an account, so it handles that notice and your email address; deleting your own account sends none. Vercel hosts this website, the viewer included.",
     ];
@@ -705,7 +703,8 @@ describe("the built pages", () => {
     const now = "Running the app needs no Manualyst account; downloading it, updating it and sharing a page do.";
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "llms.txt"]) assert.ok(built(file).includes(now), file);
     assert.equal(built("index.html").split(now).length - 1 >= 2, true, "the home page says it in the answer about cost and beside the library");
-    assert.ok(built("privacy/index.html").includes("running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one"));
+    // Privacy is already right for the download page, which needs no account; the pages above follow with the next release.
+    assert.ok(built("privacy/index.html").includes("downloading and running it need no Manualyst account. Updating it from inside the app and sharing a page through a private link do need one"));
     for (const file of ["index.html", "how-it-works/index.html", "compare/notebooklm/index.html", "privacy/index.html", "llms.txt"]) assert.doesNotMatch(built(file), /optional (?:Manualyst )?account/i, file);
   });
 
@@ -716,9 +715,9 @@ describe("the built pages", () => {
       // The same build has a second guard, for the analytics token (#203, test/static/analytics.test.mjs):
       // a made-up token of the right shape here, so that this test is about the key alone.
       writeFileSync(join(dir, "dist", "analytics.js"), 'export const ANALYTICS_TOKEN = "0123456789abcdef0123456789abcdef";\n');
-      // And a third, for the download page (#192): the least of a sign-in page, with the policy beside it.
+      // And a third, for the download page: the least of the open page, with the policy beside it.
       mkdirSync(join(dir, "dist", "download", "mac"), { recursive: true });
-      writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="signin"></section>');
+      writeFileSync(join(dir, "dist", "download", "mac", "index.html"), '<section data-downloads="open"></section>');
       writeFileSync(join(dir, "vercel.json"), readFileSync(join(ROOT, "vercel.json"), "utf8"));
       const check = (env) => runNode(dir, [join(ROOT, "scripts", "check-content.mjs")], { ...prodEnv(), ...env });
       const withKey =(key) => writeFileSync(join(dir, "dist", "share", "turnstile.js"), `export const TURNSTILE_SITEKEY = "${key}";\n`);

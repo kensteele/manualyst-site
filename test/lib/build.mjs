@@ -1,11 +1,10 @@
 // build.mjs: builds the site the way Vercel production does, for the tests. `buildSite` runs astro build and
 // then scripts/check-content.mjs (what `npm run build` does), with VERCEL_ENV=production, the setting the
-// live site has (PUBLIC_DOWNLOADS=signin from 0.1.11, when downloads moved behind sign-in, #192), and no
-// draft switch from the caller's shell. So dist/, and every suite that reads it, is the site with the sign-in
-// download page. `copyProject` makes a throwaway copy of the site (its own dist/ and its own Astro cache) for
-// builds that change content, such as a planted draft, so the tests never touch src/ or the dist/ the other
-// checks read. `buildSignin` is such a copy built with PUBLIC_DOWNLOADS=signin and whatever else a test sets
-// (another value of the switch among them).
+// live site has (PUBLIC_DOWNLOADS=open: a download needs no account), and no draft switch from the caller's
+// shell. So dist/, and every suite that reads it, is the site with the open download page. `copyProject` makes
+// a throwaway copy of the site (its own dist/ and its own Astro cache) for builds that change content, such as
+// a planted draft, so the tests never touch src/ or the dist/ the other checks read. `buildWith` is such a copy
+// built with the settings a test gives (another value of the switch among them).
 import { spawnSync } from "node:child_process";
 import { cpSync, mkdtempSync, mkdirSync, readdirSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -19,7 +18,7 @@ export function prodEnv(extra = {}) {
   // PUBLIC_RELEASE_REPO is no setting any more (it named the GitHub releases, deleted after 0.1.11); it is
   // still taken out, so a shell that has it cannot matter.
   for (const k of ["SITE_DRAFTS", "VERCEL_ENV", "PUBLIC_RELEASE_REPO", "PUBLIC_GITHUB_REPO", "PUBLIC_DOWNLOADS"]) delete env[k];
-  return { ...env, VERCEL_ENV: "production", PUBLIC_DOWNLOADS: "signin", ...extra };
+  return { ...env, VERCEL_ENV: "production", PUBLIC_DOWNLOADS: "open", ...extra };
 }
 
 /** Runs a node script in `cwd`; returns { status, out } with stdout and stderr together. */
@@ -56,16 +55,16 @@ export function copyProject() {
 }
 
 /**
- * The site built with PUBLIC_DOWNLOADS=signin (and whatever `extra` sets) in a throwaway copy. Returns
- * { dist, remove }; throws when the build or the content check fails. dist/ itself is never touched: the
+ * The site built as production is, with `extra` over those settings, in a throwaway copy. Returns
+ * { dist, remove }; throws when the build or the content check fails, with the end of its output. dist/ itself is never touched: the
  * suites run with --no-build reuse it.
  */
-export function buildSignin(extra = {}) {
+export function buildWith(extra = {}) {
   const copy = copyProject();
-  const r = buildSite(copy.dir, prodEnv({ PUBLIC_DOWNLOADS: "signin", ...extra }));
+  const r = buildSite(copy.dir, prodEnv(extra));
   if (!r.ok) {
     copy.remove();
-    throw new Error(`the build with PUBLIC_DOWNLOADS=signin failed at ${r.step}:\n${r.out.slice(-4000)}`);
+    throw new Error(`the build with ${JSON.stringify(extra)} failed at ${r.step}:\n${r.out.slice(-4000)}`);
   }
   return { dist: join(copy.dir, "dist"), remove: copy.remove };
 }

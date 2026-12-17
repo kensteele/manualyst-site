@@ -1,15 +1,20 @@
 ---
-// download/mac.astro: the stable "Download for Mac" address. Built with PUBLIC_DOWNLOADS=signin (#192), as the
-// live site is from 0.1.11, downloads go through the service to a signed-in account
-// (src/components/DownloadSignin.astro, public/share/download.js). A build without the switch offers no
-// download and says so: a preview or a local build, never production, which scripts/check-content.mjs stops.
+// download/mac.astro: the stable "Download for Mac" address. Built with PUBLIC_DOWNLOADS=open, as the live
+// site is, it hands out the app with no account (src/components/DownloadOpen.astro, public/share/download.js).
+// A build without the switch offers no download and says so: a preview or a local build, never production,
+// which scripts/check-content.mjs stops.
 // Up to 0.1.10 a third page stood here, which read the newest release from a public GitHub repository; it
 // went when those releases were deleted, and with it the page's own inline script and its place in the
 // page's policy (vercel.json).
+// The script is render-blocking where a browser knows that (Chrome and Safari; Firefox 159 does not): it runs
+// before the first paint, so on a phone its sentence and button are there from the start and push nothing down when
+// they come (test/browser/layout-shift.test.mjs). One that is refused or fails holds nothing up: the page is painted
+// as built. One that never answers does hold up the first paint, in Chrome for more than 14 s and in WebKit for
+// about 5 s.
 import Base from "../../layouts/Base.astro";
 import FirstOpen from "../../components/FirstOpen.astro";
-import DownloadSignin from "../../components/DownloadSignin.astro";
-import { APP_VERSION, DOWNLOADS_SIGNIN } from "../../config";
+import DownloadOpen from "../../components/DownloadOpen.astro";
+import { APP_VERSION, DOWNLOADS_OPEN } from "../../config";
 import { breadcrumbs } from "../../lib/seo";
 ---
 <Base
@@ -17,18 +22,18 @@ import { breadcrumbs } from "../../lib/seo";
   description={`Download Manualyst ${APP_VERSION} for Mac, free: macOS 13 or later, Apple silicon and Intel, signed and notarized. Its answers run through Claude Code with your own Claude plan or an Anthropic API key. How to open it the first time.`}
   schema={[breadcrumbs([{ name: "Download for Mac", path: "/download/mac" }])]}
 >
-  {DOWNLOADS_SIGNIN && <script slot="head" src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer is:inline></script>}
-  {DOWNLOADS_SIGNIN && <link slot="head" rel="stylesheet" href="/share/download.css" />}
+  {DOWNLOADS_OPEN && <link slot="head" rel="stylesheet" href="/share/download.css" />}
+  {DOWNLOADS_OPEN && <script slot="head" type="module" src="/share/download.js" blocking="render" is:inline></script>}
   <div class="wrap dl">
-    {DOWNLOADS_SIGNIN ? (
-      <DownloadSignin />
+    {DOWNLOADS_OPEN ? (
+      <DownloadOpen />
     ) : (
       <section aria-labelledby="dl-h" data-downloads="off">
         <p class="tag">Not in this build</p>
         <h1 id="dl-h">This build offers no download</h1>
         <p class="lede">
           This copy of the site was built without its download switch, so it has no download to offer. The live
-          site hands out Manualyst for Mac at manualyst.com/download/mac, to a signed-in Manualyst account.
+          site hands out Manualyst for Mac at manualyst.com/download/mac.
         </p>
       </section>
     )}

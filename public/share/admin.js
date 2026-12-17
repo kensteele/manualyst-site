@@ -28,14 +28,17 @@ const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const count = (n) => Number.isSafeInteger(n) && n >= 0;
 const byClient = (c) => c && count(c.total) && count(c.site) && count(c.app) && count(c.other);
+// The downloads without an account are beside the accounts' own (`downloads`). A service from before them does not
+// name them: that is none, and not an answer of another shape.
+const NO_CLIENTS = Object.freeze({ total: 0, site: 0, app: 0, other: 0 });
+const countOrNone = (n) => n === undefined || count(n);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * One request for the signed-in account: { value } or { signedOut: true }. The account is read first (session.js
- * renews a token that is nearly over, and once more after a 401), as download.js does for a release; a 401 on
- * the request itself ends the session here. Throws ApiError otherwise: `forbidden` is the answer to anyone who
- * is not the owner. `sent.out` becomes true once the request itself goes out: an error after that may hide a
- * change that was made, one before it cannot.
+ * renews a token that is nearly over, and once more after a 401); a 401 on the request itself ends the session
+ * here. Throws ApiError otherwise: `forbidden` is the answer to anyone who is not the owner. `sent.out` becomes
+ * true once the request itself goes out: an error after that may hide a change that was made, one before it cannot.
  */
 export async function adminCall(method, path, { store = sessionStore(), fetchImpl, now, sent = {} } = {}) {
   if (!(await currentAccount({ store, fetchImpl, now }))) return { signedOut: true };
@@ -60,8 +63,9 @@ export function checkedStats(s) {
   if (!a || ![a.total, a.pending, a.approved, a.suspended, a.banned].every(count)) return null;
   const t = s.totals;
   if (!t || !count(t.signups) || !byClient(t.signins) || !byClient(t.downloads) || !count(s.days)) return null;
-  if (!Array.isArray(s.daily) || !s.daily.every((d) => d && typeof d.day === "string" && DAY_RE.test(d.day) && count(d.signups) && count(d.signins) && count(d.downloads))) return null;
-  if (!Array.isArray(s.versions) || !s.versions.every((v) => v && typeof v.version === "string" && count(v.downloads) && count(v.accounts))) return null;
+  if (t.publicDownloads !== undefined && !byClient(t.publicDownloads)) return null;
+  if (!Array.isArray(s.daily) || !s.daily.every((d) => d && typeof d.day === "string" && DAY_RE.test(d.day) && count(d.signups) && count(d.signins) && count(d.downloads) && countOrNone(d.publicDownloads))) return null;
+  if (!Array.isArray(s.versions) || !s.versions.every((v) => v && typeof v.version === "string" && count(v.downloads) && count(v.accounts) && countOrNone(v.publicDownloads))) return null;
   return s;
 }
 
@@ -80,7 +84,7 @@ export function checkedActivity(r) {
 
 export const accountsLine = (a) => `${plural(a.total, "account")}: ${a.pending} waiting for approval, ${a.approved} approved, ${a.suspended} paused, ${a.banned} banned.`;
 const clientsText = (c) => `${c.total} (${c.site} from the site, ${c.app} from the app, ${c.other} other)`;
-export const totalsLine = (s) => `In the last ${s.days} days: ${plural(s.totals.signups, "sign-up")}, sign-ins ${clientsText(s.totals.signins)}, downloads ${clientsText(s.totals.downloads)}.`;
+export const totalsLine = (s) => `In the last ${s.days} days: ${plural(s.totals.signups, "sign-up")}, sign-ins ${clientsText(s.totals.signins)}, downloads without an account ${clientsText(s.totals.publicDownloads ?? NO_CLIENTS)}, with one ${clientsText(s.totals.downloads)}.`;
 
 /** What the page says when a read is refused or fails: { state, text }. */
 export function failure(err) {
@@ -154,15 +158,14 @@ export async function mountAdmin(root, signinRoot, { win = window } = {}) {
     for (const d of s.daily) {
       const row = add(daily, "tr");
       add(row, "th", d.day).scope = "row";
-      for (const n of [d.signups, d.signins, d.downloads]) add(row, "td", String(n));
+      for (const n of [d.signups, d.signins, d.publicDownloads ?? 0, d.downloads]) add(row, "td", String(n));
     }
     const versions = q("[data-admin-versions] tbody");
     versions.textContent = "";
     for (const v of s.versions) {
       const row = add(versions, "tr");
       add(row, "th", v.version).scope = "row";
-      add(row, "td", String(v.downloads));
-      add(row, "td", String(v.accounts));
+      for (const n of [v.publicDownloads ?? 0, v.downloads, v.accounts]) add(row, "td", String(n));
     }
     q("[data-admin-versions-none]").hidden = s.versions.length > 0;
     show("ready", "");

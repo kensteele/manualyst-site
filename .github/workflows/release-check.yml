@@ -1,7 +1,9 @@
-# release-check.yml: checks the gate in front of the Mac release every Monday (scripts/check-release.mjs).
-# From 0.1.11 the app's files come through Manualyst's own service to a signed-in account (#192), so the
-# check is that manualyst.com/download/mac answers 200, says sign-in and names no GitHub release, and that
-# the service refuses the release without a token and a file without a good signature. It sends no token.
+# release-check.yml: checks every Monday, from outside, that anyone can get the Mac release
+# (scripts/check-release.mjs). The app's files come through Manualyst's own service with no account, so the
+# check is that manualyst.com/download/mac answers 200, hands out downloads without an account and names no
+# GitHub release, that the service tells the newest release, makes a download link for anyone and has the file
+# behind it, and that it still refuses a file without a good signature and the signed-in newest release without a
+# token. It sends no token and downloads nothing.
 # Also runs by hand (Actions, Run workflow) after a release, and on a push that changes the check itself.
 # It needs no install: the script imports only Node.
 name: Release check

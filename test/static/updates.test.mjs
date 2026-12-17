@@ -49,17 +49,17 @@ describe("updates and the download need a Manualyst account", () => {
       "The request carries the account's sign-in and nothing about your library.",
       "Signed out, Manualyst asks for no updates and says Sign in to get updates (at launch at most once in 14 days); apart from Share link, everything else works without an account.",
       // The site's one addition, which the sync script puts at the end of step 1.
-      "The page asks you to sign in with a Manualyst account first: it is free, an email address and the 6-digit code sent to it, and a download needs no approval.",
+      "a Processor is Intel.) No account is needed. Open the .dmg",
       "offers Open Download Page instead",
     ], "/docs/install-mac");
-    assert.doesNotMatch(doc, /asks GitHub whether|versions to GitHub|Open Release Page|from the releases page/);
+    assert.doesNotMatch(doc, /asks GitHub whether|versions to GitHub|Open Release Page|from the releases page|asks you to sign in with/);
     assert.ok(page("/docs/install-mac").root.querySelector("#updates"), "the Updates heading lost its anchor, which other pages link");
   });
 
-  test("Privacy names the account's three uses and where the Mac app keeps its sign-in", () => {
+  test("Privacy names the account's two uses and where the Mac app keeps its sign-in", () => {
     says(textOf("/privacy"), [
-      "The app runs on your computer, and running it needs no Manualyst account. Downloading it, updating it and sharing a page through a private link do need one;",
-      "Three things use a service of ours: downloading the app, the app's check for updates, and sharing a page the assistant wrote through a private link. All three need an account",
+      "The app runs on your computer, and downloading and running it need no Manualyst account. Updating it from inside the app and sharing a page through a private link do need one;",
+      "Two things need an account with our service: the app's check for updates, and sharing a page the assistant wrote through a private link.",
       "In the Mac app it is kept in the macOS keychain, or else in a file only your macOS account can read; Sign out there removes it.",
     ], "/privacy");
   });
@@ -147,7 +147,7 @@ describe("the old GitHub releases are deleted: nothing links them", () => {
 describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may land", () => {
   const WHERE = {
     "/": "A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.",
-    "/download/mac": "Already have Manualyst, at 0.1.10 or earlier? That copy cannot find a newer version: it looks for updates where they are no longer published. Download the newest one here once and replace the app in Applications; your library and chats are kept. From then on, updates install from the app once you are signed in to your Manualyst account there.",
+    "/download/mac": "Already have Manualyst? A copy at 0.1.11 or later updates through a Manualyst account, or download the newest one here once and replace the app in Applications. A copy at 0.1.10 or earlier cannot find a newer version: download it here once. Your library and chats are kept.",
     "/docs/install-mac": "A Manualyst at 0.1.10 or earlier looks for updates where they are no longer published, so it finds no newer version: download the newest one once from the download page and replace the app.",
     "/how-it-works": "On 0.1.10 or earlier the app asks GitHub instead, with nothing about you, and finds no newer version: download the current one once and replace the app.",
     "/privacy": "Older versions of the app ask GitHub instead, with nothing about you.",
@@ -403,10 +403,12 @@ describe("the build's guard for the switch (scripts/check-content.mjs)", () => {
   const OLD = '<html><body><main><section data-release="example/releases" id="dl"><h1>Download Manualyst for Mac</h1></section></main></body></html>';
   const LIVE = { VERCEL: "1", VERCEL_ENV: "production" };
 
-  test("a production build on Vercel fails when its download page is not the sign-in one, and says which variable to set", () => {
+  test("a production build on Vercel fails when its download page is not the open one, and says which variable to set", () => {
     const r = check(OLD, LIVE);
     assert.equal(r.status, 1, r.out);
-    assert.match(r.out, /download\/mac\/index\.html: not the sign-in download page in a production build on Vercel: set PUBLIC_DOWNLOADS=signin for Production/);
+    assert.match(r.out, /download\/mac\/index\.html: not the open download page in a production build on Vercel: set PUBLIC_DOWNLOADS=open for Production in the Vercel project/);
+    // The page as it was from 0.1.11 to 0.1.15 is not the open one either.
+    assert.match(check('<section data-downloads="signin"></section>', LIVE).out, /not the open download page in a production build on Vercel/);
     // No page to check is a failure there too: a moved page must not pass unchecked.
     const none = check(null, LIVE);
     assert.equal(none.status, 1, none.out);
@@ -414,13 +416,13 @@ describe("the build's guard for the switch (scripts/check-content.mjs)", () => {
     assert.equal(check(null, {}).status, 0);
   });
 
-  test("no other build is stopped, and the sign-in page passes on Vercel", () => {
+  test("no other build is stopped, and the open page passes on Vercel", () => {
     assert.equal(check(OLD, {}).status, 0);
     assert.equal(check(OLD, { VERCEL_ENV: "production" }).status, 0, "CI and the tests build for production without VERCEL=1");
     assert.equal(check(OLD, { VERCEL: "1", VERCEL_ENV: "preview" }).status, 0);
-    const signin = check(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8"), LIVE);
+    const open = check(readFileSync(join(DIST, "download", "mac", "index.html"), "utf8"), LIVE);
     // The analytics token's guard is its own matter (test/static/analytics.test.mjs): this one must not speak.
-    assert.doesNotMatch(signin.out, /not the sign-in download page/);
+    assert.doesNotMatch(open.out, /not the open download page/);
   });
 });
 
@@ -460,8 +462,8 @@ describe("scripts/sync-docs.mjs", () => {
     assert.ok(r.written.includes("Manualyst asks its own service whether a newer release is out."));
     assert.ok(!r.written.includes("# Installing Manualyst on a Mac"), "the title comes from the frontmatter");
     // The site's one sentence goes at the end of step 1, and a comment names the app commit when given.
-    assert.ok(r.written.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first: it is free, an email address and the 6-digit code sent to it, and a download needs\n   no approval.\n2. Open the `.dmg`."));
-    assert.match(r.written, /^# From the app's docs\/install-macos\.md; the sign-in sentence at step 1 is the site's\.\n# The opening sentence and the Questions before Sources are the site's too \(scripts\/sync-docs\.mjs\)\.\nsource: "Checked against Apple's pages on 29 November 2026\."$/m);
+    assert.ok(r.written.includes("**Processor** is Intel.) No account is needed.\n2. Open the `.dmg`."));
+    assert.match(r.written, /^# From the app's docs\/install-macos\.md; "No account is needed\." at step 1 is the site's\.\n# The opening sentence and the Questions before Sources are the site's too \(scripts\/sync-docs\.mjs\)\.\nsource: "Checked against Apple's pages on 29 November 2026\."$/m);
     // The site's other two additions (the content review of 2026-12-12): the requirement before step 1, and the
     // Questions, at the end when the app's doc has no Sources, else just before them.
     assert.ok(r.written.includes("---\n\nManualyst needs a Mac with macOS 13 or later, with Apple silicon or Intel. Installing it takes three steps,\nand its updates then install from the app:\n\n1. Download the `.dmg`"));
@@ -469,7 +471,7 @@ describe("scripts/sync-docs.mjs", () => {
     const sourced = sync(`${head}## Updates\n\nText.\n\n## Sources\n\n- Apple.\n`);
     assert.match(sourced.written, /are kept, since they are not inside the app\.\n\n## Sources\n\n- Apple\.\n$/);
     const named = sync(`${head}## Updates\n\nText.\n`, { MANUALYST_REV: "8556256" });
-    assert.match(named.written, /^# From the app's docs\/install-macos\.md \(app 8556256\); the sign-in sentence at step 1 is the site's\.$/m);
+    assert.match(named.written, /^# From the app's docs\/install-macos\.md \(app 8556256\); "No account is needed\." at step 1 is the site's\.$/m);
     assert.notEqual(sync(`${head}Text.\n`, { MANUALYST_REV: "main; rm" }).status, 0);
   });
 
@@ -479,7 +481,7 @@ describe("scripts/sync-docs.mjs", () => {
     assert.match(r.out, /step 1 no longer ends with the Chip and Processor note/);
     assert.equal(r.written, null);
     const committed = readFileSync(join(ROOT, "src", "pages", "docs", "install-mac.md"), "utf8");
-    assert.match(committed, /^# From the app's docs\/install-macos\.md \(app [0-9a-f]{7,40}\); the sign-in sentence at step 1 is the site's\.$/m);
-    assert.ok(committed.includes("**Processor** is Intel.) The page asks you to sign in with a Manualyst\n   account first:"));
+    assert.match(committed, /^# From the app's docs\/install-macos\.md \(app [0-9a-f]{7,40}\); "No account is needed\." at step 1 is the site's\.$/m);
+    assert.ok(committed.includes("**Processor** is Intel.) No account is needed.\n2. Open the `.dmg`"));
   });
 });

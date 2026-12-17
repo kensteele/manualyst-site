@@ -39,7 +39,10 @@ const CORRECTED = [
   ["/blog/recordings-cited-transcripts", null, "Since this post: from 0.1.5 a recording may run up to 9 hours 45 minutes"],
   ["/blog/docling-mlx-whisper", null, "Update: from 0.1.4 Manualyst also transcribes recordings, with mlx-whisper run directly"],
   ["/docs/install-mac", /Download 0\.1\.1 instead|docs\/install-macos\.md/, "Download the newest version instead."],
-  ["/signin", /Sharing a page through a private link needs an account/, "One free account for downloading Manualyst, updating it and sharing a page through a private link. Sharing also waits for approval."],
+  ["/docs/install-mac", /The page asks you to sign in|a download needs no approval/, "a Processor is Intel.) No account is needed. Open the .dmg"],
+  // The question on the account says the same as step 1, and what today's versions still need one for.
+  ["/docs/install-mac", /Downloading it and getting its updates need/, "Not to download it or to run it. Updates from inside the app and Share link need a free Manualyst account: an email address and the 6-digit code sent to it. Everything else works without one"],
+  ["/signin", /Sharing a page through a private link needs an account|for downloading Manualyst/, "One free account for updating Manualyst and sharing a page through a private link. Sharing also waits for approval."],
   ["/docs", /user parts of the app's README|research papers or patents\)/, "research papers, patents, recordings or legal papers"],
   ["/docs/share-link", /Share links were tested against stand-ins|The project's Publish setting turned on/, "In 0.1.11 and 0.1.12 it refused unless that setting was on."],
   ["/docs/share-link", null, "A page can be up to 3 MB, and an account can make 100 links a day."],
