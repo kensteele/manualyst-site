@@ -1,8 +1,8 @@
 # Facts ledger: release-0-1-16
 
 App commit: 2329c15 (the 0.1.16 release commit: its version and its notes).
-Site commit for the download service: be6953c (`workers/api/src`, the service's code).
-Read on: 2026-12-16, at those two commits. The post was written before the release was uploaded, so nothing in it comes from the release itself: see "Gaps" at the end.
+Site commit for the download service: be6953c (`workers/api/src`, the service's code, unchanged at bd34512).
+Read on: 2026-12-16, at those two commits. The post was written before the release was uploaded and corrected after it: "The release itself", at the end, has what only the release could show.
 
 The app's files come from Manualyst's own service, and the post links the site's download page.
 
@@ -51,20 +51,28 @@ Short names below: NOTES is the app's `desktop/release-notes/v0.1.16.md` at 2329
 | The doctor and the setup checks no longer print names, a profile's length or the home folder; --names says which | NOTES, Fixes, second item; ROW-DOCTOR | verified in repo |
 | A file that is too large to import always says so, also from the menu | NOTES, Fixes, last item | verified in repo |
 | How long a new phone link takes, Cloudflare's limit, and cloudflared | NOTES, Known limits | verified in repo |
-| The update without an account was tested against a stand-in of the service; the next release is the first one a 0.1.16 copy can fetch that way | ROW-OPEN ("a stand-in of the service"); the second half follows from the code, no source says it in words: that a copy is offered only a newer release is app 2329c15 desktop/lib/updates.mjs | verified in repo |
+| The update test ran against a stand-in of the service; 0.1.16 reads the newest release and its update files from the real one; the next release is the first one it can install from there | "The release itself", below; the last part follows from the code, no source says it in words: that a copy is offered only a newer release is app 2329c15 desktop/lib/updates.mjs | verified in repo |
 | The menu's zips were tested with stand-ins for the file window, not by hand in the installed app | ROW-MENU ("The real open panel and the app's real window have not been tried") | verified in repo |
 | At most four zips wait at a time | NOTES, Known limits; app 2329c15 lib/docnames.mjs `MAX_HELD_ZIPS` | verified in repo |
 | A zip over 300 MB is refused; unzip it and import the folder | ROW-MENU (the limit); ROW-FOLDER ("a larger one is unzipped and imported as a folder") | verified in repo |
 | Windows and Linux come later | NOTES, Known limits | verified in repo |
 
-## Gaps: to fill or to decide on the day of publishing
+## The release itself
 
-None of these is in the post, which reads whole without them.
+Added after the release was published on 2026-12-16, about 16:33 Pacific. RECORD is the release lane's record of the 0.1.16 build (2026-12-16). The post uses the rows marked "yes"; the rest is kept here for whoever checks it.
 
-- **GAP, the files' sizes.** Only the built and uploaded files have them. Source to cite: the release lane's record of the 0.1.16 build.
-- **GAP, the day of the upload.** The post names no day in its text. `pubDate` is 2026-12-16, the day `APP_RELEASED` in site src/config.ts has; change both if the upload slips.
-- **GAP, the commit the files were built from.** The ledger was read at 2329c15. If the build is from a later commit, read the notes and the rows above again there.
-- **GAP, the live download.** That each link of the download page gives the uploaded file, with the build's sha256, can be checked only after the upload.
-- **GAP, the feed test.** The app's docs/releasing-macos.md makes an update between two signed builds the gate before the upload (step 7). Its result at 0.1.16 was not read. The sentence on the stand-in under Known limits stays true either way.
-- **GAP, the phone link on a real phone.** ROW-PHONE at 2329c15 says that it "is still to be checked". The post says only what that row measured, and does not say whether a phone has opened the link. If #19 or #266 has the check, add it to the phone section with its date and conditions; if nobody has done it, add to Known limits: "The phone link has not been opened on a real phone yet."
-- **CHECK AGAIN, the zips in the menu.** If #19 has the menu tried by hand in the installed app by then, take the sentence about it out of Known limits.
+| Fact | Source | Status | In the post |
+| --- | --- | --- | --- |
+| Built from app 2329c15, tagged v0.1.16, the commit this ledger was read at | RECORD; the tag in the app's repository | verified in repo | no |
+| Both .dmg files were notarized by Apple (Accepted) and stapled | RECORD; `xcrun stapler validate` on the build's two files, run again on 2026-12-16 | verified by re-run (the stapling) | no |
+| Manualyst-0.1.16-arm64.dmg: 121,678,358 bytes, sha256 a386de52090a339eb2db25ef8efbd0de2c526a0762bd01ad5617dfdfc4a4aa56 | RECORD; `shasum -a 256 -c` on the build's files, run again on 2026-12-16 | verified by re-run | no |
+| Manualyst-0.1.16-x64.dmg: 129,003,613 bytes, sha256 b283aaa3be3c166f31ab64c68a21606fb9c5daef1f4fe985e016eaec24a1de0b | as above | verified by re-run | no |
+| The update zips: 117,789,641 bytes (arm64) and 125,113,785 bytes (x64) | RECORD; the sizes of the build's files | verified by re-run | no |
+| Both public downloads were fetched back with no account and have the build's sha256 | RECORD | measured live | no |
+| 2026-12-16, two signed test builds: with no account, the older one found the newer one, installed it and came back as the newer version | RECORD, the feed test. It runs against a stand-in of the service on the same Mac: app 2329c15 docs/releasing-macos.md, the live check of installing | measured on signed test builds, with a stand-in of the service | yes |
+| In that test a link that had ended and a zip one byte too long were each refused, and nothing was installed | RECORD, the feed test | measured on signed test builds, with a stand-in of the service | yes |
+| In that test a feed answered 429 and the app said "Too many tries. Try again in 10 minutes."; no request carried an Authorization header | RECORD, the feed test | measured on signed test builds, with a stand-in of the service | no |
+| The 0.1.16 code read the newest release and its update files from the real service | RECORD | measured live | yes |
+| 2026-12-16: the phone link was opened on a real phone over cellular, and the app opened; it came from a server started from the source at 27926f2 | #19 comment 7780443733 (2026-12-16); RECORD for the source. The phone link's code is the same at 2329c15, see the row on 2026-12-15 above | measured live | yes |
+
+Still open on #19 on 2026-12-16: the menu's zips by hand in the installed app (comment 7785064722), so that line of Known limits stays. Take it out when the comment is ticked.

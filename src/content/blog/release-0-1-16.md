@@ -34,6 +34,10 @@ and the link in it holds a random value that names only that link. macOS's own n
 it names the app, its version and the macOS networking versions, as any Mac app's download does.
 [Installing Manualyst on a Mac](/docs/install-mac#updates) has the steps.
 
+On December 16, 2026, two signed test builds ran the whole update with no account, against a stand-in of the service.
+A link that had ended and a zip one byte too long were each refused, and nothing was installed. The right zip was
+installed, and the app came back as the newer version.
+
 For each link that is used, the service keeps the version, the file, the time, whether the download page, the app
 or something else fetched it, and the link's random value with its expiry, so that a resumed download counts
 once. It keeps no account and no network address with them, and deletes the row after 12 months. To hold one
@@ -55,7 +59,8 @@ minutes anyway, and says that this computer could not check it. A link that cann
 Cloudflare refuses because too many were made.
 
 On December 15, 2026, before this release was built, the wait was run through the real Cloudflare on an empty
-server. No link was shown until the address answered, and a request without the key was refused.
+server. No link was shown until the address answered, and a request without the key was refused. The
+next day the link was opened on a real phone over cellular, from a Manualyst started from the source.
 [Phone access](/docs/phone) has the steps.
 
 ## A zip from the menu opens its preview first
@@ -86,8 +91,8 @@ approved.
 
 - How long a new phone link takes is Cloudflare's: several minutes, sometimes longer. Cloudflare also limits how
   often a new link can be made. The phone link needs its free program `cloudflared`.
-- The update without an account was tested against a stand-in of the service. The next release is the first one a
-  0.1.16 copy can fetch that way for real.
+- The update test ran against a stand-in. 0.1.16 reads the newest release and its update files from the real service,
+  but the next release will be the first one it installs from there.
 - Zips from the menu were tested with stand-ins for the macOS file window, not yet by hand in the installed app.
 - At most four zips wait for your answer at a time. A zip over 300 MB is refused: unzip it and choose the folder.
 - Windows and Linux come later.
