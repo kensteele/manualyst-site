@@ -6,6 +6,7 @@ The page /use-cases/patent-claims targets "patent claim chart" (Semrush 480 a mo
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
+| Docling reads a scan and cuts out the drawings on an Apple silicon Mac (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | The claims are the numbered sentences that define what a patent covers; the description and the drawings explain it | PATENTS, "Questions", first answer; "What it changes", bullet 2 | verified in repo |
 | Manualyst is a free Mac app; the app is a free download | INDEX, "Does it cost anything?"; `src/config.ts` REQUIREMENTS | verified in repo |
 | It reads a patent you import and explains its claims in plain words, quoting the claim's words and citing the page with the claim number | PATENTS, "What it changes", bullets 2 and 3; "Questions", first answer | verified in repo |
