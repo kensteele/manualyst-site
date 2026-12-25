@@ -133,7 +133,9 @@ of one can still be printed, so read the output before you pass it on.
 manualyst setup fix docling
 ```
 
-From 0.1.17 it installs the one Docling version Manualyst was tested with. A Docling you installed yourself, with
+From 0.1.17 it installs the one Docling version Manualyst was tested with, on an Apple silicon Mac with macOS 14
+or later. On macOS 13 it installs the newest Docling, in place of the one Setup installed: if yours works, leave
+it. A Docling you installed yourself, with
 pipx for example, stays as it is, and Manualyst uses the tested one. Wait until no import is running: Terminal
 cannot see the app's imports and only reminds you. On an Intel Mac it is refused (exit 2). A Docling of Setup's
 that is newer than the tested one is replaced only with `--yes`. [Docling](/docs/docling) has the rest.

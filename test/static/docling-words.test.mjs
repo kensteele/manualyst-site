@@ -33,6 +33,9 @@ describe("What's new has the steps for tables and scans", () => {
     const main = root.querySelector("main").innerHTML;
     assert.ok(main.indexOf("data-todo") > 0 && main.indexOf("data-todo") < main.indexOf('class="lede"'), "the line is not the first under the heading");
     assert.equal(root.querySelector("[data-todo] a").getAttribute("href"), "#tables-and-scans");
+    // The way past them is a link one sees: "skip" is the class of the layout's hidden link to the content.
+    const past = entry.querySelector('a[href="#new-in-0-1-17"]');
+    assert.ok(past && entry.querySelector("#new-in-0-1-17") && !past.closest(".skip"), "no visible link past the steps");
   });
 
   test("each kind of Mac has its part, in the list of links", () => {
@@ -89,8 +92,23 @@ describe("the Docling page from 0.1.17", () => {
   });
 
   test("pages that promise an Intel Mac beside Docling say that Docling needs Apple silicon", () => {
-    for (const path of ["/", "/docs/install-mac", "/docs/limits", "/docs/docling", "/compare/notebooklm", "/compare/chatpdf", "/guides/ai-pdf-summarizer", "/guides/owners-manual", "/use-cases/research-papers", "/use-cases/patent-claims", "/use-cases/pdf-data-extraction", "/use-cases/documentation-chatbot"])
-      assert.match(textOf(path), /Docling[^.]*(?:\.[^.]*)?(?:needs|runs on|on) (?:an )?Apple silicon|It needs an Apple silicon Mac/, path);
+    const WORDS = {
+      "/": "Docling needs an Apple silicon Mac.",
+      "/how-it-works": "Docling needs an Apple silicon Mac.",
+      "/docs/docling": "It needs an Apple silicon Mac: Docling has no build for an Intel one.",
+      "/docs/install-mac": "Docling, and with it a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.",
+      "/docs/limits": "They need Docling, and Docling needs an Apple silicon Mac",
+      "/docs/manuals": "Yes, with Docling, which setup installs by default on an Apple silicon Mac.",
+      "/compare/notebooklm": "Docling, which reads tables, figures and scans, needs an Apple silicon Mac.",
+      "/compare/chatpdf": "Docling, which reads tables, figures and scans, needs Apple silicon.",
+      "/guides/ai-pdf-summarizer": "Tables, figures and scanned pages need Docling, which runs on Apple silicon only.",
+      "/guides/owners-manual": "A manual's tables and drawings, and a scanned manual, need Docling, which runs on Apple silicon only.",
+      "/use-cases/research-papers": "It needs an Apple silicon Mac.",
+      "/use-cases/patent-claims": "cuts out the drawings, on an Apple silicon Mac.",
+      "/use-cases/pdf-data-extraction": "about 890 MB to download and about 2 GB of disk, and it needs an Apple silicon Mac.",
+      "/use-cases/documentation-chatbot": "which setup installs by default after asking once, on an Apple silicon Mac.",
+    };
+    for (const [path, words] of Object.entries(WORDS)) says(textOf(path), [words], path);
   });
 });
 

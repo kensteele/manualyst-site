@@ -199,7 +199,7 @@ for (const r of releases.filter((r) => cmp(r.version, APP_VERSION) <= 0).reverse
               <li>
                 <h3>{it.title}</h3>
                 {it.text && <p>{it.text}</p>}
-                {it.steps && <p class="skip"><a href="#new-in-0-1-17">Skip to what is new in 0.1.17</a></p>}
+                {it.steps && <p class="past-steps"><a href="#new-in-0-1-17">Skip to what is new in 0.1.17</a></p>}
                 {it.steps && <DoclingSteps />}
                 {it.points && <ul class="points" id={it.steps ? "new-in-0-1-17" : undefined}>{it.points.map(([lead, text]) => <li><strong>{lead}</strong> {text}</li>)}</ul>}
                 {it.post && <p class="more"><a href={it.post.href}>The {it.post.version} release post</a> has the rest.</p>}
@@ -225,6 +225,6 @@ for (const r of releases.filter((r) => cmp(r.version, APP_VERSION) <= 0).reverse
   .log .points li { margin-bottom: var(--space-2); }
   .log .points strong { color: var(--ink); }
   .log .more { margin-top: var(--space-2); }
-  .log .skip a { display: inline-flex; align-items: center; min-height: 44px; }
+  .log .past-steps a { display: inline-flex; align-items: center; min-height: 44px; }
   @media (min-width: 52em) { .log > li { grid-template-columns: 11rem 1fr; gap: var(--space-6); } }
 </style>
