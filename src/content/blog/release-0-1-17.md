@@ -75,6 +75,10 @@ in our citation test, and twenty questions asked of both: &lt;N2&gt;.
 
 ## Fixed
 
+- A folder of code that lies inside a larger git project is now copied without the files that the project's ignore
+  file leaves out. In 0.1.15 and 0.1.16 only a folder with its own `.git` was: such files were copied into the app's
+  folder, where an answer could read them and send them to Claude. Key files such as `.env` were left out. If you
+  added such a folder, add it again: that replaces the copy.
 - When Docling fails on a PDF that has a text layer, the PDF is read as text, and the import says so. A scan still
   needs Docling.
 - With Claude Code 2.1.349 and later an answer could be stopped at its start, and the next ones went without

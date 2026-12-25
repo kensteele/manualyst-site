@@ -59,6 +59,12 @@ describe("What's new has the steps for tables and scans", () => {
     for (const path of ["/docs/docling", "/blog/release-0-1-17"]) assert.ok(page(path).root.querySelector('main a[href="/whats-new#tables-and-scans"]'), path);
   });
 
+  test("the entry, the post and the privacy page say that ignored files stay out of a copied folder of code", () => {
+    says(clean(entry.text), ["files a git project ignores stay out when you copy one of its folders (add such a folder again);"], "What's new");
+    says(textOf("/blog/release-0-1-17"), ["If you added such a folder, add it again: that replaces the copy."], "the post");
+    says(textOf("/privacy"), ["without key files or what git's ignore rules leave out (before 0.1.17, ignore rules above the folder were missed)."], "the privacy page");
+  });
+
   test("the entry has the release's main additions in short", () => {
     assert.deepEqual(entry.querySelectorAll(".points > li > strong").map((el) => el.text), ["The quoted words, marked.", "Check sources finds more.", "Save as CSV.", "One tested Docling.", "Fixed:"]);
   });

@@ -26,6 +26,7 @@ Short names: NOTES is the app's `desktop/release-notes/v0.1.17.md` at e25ba9d. R
 | Intel, macOS 13 and a Docling of one's own | NOTES, Good to know | verified in repo |
 | A PDF with a text layer is read as text when Docling fails, and the import says so | NOTES, Fixes, second item; app 07aa23f lib/importer.mjs `extractPdf`, `doclingFailedNote` | verified in repo |
 | Claude Code 2.1.349 and later | NOTES, Fixes, third item | verified in repo |
+| A folder of code inside a larger git project: what the project's ignore file leaves out was copied in 0.1.15 and 0.1.16, and is left out now; key files were left out before too | NOTES, Fixes, second item; app lib/workspace.mjs `addLocal`; test/repoimport.test.mjs | tried on both versions with a made-up folder |
 | Hundreds of spaces between two citations held Check sources for seconds | NOTES, Fixes, fourth item; ROW "long runs of spaces" | verified in repo |
 | 270 of 287 numbers against 279, fewer sentences whole, macOS 26 only; one paragraph a page early in two test documents; one table of airport signs left out | NOTES, Known limits | measured, in the notes |
 | Sources is empty where a row seems to name a page in a way that cannot be read for sure, and a page written in an unusual way ("P14") can be missed | NOTES, Known limits; ROW "Save as CSV under a reply's table" (the page of the line before the table is then given) | verified in repo |
