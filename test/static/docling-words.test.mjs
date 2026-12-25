@@ -60,7 +60,7 @@ describe("What's new has the steps for tables and scans", () => {
   });
 
   test("the entry, the post and the privacy page say that ignored files stay out of a copied folder of code", () => {
-    says(clean(entry.text), ["files a git project ignores stay out when you copy one of its folders (add such a folder again);"], "What's new");
+    says(clean(entry.text), ["files a git project ignores stay out when you copy its folders (add such a folder again); a copied folder of code cannot start a program;"], "What's new");
     says(textOf("/blog/release-0-1-17"), ["If you added such a folder, add it again: that replaces the copy.", "A folder that the project ignores as a whole is still copied when you choose it, less what its own ignore files leave out."], "the post");
     says(textOf("/privacy"), [
       "without key files or the files that the ignore files in it and in its git project leave out (before 0.1.17, ignore files above the folder were missed).",
