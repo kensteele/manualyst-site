@@ -37,7 +37,10 @@ Anthropic's pages give two numbers. The upload article says: "File size: 500MB p
 organization checks file uploads, your limit may be 30MB or lower." The file creation article says: "The
 maximum file size is 30MB per file for both uploads and downloads."
 
-The pages do not say how the two fit together, so this article gives both and picks neither. If a file between
+The pages do not say how the two fit together, so this article gives both and picks neither. For files you
+attach to send to a connected app,
+[a third page](https://support.claude.com/en/articles/18534325-send-files-to-connected-apps-and-save-files-from-them)
+gives 400MB each, and 30MB on the Free plan. If a file between
 30MB and 500MB matters to you, try it before you plan around it.
 
 The second article adds one case for big PDFs when code execution and file creation are on: "For PDFs larger
