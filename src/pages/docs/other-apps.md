@@ -85,9 +85,9 @@ numbers.
 
 ### What does a PDF MCP server from Manualyst do that Claude Code does not?
 
-Claude Code opens a PDF by itself, one file at a time, in ranges of up to 20 pages. Through Manualyst it searches
-every document of a project at once, reads the pages that match, looks at a figure, and gets each page with the
-number printed on it. Claude Code still does the answering, on your own plan or key.
+Claude Code's Read tool opens one PDF at a time: a short one whole, a longer one in ranges of up to 20 pages.
+Through Manualyst it searches every document of a project at once, reads the pages that match, looks at a
+figure, and gets each page with the number printed on it. Claude Code still does the answering, on your own plan or key.
 
 ### Can Claude Code change my documents or see my profile through it?
 
