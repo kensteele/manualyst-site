@@ -2,15 +2,15 @@
 layout: ../../layouts/Guide.astro
 title: "Can Claude watch videos or transcribe audio?"
 metaTitle: "Can Claude watch videos or transcribe audio?"
-description: "Can Claude watch YouTube videos or transcribe audio? Not directly: its models take in text and images. Three ways to give Claude a transcript, one with times."
+description: "Can Claude watch YouTube videos or transcribe audio? Not in a chat: its models take in text and images. Three ways to give Claude a transcript, one with times."
 section: "Claude"
 published: "2026-12-25"
 updated: "2026-12-25"
 checked: "25 December 2026"
 ---
 
-Not directly. Anthropic says its current models take in text and images, and its list of files you can upload
-to Claude has no audio or video format. Claude can work with what was said, though, once it has a transcript:
+Not in a chat. Anthropic says its current models take in text and images, and its list of files you can upload
+to a chat has no audio or video format. Claude can work with what was said, though, once it has a transcript:
 one you paste, one a connected tool makes, or one an app makes on your computer.
 
 What this page says about Claude is from Anthropic's own pages, read on 25 December 2026. Anthropic adds features
@@ -26,7 +26,8 @@ often, so check the linked page before you plan around one.
 
 ## Can Claude watch YouTube videos?
 
-No Anthropic page read for this article says it can. The [models overview](https://platform.claude.com/docs/en/models/overview)
+No Anthropic page read for this article says it can, and
+[Anthropic's changelog](https://claude.com/changelog) from August to December 2026 announces no such thing. The [models overview](https://platform.claude.com/docs/en/models/overview)
 says: "All current models support text and image input, text output, multilingual capabilities, and tool use."
 Video and sound are not in that sentence.
 
@@ -40,7 +41,7 @@ Not from an upload in a chat. Anthropic's
 TXT, HTML, ODT, RTF, EPUB, JSON and XLSX as documents, and JPEG, PNG, GIF and WebP as images. No audio format is
 on it.
 
-Two features come close, and neither transcribes a file you already have:
+Three features come close, and none is a way to ask questions about a long recording you already have:
 
 - **Voice mode** is for talking to Claude. Its
   [help page](https://support.claude.com/en/articles/11101966-use-voice-mode) says: "Your speech is converted to
@@ -48,6 +49,10 @@ Two features come close, and neither transcribes a file you already have:
 - **Claude Meetings** joins a video call. [Anthropic's announcement](https://claude.com/resources/articles/claude-meetings)
   says it "saves a transcript, summary, and screen descriptions, not audio", and that it is rolling out in beta on
   Team and Enterprise plans.
+- **Claude Motion** makes animations, on Team and Enterprise plans. Its
+  [help page](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion) says you can add
+  MP4, MOV and WebM files, "up to 60 seconds from each video", and that for their captions "Claude transcribes
+  what's said, so check the words." It also says "you can't upload audio files".
 
 ## How do I give Claude a YouTube video?
 
@@ -107,7 +112,7 @@ has times.
 
 ### Can Claude listen to an audio file?
 
-Anthropic's upload article lists no audio format, and its models overview names text and image input. Voice mode
+Not in a chat: Anthropic's upload article lists no audio format, and its models overview names text and image input. Voice mode
 turns your own speech into text while you talk, and is not a way to hand over a recording. To ask Claude about a
 recording, transcribe it first and give Claude the text.
 

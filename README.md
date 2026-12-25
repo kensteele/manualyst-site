@@ -583,7 +583,11 @@ A second pass, after an audit of the live site and of this branch's build:
   other apps") says too little outside the docs or the description was cut. The heading and the page's date stay.
 - **Claude's limits changed**: Anthropic's upload article now gives classic projects 2,000 stored files and 10GB, where
   it said "Unlimited" on 14 December. `/claude/upload-limits` and the NotebookLM alternatives post say so, and the
-  first has a table of the file types. Read the vendors' pages again before each change to these pages.
+  first has a table of the file types. Google's
+  list of source types for its mobile app grew too (`/compare/notebooklm-source-limits`). Read the vendors' pages again
+  before each change to these pages.
+- **A new question page**, `/claude/videos-and-audio`: what Claude's models take in, and how a transcript fills the gap.
+  Question pages have no row in `content/calendar.md`, whose test takes blog posts only; their record is their ledger.
 - `test/static/related.test.mjs` holds the links, the lengths, and that no two pages share a title or description.
 
 ## Design decisions
