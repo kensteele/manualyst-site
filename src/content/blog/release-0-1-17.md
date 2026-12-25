@@ -78,7 +78,8 @@ in our citation test, and twenty questions asked of both: &lt;N2&gt;.
 - A folder of code that lies inside a larger git project is now copied without the files that the project's ignore
   file leaves out. In 0.1.15 and 0.1.16 only a folder with its own `.git` was: such files were copied into the app's
   folder, where an answer could read them and send them to Claude. Key files such as `.env` were left out. If you
-  added such a folder, add it again: that replaces the copy.
+  added such a folder, add it again: that replaces the copy. A folder that the project ignores as a whole is still
+  copied when you choose it, less what its own ignore files leave out.
 - A folder of code cannot start a program. In 0.1.15 and 0.1.16, adding a folder prepared to do harm could run a
   program named in its git settings. A repository added by its GitHub link was not affected.
 - When Docling fails on a PDF that has a text layer, the PDF is read as text, and the import says so. A scan still
