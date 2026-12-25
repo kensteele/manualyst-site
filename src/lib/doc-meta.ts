@@ -34,7 +34,14 @@ export const DOC_META: Record<string, { title?: string; description?: string }> 
     title: "Interactive pages made from your documents",
     description: "Turn a manual, paper or patent into a Quick Card, an Interactive Guide or an Animated Explainer: what each makes, with its measured time and cost.",
   },
+  "/docs/legal": {
+    description: "Legal document review on your Mac: court papers, contracts and law, answers that cite the page and line, what leaves your Mac, and no legal advice.",
+  },
+  "/docs/limits": {
+    description: "Manualyst in short answers: what it reads, what it costs, where documents are kept, how a citation names the page, and the limits that apply.",
+  },
   "/docs/manuals": {
+    title: "Ask your owner's manual and get the page",
     description: "Ask questions about an owner's manual and get the page number printed in it: cars, appliances, electronics and tools, recalls, drawings and other languages.",
   },
   "/docs/other-apps": {
