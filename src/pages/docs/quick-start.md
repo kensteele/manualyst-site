@@ -16,7 +16,7 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 - Claude Code (`claude`), signed in with your Claude plan or set up with an Anthropic API key
   ([Your Claude plan](/docs/claude-plan)).
 - Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
-  it unless you decline.
+  it on an Apple silicon Mac, unless you decline.
 - For recordings (optional): a Mac with Apple silicon and macOS 14 or later; the setup utility
   installs ffmpeg, yt-dlp and Whisper.
 - For photos (optional): a HEIC photo, a picture on its side and one over 4 MB or 8,000 pixels on

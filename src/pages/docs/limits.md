@@ -17,7 +17,7 @@ and Check sources looks each value and quote of an answer up on the page it cite
 ## Which files and sources can it read?
 
 - **Documents:** PDF, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling, which the
-  setup screen installs after asking once.
+  setup screen installs after asking once, on an Apple silicon Mac.
 - **Pictures:** a PNG, JPEG, WebP or HEIC file is one page; with Docling its text is read from the picture.
 - **Recordings:** audio and video files and YouTube links, transcribed on the Mac. [Recordings](/docs/recordings).
 - **Websites:** from 0.1.14, a site's address is crawled into one document, 25 pages unless you choose more; an

@@ -66,7 +66,7 @@ when a problem may relate to past work or a recall.
 
 ## Drawings, tables and other languages
 
-With [Docling](/docs/docling), installed by default, each figure in a PDF is cut out and kept with its page,
+With [Docling](/docs/docling), installed by default on an Apple silicon Mac, each figure in a PDF is cut out and kept with its page,
 and tables come out as rows. Claude describes every figure of a manual with fewer than 20, and in a larger
 one the figures on pages with little text, such as a page that is only a fuse box map, so a search finds a
 part that is labelled only in a drawing. For a manual of more than 40 pages or 120,000 characters of text,
@@ -105,7 +105,8 @@ pages sends those figures and pages. [Your Claude plan](/docs/claude-plan) has t
 
 Yes, with Docling, which setup installs by default on an Apple silicon Mac. When most pages of a PDF have no text of their own,
 Docling reads them with OCR on your Mac, so search and answers work on a scanned manual too. OCR can slip
-on small print, so read the cited page before you act on a number.
+on small print, so read the cited page before you act on a number. On macOS 13 a scanned PDF can fail to import
+([Scanned pages](/docs/docling#scanned-pages)).
 
 ### Can it find a part that only appears in a drawing?
 

@@ -24,7 +24,7 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 - [Legal document review](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account it needs.
 - [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
-- [Docling](/docs/docling): better PDFs, installed by default; what it takes and what changes without it.
+- [Docling](/docs/docling): better PDFs, installed by default on an Apple silicon Mac; what it takes and what changes without it.
 - [Quick start from the terminal](/docs/quick-start): running from the source: what you need, importing a document, asking, the web UI.
 - [Phone access](/docs/phone): reaching Manualyst on your Mac from your own phone through a private link.
 - [Command line](/docs/cli): every command, with `--json` for scripts and agents (from the source, or installed from the app's Setup and Checks).

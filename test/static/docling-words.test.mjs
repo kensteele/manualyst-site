@@ -51,6 +51,7 @@ describe("What's new has the steps for tables and scans", () => {
     says(part("steps-macos-13"), ["If yours works, do not update it.", "OCR program that adds a text layer", "reading a document again does not help."], "macOS 13");
     says(part("steps-intel"), ["Docling has no build for Intel Macs, so Setup no longer offers it.", "OCR program that adds a text layer", "check the numbers against the page."], "Intel");
     says(part("steps-own-docling"), ["Manualyst never changes it, and it can have both faults.", "On Apple silicon with macOS 14 or later", "manualyst setup fix docling installs the tested one"], "a Docling of one's own");
+    for (const id of ["steps-apple-silicon", "steps-own-docling"]) says(part(id), ['If Terminal says "command not found", write ~/.local/bin/manualyst in place of manualyst.'], id);
     says(part("steps-afterwards"), ["it can lose short lines, small print and some numbers in tables."], "afterwards");
   });
 
@@ -72,6 +73,9 @@ describe("the Docling page from 0.1.17", () => {
       "uses it and never changes it.",
       "On an Apple silicon Mac with macOS 14 or later, manualyst setup fix docling in Terminal installs the tested one beside yours",
       "about 890 MB to download",
+      "If yours works, do not update it for now: pipx upgrade docling can bring both faults.",
+      "On macOS 13, and with a Docling you installed yourself, that can still be so.",
+      "On macOS 14 or later, an install that fails or is stopped leaves the Docling you had.",
     ], "/docs/docling");
     assert.equal(t.split("modelscope.cn").length, 2, "the earlier OCR download is said once");
     assert.doesNotMatch(t, /press the line beside Docling|Manualyst does not look for new Docling versions|870 MB|520 MB/);
@@ -91,10 +95,20 @@ describe("the Docling page from 0.1.17", () => {
     assert.deepEqual(problems, [], "\n" + problems.join("\n"));
   });
 
+  test("a page that says scans are read says that they can fail on macOS 13", () => {
+    for (const path of ["/docs/manuals", "/guides/ai-pdf-summarizer", "/guides/owners-manual", "/use-cases/pdf-data-extraction", "/how-it-works"]) {
+      assert.match(textOf(path), /[Oo]n macOS 13 a scanned PDF can fail to import \(Scanned pages\)\./, path);
+      assert.ok(page(path).root.querySelector('main a[href="/docs/docling#scanned-pages"]'), path);
+    }
+  });
+
   test("pages that promise an Intel Mac beside Docling say that Docling needs Apple silicon", () => {
     const WORDS = {
       "/": "Docling needs an Apple silicon Mac.",
-      "/how-it-works": "Docling needs an Apple silicon Mac.",
+      "/how-it-works": "Docling needs an Apple silicon Mac, and on macOS 13",
+      "/docs": "better PDFs, installed by default on an Apple silicon Mac;",
+      "/docs/quick-start": "the setup utility installs it on an Apple silicon Mac, unless you decline.",
+      "/docs/research-papers": "installed by default on an Apple silicon Mac, gives better tables",
       "/docs/docling": "It needs an Apple silicon Mac: Docling has no build for an Intel one.",
       "/docs/install-mac": "Docling, and with it a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.",
       "/docs/limits": "They need Docling, and Docling needs an Apple silicon Mac",
@@ -119,7 +133,10 @@ describe("Check sources from 0.1.17", () => {
       "The marks last until Manualyst's page is reloaded.",
       "In twenty saved answers the check found 118 of 133 quotes and values on their cited pages; before, 107.",
       "It saves a table the assistant wrote.",
+      "A row with no citation of its own gets the page of a lead-in that ends in a colon",
+      'a page written in an unusual way ("P14") can be missed: check Sources against the row',
     ], "/docs/check-sources");
+    says(textOf("/blog/release-0-1-17"), ['a page written in an unusual way ("P14") can be missed: check Sources against the row'], "the post");
     // The code blocks' text, without the colouring's tags (the parser keeps a <pre> as it is written).
     const commands = page("/docs/cli").root.querySelectorAll("article.prose pre").map((p) => clean(p.innerHTML.replace(/<[^>]+>/g, ""))).join(" ");
     says(commands, ["manualyst chats table <chat>", "manualyst chats check <chat> --marks", "manualyst manual rebuild <id> --reextract"], "/docs/cli");

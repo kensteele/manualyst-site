@@ -29,8 +29,8 @@ the one this version of Manualyst was tested with, Docling 2.151.1, from a fixed
 that are each checked. Before, it installed whatever was newest that day.
 
 - **Nothing is replaced without your click.** If Setup installed your Docling earlier, **Setup and
-  Checks** offers the tested one with a button that begins "Optional:". An install that fails or is
-  stopped leaves the Docling you had.
+  Checks** offers the tested one with a button that begins "Optional:". On macOS 14 or
+  later, an install that fails or is stopped leaves the Docling you had.
 - **Documents you already imported are not read again** by themselves. One that you read again can get
   other page text and page numbers, so citations you saved may no longer fit.
 - **On macOS 13** Setup still offers the newest Docling, which is not the tested one. It takes the place
@@ -51,7 +51,7 @@ table's numbers in the wrong rows, and since 17 December it can fail on a scanne
 When most pages of a PDF have no text of their own, Docling reads them with OCR on your Mac. The tested
 Docling does it with macOS's own text recognition. The Docling that Setup installed before 0.1.17 used
 RapidOCR, which downloaded its model files from modelscope.cn at the first scan; nothing in the app said so.
-The text the two read can differ.
+On macOS 13, and with a Docling you installed yourself, that can still be so. The text the two read can differ.
 
 Check a scan's numbers against the page. The tested Docling can lose short lines, small print and some numbers
 in tables: on three pages we typed by hand it had 270 of 287 numbers. RapidOCR had 279, but kept fewer
@@ -126,14 +126,15 @@ is always refused. GIF files and a link to an image are not imported.
 
 ## Installing it later
 
-**Install Docling** in the Library's note, or the Fix button beside Docling in **Setup and
-Checks...**, installs it whenever you like, but not on an Intel Mac. Imports use it straight away.
+**Install Docling** in the Library's note, or the button beside Docling in **Setup and Checks...** that
+begins "Install Docling", installs it whenever you like, but not on an Intel Mac. Imports use it straight away.
 
 ## A Docling you installed yourself
 
 If Docling is already on this Mac because you installed it yourself (with pipx, for example), Manualyst
 uses it and never changes it. It is not the one Manualyst was tested with, and one from December can have
-the [two faults](/whats-new#steps-own-docling) above. To update it, run `pipx upgrade docling` in Terminal.
+the [two faults](/whats-new#steps-own-docling) above. If yours works, do not update it for
+now: `pipx upgrade docling` can bring both faults.
 
 On an Apple silicon Mac with macOS 14 or later, `manualyst setup fix docling` in Terminal installs the tested
 one beside yours, and Manualyst then uses that. [Command line](/docs/cli) says how to get the `manualyst`
