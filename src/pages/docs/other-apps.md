@@ -9,6 +9,10 @@ project's documents with the tools Manualyst's own chats use, served by Manualys
 Mac. Use it when you work in one of those apps and want it to
 answer from your documents, with the page. MCP is the protocol such apps use to reach tools.
 
+So it is a PDF MCP server with a library behind it. The PDFs are imported once, on your Mac, and the other app
+searches them and reads the pages it needs, by the page number printed in the document. It reads the project's
+Word files, web pages and transcripts in the same way.
+
 ## What you need
 
 - A project with its documents imported.
@@ -78,6 +82,12 @@ Yes. Import the PDFs into a Manualyst project, then copy the setup from **Use in
 project's settings. Claude Code then gets six read-only tools for that project: list the documents, show
 their sections, search, search by pattern, read pages and look at a figure, with the printed page
 numbers.
+
+### What does a PDF MCP server from Manualyst do that Claude Code does not?
+
+Claude Code's Read tool opens one PDF at a time: a short one whole, a longer one in ranges of up to 20 pages.
+Through Manualyst it searches every document of a project at once, reads the pages that match, looks at a
+figure, and gets each page with the number printed on it. Claude Code still does the answering, on your own plan or key.
 
 ### Can Claude Code change my documents or see my profile through it?
 

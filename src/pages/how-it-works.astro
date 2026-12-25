@@ -12,6 +12,7 @@ const doclingPost = post("building-on-docling", "What Manualyst adds on top of D
 const checkPost = post("check-sources", "How Check sources reads numbers");
 const artPost = post("interactive-artifacts-claude-code", "What we learned building on Claude Code");
 import DownloadButton from "../components/DownloadButton.astro";
+import Related from "../components/Related.astro";
 // The Docling pipeline, in the order the app runs it (app README, How it works: Import and Figures).
 const stages = [
   { k: "Your PDF", t: "Copied into your library, on your Mac." },
@@ -188,6 +189,8 @@ const stages = [
       <p><a href="/compare/notebooklm">Manualyst vs Gemini Notebook, side by side, with sources</a></p>
       <p><a href="/docs/limits">What Manualyst does, and its limits, in short answers</a></p>
     </section>
+
+    <Related />
 
     <div class="end">
       <DownloadButton size="lg" />
