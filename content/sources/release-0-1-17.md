@@ -1,9 +1,9 @@
 # Facts ledger: release-0-1-17
 
-App commits: 48fec8e (the release notes, README.md and docs) and 07aa23f (the code). Read again at the release commit before the post goes out.
+App commits: e25ba9d (the release notes, README.md and docs) and 07aa23f (the code). Read again at the release commit before the post goes out.
 Read on: 2026-12-25. The post was written before the release was built.
 
-Short names: NOTES is the app's `desktop/release-notes/v0.1.17.md` at 48fec8e. ROW names a README.md Status row at 48fec8e.
+Short names: NOTES is the app's `desktop/release-notes/v0.1.17.md` at e25ba9d. ROW names a README.md Status row at e25ba9d.
 
 **Owed before the post goes out:** the three numbers of the comparison with 0.1.16. NOTES has them as N1 (of 20 in the citation test), N2 (twenty questions asked of both) and N3 (the documents with the same page text), and so has the post.
 
@@ -15,7 +15,7 @@ Short names: NOTES is the app's `desktop/release-notes/v0.1.17.md` at 48fec8e. R
 | One that Setup installed or updated since 17 December can fail on a scanned PDF: "Docling failed", nothing stored | NOTES, Fixes, first item | verified in repo |
 | One button in Setup and Checks puts the tested Docling in place, on Apple silicon with macOS 14 or later | NOTES, Fixes, first item; app 07aa23f setup/checks.mjs `doclingFound` | verified in repo |
 | Not on macOS 13 or on an Intel Mac | NOTES, Good to know; app 07aa23f setup/checks.mjs `doclingFound`, lib/doclingchoice.mjs `DOCLING_INTEL` | verified in repo |
-| Updating: no account from 0.1.16; at 0.1.11 to 0.1.15 sign in first; 0.1.10 or earlier is replaced by one download | NOTES, Download; app 48fec8e docs/install-macos.md, Updates | verified in repo |
+| Updating: no account from 0.1.16; at 0.1.11 to 0.1.15 sign in first; 0.1.10 or earlier is replaced by one download | NOTES, Download; app e25ba9d docs/install-macos.md, Updates | verified in repo |
 | "8 quarts" is found as "8-quart", "10 to 15 PSI" as "PSIG"; "1/4 inch" is one number | NOTES, New, second item; app 07aa23f lib/sourcecheck.mjs `NEAR_ORDER`, `mixedNumbers` | verified in repo |
 | 118 of 133 quotes and values found in twenty saved answers; 107 before | NOTES, New, second item; ROW "near misses and fractions" | measured, no model |
 | Save as CSV under a reply's table, with a last column, Sources | NOTES, New, third item; app 07aa23f public/index.html `addTableSave`; lib/browser.mjs `tableFile` | verified in repo |
@@ -28,4 +28,5 @@ Short names: NOTES is the app's `desktop/release-notes/v0.1.17.md` at 48fec8e. R
 | Claude Code 2.1.349 and later | NOTES, Fixes, third item | verified in repo |
 | Hundreds of spaces between two citations held Check sources for seconds | NOTES, Fixes, fourth item; ROW "long runs of spaces" | verified in repo |
 | 270 of 287 numbers against 279, fewer sentences whole, macOS 26 only; one paragraph a page early in two test documents; one table of airport signs left out | NOTES, Known limits | measured, in the notes |
-| The limits of the marks and of the CSV file; Windows and Linux come later | NOTES, Known limits | verified in repo |
+| Sources is empty where a row seems to name a page in a way that cannot be read for sure, and a page written in an unusual way ("P14") can be missed | NOTES, Known limits; ROW "Save as CSV under a reply's table" (the page of the line before the table is then given) | verified in repo |
+| The other limits of the marks and of the CSV file; Windows and Linux come later | NOTES, Known limits | verified in repo |

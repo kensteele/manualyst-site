@@ -11,8 +11,8 @@ not public yet; a public source release is planned.
 
 In the app, **Setup and Checks** has an optional row, "The manualyst command in Terminal", with
 **Install the manualyst command**. One click makes `manualyst` work in Terminal, running the app's
-own copy, linked from `~/.local/bin`; the result says what to run when that folder is not on your
-PATH.
+own copy, linked from `~/.local/bin`. Open a new Terminal window after it. If Terminal says "command not
+found", that folder is not on your PATH: write `~/.local/bin/manualyst` in place of `manualyst`.
 
 - Nothing installs it without that click, and a `manualyst` there that is not Manualyst's is never
   replaced.
@@ -122,7 +122,8 @@ manualyst chats table <chat> --message 3 --table 2 --format md
 ```
 
 From 0.1.17 `chats table` prints a table of a reply with a last column, Sources, that names the document and
-page a row cites: the rows that **Save as CSV** saves in the app. It writes no file; `--format` is `csv` (the
+page a row cites: the rows that **Save as CSV** saves in the app.
+[Check sources](/docs/check-sources#save-a-table-with-its-sources) says when Sources is empty or can be wrong. It writes no file; `--format` is `csv` (the
 default), `tsv` or `md`. Your profile's identifiers are hidden unless you add `--reveal`. In rare layouts a part
 of one can still be printed, so read the output before you pass it on.
 

@@ -43,9 +43,10 @@ beside it, so an answer can say which "if equipped" passage applies to you
 Manualyst imports more than PDFs, so you can work with what you have.
 
 - **A link to a PDF.** Paste the link in place of a file. It's fetched over https.
-- **A scanned PDF.** With [Docling](/docs/docling), which setup installs by default, a PDF most of whose pages
+- **A scanned PDF.** With [Docling](/docs/docling), which setup installs by default on an Apple silicon Mac, a PDF most of whose pages
   have no text of their own is read with OCR on your Mac. This has been checked on two scanned patents,
-  not yet on a scanned owner's manual.
+  not yet on a scanned owner's manual. On macOS 13 a scanned PDF can fail to import
+  ([Scanned pages](/docs/docling#scanned-pages)).
 - **A photo or screenshot.** A PNG, JPEG, WebP or HEIC file becomes a document of one page, and its text
   is read with OCR, so the few words of a rating plate can be searched.
 - **A manual published as web pages.** A software user manual is often a website, not a file. From 0.1.14,

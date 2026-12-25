@@ -8,6 +8,7 @@ Short names: "docs/x" is the site's `src/pages/docs/x.md`; CS-POST is `src/conte
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
+| On macOS 13 a scanned PDF can fail to import (added 2026-12-25) | app e25ba9d desktop/release-notes/v0.1.17.md, Fixes, first item; docs/docling, "Scanned pages" | verified in repo |
 | Manualyst is a free Mac app | `src/config.ts` REQUIREMENTS; docs/index, first paragraph | verified in repo |
 | Docling rebuilds a PDF's tables as rows and cuts out its figures | docs/docling, first paragraph; `src/pages/how-it-works.astro`, "Import" | verified in repo |
 | An answer cites the page number printed in the document, such as "p. 251", and a tap opens that page | docs/manuals, first paragraph | verified in repo |

@@ -34,7 +34,7 @@ page's PDF), and set **Kind** to **Research papers**, under "A set of documents"
 to the app, Claude chooses one from the documents, and Research is one it can choose. A project you have
 can change its kind in **Settings for** the project; the change applies to new chats.
 
-[Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which
+[Docling](/docs/docling), installed by default on an Apple silicon Mac, gives better tables and cuts out each figure, which
 Claude then describes so a search finds a result shown only in a chart.
 
 ## Checking an answer

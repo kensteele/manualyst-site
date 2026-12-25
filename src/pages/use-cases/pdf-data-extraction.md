@@ -135,7 +135,8 @@ not found. A button beside each line opens the page.
 Yes, with Docling on an Apple silicon Mac. When most pages of a PDF have no text of their own, Docling reads them with OCR on
 your Mac, so search and answers work on a scan too. This was measured on two scanned US patents of 91
 and 85 pages; a scanned owner's manual has not been measured yet. OCR can slip on small print, so read
-the cited page before you act on a number.
+the cited page before you act on a number. On macOS 13 a scanned PDF can fail to import
+([Scanned pages](/docs/docling#scanned-pages)).
 
 ### Can it read numbers from a chart or a drawing?
 

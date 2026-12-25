@@ -77,7 +77,7 @@ check.
 ## Which documents can it summarize?
 
 Any document you can import: PDF manuals and papers, Word, HTML, Markdown and text files, or a link to
-one. Word and HTML need Docling, which setup installs after asking once. Scanned PDFs are read through
+one. Word and HTML need Docling, which setup installs after asking once, on an Apple silicon Mac. Scanned PDFs are read through
 Docling's OCR on your Mac.
 
 The kind of project shapes the answer. In a [Research project](/docs/research-papers) the assistant keeps
@@ -131,7 +131,8 @@ their cited pages.
 Yes, with Docling, which setup installs by default on an Apple silicon Mac. When most pages of a PDF have no text of their own,
 Docling reads them with OCR on your Mac, so search and answers work on a scan too. OCR can slip on small
 print, so read the cited page before you rely on a number. It has been checked on two scanned patents of
-91 and 85 pages, not yet on a scanned owner's manual.
+91 and 85 pages, not yet on a scanned owner's manual. On macOS 13 a scanned PDF can fail to import
+([Scanned pages](/docs/docling#scanned-pages)).
 
 ### Can I always get a short summary first?
 

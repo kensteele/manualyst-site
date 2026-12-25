@@ -5,7 +5,7 @@
 // gives `modified` as lastmod. test/static/docs-dates.test.mjs holds every entry to git log, so a page edited
 // without its date here fails the suite, and a date moved without a change to the page fails it too.
 export const DOC_DATES: Record<string, { published: string; modified: string }> = {
-  "/docs": { published: "2026-11-29", modified: "2026-12-16" },
+  "/docs": { published: "2026-11-29", modified: "2026-12-25" },
   "/docs/check-sources": { published: "2026-12-02", modified: "2026-12-25" },
   "/docs/claude-plan": { published: "2026-12-12", modified: "2026-12-16" },
   "/docs/cli": { published: "2026-11-29", modified: "2026-12-25" },
@@ -19,9 +19,9 @@ export const DOC_DATES: Record<string, { published: string; modified: string }> 
   "/docs/other-apps": { published: "2026-12-12", modified: "2026-12-25" },
   "/docs/patents": { published: "2026-12-12", modified: "2026-12-15" },
   "/docs/phone": { published: "2026-11-29", modified: "2026-12-16" },
-  "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-16" },
+  "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-25" },
   "/docs/recordings": { published: "2026-12-02", modified: "2026-12-13" },
-  "/docs/research-papers": { published: "2026-12-12", modified: "2026-12-15" },
+  "/docs/research-papers": { published: "2026-12-12", modified: "2026-12-25" },
   "/docs/share-link": { published: "2026-12-11", modified: "2026-12-16" },
 };
 
