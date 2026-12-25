@@ -6,20 +6,64 @@ description: "Docling reads a PDF's tables, figures and page structure, and the 
 
 Docling is the open-source converter that reads a PDF's layout: tables come out as rows, the
 figures are cut out (and then described, so search finds them), and columns read in order.
-Manualyst's setup installs it by default, and asks first.
+Manualyst's setup installs it by default, and asks first. It needs an Apple silicon Mac: Docling has no
+build for an Intel one.
 
 ## The question at setup
 
 The first time the app starts, its setup screen asks once, **Install Docling?**, and says what it
 takes:
 
-- about 870 MB to download: Docling and its Python packages, into an environment of its own in
-  Manualyst's folder; its models, about 520 MB, on first use; and Python itself, 25 MB, when the
+- about 890 MB to download: Docling and its Python packages, 337 MB, into an environment of its own
+  in Manualyst's folder; its models, about 530 MB, on first use; and Python itself, 25 MB, when the
   Mac has none that fits;
 - about 2 GB of disk;
-- about 3 minutes on an Apple silicon Mac with a fast connection.
+- 9 minutes on a busy Apple silicon Mac, most of it the download (measured on 25 December 2026).
 
 **Install Docling** installs it. **Continue without Docling** opens the app without it.
+
+## Which Docling
+
+From 0.1.17, Setup installs one version of Docling on an Apple silicon Mac with macOS 14 or later:
+the one this version of Manualyst was tested with, Docling 2.151.1, from a fixed list of packages
+that are each checked. Before, it installed whatever was newest that day.
+
+- **Nothing is replaced without your click.** If Setup installed your Docling earlier, **Setup and
+  Checks** offers the tested one with a button that begins "Optional:". An install that fails or is
+  stopped leaves the Docling you had.
+- **Documents you already imported are not read again** by themselves. One that you read again can get
+  other page text and page numbers, so citations you saved may no longer fit.
+- **On macOS 13** Setup still offers the newest Docling, which is not the tested one. It takes the place
+  of the one Setup installed. If yours works, do not update it.
+- **On an Intel Mac** Setup offers no Docling, because Docling has no build for one. PDFs are read as text
+  there, and a Docling that is already there is left alone and still used.
+- **Not during an import.** While one is running, the app refuses to install or update Docling. Terminal cannot
+  see the app's imports and only reminds you, so wait for them first.
+
+Docling's own models still come from Hugging Face, and Setup does not check them.
+
+**A Docling from December 2026 can have two faults.** One installed or updated since 8 December can put a
+table's numbers in the wrong rows, and since 17 December it can fail on a scanned PDF.
+[What to do](/whats-new#tables-and-scans) has the steps for each kind of Mac.
+
+## Scanned pages
+
+When most pages of a PDF have no text of their own, Docling reads them with OCR on your Mac. The tested
+Docling does it with macOS's own text recognition. The Docling that Setup installed before 0.1.17 used
+RapidOCR, which downloaded its model files from modelscope.cn at the first scan; nothing in the app said so.
+The text the two read can differ.
+
+Check a scan's numbers against the page. The tested Docling can lose short lines, small print and some numbers
+in tables: on three pages we typed by hand it had 270 of 287 numbers. RapidOCR had 279, but kept fewer
+sentences whole. Scans were tested on macOS 26 only.
+
+On macOS 13 and on an Intel Mac a scanned PDF can fail to import. Run it through an OCR program that adds a
+text layer, and import that copy.
+
+## When Docling fails on a PDF
+
+From 0.1.17 a PDF that has a text layer is then read as text, without its tables and figures, and the import
+says so. A scan still needs Docling.
 
 ## Without Docling
 
@@ -83,11 +127,17 @@ is always refused. GIF files and a link to an image are not imported.
 ## Installing it later
 
 **Install Docling** in the Library's note, or the Fix button beside Docling in **Setup and
-Checks...**, installs it whenever you like. Imports use it straight away.
+Checks...**, installs it whenever you like, but not on an Intel Mac. Imports use it straight away.
 
-If Docling is already on this Mac (installed with pipx, for example), Setup and Checks marks the
-update line beside it as optional, not as if Docling were missing: to get a newer Docling later,
-run `pipx upgrade docling` in Terminal. Manualyst does not look for new Docling versions.
+## A Docling you installed yourself
+
+If Docling is already on this Mac because you installed it yourself (with pipx, for example), Manualyst
+uses it and never changes it. It is not the one Manualyst was tested with, and one from December can have
+the [two faults](/whats-new#steps-own-docling) above. To update it, run `pipx upgrade docling` in Terminal.
+
+On an Apple silicon Mac with macOS 14 or later, `manualyst setup fix docling` in Terminal installs the tested
+one beside yours, and Manualyst then uses that. [Command line](/docs/cli) says how to get the `manualyst`
+command.
 
 ## Rebuilding PDFs read without it
 

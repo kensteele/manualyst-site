@@ -5,7 +5,7 @@ metaTitle: "Owner's manual: find it online, then ask it"
 description: "To find an owner's manual online, look up the model number and get the PDF from the maker's own support site. Then import it into Manualyst and ask questions."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-16"
+updated: "2026-12-25"
 ---
 
 To find your owner's manual online, read the model number off the product's label or its settings
@@ -58,6 +58,8 @@ Import the manual into a project for that one item, then ask in plain words.
 
 1. **Install Manualyst** on a Mac with macOS 13 or later, Apple silicon or Intel
    ([Installing Manualyst on a Mac](/docs/install-mac)). The current version is %APP_VERSION%.
+   A manual's tables and drawings, and a scanned manual, need [Docling](/docs/docling), which runs on Apple
+   silicon only.
 2. **Make a project for the item.** Choose **New project** and add the manual: the PDF, or a link to it.
 3. **Pick the kind:** Vehicle, Appliance, Electronics, Tool or Something else. If you leave it to the
    app, Claude chooses one from the documents.

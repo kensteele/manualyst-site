@@ -5,7 +5,7 @@ metaTitle: "AI tools for literature review, cited by page"
 description: "Among AI tools for literature review, Manualyst is a Mac app for the papers you already have: it keeps claims apart from evidence and cites the journal's page."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-15"
+updated: "2026-12-25"
 ---
 
 Manualyst is a free Mac app that answers questions about the research papers you import and cites the page number the journal printed; a tap opens that page. For a literature review it keeps each paper's claims apart from its evidence and sets out how papers disagree. It reads papers you already have; it is not a database of papers.
@@ -36,7 +36,7 @@ Put the papers of the review in one project of the kind Research papers. The ste
 4. Start from the suggested questions of an empty chat: the main findings with citations, which papers disagree and on what, the methods and data of each, and what evidence supports the central claim.
 5. Tap each reference and read the page before you rely on a number.
 
-[Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes so a search finds a result shown only in a chart.
+[Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes so a search finds a result shown only in a chart. It needs an Apple silicon Mac.
 
 ## How do I check the numbers in an answer?
 

@@ -5,7 +5,7 @@ metaTitle: "PDF data extraction with the page cited"
 description: "PDF data extraction as questions and answers: Manualyst quotes a table value or a figure with the page it is printed on, and Check sources looks each one up."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-25"
 ---
 
 To pull a value out of a PDF and know where it came from, import the PDF into Manualyst, a free Mac app,
@@ -17,16 +17,17 @@ with its printed page number, and Check sources looks the value up on that page.
 Question and answer, with a citation on each value. You ask for a torque, a fuse rating, a result or a
 row of a table, and the answer gives it with its page, such as "p. 251". A tap opens that page.
 
-It is not a bulk export. The site describes no command that turns a PDF's tables into a CSV file or a
-spreadsheet, so do not pick Manualyst for that job. Pick it when you need a handful of values you can
-trust, each one traceable to the page that prints it.
+It is not a bulk export. No command turns every table of a PDF into a CSV file or a spreadsheet, so do not
+pick Manualyst for that job. Pick it when you need a handful of values, each one traceable to the page that
+prints it. From 0.1.17 you can save a table in an answer as a CSV file, with the pages it cites.
 
 | You want | What Manualyst does |
 | --- | --- |
 | One value, with proof of where it is printed | Answers with the value and its page; a tap opens the page |
 | Several values gathered on one page | Writes an interactive page, such as a quick card or a guide, with a page reference on every value |
 | To check the values you were given | Check sources looks up each one on the page it cites |
-| Every table of a PDF as a CSV file | Not described on this site |
+| A table of an answer in a spreadsheet | From 0.1.17, **Save as CSV** under the table, with a last column, Sources, for the document and page a row cites |
+| Every table of a PDF as a CSV file | No such export |
 
 ## How are the tables of a PDF read?
 
@@ -34,8 +35,8 @@ With [Docling](/docs/docling), the open-source converter that reads a PDF's layo
 rows, and columns read in order. Manualyst uses Docling's standard PDF pipeline with table structure in
 accurate mode, as [Building on Docling](/blog/building-on-docling) describes.
 
-Setup installs Docling by default, and asks first. It takes about 870 MB to download and about 2 GB of
-disk. Without it a PDF is read as text only: no tables as tables, and no figures cut out or described.
+Setup installs Docling by default, and asks first. It takes about 890 MB to download and about 2 GB of
+disk, and it needs an Apple silicon Mac. Without it a PDF is read as text only: no tables as tables, and no figures cut out or described.
 
 On a 643-page owner's manual, 148 pages of it with tables, Docling's standard pipeline read the whole
 manual in 83 to 87 seconds on a Mac.
@@ -53,7 +54,7 @@ an estimate. The assistant can also look at any figure while it answers.
 ## How do I get a table value with its page?
 
 1. **Install Manualyst** from the [download page](/download/mac) (version %APP_VERSION%) and say yes to
-   Docling at setup. Answers run through Claude Code with
+   Docling at setup, on an Apple silicon Mac. Answers run through Claude Code with
    [your own Claude plan or an API key](/docs/claude-plan).
 2. **Import the PDF** into a project: a file, or a link to one.
 3. **Ask for the value** in plain words, and name the table or the row if you know it.
@@ -117,10 +118,10 @@ guides went from 8 to 0 and from 16 to 3. Those numbers were printed only in dra
 
 ### Can Manualyst extract tables from a PDF into CSV or Excel?
 
-No such export is described on this site. Manualyst reads a PDF's tables as rows, through Docling, so
-that it can answer a question about a cell and cite the page. What you get is an answer, or an
-interactive page the assistant writes, with a page reference on every value. You can download that
-page as a file, and it is a page to read, not a spreadsheet.
+Not every table of a PDF at once. Manualyst reads a PDF's tables as rows, through Docling, so that it can
+answer a question about a cell and cite the page. Ask for the table you need, and from 0.1.17 press **Save
+as CSV** under the table in the answer. The file is made for a spreadsheet and has a last column, Sources, for
+the document and page a row cites. The table is the one the assistant wrote, so check it against the page.
 
 ### How do I know an extracted value is the one printed in the PDF?
 
@@ -131,7 +132,7 @@ not found. A button beside each line opens the page.
 
 ### Does it work on a scanned PDF?
 
-Yes, with Docling. When most pages of a PDF have no text of their own, Docling reads them with OCR on
+Yes, with Docling on an Apple silicon Mac. When most pages of a PDF have no text of their own, Docling reads them with OCR on
 your Mac, so search and answers work on a scan too. This was measured on two scanned US patents of 91
 and 85 pages; a scanned owner's manual has not been measured yet. OCR can slip on small print, so read
 the cited page before you act on a number.

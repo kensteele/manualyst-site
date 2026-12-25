@@ -58,6 +58,7 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | Limit | What applies |
 | --- | --- |
 | Mac | macOS 13 or later, Apple silicon or Intel |
+| Tables and figures in PDFs, scans, Word and HTML | They need [Docling](/docs/docling), and Docling needs an Apple silicon Mac |
 | Recordings and voice input | Apple silicon and macOS 14 or later |
 | A recording | Up to 9 hours 45 minutes; a YouTube video up to 4 hours |
 | A spoken question | One clip, up to 5 minutes |

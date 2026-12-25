@@ -103,7 +103,7 @@ pages sends those figures and pages. [Your Claude plan](/docs/claude-plan) has t
 
 ### Does it work with a scanned manual?
 
-Yes, with Docling, which setup installs by default. When most pages of a PDF have no text of their own,
+Yes, with Docling, which setup installs by default on an Apple silicon Mac. When most pages of a PDF have no text of their own,
 Docling reads them with OCR on your Mac, so search and answers work on a scanned manual too. OCR can slip
 on small print, so read the cited page before you act on a number.
 
