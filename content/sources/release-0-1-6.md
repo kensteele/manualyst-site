@@ -50,3 +50,4 @@ CHECKS-SETUP is `setup/checks.mjs`, its diff from 463a27c to 682eb4e.
 | The setup window's focus: fixed in 0.1.8 | desktop/release-notes/v0.1.8.md, Fixes (the setup window no longer takes the focus; a key starts a fix only after 3 quiet seconds) | verified in repo |
 | "2-16": fixed in 0.1.8 for Check sources and the page buttons under an answer, and in 0.1.9 for pages the assistant writes | desktop/release-notes/v0.1.8.md, Fixes, first item; desktop/release-notes/v0.1.9.md, Fixes ("This completes the 0.1.8 fix") | verified in repo |
 | Voice input came in 0.1.8 | desktop/release-notes/v0.1.8.md, What's new (dictation) | verified in repo |
+| Added 2026-12-25: a newer Docling can read worse since December 2026, so read the Docling page before updating your own | SITE src/pages/docs/docling.md, "A Docling you installed yourself" | verified in repo |

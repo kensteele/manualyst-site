@@ -68,7 +68,8 @@ at most, where the button used to say about 1.9 GB, or nothing when setup's own 
 
 When Docling is already on your Mac, installed with pipx for example, the update line beside it no longer reads
 as if Docling were missing. It is marked optional and says that Manualyst does not look for new Docling
-versions; `pipx upgrade docling` in Terminal gets a newer one. The [Docling page](/docs/docling) has the rest.
+versions; the line names the pipx command that gets one. Since December 2026 a newer Docling can read worse, so see the
+[Docling page](/docs/docling) before you update your own.
 
 ## Measured on the release build
 
