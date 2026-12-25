@@ -37,7 +37,7 @@
     <li id="steps-tables">
       <p><strong>Tables:</strong> documents already imported keep the text they have, and Rebuild in the Library does not change that. Read again each document you imported since 8 December whose tables matter to you:</p>
       <ul>
-        <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window.</li>
+        <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window. If Terminal says "command not found", write <code>~/.local/bin/manualyst</code> in place of <code>manualyst</code>.</li>
         <li><code>manualyst manual list</code> shows each document's ID.</li>
         <li><code>{"manualyst manual rebuild <ID> --reextract"}</code> reads that document again.</li>
       </ul>
@@ -63,7 +63,7 @@
   <h5 id="steps-own-docling">You installed Docling yourself</h5>
   <p>With pipx, for example. Manualyst never changes it, and it can have both faults. On Apple silicon with macOS 14 or later, let Setup put the tested one beside it:</p>
   <ol>
-    <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window.</li>
+    <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window. If Terminal says "command not found", write <code>~/.local/bin/manualyst</code> in place of <code>manualyst</code>.</li>
     <li>Wait until no import is running: Terminal cannot see the app's imports.</li>
     <li><code>manualyst setup fix docling</code> installs the tested one, and Manualyst uses it from then on. Yours stays as it is.</li>
     <li>Then <a href="#steps-scans">import failed scans again</a> and <a href="#steps-tables">read tables again</a>, as above.</li>
