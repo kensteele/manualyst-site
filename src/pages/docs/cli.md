@@ -41,6 +41,9 @@ manualyst search --assistant kitchen "error E4"
 manualyst search --read 30-32
 manualyst chats list | search <words> | export <chat> out.html
 
+# Every chat with its ID
+manualyst chats list --all
+
 # Check sources for an answer
 manualyst chats check <chat> --message 3
 
@@ -53,6 +56,9 @@ manualyst costs
 ```bash
 manualyst import fridge.pdf --new-assistant "Kitchen" --kind appliance
 manualyst manual list | show <id> | rebuild <id> | remove <id>
+
+# Read a document again from its file
+manualyst manual rebuild <id> --reextract
 
 # A newer version at the link it came from?
 manualyst manual check <id>
@@ -78,6 +84,10 @@ manualyst service log <project>
 manualyst service recalls <project> --check
 ```
 
+`rebuild` alone uses the reading Manualyst has stored. With `--reextract` the document's file is read again, with
+Docling where it is installed. Page text and page numbers can change, so citations you saved may no longer
+fit. A translation or a document graph of the pages that changed is not made again until you start it.
+
 An image's figure is a converted copy when the file is a HEIC photo, lies on its side or is over
 4 MB or 8,000 pixels on a side ([Photos and screenshots](/docs/docling#photos-and-screenshots)).
 `MANUALYST_FFMPEG` and `MANUALYST_FFPROBE` name the converter, as for recordings, and
@@ -89,6 +99,44 @@ converter is used, or what is refused without one.
 document: it says how many have a problem, and writes your home folder as `~`, so you can paste it into an
 issue. `manualyst doctor --names` says which project or document each note is about. In 0.1.15 and
 earlier the report itself has those names, so read it before you share it.
+
+## Quotes on their pages
+
+```bash
+# The last answer, or another with --message
+manualyst chats check <chat> --marks
+```
+
+From 0.1.17 `--marks` prints one line of counts, then each quote it found in its passage of the page, with the
+quoted words in brackets, then the report. Only quotes are marked, not values. With `--json` the marks are the
+report's last key, `marks`. [Check sources](/docs/check-sources) says what is looked up.
+
+## A reply's table
+
+```bash
+# The last answer's first table, with its sources
+manualyst chats table <chat>
+
+# Another answer, its second table, as Markdown
+manualyst chats table <chat> --message 3 --table 2 --format md
+```
+
+From 0.1.17 `chats table` prints a table of a reply with a last column, Sources, that names the document and
+page a row cites: the rows that **Save as CSV** saves in the app. It writes no file; `--format` is `csv` (the
+default), `tsv` or `md`. Your profile's identifiers are hidden unless you add `--reveal`. In rare layouts a part
+of one can still be printed, so read the output before you pass it on.
+
+## Docling
+
+```bash
+# On an Apple silicon Mac with macOS 14 or later
+manualyst setup fix docling
+```
+
+From 0.1.17 it installs the one Docling version Manualyst was tested with. A Docling you installed yourself, with
+pipx for example, stays as it is, and Manualyst uses the tested one. Wait until no import is running: Terminal
+cannot see the app's imports and only reminds you. On an Intel Mac it is refused (exit 2). A Docling of Setup's
+that is newer than the tested one is replaced only with `--yes`. [Docling](/docs/docling) has the rest.
 
 ## A video's comments
 

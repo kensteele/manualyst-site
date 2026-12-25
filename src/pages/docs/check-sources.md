@@ -20,6 +20,18 @@ The report lists:
 
 A page button beside each line opens the page, so you can look for yourself.
 
+### The quoted words, marked on their page
+
+From 0.1.17, press **Check sources** first. Then tap a citation in the answer, or a quote in the report: its
+page opens with the quoted words marked and in view.
+
+- Only quotes are marked, not values. The report still says where it found each value.
+- A quote is marked only where its place on the page is sure. A line that holds several quotes and citations,
+  joined by a dash or a colon, can lose some of its marks, and one rare wording can mark the wrong quote.
+  Words that are also in a web page's address get no mark.
+- The marks last until Manualyst's page is reloaded. Then press **Check sources** again.
+- When a page is shown in translation, a line above the text says that the quoted words are in the original.
+
 ### What it reads
 
 An answer's line (a paragraph, a list item or a table row) is the unit: a value goes with a
@@ -27,10 +39,28 @@ citation on its own line, and a list or table under a lead-in such as "**Sizes**
 that citation. Values with no citation on their line are not checked. Quoted question blocks and
 code are left out.
 
+From 0.1.17 a value in an answer is also found when the page writes it a little differently: "8 quarts"
+where the page says "8-quart", and "10 to 15 PSI" where it says "PSIG". "1/4 inch" is read as one number, never
+as 4 inches. In twenty saved answers the check found 118 of 133 quotes and values on their cited pages; before,
+107.
+
 ## On a page the assistant wrote
 
 A guide, a checklist or an explainer the assistant writes for you has the same button in its
 viewer. It goes through the page value by value and quote by quote, and reads tables cell by cell.
+
+## Save a table with its sources
+
+From 0.1.17 a table of a saved reply has a **Save as CSV** button under it. The file is made for a spreadsheet and
+holds the table's cells without their citations, and a last column, **Sources**, that names the document and
+page a row cites. In Terminal, `manualyst chats table` prints the same rows
+([Command line](/docs/cli#a-replys-table)).
+
+- It saves a table the assistant wrote. Check its values against the pages, as for any answer.
+- A citation that names no document gets the title of the project's one document as it is today, also when the
+  answer was written about an earlier one. Two documents with one title keep the citation as the answer wrote it.
+- A negative number has an apostrophe before it, so that a spreadsheet does not run it as a formula. Where a
+  spreadsheet splits the file at ";", a cell can still be read as a formula.
 
 ## Reading the report
 
