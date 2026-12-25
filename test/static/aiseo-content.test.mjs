@@ -257,13 +257,15 @@ describe("the author and the organization are one entity each", () => {
 
 describe("Updated only where the content changed", () => {
   // The posts this review changed carry its day; the others keep theirs (none, or an earlier one).
-  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-6", "release-0-1-7", "release-0-1-8"];
+  const CHANGED = ["check-sources", "recordings-cited-transcripts", "interactive-artifacts-claude-code", "building-on-docling", "release-0-1-4", "release-0-1-5", "release-0-1-7", "release-0-1-8"];
   // The two that got a dated note with 0.1.16.
   const NOTED = ["release-0-1-11", "release-0-1-15"];
+  // The one that got a dated note with 0.1.17.
+  const NOTED_0117 = ["release-0-1-6"];
   const UNCHANGED = ["docling-mlx-whisper", "release-0-1-9", "release-0-1-10", "release-0-1-12", "release-0-1-13"];
   const front = (slug) => /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${slug}.md`), "utf8"))[1];
   test("a changed post shows the day of its last change as Updated and has it as dateModified; an unchanged one has no Updated", () => {
-    for (const [slugs, iso, day] of [[CHANGED, "2026-12-12", "December 12, 2026"], [NOTED, "2026-12-16", "December 16, 2026"]]) for (const slug of slugs) {
+    for (const [slugs, iso, day] of [[CHANGED, "2026-12-12", "December 12, 2026"], [NOTED, "2026-12-16", "December 16, 2026"], [NOTED_0117, "2026-12-25", "December 25, 2026"]]) for (const slug of slugs) {
       assert.ok(front(slug).split("\n").includes(`updated: ${iso}`), slug);
       const p = page(`/blog/${slug}`);
       assert.ok(clean(p.root.querySelector(".meta").text).includes(`Updated ${day}`), slug);

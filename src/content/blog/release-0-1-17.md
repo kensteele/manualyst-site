@@ -61,11 +61,13 @@ read them again.
 
 The tested Docling reads scanned pages and photos with macOS's own text recognition, on your Mac, so the text can
 differ from before. Earlier ones from Setup used RapidOCR, which downloaded its model files from modelscope.cn at
-the first scan; nothing in the app said so. Docling's own models still come from Hugging Face.
+the first scan; nothing in the app said so. On macOS 13, and with a Docling you installed yourself, that can still
+be so. Docling's own models still come from Hugging Face.
 
 On an Intel Mac Setup no longer offers Docling, which has no build for one. PDFs are read as text there, and a
 Docling that is already there is left alone. On macOS 13 Setup still offers the newest Docling, which can have both
-faults above. A Docling you installed yourself, with pipx for example, is never changed.
+faults above. A Docling you installed yourself, with pipx for example, is never changed. If yours works, do not
+update it for now.
 [Docling](/docs/docling#which-docling) has the details.
 
 Tested against 0.1.16 before release, both with the tested Docling: the same page text on &lt;N3&gt;, &lt;N1&gt; of 20
