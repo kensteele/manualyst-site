@@ -43,4 +43,9 @@ export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = 
     { href: "/docs/install-mac", text: "Install and update on a Mac" },
     { href: "/docs/phone", text: "Phone access" },
   ],
+  "release-0-1-17": [
+    { href: "/docs/check-sources", text: "Check sources" },
+    { href: "/docs/docling", text: "Docling" },
+    { href: "/docs/cli", text: "Command line" },
+  ],
 };
