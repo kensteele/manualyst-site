@@ -2,9 +2,9 @@
 
 Read on: 2026-12-14; UPLOAD, PROJECTS, FILES and the tools reference again on 2026-12-25, when the limits of project files had changed
 
-Why this page: /claude/upload-limits targets "does claude have upload limit" (Semrush 1,900 a month, KD 23), with
-"claude upload limit", "claude file upload limit", "how many files can i upload to claude", "how many files can claude
-take" and "claude pdf limit".
+Why this page: /claude/upload-limits targets "claude file upload limit" and "claude upload limit" (from 2026-12-25;
+before, "does claude have upload limit", which Google's numbers do not bear out), with "how many files can i upload to
+claude", "can claude read excel files", "can claude open zip files" and "claude pdf limit".
 
 Every Anthropic row is copied from the facts sheet `anthropic-claude.md` (read on 2026-12-14 from Anthropic's own
 pages, quotes checked against the saved copies); "Sheet 3" means its section 3, and so on. SITE is this site's own

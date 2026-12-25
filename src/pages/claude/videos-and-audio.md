@@ -1,8 +1,8 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Can Claude understand YouTube videos and audio files?"
-metaTitle: "Can Claude understand YouTube videos or audio?"
-description: "Not directly: Anthropic lists text and images as what Claude's models take in. Give Claude a transcript instead. Three ways to get one, one with timestamps."
+title: "Can Claude watch videos or transcribe audio?"
+metaTitle: "Can Claude watch videos or transcribe audio?"
+description: "Can Claude watch YouTube videos or transcribe audio? Not directly: its models take in text and images. Three ways to give Claude a transcript, one with times."
 section: "Claude"
 published: "2026-12-25"
 updated: "2026-12-25"
@@ -24,7 +24,7 @@ often, so check the linked page before you plan around one.
 | A caption file or a transcript | Yes, as text | Paste it, or upload it as TXT |
 | A video call | On some plans, live | Claude Meetings, in beta on Team and Enterprise |
 
-## Can Claude watch a YouTube video?
+## Can Claude watch YouTube videos?
 
 No Anthropic page read for this article says it can. The [models overview](https://platform.claude.com/docs/en/models/overview)
 says: "All current models support text and image input, text output, multilingual capabilities, and tool use."
@@ -98,7 +98,7 @@ Manualyst %APP_VERSION% is on [the download page](/download/mac).
 
 ## Questions
 
-### Can Claude summarize a YouTube video?
+### Can Claude summarize YouTube videos?
 
 Yes, from its transcript. Paste the transcript into a chat and ask for a summary, or import the video's link into
 a tool that makes one. Anthropic's pages list text and images as what Claude's models take in, so a summary made
@@ -111,7 +111,7 @@ Anthropic's upload article lists no audio format, and its models overview names 
 turns your own speech into text while you talk, and is not a way to hand over a recording. To ask Claude about a
 recording, transcribe it first and give Claude the text.
 
-### Can Claude analyze a video file?
+### Can Claude analyze video files?
 
 Not as a video, according to the same two pages. You can split the job: give Claude the transcript for what was
 said, and upload still frames as images for what was shown. Claude reads JPEG, PNG, GIF and WebP images. Manualyst

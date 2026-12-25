@@ -2,8 +2,8 @@
 
 Read on: 2026-12-14; every quote matched against the live pages again on 2026-12-25
 
-Why this page: /claude/read-pdfs targets "claude pdf skill" (Semrush 720 a month, KD 37), with "can claude read pdfs"
-(Google 480 a month, rising), "can claude code read pdfs", "claude code pdf", "claude code read pdf" and "claude pdf".
+Why this page: /claude/read-pdfs targets "can claude read pdfs" (its title leads with it from 2026-12-25), with
+"claude pdf skill", "can claude code read pdfs", "claude code pdf", "claude code read pdf" and "claude pdf".
 
 Every Anthropic row is copied from the facts sheet `anthropic-claude.md` (read on 2026-12-14 from Anthropic's own
 pages, quotes checked against the saved copies); "Sheet 1" means its section 1, and so on. SITE is this site's own

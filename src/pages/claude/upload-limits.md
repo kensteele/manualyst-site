@@ -1,8 +1,8 @@
 ---
 layout: ../../layouts/Guide.astro
 title: "Claude file upload limits, and reading a whole library past them"
-metaTitle: "Does Claude have an upload limit? Every limit"
-description: "Does Claude have an upload limit? Yes: 20 files per chat, 1,000 pages per PDF, and a file size that two Anthropic pages give as 500MB and as 30MB. Sourced."
+metaTitle: "Claude upload limits: files, PDFs, projects"
+description: "Claude's file upload limits: 20 files per chat, 1,000 pages per PDF, 500MB or 30MB per file, 2,000 files per classic project. Each from Anthropic's own pages."
 section: "Claude"
 published: "2026-12-14"
 updated: "2026-12-25"

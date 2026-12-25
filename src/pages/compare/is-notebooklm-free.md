@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Is NotebookLM free? Pricing, limits and a free Mac alternative"
-metaTitle: "Is NotebookLM free? Pricing and limits"
+title: "Is NotebookLM free? Gemini Notebook's pricing and limits"
+metaTitle: "Is NotebookLM free? Gemini Notebook pricing"
 description: "Yes. Gemini Notebook, formerly NotebookLM, is free with a Google account and 50 sources per notebook. Google's US plan prices, and where Manualyst fits."
 section: "Compare"
 published: "2026-12-14"

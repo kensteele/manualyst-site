@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Guide.astro
 title: "Can Claude read PDFs? The Claude PDF skill, Claude Code, and a Mac app that does it for you"
-metaTitle: "Claude PDF skill: can Claude read PDFs?"
+metaTitle: "Can Claude read PDFs? Limits and the PDF skill"
 description: "Yes, Claude reads PDFs: text and visuals up to 100 pages in claude.ai, text only up to 1,000. What the Claude PDF skill and Claude Code add, with sources."
 section: "Claude"
 published: "2026-12-14"

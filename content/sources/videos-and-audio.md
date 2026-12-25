@@ -1,10 +1,9 @@
-# Facts ledger: youtube-videos-and-audio
+# Facts ledger: videos-and-audio
 
 Read on: 2026-12-25
 
-Why this page: /claude/youtube-videos-and-audio targets "can claude understand youtube videos", with "can claude
-transcribe audio", "can claude analyze video", "can claude read youtube videos" and "can claude listen to audio". The
-nearest page, /guides/transcribe-recordings-mac, keeps "transcription with timestamps": it is for someone who wants a
+Why this page: /claude/videos-and-audio targets "can claude watch videos", with "can claude transcribe audio", "can
+claude watch youtube videos", "can claude analyze video" and "can claude listen to audio". The nearest page, /guides/transcribe-recordings-mac, keeps "transcription with timestamps": it is for someone who wants a
 transcript, this one for someone who asks what Claude can do.
 
 Short names for URLs: MODELS https://platform.claude.com/docs/en/models/overview ; UPLOAD
