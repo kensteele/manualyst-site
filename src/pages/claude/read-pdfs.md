@@ -5,7 +5,7 @@ metaTitle: "Claude PDF skill: can Claude read PDFs?"
 description: "Yes, Claude reads PDFs: text and visuals up to 100 pages in claude.ai, text only up to 1,000. What the Claude PDF skill and Claude Code add, with sources."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-25"
 checked: "14 December 2026"
 ---
 
@@ -113,9 +113,10 @@ Three things differ from handing a PDF to a chat:
 1. **The printed page is the page.** A reference such as "p. 251" or "p. iv" means the label printed in the
    document, not the sheet's place in the file. A tap opens that page.
    [Which page a reference means](/docs/manuals).
-2. **The PDF is imported once.** With [Docling](/docs/docling), on your Mac, tables come out as rows, figures
-   are cut out and scanned pages are read with OCR. Claude then describes the figures, so search finds them;
-   those figures go to Claude for that.
+2. **The PDF is imported once.** With [Docling](/docs/docling), on an Apple silicon Mac, tables come out as rows
+   and figures are cut out. Scanned pages are read with OCR on Apple silicon with macOS 14 or later; on macOS 13
+   or an Intel Mac [a scanned PDF can fail to import](/docs/docling#scanned-pages). Claude then describes the
+   figures, so search finds them; those figures go to Claude for that.
 3. **The answer can be checked.** [Check sources](/docs/check-sources) looks up each number and quote of an
    answer on the page it cites.
 
@@ -126,25 +127,25 @@ Manualyst is free, and its answers run through Claude Code on your Mac with your
 
 ## Questions
 
+### Is there a Mac app that uses Claude Code to answer questions from my documents?
+
+Manualyst is one. It is a free Mac app: you import PDFs, Word files, web pages or recordings into a project, and
+each question starts Claude Code, which searches that project through read-only tools and answers with the printed
+page cited. Claude Code has to be installed and signed in on the same Mac, and Manualyst's setup screen checks
+both.
+
+### Can I chat with PDFs on my Claude subscription, without an API key?
+
+Yes, in two ways. Claude's own apps read a PDF you upload to a chat. In Manualyst, the answers run through Claude
+Code signed in with a Claude Pro, Max or Ultra plan, so no API key is needed, and each answer counts toward that
+plan's usage limits. Claude's free plan does not include Claude Code.
+
 ### Can Claude read images and charts in a PDF?
 
 Yes, in a PDF of 100 pages or fewer. Anthropic's upload article says Claude analyzes "both text and visual
 elements (like images, charts, and graphics)" at that length, and processes text only from 101 to 1,000 pages.
 On the API, every page is sent as an image together with its extracted text, so charts and diagrams can be
 asked about there too, within the request's page limit.
-
-### Can Claude Code read a PDF on my Mac?
-
-Yes. Claude Code's Read tool reads a short PDF whole and a PDF longer than 10 pages in ranges of up to 20 pages
-at a time, according to Anthropic's tools reference. Page ranges need poppler, which Homebrew installs on a
-Mac. In Manualyst, Claude Code does not open files itself: it reads imported pages through the app's read-only
-tools.
-
-### How many pages of a PDF can Claude read?
-
-In claude.ai, up to 1,000 pages a PDF, with visual elements read only when the PDF has 100 pages or fewer. On
-the API, Anthropic's table gives 600 pages a request, or 100 when the request's context window is under 1M
-tokens. Dense pages can fill the context window before either limit is reached, Anthropic notes.
 
 ### Is the Claude PDF skill free?
 

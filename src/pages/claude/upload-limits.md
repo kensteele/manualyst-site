@@ -5,15 +5,15 @@ metaTitle: "Does Claude have an upload limit? Every limit"
 description: "Does Claude have an upload limit? Yes: 20 files per chat, 1,000 pages per PDF, and a file size that two Anthropic pages give as 500MB and as 30MB. Sourced."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-14"
-checked: "14 December 2026"
+updated: "2026-12-25"
+checked: "25 December 2026"
 ---
 
 Yes, Claude has upload limits. Anthropic's upload article allows up to 20 files per chat, PDFs of up to 1,000
 pages and images of up to 8000x8000 pixels. For file size, two Anthropic pages differ: one says 500MB per
 file, the other 30MB. A file in a project's knowledge can be 30MB.
 
-The numbers are from Anthropic's own pages, read on 14 December 2026: mainly its
+The numbers are from Anthropic's own pages, read on 25 December 2026: mainly its
 [upload article](https://support.claude.com/en/articles/8241126-upload-files-to-claude) and its
 [file creation article](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude).
 Anthropic can change them, so check the linked page before you rely on one.
@@ -28,8 +28,8 @@ Yes, several. This is each limit as Anthropic states it for claude.ai and its ap
 | Size of one file in a chat | 500MB, or 30MB | Upload article; file creation article (see below) |
 | Pages in a PDF | 1,000; visual elements read up to 100 pages | Upload article |
 | Image dimensions | Up to 8000x8000 pixels | Upload article |
-| Size of one project file | 30MB | Upload article |
-| Files in a project | Unlimited, within the context window | Upload article |
+| Size of one file in a classic project | 30MB | Upload article |
+| Files in a classic project | Up to 2,000 stored files and 10GB, within a content limit | Upload article |
 
 ## What is the Claude file upload limit in megabytes?
 
@@ -70,11 +70,15 @@ API. [Can Claude read PDFs?](/claude/read-pdfs) has the detail.
 
 ## How many files can Claude take in a project?
 
-No fixed number. For project files the upload article says: "Number of files: Unlimited, but total content must
-fit within Claude's context window". Each file can be 30MB, and project files are "Text extraction only (except
-for multimodal PDFs)".
+Up to 2,000 in a classic project. The upload article now says: "Number of files: Up to 2000 files stored in their
+original format, such as PDFs and images." Pasted text and files converted to text don't count. Each file can be
+30MB, all of them together 10GB, and "Each project also has a content limit, shown in its capacity bar, which you
+may reach first." In mid-December the same article still gave no number of files.
 
-On paid plans a project can hold more than the context window. Anthropic's
+These are the limits of classic projects. A new version of projects is in beta, and the article says it "has
+different limits" without listing them.
+
+On paid plans a classic project can hold more than the context window. Anthropic's
 [projects article](https://support.claude.com/en/articles/9517075-what-are-projects) says: "When your project
 knowledge approaches context limits, Claude seamlessly enables RAG mode to expand capacity by up to 10x while
 maintaining response quality." Its
@@ -84,12 +88,29 @@ maximum of five projects."
 
 ## Which file types can I upload to Claude?
 
-Documents and images. The upload article lists PDF, DOCX, CSV, TXT, HTML, ODT, RTF, EPUB, JSON and XLSX as
-document types, with a note that XLSX needs code execution and file creation turned on, and JPEG, PNG, GIF and
-WebP as image formats.
+Documents and images. This is what the upload article lists, and what it leaves out:
+
+| File | Can Claude read it in a chat? |
+| --- | --- |
+| Excel (XLSX) | Yes, with code execution and file creation turned on in your account |
+| CSV, TXT, HTML, JSON | Yes |
+| Word (DOCX), ODT, RTF | Yes, the text only |
+| EPUB | Yes, the text only |
+| PDF | Yes; charts and pictures too, up to 100 pages |
+| JPEG, PNG, GIF, WebP | Yes, as images |
+| ZIP | Not in the article's list; unpack it and upload the files |
+| Audio and video | Not in the article's list; give Claude a transcript |
 
 For documents other than PDFs, only the text is read: "Claude extracts text only from these files. If they
 contain embedded images, Claude won't be able to read or interpret them."
+
+Claude Code is different: its
+[tools reference](https://code.claude.com/docs/en/tools-reference) says that its Read tool refuses a file it
+treats as binary, "such as .xlsx, .parquet, .heic, or .zip", and that Claude may then use a skill, a shell command
+or a script to read it.
+
+Manualyst takes a shorter list: PDF, Word (.docx), HTML, Markdown and text files, images, recordings and caption
+files, and a zip or folder of documents. It does not import Excel or EPUB files.
 
 ## How does Manualyst read a whole library past those limits?
 
@@ -117,18 +138,17 @@ Manualyst is free, and its answers run through Claude Code on your Mac with your
 
 ## Questions
 
-### What is the maximum file size for Claude?
-
-Anthropic gives two numbers. Its upload article says 500MB per file in a chat, or 30MB or lower when an
-Enterprise organization checks uploads. Its file creation article says the maximum is 30MB per file for
-uploads and downloads. Neither page explains the other. A file in a project's knowledge is limited to 30MB,
-which only the upload article states.
-
 ### How many PDFs can I upload to Claude at once?
 
 Up to 20 files per chat, PDFs included, according to Anthropic's upload article. Each PDF can have up to 1,000
-pages, and Claude reads visual elements such as charts only in PDFs of 100 pages or fewer. In a project the
-number of files is unlimited, but the total content must fit within Claude's context window.
+pages, and Claude reads visual elements such as charts only in PDFs of 100 pages or fewer. A classic project
+takes up to 2,000 stored files and 10GB, and its content limit may be reached first.
+
+### Can Claude read Excel files?
+
+Yes. Anthropic's upload article lists XLSX among the document types, and adds that you must enable code execution
+and file creation in your account to upload one. CSV needs no such setting. Its file creation article gives 30MB as
+the largest file. Manualyst does not import spreadsheets: for a workbook, use Claude itself.
 
 ### Do large files use up my Claude usage faster?
 

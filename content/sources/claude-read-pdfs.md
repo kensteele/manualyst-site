@@ -1,6 +1,6 @@
 # Facts ledger: read-pdfs
 
-Read on: 2026-12-14
+Read on: 2026-12-14; every quote matched against the live pages again on 2026-12-25
 
 Why this page: /claude/read-pdfs targets "claude pdf skill" (Semrush 720 a month, KD 37), with "can claude read pdfs"
 (Google 480 a month, rising), "can claude code read pdfs", "claude code pdf", "claude code read pdf" and "claude pdf".
@@ -49,7 +49,9 @@ pages. Short names for URLs:
 | Each question starts Claude Code with its built-in tools off, and read-only tools to search, read a page and look at a figure; it reads pages before it answers and cites them | SITE src/pages/how-it-works.astro, "Ask"; src/pages/docs/claude-plan.md, "What a run may do" | verified in repo |
 | In Manualyst, Claude Code does not open files itself | SITE src/pages/docs/claude-plan.md, "Can Claude Code read PDFs?" ("it never opens or edits a file on your Mac itself") | verified in repo |
 | "p. 251", "p. iv": the label printed in the document; a tap opens the page; a page with no printed number is cited by its place in the file | SITE src/pages/docs/manuals.md, the opening and "Which page does "p. 31" mean?" | verified in repo |
-| With Docling, on the Mac, tables come out as rows, figures are cut out and scanned pages are read with OCR | SITE src/pages/docs/docling.md, the opening and "Without Docling"; src/pages/docs/manuals.md, "Does it work with a scanned manual?" | verified in repo |
+| With Docling, on an Apple silicon Mac, tables come out as rows and figures are cut out; scanned pages are read with OCR on macOS 14 or later, and on macOS 13 or an Intel Mac a scanned PDF can fail to import | SITE src/pages/docs/docling.md, the opening, "Which Docling" and "Scanned pages" | verified in repo |
+| A Mac app that uses Claude Code to answer from imported documents; PDFs, Word files, web pages and recordings; read-only tools; the setup screen checks Claude Code and its sign-in | SITE src/config.ts `APP_IS` and `REQUIREMENTS`; src/pages/index.astro FAQ "What do I need to run Manualyst?" and "Which documents can I import?"; src/pages/how-it-works.astro, "Ask" | verified in repo |
+| Answers on a Pro, Max or Ultra plan need no API key and count toward the plan's limits | SITE src/config.ts `REQUIREMENTS`; src/pages/docs/claude-plan.md, "Can I use Claude Code with a Pro subscription instead of an API key?" | verified in repo |
 | Claude describes the figures so search finds them, and those figures go to Claude | SITE src/pages/docs/manuals.md, "Drawings, tables and other languages" and "What leaves your Mac" ("describing figures or translating pages sends those figures and pages") | verified in repo |
 | The lede: the pdf skill works on PDF files with code, and Anthropic's pages describe its scope differently | Sheet 4, SKILL-FILE ("using Python libraries and command-line tools") and the scope conflict rows below | verified on the page; conflict stated |
 | Check sources looks up each number and quote of an answer on the page it cites | SITE src/pages/docs/check-sources.md; src/pages/index.astro FAQ "Which AI is best at reading PDFs?" | verified in repo |

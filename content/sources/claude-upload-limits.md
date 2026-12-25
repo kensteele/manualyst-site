@@ -1,6 +1,6 @@
 # Facts ledger: upload-limits
 
-Read on: 2026-12-14
+Read on: 2026-12-14; UPLOAD, PROJECTS, FILES and the tools reference again on 2026-12-25, when the limits of project files had changed
 
 Why this page: /claude/upload-limits targets "does claude have upload limit" (Semrush 1,900 a month, KD 23), with
 "claude upload limit", "claude file upload limit", "how many files can i upload to claude", "how many files can claude
@@ -35,7 +35,11 @@ pages. Short names for URLs:
 | Advice to divide large documents | Sheet 1, UPLOAD: "If you're working with larger files, consider dividing them into smaller sections to stay within limits." | verified on the page |
 | API: 600 pages a request, 100 when the context window is under 1M tokens; 128 MB a request | Sheet 2, PDFAPI: "Maximum pages per request / 600 (100 when the request's context window is under 1M tokens)" and "Maximum request size / 128 MB on the first-party Claude API (varies by platform; see request size limits)" (table rows, joined; paraphrased on the page) | verified on the page |
 | Project files: 30MB per file | Sheet 3, UPLOAD: "File size: 30MB per file" (under "Project files") | verified on the page |
-| Project files: unlimited within the context window | Sheet 3, UPLOAD: "Number of files: Unlimited, but total content must fit within Claude's context window" | verified on the page |
+| Classic project files: up to 2,000 stored files, 10GB in all, and a content limit; pasted text and converted files don't count | UPLOAD, "Project files": "Number of files: Up to 2000 files stored in their original format, such as PDFs and images. Pasted text, files converted to text, and files synced from Google Drive or GitHub don't count."; "Total file size: Up to 10GB of stored files per project"; "Each project also has a content limit, shown in its capacity bar, which you may reach first." | verified on the page, 2026-12-25; on 2026-12-14 the same line read "Unlimited, but total content must fit within Claude's context window" |
+| These are classic projects' limits; the new version, in beta, has others | UPLOAD: "These limits apply to classic projects. The new version of projects has different limits."; PROJECTS, "The new version of projects (beta)" | verified on the page, 2026-12-25 |
+| ZIP, audio and video are not in the list of types | UPLOAD, "Supported file types" (the whole list) | an absence, read on 2026-12-25 |
+| Claude Code's Read refuses a file it treats as binary, "such as .xlsx, .parquet, .heic, or .zip"; a skill, a shell command or a script may read it | https://code.claude.com/docs/en/tools-reference , "Read tool behavior" | verified on the page, 2026-12-25 |
+| What Manualyst imports, and that Excel and EPUB files are not among it | App README, "The library: manuals, assistants, profiles" and "Import a folder of documents, or a zip of them" (04a2081); SITE src/pages/docs/index.md, "Words used here" | verified in repo |
 | Project files are text extraction only, except multimodal PDFs | Sheet 3, UPLOAD: "Content type: Text extraction only (except for multimodal PDFs)" | verified on the page |
 | Paid plans: RAG expands project knowledge by up to 10x | Sheet 3, PROJECTS: "When your project knowledge approaches context limits, Claude seamlessly enables RAG mode to expand capacity by up to 10x while maintaining response quality."; that it is for paid plans: Sheet 3, https://support.claude.com/en/articles/11473015-retrieval-augmented-generation-rag-for-projects : "RAG for projects is available on paid plans (Pro, Max, Ultra, Team, and Enterprise)." | verified on the page |
 | Free accounts have projects, five at most | Sheet 3, PROJECTS: "Projects are available to all users, including those with free Claude accounts. Free users can create a maximum of five projects." | verified on the page |

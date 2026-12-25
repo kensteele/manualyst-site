@@ -569,6 +569,20 @@ outside fact read that day on the maker's own page and logged in `content/source
   only), and the long paragraphs of `/docs/install-mac`, which is the app's own doc synced: split them in the app's
   `docs/install-macos.md`, then `npm run sync:docs`.
 
+## Links, search titles and changed facts (25 December 2026)
+
+A second pass, after an audit of the live site and of this branch's build:
+
+- **Related pages** (`src/lib/related.ts`, `src/components/Related.astro`): every docs page, every question page and
+  How it works end with three or four links chosen by hand. Before, eight question pages were linked from the footer
+  only. A new page under `/docs`, `/claude`, `/compare`, `/guides`, `/explainers` or `/use-cases` needs a list there.
+- **Search titles of the docs** (`src/lib/doc-meta.ts`): what a result shows, where the heading ("Patents", "Use in
+  other apps") says too little outside the docs or the description was cut. The heading and the page's date stay.
+- **Claude's limits changed**: Anthropic's upload article now gives classic projects 2,000 stored files and 10GB, where
+  it said "Unlimited" on 14 December. `/claude/upload-limits` and the NotebookLM alternatives post say so, and the
+  first has a table of the file types. Read the vendors' pages again before each change to these pages.
+- `test/static/related.test.mjs` holds the links, the lengths, and that no two pages share a title or description.
+
 ## Design decisions
 
 - **Framework: Astro**, static output. Every page is plain HTML; a page's own small styles are inlined and the
