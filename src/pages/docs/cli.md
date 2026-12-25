@@ -57,7 +57,7 @@ manualyst costs
 manualyst import fridge.pdf --new-assistant "Kitchen" --kind appliance
 manualyst manual list | show <id> | rebuild <id> | remove <id>
 
-# Read a document again from its file
+# Let Docling read a document's file again
 manualyst manual rebuild <id> --reextract
 
 # A newer version at the link it came from?
@@ -84,8 +84,8 @@ manualyst service log <project>
 manualyst service recalls <project> --check
 ```
 
-`rebuild` alone uses the reading Manualyst has stored. With `--reextract` the document's file is read again, with
-Docling where it is installed. Page text and page numbers can change, so citations you saved may no longer
+A plain `rebuild` uses the reading of Docling's that Manualyst has stored, when there is one. With `--reextract`
+Docling reads the document's file again. Page text and page numbers can change, so citations you saved may no longer
 fit. A translation or a document graph of the pages that changed is not made again until you start it.
 
 An image's figure is a converted copy when the file is a HEIC photo, lies on its side or is over
