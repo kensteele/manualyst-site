@@ -3,7 +3,7 @@ title: "0.1.6: the graph skill, measured, and its citing rules in every chat"
 metaTitle: "0.1.6: the graph skill, measured"
 description: "The 0.1.6 release gives Manualyst's graph skill its full text, measured on public documents and code, puts its citing rules in every chat, and fixes what the setup screen says about Docling and Whisper."
 pubDate: 2026-12-03
-updated: 2026-12-12
+updated: 2026-12-25
 tags: ["Releases", "Citations", "Claude Code"]
 draft: false
 ogAlt: "0.1.6: the graph skill, measured, and its citing rules in every chat"
@@ -68,8 +68,9 @@ at most, where the button used to say about 1.9 GB, or nothing when setup's own 
 
 When Docling is already on your Mac, installed with pipx for example, the update line beside it no longer reads
 as if Docling were missing. It is marked optional and says that Manualyst does not look for new Docling
-versions; the line names the pipx command that gets one. Since December 2026 a newer Docling can read worse, so see the
-[Docling page](/docs/docling) before you update your own.
+versions; `pipx upgrade docling` in Terminal gets a newer one. *Since then (December 25, 2026): if yours works,
+do not update it for now; a Docling installed or updated since December 8 can put a table's numbers in the wrong
+rows ([what to do](/whats-new#steps-own-docling)).* The [Docling page](/docs/docling) has the rest.
 
 ## Measured on the release build
 

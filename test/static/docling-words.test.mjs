@@ -50,7 +50,7 @@ describe("What's new has the steps for tables and scans", () => {
     ], "Apple silicon");
     says(part("steps-macos-13"), ["If yours works, do not update it.", "OCR program that adds a text layer", "reading a document again does not help."], "macOS 13");
     says(part("steps-intel"), ["Docling has no build for Intel Macs, so Setup no longer offers it.", "OCR program that adds a text layer", "check the numbers against the page."], "Intel");
-    says(part("steps-own-docling"), ["Manualyst never changes it, and it can have both faults.", "On Apple silicon with macOS 14 or later", "manualyst setup fix docling installs the tested one"], "a Docling of one's own");
+    says(part("steps-own-docling"), ["Manualyst never changes it, and it can have both faults. If yours works, do not update it for now.", "On Apple silicon with macOS 14 or later", "manualyst setup fix docling installs the tested one"], "a Docling of one's own");
     for (const id of ["steps-apple-silicon", "steps-own-docling"]) says(part(id), ['If Terminal says "command not found", write ~/.local/bin/manualyst in place of manualyst.'], id);
     says(part("steps-afterwards"), ["it can lose short lines, small print and some numbers in tables."], "afterwards");
   });
@@ -79,6 +79,18 @@ describe("the Docling page from 0.1.17", () => {
     ], "/docs/docling");
     assert.equal(t.split("modelscope.cn").length, 2, "the earlier OCR download is said once");
     assert.doesNotMatch(t, /press the line beside Docling|Manualyst does not look for new Docling versions|870 MB|520 MB/);
+  });
+
+  test("the 0.1.17 post says the same of macOS 13 and of a Docling of one's own; the 0.1.6 post, which named the upgrade, has a dated note", () => {
+    says(textOf("/blog/release-0-1-17"), [
+      "On macOS 13, and with a Docling you installed yourself, that can still be so.",
+      "is never changed. If yours works, do not update it for now.",
+    ], "the 0.1.17 post");
+    says(textOf("/blog/release-0-1-6"), ["gets a newer one. Since then (December 25, 2026): if yours works, do not update it for now; a Docling installed or updated since December 8 can put a table's numbers in the wrong rows (what to do)."], "the 0.1.6 post");
+  });
+
+  test("the command page says what to write when Terminal does not find the command", () => {
+    assert.match(textOf("/docs/cli"), /command not found.{0,80}~\/\.local\/bin\/manualyst/);
   });
 
   // The newest Docling is what Setup offers on macOS 13, and what it installed before 0.1.17: said there only.
