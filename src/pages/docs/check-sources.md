@@ -57,6 +57,10 @@ page a row cites. In Terminal, `manualyst chats table` prints the same rows
 ([Command line](/docs/cli#a-replys-table)).
 
 - It saves a table the assistant wrote. Check its values against the pages, as for any answer.
+- A row with no citation of its own gets the page of a lead-in that ends in a colon, such as "**Sizes** [p. 2]:",
+  when one stands before the table.
+- Sources is empty where a row seems to name a page in a way Manualyst cannot read for sure, and a page written
+  in an unusual way ("P14") can be missed: check Sources against the row when a table names pages in its own way.
 - A citation that names no document gets the title of the project's one document as it is today, also when the
   answer was written about an earlier one. Two documents with one title keep the citation as the answer wrote it.
 - A negative number has an apostrophe before it, so that a spreadsheet does not run it as a formula. Where a

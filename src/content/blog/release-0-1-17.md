@@ -88,6 +88,9 @@ in our citation test, and twenty questions asked of both: &lt;N2&gt;.
   airport signs.
 - A line that holds several quotes and citations, joined by a dash or a colon, can lose some of its marks, and one
   rare wording can mark the wrong quote. Words that are also in a web page's address get no mark.
+- Sources in a CSV file is empty where a row seems to name a page in a way we cannot read for sure, and a page
+  written in an unusual way ("P14") can be missed: check Sources against the row when a table names pages in its
+  own way.
 - In a CSV file, a citation that names no document gets the title of the project's one document as it is today, also
   when the answer was written about an earlier one. Two documents with one title keep the citation as the answer
   wrote it. A negative number has an apostrophe before it, and where a spreadsheet splits the file at ";", a cell can
