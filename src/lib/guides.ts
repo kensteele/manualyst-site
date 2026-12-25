@@ -19,7 +19,7 @@ export const GUIDES: Guide[] = [
   { path: "/claude/install-claude-code-mac", label: "Install Claude Code on a Mac", summary: "Anthropic's install commands for a Mac, step by step, and how Manualyst checks the setup" },
   { path: "/claude/read-pdfs", label: "Can Claude read PDFs?", summary: "PDFs in Claude, the API, the pdf skill and Claude Code, and how Manualyst cites the printed page" },
   { path: "/claude/upload-limits", label: "Claude upload limits", summary: "Claude's file and PDF limits, from Anthropic's pages, and a library on your Mac past them" },
-  { path: "/claude/videos-and-audio", label: "Can Claude watch videos?", summary: "what Claude takes in of a video or an audio file, from Anthropic's pages, and three ways to give it a transcript" },
+  { path: "/claude/videos-and-audio", label: "Can Claude transcribe audio?", summary: "what Claude takes in of an audio file or a video, from Anthropic's pages, and three ways to give it a transcript" },
   { path: "/guides/ai-pdf-summarizer", label: "AI PDF summarizer", summary: "summaries of a PDF that cite the page, and Check sources on their numbers and quotes" },
   { path: "/guides/owners-manual", label: "Find your owner's manual", summary: "finding a product's manual online, then asking it questions with the page cited" },
   { path: "/guides/transcribe-recordings-mac", label: "Transcribe recordings on a Mac", summary: "transcripts made on your Mac from recordings and YouTube links, cited by the moment" },

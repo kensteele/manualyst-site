@@ -1,8 +1,8 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Can Claude watch videos or transcribe audio?"
-metaTitle: "Can Claude watch videos or transcribe audio?"
-description: "Can Claude watch YouTube videos or transcribe audio? Not in a chat: its models take in text and images. Three ways to give Claude a transcript, one with times."
+title: "Can Claude transcribe audio or watch videos?"
+metaTitle: "Can Claude transcribe audio or watch videos?"
+description: "Can Claude transcribe audio or watch YouTube videos? Not in a chat: its models take in text and images. Three ways to give Claude a transcript, one with times."
 section: "Claude"
 published: "2026-12-25"
 updated: "2026-12-25"
@@ -18,21 +18,11 @@ often, so check the linked page before you plan around one.
 
 | You have | Can Claude take it as it is? | What works |
 | --- | --- | --- |
-| A YouTube link | Anthropic's upload list names no video | Give Claude the video's transcript |
 | An MP3, M4A or WAV file | Not in the upload list | Transcribe it first |
+| A YouTube link | Anthropic's upload list names no video | Give Claude the video's transcript |
 | An MP4 or MOV file | Not in the upload list | Transcribe its sound; add stills as images if the picture matters |
 | A caption file or a transcript | Yes, as text | Paste it, or upload it as TXT |
-| A video call | On some plans, live | Claude Meetings, in beta on Team and Enterprise |
-
-## Can Claude watch YouTube videos?
-
-No Anthropic page read for this article says it can, and
-[Anthropic's changelog](https://claude.com/changelog) from August to December 2026 announces no such thing. The [models overview](https://platform.claude.com/docs/en/models/overview)
-says: "All current models support text and image input, text output, multilingual capabilities, and tool use."
-Video and sound are not in that sentence.
-
-A summary Claude writes from a link alone can rest on the page around the video, such as its title and
-description, and not on what was said. Ask it which words of the transcript it used. If it has none, give it one.
+| A Google Meet call | On some plans, live | Claude Meetings, in beta on Team and Enterprise |
 
 ## Can Claude transcribe audio?
 
@@ -41,18 +31,34 @@ Not from an upload in a chat. Anthropic's
 TXT, HTML, ODT, RTF, EPUB, JSON and XLSX as documents, and JPEG, PNG, GIF and WebP as images. No audio format is
 on it.
 
-Three features come close, and none is a way to ask questions about a long recording you already have:
+Four features come close, and none is a way to ask questions about a long recording you already have:
 
 - **Voice mode** is for talking to Claude. Its
-  [help page](https://support.claude.com/en/articles/11101966-use-voice-mode) says: "Your speech is converted to
+  [help page](https://support.claude.com/en/articles/11101966-use-voice-mode) says that by default Anthropic does
+  not keep the audio: "Your speech is converted to
   text, the recording is deleted, and the transcript is saved in your chat history."
-- **Claude Meetings** joins a video call. [Anthropic's announcement](https://claude.com/resources/articles/claude-meetings)
+- **Claude Meetings** joins a video call, on Google Meet for now. [Anthropic's announcement](https://claude.com/resources/articles/claude-meetings)
   says it "saves a transcript, summary, and screen descriptions, not audio", and that it is rolling out in beta on
   Team and Enterprise plans.
 - **Claude Motion** makes animations, on Team and Enterprise plans. Its
   [help page](https://support.claude.com/en/articles/17454997-get-started-with-claude-motion) says you can add
   MP4, MOV and WebM files, "up to 60 seconds from each video", and that for their captions "Claude transcribes
   what's said, so check the words." It also says "you can't upload audio files".
+- **Record a skill**, in Claude Cowork on a Mac, takes a recording of your screen and voice, about 10 minutes at
+  most, on Pro, Max, Ultra and Team plans. Its
+  [help page](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) says: "You send Claude a
+  video of your screen, clicks, typing, and voice, and Claude proposes a skill for you to review before you save
+  it." It makes a skill from what you show it, and "isn't available in chat".
+
+## Can Claude watch YouTube videos?
+
+No Anthropic page read for this article says it can, and
+[Anthropic's changelog](https://claude.com/changelog) from July to December 2026 announces no such thing for a chat. The [models overview](https://platform.claude.com/docs/en/models/overview)
+says: "All current models support text and image input, text output, multilingual capabilities, and tool use."
+Video and sound are not in that sentence.
+
+A summary Claude writes from a link alone can rest on the page around the video, such as its title and
+description, and not on what was said. Ask it which words of the transcript it used. If it has none, give it one.
 
 ## How do I give Claude a YouTube video?
 
@@ -89,8 +95,11 @@ project, and Whisper transcribes it on your Mac, with no Claude run spent on tha
   at the moment it cites.
 - **It hears, and does not watch.** Only the sound is read. What is shown and never said is not in the
   transcript.
-- **What leaves your Mac:** the recording is never uploaded. When you ask, your question, the project's context
-  and the parts of the transcript the assistant reads go to Claude, under your own plan or key.
+- **What leaves your Mac:** the recording is never uploaded; text from its transcript is sent to Claude. After an
+  import Claude reads parts of it to draft the project's questions and profile, and it can also translate it or
+  work out the speakers' names. When you ask, your question, the project's context and the parts of the transcript
+  the assistant reads go to Claude, under your own plan or key. [Your Claude plan](/docs/claude-plan) has the whole
+  list.
 
 Transcribing needs a Mac with Apple silicon and macOS 14 or later. On an Intel Mac or on macOS 13 you can still
 import a caption file, or a YouTube video's own captions. A file can run up to 9 hours 45 minutes and a YouTube
@@ -118,7 +127,7 @@ recording, transcribe it first and give Claude the text.
 
 ### Can Claude analyze video files?
 
-Not as a video, according to the same two pages. You can split the job: give Claude the transcript for what was
+Not as a video in a chat, according to the same two pages. You can split the job: give Claude the transcript for what was
 said, and upload still frames as images for what was shown. Claude reads JPEG, PNG, GIF and WebP images. Manualyst
 does the first half only: it transcribes the sound and does not look at the picture.
 
