@@ -10,7 +10,7 @@ const list = await posts();
 const tags = [...new Set(list.flatMap((p) => p.data.tags))].sort();
 ---
 <Base
-  title="Blog"
+  title="Blog: page citations, Docling, Claude Code"
   description="Notes from building Manualyst: page-exact citations, checking every number against its page, Docling for real manuals, and interactive pages with Claude Code."
   ogImage="/og/blog.png"
   ogAlt="The Manualyst blog"
