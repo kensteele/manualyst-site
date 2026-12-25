@@ -14,6 +14,7 @@ import Base from "./Base.astro";
 import Byline from "../components/Byline.astro";
 import AuthorNote from "../components/AuthorNote.astro";
 import DownloadButton from "../components/DownloadButton.astro";
+import Related from "../components/Related.astro";
 import { APP_VERSION, REQUIREMENTS, SITE } from "../config";
 import { breadcrumbs, faqPage, ORG_ID, PERSON_ID } from "../lib/seo";
 import { faqFromHtml } from "../lib/faq";
@@ -57,6 +58,7 @@ const schema = [
       <Fragment set:html={body} />
     </div>
     {checked && <AuthorNote checked={checked} subject="this page" />}
+    <Related />
     <aside class="end card" aria-label="Try Manualyst">
       <div>
         <h2 class="end-h">Ask your manuals. Get the page.</h2>

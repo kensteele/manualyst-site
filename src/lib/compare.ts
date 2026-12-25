@@ -25,7 +25,7 @@ export const TITLE = "NotebookLM / Gemini Notebook alternative for Mac";
 export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac";
 // The blog post that compares more alternatives than this page does; the page links it and it links the page.
 export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
-export const DESCRIPTION = `A fair, sourced comparison of Manualyst, a Mac app that answers on your Mac through your own Claude plan, and Google's Gemini Notebook (formerly NotebookLM): page-exact citations, checked numbers, recordings, and where Google's notebook fits better. Checked ${CHECKED}.`;
+export const DESCRIPTION = `A Mac app that answers on your Mac through your own Claude plan, beside Gemini Notebook (formerly NotebookLM). Page-exact citations, checked numbers, recordings, and where Google's notebook fits better. Checked ${CHECKED}.`;
 // In the order they are first cited on the page, so the numbers read 1, 2, 3 from the top.
 export const sources = [
   { id: "g-rename", title: "NotebookLM is now Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", date: "16 July 2026" },

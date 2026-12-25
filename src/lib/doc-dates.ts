@@ -16,7 +16,7 @@ export const DOC_DATES: Record<string, { published: string; modified: string }> 
   "/docs/legal": { published: "2026-12-12", modified: "2026-12-15" },
   "/docs/limits": { published: "2026-12-14", modified: "2026-12-25" },
   "/docs/manuals": { published: "2026-12-12", modified: "2026-12-25" },
-  "/docs/other-apps": { published: "2026-12-12", modified: "2026-12-15" },
+  "/docs/other-apps": { published: "2026-12-12", modified: "2026-12-25" },
   "/docs/patents": { published: "2026-12-12", modified: "2026-12-15" },
   "/docs/phone": { published: "2026-11-29", modified: "2026-12-16" },
   "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-16" },

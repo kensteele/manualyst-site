@@ -5,6 +5,8 @@ import Base from "./Base.astro";
 import { APP_VERSION } from "../config";
 import { breadcrumbs, faqPage, techArticle } from "../lib/seo";
 import { DOC_DATES, longDate } from "../lib/doc-dates";
+import { DOC_META } from "../lib/doc-meta";
+import Related from "../components/Related.astro";
 import { faqFromHtml } from "../lib/faq";
 const { frontmatter } = Astro.props;
 // The Markdown names the released version as %APP_VERSION%, so a release changes one line (src/config.ts).
@@ -14,6 +16,8 @@ const dates = DOC_DATES[path];
 if (!dates) throw new Error(`${path}: no entry in src/lib/doc-dates.ts (its first and last git dates)`);
 // "Updated" only when the content changed after the page was first published; a new page says when it came out.
 const changed = dates.modified !== dates.published;
+// What a search result shows, where the page's heading or its first description is not the words people look for.
+const meta = DOC_META[path] ?? {};
 const schema = [
   techArticle({ path, title: frontmatter.title, description: frontmatter.description, ...dates }),
   breadcrumbs(path === "/docs" ? [{ name: "Docs", path: "/docs" }] : [{ name: "Docs", path: "/docs" }, { name: frontmatter.title, path }]),
@@ -53,7 +57,7 @@ const groups = [
   },
 ];
 ---
-<Base title={frontmatter.title} description={frontmatter.description} schema={schema}>
+<Base title={meta.title ?? frontmatter.title} description={meta.description ?? frontmatter.description} schema={schema}>
   <div class="wrap docs">
     <nav class="docs-nav" aria-label="Docs">
       {groups.map((g, i) => (
@@ -65,6 +69,7 @@ const groups = [
         </div>
       ))}
     </nav>
+    <div class="doc-main">
     <article class="prose">
       <h1>{frontmatter.title}</h1>
       {/* A div, not a p: the page's own first paragraph stays its first (claims.test.mjs reads it). */}
@@ -76,6 +81,8 @@ const groups = [
       {frontmatter.source && <p class="small src">{frontmatter.source}</p>}
       <Fragment set:html={body} />
     </article>
+    <Related />
+    </div>
   </div>
 </Base>
 <style>
@@ -85,6 +92,7 @@ const groups = [
   .docs-nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
   .docs-nav a { display: inline-flex; min-height: 44px; align-items: center; padding-inline: var(--space-3); border-radius: 999px; border: 1px solid var(--rule); color: var(--ink-soft); text-decoration: none; font-size: var(--step--1); }
   .docs-nav a[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .doc-main { min-width: 0; }
   .prose { max-width: 42rem; min-width: 0; }
   .prose :global(h2) { font-size: var(--step-2); margin-top: var(--space-7); }
   .prose :global(h3) { margin-top: var(--space-5); }
