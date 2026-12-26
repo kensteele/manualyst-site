@@ -31,12 +31,13 @@ documents.
 | What you type | A few words, such as "warranty exclusions" | A question, such as "What does the warranty leave out, and for how long?" |
 | What you get | Up to 20 pages, best first, each with a piece of its text and where it matched | An answer in sentences, or a table if you ask for one, with its pages |
 | What it reads | Page text, headings, figure descriptions and stored translations | The same pages, which the assistant searches and then reads |
-| Who does the work | Code on your Mac, with no AI model | Claude, on your own plan or API key |
+| Who does the work | Code on your Mac; no AI model, unless you turn on the option below | Claude, on your own plan or API key |
 | Best for | A name, a part number, a phrase you remember | An answer spread over several pages or documents |
-| Watch out for | A page that says it in other words is missed | A model writes it, so read the page before you rely on it |
+| Watch out for | A page that says it in other words can be missed | A model writes it, so read the page before you rely on it |
 
 Page search is the **Search** button at the top of a project. All the documents of the project are ranked together, so
-the best page comes first whichever document it is in.
+the best page comes first whichever document it is in. It matches words, as installed. An optional setting adds a search
+by meaning, with a small model that also runs on your Mac ([what runs on local models](/docs/claude-plan)).
 
 ## Which documents can it search?
 
@@ -121,7 +122,8 @@ gives no limit on the number of documents in a project.
 
 ### Does page search use AI?
 
-No. Page search is ordinary code on your Mac: it ranks pages by the words you type, sends nothing and costs nothing. Some
+Not as installed. Page search is ordinary code on your Mac: it ranks pages by the words you type, sends nothing and costs
+nothing. The optional search by meaning uses a small model, on your Mac too, and that model writes no answers. Some
 of the words it searches were written by Claude earlier, such as the description of a figure or a translation, and a
 hit says so when it matched one of those.
 

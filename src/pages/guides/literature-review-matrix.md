@@ -76,7 +76,8 @@ one question. These four come from different fields, so look at the form and not
 | Berkovich Lahav et al. 2026, swimming robot | Which strokes carry a three-link swimmer farthest in a cycle, and which use energy best? (PDF&nbsp;p.&nbsp;3) | A robot in thick silicone oil, tracked by camera (PDF&nbsp;p.&nbsp;3). A model with two parameters fitted to those runs (PDF&nbsp;p.&nbsp;4), then optimal control (PDF&nbsp;p.&nbsp;5) | In the fitted model, the large stroke is 45% more efficient than the first, smaller optimum (PDF&nbsp;p.&nbsp;11) | The best strokes "have not yet been experimentally demonstrated" (PDF&nbsp;pp.&nbsp;11&nbsp;to&nbsp;12) |
 | Pasqualetti and Guo 2026, oscillator attention | Can physical oscillators that settle together do the work of softmax attention? (p.&nbsp;1) | Transformers trained with each kind of attention on keyword spotting (p.&nbsp;9), subject-verb agreement (p.&nbsp;10) and language modeling (p.&nbsp;11) | On subject-verb agreement, training failed in 3 of 50 oscillator runs and 12 of 50 softmax runs (p.&nbsp;10). Softmax stays ahead on language modeling (p.&nbsp;12) | The language models are small, and real hardware "will face effects we do not model" (p.&nbsp;18) |
 
-"PDF p." means the paper prints no page numbers, so the number counts the pages of the file. Say so in your own
+"PDF p." means the paper prints no page numbers, so the number counts the pages of the file. A first page
+without a number is p. 1. Say so in your own
 matrix too: a reader with the printed journal will look for the printed number.
 
 The papers, each licensed CC BY 4.0, in the versions used here:

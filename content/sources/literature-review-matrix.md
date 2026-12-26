@@ -17,7 +17,7 @@ The page /guides/literature-review-matrix. Short names: CHECK is `src/pages/docs
 
 ## The filled example
 
-Put together for the page from the papers' PDFs on arXiv, each opened on 2026-12-25; no answer or table of Manualyst. Every row below was looked up on its page: the words stand in the PDF's text on that page, and pages with tables or two columns were also read as pictures. Zhou et al., Chrupała, and Pasqualetti and Guo print page numbers, which match the count of the file's pages (Zhou et al. print them in the running head from page 2). Berkovich Lahav et al. print none, so the page says "PDF p.".
+Put together for the page from the papers' PDFs on arXiv, each opened on 2026-12-25; no answer or table of Manualyst. Every row below was looked up on its page: the words stand in the PDF's text on that page, and pages with tables or two columns were also read as pictures. Zhou et al., Chrupała, and Pasqualetti and Guo print page numbers, which match the count of the file's pages (Zhou et al. print them in the running head from page 2, and Pasqualetti and Guo at the foot from page 2). Berkovich Lahav et al. print none, so the page says "PDF p.".
 
 The papers: https://arxiv.org/abs/2608.25779v3, https://arxiv.org/abs/2609.12306v1, https://arxiv.org/abs/2608.17455v2, https://arxiv.org/abs/2606.12059v2, each CC BY 4.0 (`src/content/papers/*.json`, attribution).
 
