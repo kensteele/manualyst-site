@@ -1,6 +1,6 @@
 ---
 // showcase.astro: the real app, recorded on an emulated phone and a Mac-sized window from a copy of a real
-// library with two projects (a 12-page laptop manual printed in Ukrainian and a 50-page research paper),
+// library with two projects (a 50-page research paper and a 12-page laptop manual printed in Ukrainian),
 // and the command line on a copy of the same library. No chat message was sent for the app clips; they
 // show answers and pages saved earlier. Every item needs the owner's OK before production (README). The paper
 // and patent explainers at the top come from src/content/papers (src/content/papers/PaperPage.astro has the rest).
@@ -15,9 +15,9 @@ import { papers, patents, totalSeconds, totalUsd, usd, minutes } from "../conten
 
 const clips = [
   { name: "cite", title: "A citation opens its page", text: "An answer about a research paper, with the paper's own figure. Tapping p. 8 opens the page the answer relies on; the PDF is one more tap away.", alt: "An answer about a research paper with the paper's figure; tapping p. 8 opens that page in the page viewer." },
-  { name: "cite-translated", title: "The same, in another language", text: "A laptop manual printed in Ukrainian. The answer shows the manual's drawing of the ports and cites p. 2; the page opens in its stored English translation, labelled as one, with the original a switch away.", alt: "An answer about a laptop's ports with the manual's drawing; p. 2 opens in English with a switch to the Ukrainian original." },
+  { name: "check-sources", title: "Check sources", text: "Every value on a page the assistant wrote about a laptop, looked up on the page it cites: found there, in a figure's description, elsewhere, or not found. Then the quotes.", alt: "The Check sources report for a page the assistant wrote: values with their pages and results, then the quotes." },
   { name: "search", title: "Search that reads drawings and translations", text: "Page search in the laptop project: an English word finds Ukrainian pages through their translation, and \"headset jack\" finds a page that is only a drawing, through its figure description.", alt: "Page search: English queries find Ukrainian pages by their machine translation and a drawing page by its figure description; the figure is enlarged." },
-  { name: "check-sources", title: "Check sources", text: "Every value on a page the assistant wrote, looked up on the page it cites: found there, in a figure's description, elsewhere, or not found. Then the quotes.", alt: "The Check sources report for a page the assistant wrote: values with their pages and results, then the quotes." },
+  { name: "cite-translated", title: "A page in another language", text: "A laptop manual printed in Ukrainian. The answer shows the manual's drawing of the ports and cites p. 2; the page opens in its stored English translation, labelled as one, with the original a switch away.", alt: "An answer about a laptop's ports with the manual's drawing; p. 2 opens in English with a switch to the Ukrainian original." },
   { name: "artifact", title: "An interactive guide", text: "A page the assistant wrote to check a laptop's Thunderbolt port, opened in the sandboxed viewer: an evidence card, the rear and side ports, an animation of plugging a device in, and a step ticked off.", alt: "An interactive guide in the sandboxed viewer: an evidence card, a tap on the rear and side ports, a plug-in animation and a ticked step." },
   { name: "start", title: "Projects and the Library", text: "The start screen with both projects, then the Library: a 12-page manual in Ukrainian, its 3 figures described and 12 pages translated after import.", alt: "The start screen with two projects, then the Library row of the Ukrainian manual with figures described and pages translated." },
 ].filter((c) => media.clips.has(c.name));
@@ -32,7 +32,7 @@ const term = [
   title="Animated explainers made from real documents"
   description="Research papers and patents turned into interactive explainers by the Manualyst Mac app, each with its model, time, measured cost and Check sources report."
   ogImage="/og/showcase.png"
-  ogAlt="Manualyst showcase: the real app on a phone"
+  ogAlt="Manualyst showcase: explainers made from research papers and patents"
   schema={[breadcrumbs([{ name: "Showcase", path: "/showcase" }])]}
 >
   <div class="wrap page">
@@ -109,7 +109,7 @@ const term = [
       <span class="eyebrow">Clips</span>
       <h2>The app on a phone</h2>
       <p>
-        Every clip is Manualyst itself on an emulated phone, recorded on 30 November 2026 on a copy of a real library with two projects: the 12-page user manual of a laptop, printed in Ukrainian, and a 50-page research paper from arXiv (2611.15118). The answers and pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed, and the clips are only trimmed.
+        Every clip is Manualyst itself on an emulated phone, recorded on 30 November 2026 on a copy of a real library with two projects: a 50-page research paper from arXiv (2611.15118), and the 12-page user manual of a laptop, printed in Ukrainian. The answers and pages were written earlier by the real assistant. For the recordings, the copy was tidied: two page file names, the laptop chat's title, the manual's short name and the project's subtitle were renamed. Nothing else was changed, and the clips are only trimmed.
       </p>
       <p class="small">Clips follow your light or dark setting, play only while on screen, and never on their own if you have reduced motion on.</p>
     </div>
@@ -126,13 +126,13 @@ const term = [
       ))}
     </div>
 
-    {media.stills.has("desk-answer") && (
+    {media.stills.has("desk-answer-paper") && (
       <section class="band-tight mac" aria-labelledby="mac-h">
         <h2 id="mac-h">On a Mac</h2>
         <p class="lead">The Mac app is the same app in its own window.</p>
         <div class="mac-grid">
-          <Screen device="mac" name="desk-answer" width={720} alt="A chat about the laptop on a Mac: the answer cites p. 2 and shows the manual's drawing of the rear ports." caption="An answer with the manual's drawing and its page reference." />
-          {media.stills.has("desk-page") && <Screen device="mac" name="desk-page" width={720} alt="The page viewer on a Mac showing a page of the Ukrainian manual in its English translation." caption="The cited page, in English, labelled as a machine translation." />}
+          <Screen device="mac" name="desk-answer-paper" width={720} alt="A chat about a research paper on a Mac: the answer explains the method, cites p. 1 and shows the paper's own figure with its page reference." caption="An answer about a research paper, with the paper's own figure and its page." />
+          {media.stills.has("desk-page") && <Screen device="mac" name="desk-page" width={720} alt="The page viewer on a Mac showing a page of the Ukrainian manual in its English translation." caption="A cited page of a manual printed in Ukrainian, in English and labelled as a machine translation." />}
         </div>
       </section>
     )}
@@ -155,7 +155,7 @@ const term = [
 
     <section class="band-tight" aria-labelledby="v-h">
       <h2 id="v-h">A short tour</h2>
-      <p class="lead">29 seconds, recorded earlier at phone size: the laptop project, its Library and drawing, then the paper's explainer and Check sources. No sound.</p>
+      <p class="lead">29 seconds, recorded earlier at phone size: a laptop project, its Library and drawing, then a paper's explainer and Check sources. No sound.</p>
       <figure class="tour" data-tour>
         <img class="poster" data-src="/media/poster.webp" alt="" width="320" height="695" loading="lazy" decoding="async" />
         <video controls muted playsinline preload="none" width="320" height="695" aria-label="A 29-second tour of Manualyst on a phone" onplay="this.parentNode.classList.add('played')">

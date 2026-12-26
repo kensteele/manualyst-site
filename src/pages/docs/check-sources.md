@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Check sources"
+title: "Check sources: look up AI numbers and quotes"
 description: "Look up each number and quote of an answer, or of a page the assistant wrote, on the page it cites, with plain code and no model."
 ---
 
@@ -8,12 +8,15 @@ Check sources looks up the numbers and quotes in an answer on the pages they cit
 code: no model reads anything, nothing is sent anywhere, and it costs nothing. It changes nothing
 either: the answer and the chat stay as they were.
 
+It is part of Manualyst, a [Mac app](/download/mac) for macOS 13 or later whose answers run through your own
+[Claude plan or an Anthropic API key](/docs/claude-plan). The check itself uses neither.
+
 ## Under an answer
 
 Every chat answer that cites a page, or a moment in a recording, has a **Check sources** button.
 The report lists:
 
-- each value next to a citation (a torque, a fuse rating, a percentage, an interval) and whether
+- each value next to a citation (a percentage, an estimate with its interval, a torque, a fuse rating) and whether
   it is on the cited page, in the description of a figure there, elsewhere in the project's
   documents (and where), or not found;
 - each quoted passage with a reference, and whether it is on that page word for word.

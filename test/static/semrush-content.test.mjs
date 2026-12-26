@@ -1,6 +1,6 @@
 // semrush-content.test.mjs: the content changes from the Semrush research of 13 December 2026, on the production
 // build. Each question or heading people search for is on the page that owns it, said once and true to the app:
-// "NotebookLM alternative for Mac" in the comparison's title and heading, with Google's own answer to "Is NotebookLM
+// "NotebookLM alternative" in the comparison's title and heading, with Google's own answer to "Is NotebookLM
 // free?"; "Which AI is best at reading PDFs?" on the home page without a claim to be best; Claude Code's questions on
 // Your Claude plan; the manuals, recordings, interactive pages, papers, patents and legal headings and questions; the
 // showcase's titles led by their topic; a published post comparing NotebookLM alternatives, linked with the comparison
@@ -45,14 +45,14 @@ function questions(path) {
 }
 const answer = (path, q) => questions(path).find((f) => f.q === q) ?? assert.fail(`${path} has no question "${q}"`);
 
-describe("the comparison carries \"NotebookLM alternative for Mac\"", () => {
+describe("the comparison carries \"NotebookLM alternative\"", () => {
   const C = "/compare/notebooklm";
   test("in its title and its heading, which keeps both of Google's names", () => {
     // Checklist P2-3 (14 December 2026): both of Google's names, and "Manualyst" once, in the suffix.
-    assert.equal(titleOf(C), "NotebookLM / Gemini Notebook alternative for Mac | Manualyst");
+    assert.equal(titleOf(C), "NotebookLM / Gemini Notebook alternative | Manualyst");
     assert.ok(titleOf(C).length <= 60);
-    assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
-    assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
+    assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative");
+    assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative");
   });
 
   test("its questions are the ones people ask, in its FAQPage too", () => {
@@ -177,8 +177,8 @@ describe("the post comparing NotebookLM alternatives", () => {
     const front = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(ROOT, "src", "content", "blog", `${SLUG}.md`), "utf8"))[1];
     assert.match(front, /^draft: false$/m);
     // Rebuilt on 2026-12-14 (Semrush checklist P1-3): Google's new name in the heading, as people now search for it.
-    assert.equal(clean(page(P).root.querySelector("main h1").text), "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM) and 9 others");
-    assert.equal(titleOf(P), "NotebookLM alternatives for Mac, compared | Manualyst");
+    assert.equal(clean(page(P).root.querySelector("main h1").text), "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared");
+    assert.equal(titleOf(P), "Gemini Notebook / NotebookLM alternatives | Manualyst");
     assert.notEqual(titleOf(P), titleOf("/compare/notebooklm"));
     assert.ok(readFileSync(join(ROOT, "public", "og", `${SLUG}.png`)).length > 10000);
     assert.ok(sitemap().includes(`<loc>https://manualyst.com${P}</loc>`));

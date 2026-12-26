@@ -1,8 +1,8 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "ChatPDF alternative for Mac: Manualyst and ChatPDF compared"
-metaTitle: "ChatPDF alternative for Mac, compared"
-description: "A ChatPDF alternative for Mac, compared fairly: ChatPDF is free in a browser with no account; Manualyst cites the printed page and runs on your Claude plan."
+title: "A ChatPDF alternative that cites the printed page: Manualyst and ChatPDF compared"
+metaTitle: "ChatPDF alternative that cites the printed page"
+description: "A ChatPDF alternative, compared fairly: ChatPDF is free in a browser; Manualyst is a Mac app that cites the printed page and runs on your own Claude plan."
 section: "Compare"
 published: "2026-12-14"
 updated: "2026-12-25"
@@ -10,8 +10,9 @@ checked: "14 December 2026"
 ---
 
 Pick ChatPDF if you want to ask a PDF a question in a browser right now, free and without an account. Pick
-Manualyst, a ChatPDF alternative for Mac, if you already pay for Claude and want answers that cite the page number
-printed in your document, checked against that page, with your library kept on your Mac.
+Manualyst, a ChatPDF alternative that runs on your Mac, if you already pay for Claude and want answers that cite the
+page number printed in your document, a check of their numbers and quotes against that page, and your library kept on
+your own computer.
 
 Both work on a Mac. ChatPDF runs in any web browser, and its [PDF AI page](https://www.chatpdf.com/pdf-ai) points
 to a free desktop app; its download link answered a Mac browser with a file named "ChatPDF Mac Installer.zip",
@@ -56,8 +57,8 @@ ChatPDF also makes [flashcards](https://www.chatpdf.com/ai-flashcards) and
 
 ## Where is Manualyst better?
 
-Manualyst is the better pick when you will act on the answer and want to see the page first: which fuse, which
-torque, what a claim covers.
+Manualyst is the better pick when you will act on the answer and want to see the page first: what a paper
+found, what a claim covers, which torque.
 
 - **Printed page numbers.** Every answer cites the page number printed in the document, so "p. 251" matches the
   paper copy, and a tap opens that page. ChatPDF's [summary page](https://www.chatpdf.com/pdf-summary) says "page

@@ -17,15 +17,14 @@ export const CHECKED_ISO = "2026-12-14";
  * date moved and CHECKED did not. The same with 0.1.17 (quotes marked on their page, Docling on Apple silicon only).
  */
 export const MODIFIED_ISO = "2026-12-25";
-// The page's heading and its <title>. People search for "NotebookLM alternative" (US, about 1,600 a month across its
-// forms, Semrush, 13 December 2026), and since the July 2026 rename for "gemini notebook" (Google Keyword Planner,
-// 368,000 in November 2026), so the title carries both of Google's names once and "Manualyst" only in its suffix
-// (checklist P2-3: the old title said Manualyst twice); the heading keeps both names too.
-export const TITLE = "NotebookLM / Gemini Notebook alternative for Mac";
-export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac";
+// The page's heading and its <title>. People search by both of Google's names, the old one and the one since July 2026,
+// so the title carries each once and "Manualyst" only in its suffix (checklist P2-3); the heading keeps both too. The
+// platform is in the description, the cards, the table and the first question. The page splits HEADING at its one ": ".
+export const TITLE = "NotebookLM / Gemini Notebook alternative";
+export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative";
 // The blog post that compares more alternatives than this page does; the page links it and it links the page.
 export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
-export const DESCRIPTION = `Manualyst, a Mac app that answers on your Mac through your own Claude plan, beside Gemini Notebook (NotebookLM): citations, price, limits. Checked ${CHECKED}.`;
+export const DESCRIPTION = `A Mac app that answers on your Mac through your own Claude plan, beside Gemini Notebook (NotebookLM): page citations, price, limits. Checked ${CHECKED}.`;
 // In the order they are first cited on the page, so the numbers read 1, 2, 3 from the top.
 export const sources = [
   { id: "g-rename", title: "NotebookLM is now Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", date: "16 July 2026" },
@@ -58,8 +57,8 @@ export const choose = {
     "the page number printed in your document on every answer, one tap from the page",
     "the numbers and quotes in an answer or a written page looked up on the pages they cite",
     "recordings and videos transcribed on your Mac and cited by the moment",
-    "answers about your exact model and trim, from a profile that names its sources",
     "your documents kept on your Mac, answered through your own Claude plan",
+    "for a manual, answers about your exact model and trim, from a profile that names its sources",
   ],
   gemini: [
     `a free start with nothing to install: in a browser, or in the apps for Android and iPhone${ref("g-limits", "g-mobile", "a-ios")}`,
@@ -77,7 +76,7 @@ export const rows: Row[] = [
   { topic: "Recordings and video", m: "Audio and video files and YouTube links, up to 9 hours 45 minutes each (a YouTube video up to 4 hours), transcribed on your Mac (Apple silicon, macOS 14 or later), so a video needs no captions; caption files import without audio. Answers cite the moment and play it. Speakers can be labeled (after a one-time setup) and named. A YouTube video's comments can be read as a document of their own, one thread a page, and from 0.1.13 they join the project's document graph.", g: `Audio files, and YouTube videos that are public and have captions: "Only public YouTube videos with captions, either user-uploaded or auto-generated, are supported."${ref("g-sources")}` },
   { topic: "Your exact item", m: "A profile of your model and trim, drafted from your documents or the maker's published specs, each line with its source and \"unknown\" where nothing says. <a href=\"/docs/manuals\">Owner's manuals</a> shows how to set one up.", g: `No profile of an item; you can pick which sources answer a question.${ref("g-chat")}` },
   { topic: "Drawings", m: "With Docling, figures are cut out of PDFs, and Claude describes them for search: every figure of a document with fewer than 20, else those on pages with little text; by themselves for a small document, and for one over 40 pages after your go, with an estimate. The assistant can look at any figure and show it in the answer.", g: `Images can be sources, and citations can show images from a source.${ref("g-sources", "g-chat")}` },
-  { topic: "Other languages", m: "Pages of a manual that is not in English are translated after import and searchable in English. Quotes stay in the original, with the translation marked.", g: "Not described for sources in other languages on the Google pages cited here." },
+  { topic: "Other languages", m: "Pages of a document that is not in English are translated after import and searchable in English. Quotes stay in the original, with the translation marked.", g: "Not described for sources in other languages on the Google pages cited here." },
   { topic: "What it makes from your sources", m: "<a href=\"/docs/interactive-pages\">Interactive pages</a>: a Quick Card, an Interactive Guide or an Animated Explainer from one button each, or any page you ask for, such as a checklist, a calculator or a quiz. Their page references open the page, and the assistant can open a page in headless Chrome and fix what the check finds. With a document graph (graphify, set up from the app on Apple silicon), the Map of the documents shows what they name and how it connects, each relation with its page.", g: `Audio Overviews in "80+ languages", Video Overviews, mind maps, reports, data tables, flashcards, quizzes, slide decks and infographics; also interactive sites and comics.${ref("g-studio", "g-audio", "g-sites", "g-comic")}` },
   { topic: "Where your documents live", m: `Documents, search index, chats and profiles stay on your Mac. ${ACCOUNT} Your question, the project's profile and the pages the assistant reads go to Claude under your account. The assistant's tools can read your documents, never run commands.`, g: `Sources are uploaded to Google, under your Google account.${ref("g-sources")} "The content in Gemini Notebook will not be used to directly train our foundational AI models", unless you give feedback; for Workspace accounts, uploads, queries and responses "will not be reviewed by human reviewers".${ref("g-privacy")}` },
   { topic: "Cost", m: `${REQUIREMENTS} ${FREE_DOWNLOAD}`, g: `"Sign up at no charge" with a Google account; paid Google AI plans raise the limits.${ref("g-limits")}` },
@@ -90,7 +89,7 @@ export const rows: Row[] = [
 ];
 
 export const faq = [
-  { q: "Is there an alternative to NotebookLM that runs on a Mac?", a: "Yes, when you need the answer's page and its numbers checked: Manualyst is a Mac app (macOS 13 or later, Apple silicon and Intel) for manuals, papers, patents, court papers and recordings, which keeps them on your Mac, answers through your own Claude plan and cites the page number printed in the document. If you want a free start, audio or video overviews, or Google Drive sources, Gemini Notebook (formerly NotebookLM) fits better, in the browser on a Mac too." },
+  { q: "Is there an alternative to NotebookLM that runs on a Mac?", a: "Yes, when you need the answer's page and its numbers checked: Manualyst is a Mac app (macOS 13 or later, Apple silicon and Intel) for papers, reports, recordings, patents, court papers and manuals, which keeps them on your Mac, answers through your own Claude plan and cites the page number printed in the document. If you want a free start, audio or video overviews, or Google Drive sources, Gemini Notebook (formerly NotebookLM) fits better, in the browser on a Mac too." },
   { q: "Is Manualyst a free NotebookLM alternative?", a: `The app is; the answers are not. ${FREE_DOWNLOAD} Manualyst has no subscription of its own. ${REQUIREMENTS} On a Claude plan an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.` },
   { q: "Is NotebookLM free?", a: `Gemini Notebook, as NotebookLM has been called since July 2026, says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook, and paid Google AI plans raise the limits, which Google marks "Subject to Change" (Google's plans page, read ${CHECKED}).` },
   { q: "Is NotebookLM now called Gemini Notebook?", a: "Yes. Google renamed NotebookLM to Gemini Notebook on 16 July 2026, and says it is the same product, with every existing notebook still there. The old notebooklm.google address forwards to notebook.google. People still search for NotebookLM, so this page uses both names." },

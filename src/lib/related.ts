@@ -10,8 +10,8 @@ import { GUIDES } from "./guides.ts"; // with its extension, so that the test ca
 const PAGES: Record<string, { label: string; summary: string }> = {
   "/how-it-works": { label: "How Manualyst works", summary: "from import to an answer you can check, and what leaves your Mac" },
   "/compare": { label: "Every comparison", summary: "Manualyst beside other tools, from each tool's own pages" },
-  "/compare/notebooklm": { label: "NotebookLM alternative for Mac", summary: "Manualyst and Gemini Notebook, formerly NotebookLM, side by side" },
-  "/blog/notebooklm-alternatives-mac": { label: "NotebookLM alternatives for a Mac", summary: "Gemini Notebook and nine other tools, compared from their own pages" },
+  "/compare/notebooklm": { label: "Gemini Notebook (NotebookLM) alternative", summary: "Manualyst and Gemini Notebook, formerly NotebookLM, side by side" },
+  "/blog/notebooklm-alternatives-mac": { label: "Gemini Notebook and NotebookLM alternatives", summary: "Gemini Notebook and nine other tools, compared from their own pages" },
   "/blog/graphify-code-and-document-graphs": { label: "Graphify in Manualyst", summary: "the two graphs it builds, of code and of documents" },
   "/blog/recordings-cited-transcripts": { label: "Recordings you can cite", summary: "what was measured, and what transcription does not do yet" },
   "/blog/interactive-artifacts-claude-code": { label: "Interactive artifacts with Claude Code", summary: "eight lessons from building these pages" },
@@ -35,7 +35,7 @@ const PAGES: Record<string, { label: string; summary: string }> = {
 export const RELATED: Record<string, string[]> = {
   "/how-it-works": ["/claude/read-pdfs", "/guides/ai-pdf-summarizer", "/use-cases/documentation-chatbot", "/use-cases/pdf-data-extraction"],
 
-  "/docs": ["/how-it-works", "/guides/owners-manual", "/use-cases/research-papers", "/compare"],
+  "/docs": ["/how-it-works", "/use-cases/research-papers", "/guides/transcribe-recordings-mac", "/compare"],
   "/docs/limits": ["/claude/upload-limits", "/compare/notebooklm-source-limits", "/guides/ai-pdf-summarizer", "/compare"],
   "/docs/install-mac": ["/claude/install-claude-code-mac", "/claude/plan-and-limits", "/guides/owners-manual"],
   "/docs/claude-plan": ["/claude/plan-and-limits", "/claude/upload-limits", "/claude/install-claude-code-mac"],

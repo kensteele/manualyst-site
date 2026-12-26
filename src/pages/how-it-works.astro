@@ -23,12 +23,12 @@ const stages = [
   { k: "Search", t: "Page text, figure descriptions and translations, ranked together." },
 ];
 ---
-<Base title="AI document reader for Mac: how it works" description="How Manualyst, an AI document reader for Mac, reads, searches, cites and checks your documents, from import to an answer you can check, and what stays on your Mac." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: import, describe and translate, search, ask, check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
+<Base title="AI document reader: how it works" description="How Manualyst, an AI document reader, reads and cites your papers, reports and recordings, from import to an answer you can check, and what stays on your Mac." ogImage="/og/how-it-works.png" ogAlt="How Manualyst works: from your papers, reports and recordings to an answer you can check" schema={[breadcrumbs([{ name: "How it works", path: "/how-it-works" }])]}>
   <div class="wrap page">
     <header class="intro">
       <span class="eyebrow">How it works</span>
-      <h1>From a PDF to an answer you can check</h1>
-      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
+      <h1>An AI document reader you can check</h1>
+      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your papers, reports, recordings and other documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
     </header>
 
     <ol class="flow">
@@ -74,7 +74,7 @@ const stages = [
       <li id="search" data-reveal>
         <h2>Search</h2>
         <p>
-          A project can hold one manual or hundreds of documents, and they are ranked together, so the best page wins
+          A project can hold one paper or hundreds of documents, and they are ranked together, so the best page wins
           whichever document it is in. Search reads the page text, the figure descriptions and the translations.
         </p>
       </li>
@@ -85,9 +85,10 @@ const stages = [
           no file edits. Instead it gets read-only tools that search this project's documents, read their pages, look at a
           figure and read your profile, limited to the one project, and tools that write only the pages you ask for, into
           that chat's own folder. It reads the pages before it answers and cites
-          them, and where the documents are silent, it says so. That is AI document analysis held to the page: a comparison
-          across two manuals, the numbers in a paper's table or the dates in a contract each come back with the page they are on.
+          them, and where the documents are silent, it says so. That is AI document analysis held to the page: the numbers
+          in a paper's table, a comparison across two reports or the dates in a contract each come back with the page they are on.
         </p>
+        <Screen device="mac" name="desk-answer-paper" width={720} alt="A chat about a research paper on a Mac: the answer explains the method, cites p. 1 and shows the paper's own figure with its page reference." caption="An answer about a 50-page paper, with the paper's own figure and its page." />
         {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
         <p>
           In the app, web lookup is a box you tick per message, and only then may the assistant search the web or fetch a
@@ -107,7 +108,7 @@ const stages = [
         </p>
         <div class="shots">
           <PhoneClip name="cite" width={260} alt="An answer about a research paper; tapping its page reference opens the cited page." caption="Every citation opens its page." />
-          <PhoneClip name="check-sources" width={260} alt="Check sources: each value with its page, found on the cited page, in a figure's description, or not found." caption="Check sources: each value against its page." />
+          <PhoneClip name="check-sources" width={260} alt="Check sources: each value with its page, found on the cited page, in a figure's description, or not found." caption="Check sources: each value looked up on its page. Here, on a guide the assistant wrote for a laptop." />
         </div>
         {checkPost && <p class="small"><a href={checkPost.href}>{checkPost.text}</a></p>}
       </li>
@@ -135,7 +136,7 @@ const stages = [
           <caption>Measured numbers are from the app's own test runs between 21 and 28 November 2026, with Docling 2.148.0 and 2.151.1; the larger ones from a 643-page owner's manual.</caption>
           <thead><tr><th scope="col">Docling gives</th><th scope="col">Manualyst adds</th></tr></thead>
           <tbody>
-            <tr><td>Each page's text in reading order, with headers and footers marked</td><td>Page ids from the labels printed in the manual ("iv", "251"), journal pages ("e878") only as a run of three or more, else <code>pdf-N</code>; sections of Word and HTML files as <code>sec-N</code>, split the same way in Python and JavaScript</td></tr>
+            <tr><td>Each page's text in reading order, with headers and footers marked</td><td>Page ids from the labels printed on the pages ("iv", "251"), journal pages ("e878") only as a run of three or more, else <code>pdf-N</code>; sections of Word and HTML files as <code>sec-N</code>, split the same way in Python and JavaScript</td></tr>
             <tr><td>A box around every picture</td><td>Each picture cropped at twice the PDF's resolution, icons told apart from figures by size, stored once by content hash: 1,515 pictures in 9 s (610 figures, 905 icons)</td></tr>
             <tr><td>Picture captions</td><td>A description by Claude of every figure in a document with fewer than 20, else of those on pages with little text, with no tools, cached by image, prompt and model, and searchable with its page; a page that is only a drawing becomes findable</td></tr>
             <tr><td>Text in the document's language</td><td>Language detected without a model; pages of a non-English document translated after import and searched as a fifth index column, quotes kept in the original</td></tr>
@@ -183,7 +184,7 @@ const stages = [
       <h2 id="fit-h">Is it the right tool for you?</h2>
       <p>
         Manualyst is for answers you will act on: the exact page of your own documents, the numbers and quotes
-        checked, your own model, on your Mac. It needs a Mac. {REQUIREMENTS} For audio or video overviews of a stack of sources, or a free start in a browser,
+        checked, on your Mac. It needs a Mac with macOS 13 or later. {REQUIREMENTS} For audio or video overviews of a stack of sources, or a free start in a browser,
         look at Gemini Notebook (formerly NotebookLM).
       </p>
       <p><a href="/compare/notebooklm">Manualyst vs Gemini Notebook, side by side, with sources</a></p>

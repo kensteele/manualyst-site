@@ -1,23 +1,23 @@
 ---
-title: "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM) and 9 others"
-metaTitle: "NotebookLM alternatives for Mac, compared"
-description: "Gemini Notebook (formerly NotebookLM) beside Manualyst, Elephas, AnythingLLM, Open Notebook, Claude Projects and four more, compared from each tool's own pages."
+title: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared"
+metaTitle: "Gemini Notebook / NotebookLM alternatives"
+description: "Nine Gemini Notebook (NotebookLM) alternatives for a Mac user, from Manualyst and Elephas to Claude Projects and Elicit. Compared from each tool's own pages."
 pubDate: 2026-12-13
 updated: 2026-12-25
 tags: ["Comparison", "Citations", "PDF"]
 checked: "14 December 2026 (every vendor's page)"
 draft: false
-ogAlt: "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM) and 9 others"
+ogAlt: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared"
 ---
 
-The right NotebookLM alternative on a Mac depends on the job. Manualyst cites the printed page of manuals and
-papers. Elephas and AnythingLLM keep files on your computer and can answer with a local model. Open Notebook is
+The right Gemini Notebook alternative, or NotebookLM alternative under its old name, depends on the job. Manualyst
+cites the printed page of papers, reports and manuals. Elephas and AnythingLLM keep files on your computer and can answer with a local model. Open Notebook is
 open source and self-hosted. Claude Projects, ChatGPT Projects and Perplexity Projects are general assistants
 with project files. Elicit and SciSpace are AI research tools for papers. Google's own tool remains the free
 baseline:
 [Google renamed NotebookLM to Gemini Notebook in July 2026](https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/).
 
-These nine alternatives to NotebookLM are the NotebookLM competitors that a Mac user can run today. Every fact
+These nine Gemini Notebook alternatives are the NotebookLM competitors that a Mac user can run today. Every fact
 below comes from each maker's own pages, read on 14 December 2026. A fact no page stated is marked
 "not stated", not guessed. No tool was installed or tried for this post.
 
@@ -26,11 +26,11 @@ $15 a month billed yearly, after a 7-day trial, and Manualyst is a free app whos
 plan or an API key. Manualyst is this site's app, so its facts come from its source code and tests, and a
 section below says where the others are better.
 
-## Which NotebookLM alternative fits your job?
+## Which Gemini Notebook alternative fits your job?
 
 Start from the job, not the feature list. Each line names the tools whose own pages describe that job.
 
-- **Page-exact answers from manuals and papers:**
+- **Page-exact answers from papers and manuals:**
   [Manualyst](#manualyst-a-page-exact-choice-for-manuals-papers-and-recordings) and
   [SciSpace](#scispace-a-pdf-focused-choice-for-reading-scientific-papers).
 - **A private knowledge base on your own Mac:**
@@ -47,7 +47,7 @@ Start from the job, not the feature list. Each line names the tools whose own pa
 - **Study aids and audio overviews at no charge:**
   [Gemini Notebook](#gemini-notebook-a-free-browser-based-choice-for-study-and-overviews) itself.
 
-## NotebookLM alternatives side by side
+## Gemini Notebook and NotebookLM alternatives side by side
 
 This comparison table has criteria as rows and tools as columns, split in two to fit a phone. "Not stated"
 means the maker's pages read on 14 December 2026 do not say. It never means the tool lacks the feature.
@@ -81,7 +81,7 @@ None of these five states an open source license on the pages read.
 | Paid plans (US) | Pro $20 a month, or $17 a month billed yearly | Go $8, Plus $20, Pro from $100 a month | Pro $20 a month; the yearly price differs by page | Industry prices: Pro $49 a user a month, billed yearly | Premium $20 a month, or $12 a month billed yearly |
 | Model on your own computer | Not stated | Not stated | A Local mode for the Mac app's tasks; for a Project's files not stated | Not stated | Not stated |
 
-## Nine NotebookLM alternatives worth a look, after the baseline
+## Nine Gemini Notebook alternatives worth a look, after the baseline
 
 Each entry gives what the tool's pages say, then three checks: where its pages claim the most, and the gaps
 and conditions they leave.
@@ -110,7 +110,7 @@ Disclosure: Manualyst is this site's app. It is a free Mac app for macOS 13 or l
 Intel. It cites the page number printed in the document, and a tap opens that page.
 [What Manualyst does, and its limits](/docs/limits) lists the rest.
 
-- **Choose it for:** answers you will act on, from manuals, papers, patents, court papers and recordings. A
+- **Choose it for:** answers you will act on, from papers, reports, patents, court papers, recordings and manuals. A
   reference such as p. 251, p. iv or p. e878 matches the paper copy.
 - **Test carefully:** every answer is written by Claude, so the pages the assistant reads leave your Mac. It has
   no local-model setting, no phone app in the download, and no audio or video overviews.
@@ -336,8 +336,8 @@ Manualyst is one of the ten, so here is where the others do something it does no
 - **Claude Projects, ChatGPT Projects and Perplexity Projects:** a free plan that includes projects, on the web.
 - **Elicit and SciSpace:** built for scientific papers. Elicit searches more than 138 million of them.
 
-Manualyst's case is narrower: answers you will act on, from manuals, papers, patents, court papers and
-recordings. Audio, video and YouTube links are [transcribed on the Mac and cited by the moment](/docs/recordings).
+Manualyst's case is narrower: answers you will act on, from papers, reports, patents, court papers,
+recordings and manuals. Audio, video and YouTube links are [transcribed on the Mac and cited by the moment](/docs/recordings).
 The [comparison with Gemini Notebook](/compare/notebooklm) has the detail.
 
 ## What this comparison does not do
