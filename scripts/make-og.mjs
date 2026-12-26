@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true });
 const pages = [
   { slug: "how-it-works", eyebrow: "How it works", title: "From your sources to an answer *you can check*", line: "Papers, reports and recordings: import, search, ask, and look the numbers up on their pages." },
   { slug: "compare-notebooklm", eyebrow: "Compare", title: "Manualyst vs Gemini Notebook *(NotebookLM)*", line: "What each does, where each is the better choice, with Google's own pages as sources." },
-  { slug: "showcase", eyebrow: "Showcase", title: "The real app, *on a phone*", line: "Citations that open their page, Check sources, page search and an interactive guide." },
+  { slug: "showcase", eyebrow: "Showcase", title: "Papers and patents, made into *explainers*", line: "Each with its model, its time, its measured cost and what Check sources found on the cited pages." },
   { slug: "blog", eyebrow: "Blog", title: "Notes from building *Manualyst*", line: "Page-exact citations, checking numbers against their pages, Docling and Claude Code." },
 ];
 const dir = "src/content/blog";

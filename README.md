@@ -969,7 +969,7 @@ for review.
    text has a Cyrillic "З" for the 3).
 2. **Phone stills** (`public/media/stills/*.webp`, 804 x 1748): the same sources, both themes; used in posts.
 3. **Mac stills** (`public/media/stills/desk-*.webp`, 1600 x 1000): the web UI at 1280 x 800 in a drawn Mac
-   window: the laptop answer with the ports drawing (the showcase), the translated page, the paper answer.
+   window: the paper answer (the showcase and How it works), the translated page, the laptop answer with the ports drawing.
    The home page's example (`ReadingDesk.astro`) is no picture: it is text of the bee-code explainer and of its paper.
 4. **Terminal recordings** (`public/media/term/*.mp4`, posters `.webp`): VHS with macOS window chrome, on a
    separate copy of the same cut-down library. `cli-tour` (`project list`, `search`), `cli-sources` (`outputs
