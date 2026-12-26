@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 48fec8e); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app c2503b0); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---

@@ -5,7 +5,7 @@ Targets "ai pdf summarizer" (Google 720 a month, Semrush 1,600, KD 26), with pdf
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
 | On macOS 13 a scanned PDF can fail to import (added 2026-12-25) | app e25ba9d desktop/release-notes/v0.1.17.md, Fixes, first item; docs/docling, "Scanned pages" | verified in repo |
-| Tables, figures and scanned pages need Docling, which runs on Apple silicon only (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
+| Tables, figures and scanned pages need Docling, which runs on Apple silicon only (added 2026-12-25) | app c2503b0 lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | Manualyst is a free Mac app; an answer cites the page number printed in the document; a tap opens that page | `src/config.ts` (APP_IS, DEFINITION); `src/pages/index.astro` FAQ "What is Manualyst?" | verified in repo |
 | Check sources looks up the numbers and quotes of an answer on the pages they cite | `src/pages/docs/check-sources.md`, opening | verified in repo |
 | A summary is an answer asked for in chat; there is no separate Summarize button | No site file or README row names a Summarize button; the documented ways are a question in plain words (`src/pages/docs/manuals.md`, opening), the three buttons (`src/pages/docs/interactive-pages.md`) and "always give a short summary first" as an Instructions example (app README, "Instructions (up to 4,000 characters)") | verified in repo (absence; listed under Needs the owner) |

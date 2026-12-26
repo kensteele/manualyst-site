@@ -6,7 +6,7 @@ The page /use-cases/research-papers targets "ai tools for literature review" (Se
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
-| Docling needs an Apple silicon Mac (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
+| Docling needs an Apple silicon Mac (added 2026-12-25) | app c2503b0 lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | Manualyst is a free Mac app; the app is a free download | INDEX, "Does it cost anything?"; `src/config.ts` REQUIREMENTS | verified in repo |
 | It answers questions about the papers you import and cites the page number the journal printed; a tap opens that page | RESEARCH, opening and "Questions", first answer | verified in repo |
 | It reads papers you already have; it is not a database of papers; it is not a place to discover papers | RESEARCH, "Choosing it" (you add the papers) and "Limits" ("knows only the papers in the project"). The site names no paper database of its own; the wording is the writer's, listed under "Needs the owner" | verified in repo |
