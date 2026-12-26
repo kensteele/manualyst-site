@@ -28,7 +28,7 @@ const stages = [
     <header class="intro">
       <span class="eyebrow">How it works</span>
       <h1>An AI document reader you can check</h1>
-      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your papers, reports, recordings and other documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. The answer has to cite those pages.</p>
+      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your papers, reports, recordings and other documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. From 0.1.18 a model in LM Studio or Ollama can do the reading instead. The answer has to cite those pages.</p>
     </header>
 
     <ol class="flow">
@@ -87,6 +87,10 @@ const stages = [
           that chat's own folder. It reads the pages before it answers and cites
           them, and where the documents are silent, it says so. That is AI document analysis held to the page: the numbers
           in a paper's table, a comparison across two reports or the dates in a contract each come back with the page they are on.
+        </p>
+        <p>
+          From 0.1.18 you can pick a <a href="/guides/lm-studio-ollama-rag">model in LM Studio or Ollama</a> instead. It gets the tools that search and
+          read, without figures, the web or pages to write, and a page it cites but did not read is marked "not read".
         </p>
         <Screen device="mac" name="desk-answer-paper" width={720} alt="A chat about a research paper on a Mac: the answer explains the method, cites p. 1 and shows the paper's own figure with its page reference." caption="An answer about a 50-page paper, with the paper's own figure and its page." />
         {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
@@ -165,6 +169,7 @@ const stages = [
           <h3>Leaves, and where to</h3>
           <ul>
             <li>Your question, the project's profile, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
+            <li>If you pick a <a href="/guides/lm-studio-ollama-rag#what-leaves-my-mac">model in LM Studio or Ollama</a>, your question, the chat so far, the profile and the pages it reads go to that program on your Mac, and not to Claude. LM Studio may pass them to a computer you linked with LM Link, and Ollama goes online by itself for its updates.</li>
             <li>Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go.</li>
             <li>Publish to claude.ai, an advanced option that is off until you turn it on: the page you choose goes to your own claude.ai account.</li>
             <li>Claude Code's own telemetry: every run the Mac app starts sets Claude Code's switches for no telemetry and no error reports. Your own chat with an advisor is the exception: it keeps telemetry on, which the advisor needs, and only error reports off.</li>

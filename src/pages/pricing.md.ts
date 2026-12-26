@@ -1,7 +1,8 @@
 // pricing.md.ts: /pricing.md, what Manualyst costs as plain Markdown for AI assistants and agents that compare tools
 // without rendering a page (the ai-seo guidance of 14 December 2026: opaque pricing gets left out of AI answers).
 // Built from the same sentences as the pages (src/config.ts), so it can never say something the site does not.
-// Manualyst has one price, free; the cost of answers is the user's own Claude plan or API key, whose prices are
+// Manualyst has one price, free; the cost of answers is the user's own Claude plan or API key (a model in LM Studio or
+// Ollama costs memory, not money), whose prices are
 // Anthropic's and are linked, not copied, since they change on Anthropic's page.
 import type { APIRoute } from "astro";
 import { ACCOUNT, APP_RELEASED, APP_VERSION, FREE_DOWNLOAD, REQUIREMENTS, SITE } from "../config";
@@ -19,9 +20,9 @@ Manualyst ${APP_VERSION} for Mac (released ${APP_RELEASED}). ${REQUIREMENTS}
 - Account: ${ACCOUNT}
 
 ## The answers
-- Answers run through Claude Code on the Mac, with the user's own Claude plan or Anthropic API key.
+- Answers run through Claude Code on the Mac, with the user's own Claude plan or Anthropic API key, or, from 0.1.18, through a model the user has in LM Studio or Ollama.
 - Claude plans that include Claude Code: Pro, Max or Ultra. Claude's free plan does not include Claude Code.
-- On a Claude plan, an answer counts against the plan's usage limits. With an API key, it is billed at the API's rates.
+- On a Claude plan, an answer counts against the plan's usage limits. With an API key, it is billed at the API's rates. A model in LM Studio or Ollama has no charge from Manualyst or Anthropic; it needs a Mac with enough memory (${u("/guides/lm-studio-ollama-rag")}).
 - Claude's prices are Anthropic's: https://claude.com/pricing (what each setup takes: ${u("/docs/claude-plan")}).
 
 ## More
