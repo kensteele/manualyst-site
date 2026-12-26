@@ -30,7 +30,7 @@ function question(path: string): CompareEntry {
 export const SIDE_BY_SIDE: CompareEntry[] = [
   { path: "/compare/notebooklm", title: HEADING, text: `Beside Gemini Notebook (NotebookLM): page citations, price, limits. Checked ${CHECKED}.` },
   // The page's heading, not its short label: here it stands beside the other comparison's.
-  { ...question("/compare/chatpdf"), title: "ChatPDF alternative for Mac: Manualyst and ChatPDF compared" },
+  { ...question("/compare/chatpdf"), title: "A ChatPDF alternative that cites the printed page: Manualyst and ChatPDF compared" },
 ];
 
 export const QUESTIONS: CompareEntry[] = [question("/compare/is-notebooklm-free"), question("/compare/notebooklm-source-limits")];
