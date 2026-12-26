@@ -193,8 +193,10 @@ describe("titles that name what people search (P2-4, P2-8, row 20)", () => {
 });
 
 describe("release posts link the pages that own what they added (P3-6)", () => {
+  // A release's post is written ahead of it as a draft, with its topics; a draft is in no production build.
+  const isDraft = (id) => /^draft: true$/m.test(readFileSync(join(ROOT, "src", "content", "blog", `${id}.md`), "utf8"));
   for (const [id, topics] of Object.entries(RELEASE_TOPICS)) {
-    test(`/blog/${id}`, () => {
+    test(`/blog/${id}`, { skip: isDraft(id) && "a draft" }, () => {
       const nav = page(`/blog/${id}`).root.querySelector("[data-release-topics]");
       assert.ok(nav, "no topic links");
       for (const t of topics) {
@@ -206,7 +208,7 @@ describe("release posts link the pages that own what they added (P3-6)", () => {
 
   test("every release post has its topics", () => {
     const releases = all.filter((p) => /^\/blog\/release-\d+-\d+-\d+$/.test(p.path)).map((p) => p.path.slice(6));
-    assert.deepEqual(releases.sort(), Object.keys(RELEASE_TOPICS).sort());
+    assert.deepEqual(releases.sort(), Object.keys(RELEASE_TOPICS).filter((id) => !isDraft(id)).sort());
   });
 });
 
