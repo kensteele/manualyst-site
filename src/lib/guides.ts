@@ -25,7 +25,7 @@ export const GUIDES: Guide[] = [
   { path: "/guides/transcribe-recordings-mac", label: "Transcripts with timestamps", summary: "transcripts made on your Mac from recordings and YouTube links, cited by the moment" },
   { path: "/explainers/quick-reference-card", label: "Quick reference card maker", summary: "a one-screen quick reference card or a step-by-step guide made from a manual" },
   { path: "/use-cases/patent-claims", label: "Patent claims, explained", summary: "a patent's claims read with the column or page cited, and interactive patent explainers" },
-  { path: "/use-cases/research-papers", label: "AI for research papers", summary: "a literature review of the papers you have, with the journal's page cited and the numbers checked" },
+  { path: "/use-cases/research-papers", label: "AI for research papers", summary: "a literature review or evidence synthesis of the papers you have, with the journal's page cited and the numbers looked up on it" },
   { path: "/use-cases/documentation-chatbot", label: "Documentation chatbot", summary: "asking a product's manuals and docs site, with the page or section cited, on your Mac" },
   { path: "/use-cases/pdf-data-extraction", label: "PDF data extraction", summary: "table values and figures out of a PDF, each with the page it came from" },
 ];

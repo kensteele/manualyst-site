@@ -6,6 +6,8 @@ The page /use-cases/research-papers targets "ai tools for literature review" (Se
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
+| For an evidence synthesis, a table you ask for, with the page cited in each row; "Save as CSV" from 0.1.17 with a last column, Sources, that names the document and page a row cites; a table the assistant wrote, so check it against the pages (added 2026-12-25) | CHECK, "Save a table with its sources"; RESEARCH, "What it changes" (method, data, sample, limitations) | verified in repo |
+| Finding the studies, choosing them and judging a method stay with the reader (added 2026-12-25) | RESEARCH, "Limits" (only the papers in the project; no judgment of a method) | verified in repo |
 | Docling needs an Apple silicon Mac (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | Manualyst is a free Mac app; the app is a free download | INDEX, "Does it cost anything?"; `src/config.ts` REQUIREMENTS | verified in repo |
 | It answers questions about the papers you import and cites the page number the journal printed; a tap opens that page | RESEARCH, opening and "Questions", first answer | verified in repo |
