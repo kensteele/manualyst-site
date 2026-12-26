@@ -36,6 +36,11 @@ manualyst ask --assistant kitchen "How do I descale it?"
 # A saved chat the web UI shows
 manualyst ask --chat new --assistant kitchen "..."
 
+# A model in LM Studio or Ollama (0.1.18)
+manualyst provider list
+manualyst ask --provider ollama --model <id> "..."
+manualyst provider unload
+
 # The index, without Claude
 manualyst search --assistant kitchen "error E4"
 manualyst search --read 30-32

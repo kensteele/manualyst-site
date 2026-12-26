@@ -11,8 +11,7 @@ that page. Where the manual says nothing, the assistant says so instead of filli
 
 ## How do I ask about my manual and get the page?
 
-1. **Install Manualyst** on a Mac ([Install on a Mac](/docs/install-mac)). Its answers run through
-   Claude Code with your own Claude plan or an API key ([Your Claude plan](/docs/claude-plan)).
+1. **Install Manualyst** on a Mac ([Install on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own Claude plan or an API key ([Your Claude plan](/docs/claude-plan)), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
 2. **Make a project for the item.** Choose **New project** in the top bar and add the manual: a
    PDF, or a link to one. Add the quick start guide, the warranty or a spec sheet too if you have them.
 3. **Pick the kind** under "One item and its manuals": **Vehicle**, **Appliance**, **Electronics**,
@@ -86,8 +85,7 @@ cites.
 ## What leaves your Mac
 
 The manual, its pages and your profile are kept in your library on your Mac. With every question, the
-question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a
-serial number or vehicle identification number you type into the profile goes too. After an import Claude
+question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a serial number or vehicle identification number you type into the profile goes too. With a model in LM Studio or Ollama, all of this goes to that program instead. After an import Claude
 reads parts of the manual to draft the questions and the profile, and describing figures or translating
 pages sends those figures and pages. [Your Claude plan](/docs/claude-plan) has the whole list.
 

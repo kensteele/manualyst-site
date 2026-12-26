@@ -75,12 +75,13 @@ describe("the new docs pages", () => {
   test("Your Claude plan says what the app does with an API key and a local model, as its code does", () => {
     const t = clean(page("/docs/claude-plan").root.querySelector("article.prose").text);
     for (const s of [
-      "Claude's pricing page lists Claude Code in the Pro, Max and Ultra plans, and in Team and Enterprise seats. It lists no Claude Code in the free plan, so a free Claude account cannot run Manualyst.",
+      "Claude's pricing page lists Claude Code in the Pro, Max and Ultra plans, and in Team and Enterprise seats. It lists no Claude Code in the free plan, so a free Claude account cannot run Manualyst's answers through Claude.",
       "The Mac app does not read your shell, so an exported key does not reach it.",
       "An API key with Manualyst has not been run live",
-      "Manualyst has no local-model setting for its answers.",
-      "A run with web lookup cannot reach a model on your Mac or your network",
-      "no local model has been tried with Manualyst",
+      'From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code\'s models. It searches your documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".',
+      "What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code.",
+      "LM Studio can pass them to a computer you linked with LM Link, and Ollama goes online by itself for its updates.",
+      "We have not tried a model this way.",
       "No built-in tools:",
       "Read-only document tools",
       "Manualyst's own service sees downloads and update checks. A download from this website goes with no account, and from 0.1.16 so does an update; a copy at 0.1.11 to 0.1.15 asks for its updates as your Manualyst account.",
