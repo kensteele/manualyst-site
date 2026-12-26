@@ -12,6 +12,7 @@ Read on: 2026-12-26. The post was written before the release was built; read eve
 | One return of a draft; "[p. 251, not read]"; not a link | app 1bad725 lib/answerer/loop.mjs, lib/answerer/grounding.mjs | verified in repo |
 | Six models, up to 14 questions; 14, 14, 14, 12, 10 and none | the same ledger, "The table" | measured 2026-12-25 |
 | What goes to which program; LM Link; Ollama's updates | app 1bad725 lib/answerer/words.mjs; the same ledger | verified in repo |
+| Your own API key: Anthropic, OpenAI, an OpenAI-compatible address; the keychain; what goes to the service; not run with a real key, owed a second reading | not finished in the app at c9312c4 | to read again at the release commit; no number is given for it |
 | The model list is read from the installed Claude Code; the model that answered stands under the answer | not finished in the app at bba2023 | to read again at the release commit |
 | The attachment and the other chat | app issue #281 | to read again: the fix is not in the app at bba2023 |
 | `manualyst chats check` and part of a serial number | app issue #283 | to read again: the fix is not in the app at bba2023 |

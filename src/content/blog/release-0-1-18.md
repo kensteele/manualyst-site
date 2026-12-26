@@ -54,6 +54,13 @@ pages it reads go to that program on your Mac, and not to Claude. The program ca
 you use LM Link, LM Studio may pass them to your linked computer. Ollama goes online by itself to look for its updates.
 [What leaves my Mac](/guides/lm-studio-ollama-rag#what-leaves-my-mac) has the detail.
 
+## Your own API key
+
+New, not yet tried by us on a live account: you can save a key for Anthropic, for OpenAI, or for another service with an
+OpenAI-compatible address, and one of its models answers without Claude Code. Your question, the chat so far and the
+pages it reads go to that service, which bills you. The key is kept in your Mac's keychain.
+[With your own key](/docs/claude-plan#with-your-own-key-without-claude-code) has the rest.
+
 ## Model names from Claude Code
 
 The model list now asks the Claude Code on your Mac which models it has, so a new model shows up under its own name. Under

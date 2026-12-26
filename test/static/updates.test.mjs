@@ -182,6 +182,10 @@ describe("What's new has 0.1.18 first, then 0.1.17 (test/static/docling-words.te
       "If you use LM Link, LM Studio may pass a question on to your linked computer.",
       'A citation that still has no page behind it says "not read" and is not a link.',
     ], "the 0.1.18 entry");
+    // Your own API keys: no run on a real key was made, and each place that offers them says so.
+    for (const path of ["/whats-new", "/docs/claude-plan", "/docs/limits", "/privacy", "/how-it-works"]) assert.match(textOf(path), /not yet tried by us on a live account/, path);
+    assert.match(readFileSync(join(DIST, "pricing.md"), "utf8"), /not yet tried by us on a live account/);
+    assert.match(llms, /not yet tried by us on a live account/);
   });
 
   test("0.1.16: no account for downloads and updates, the phone link once it works, zips in the menu, no guest links; the phone page and llms.txt say the same", () => {
