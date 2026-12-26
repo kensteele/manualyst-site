@@ -113,12 +113,12 @@ not a ranking.
 
 | Model | Right, after reading | Right, strict count | Seconds: median (range) | File size | Program and format |
 | --- | --- | --- | --- | --- | --- |
-| Inkling 2 Mini 26.4B | 14 of 14 | 13 of 14 | 14 (6 to 60) | 18.1 GB | LM Studio, MLX NVFP4 |
+| Inkling 2 Mini 26.4B | 14 of 14 | 13 of 14 | 13 (6 to 60) | 18.1 GB | LM Studio, MLX NVFP4 |
 | Muse Glimmer 1.5 30B | 0 of 3 | 0 of 3 | failed at once | 17.4 GB | LM Studio, MLX 4 bit |
-| Qwen3.8 27B | 14 of 14 | 14 of 14 | 111 (37 to 437) | 29.5 GB | LM Studio, MLX 8 bit |
+| Qwen3.8 27B | 14 of 14 | 14 of 14 | 101 (37 to 437) | 29.5 GB | LM Studio, MLX 8 bit |
 | Qwen4 35B A3B | 12 of 14 | 12 of 14 | 11 (4 to 27) | 32.1 GB | LM Studio, MLX 4 bit |
-| gpt-oss 20B | 14 of 14 | 13 of 14 | 11 (4 to 25) | 13.8 GB | Ollama, MXFP4 |
-| qwen3:30b-a3b | 10 of 14 | 9 of 14 | 32 (18 to 52) | 18.6 GB | Ollama, Q4_K_M |
+| gpt-oss 20B | 14 of 14 | 13 of 14 | 9 (4 to 25) | 13.8 GB | Ollama, MXFP4 |
+| qwen3:30b-a3b | 10 of 14 | 9 of 14 | 30 (18 to 52) | 18.6 GB | Ollama, Q4_K_M |
 
 "Right" means that the needed page was read and cited and the value was right, or that the model said the documents do
 not hold the answer. A script counted first, by strict rules; then every answer was read. One slow answer of Qwen4's is not in its seconds,
@@ -138,8 +138,8 @@ because two runs overlapped.
 - **Inkling 2 Mini** lost one answer to the strict count, over a page label that Manualyst's own reader misread. Of the
   same five questions, asked three times in all, 15 of 15 were right.
 
-**In the app itself** we asked six of these questions on 26 December 2026, three each on Inkling 2 Mini and gpt-oss 20B.
-All six answers were right, with the right page cited, in 6 to 15 seconds.
+**Through the app's own server,** on the finished code, we asked six of these questions on 26 December 2026, once each: three
+on Inkling 2 Mini and three on gpt-oss 20B. All six answers were right, with the right page cited, in 6 to 15 seconds.
 
 **How far this goes.** The documents were two short made-up PDFs, 92 pages in all, with about 1,200 characters a page
 and clean text. Real papers and scans are harder, and we have not measured these models on them. The questions went

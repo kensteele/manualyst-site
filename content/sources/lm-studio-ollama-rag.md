@@ -38,7 +38,7 @@ The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written from the ap
 | Memory: LM Studio at once on quitting, after 30 minutes, or for another model; Ollama after 30 minutes, also after quitting; a model of one's own is left alone | NOTES, "Memory"; ROW "Picking a model" | the first seen for real; a model the owner loaded, with stand-ins |
 | The oldest messages of a long chat are left out, and the answer says so | NOTES, Known limits | verified in repo |
 | A model whose template LM Studio cannot use looks ready and fails | NOTES, Known limits | verified in repo |
-| In the app itself: six of the questions, three each on Inkling 2 Mini (6 to 15 s) and gpt-oss 20B (8 to 12 s), all right with the right page | ROW "Picking a model", its last run, on the frozen code through the app's own server | measured 2026-12-26 |
+| Through the app's own server, on the finished code: six of the questions, once each, three on Inkling 2 Mini (6 to 15 s) and three on gpt-oss 20B (8 to 12 s), all right with the right page | ROW "Picking a model", its last run, on the frozen code through the app's own server | measured 2026-12-26 |
 | The document filled in where a model leaves it out and one document has the page | NOTES, "Which models we tried" | verified in repo |
 | One answer at a time | app 242c4f5 lib/answerer/locallock.mjs | verified in repo |
 | What goes to the program, at 127.0.0.1; the LM Link sentence | app 242c4f5 lib/answerer/words.mjs `whoLine`, `LM_LINK` | verified in repo |
@@ -48,11 +48,11 @@ The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written from the ap
 
 ## The table
 
-One pass of 14 questions, one try each, no question changed after a model was asked; a key written before; two made-up PDFs (84 and 8 pages). MacBook Pro, M3 Max, 128 GB, macOS 26.7; LM Studio 0.4.31, Ollama 0.40.24; context 32,768; each model's own reasoning setting.
+One pass of 14 questions, one try each, for five models, and three of them for Muse Glimmer 1.5; no question changed after a model was asked; a key written before; two made-up PDFs (84 and 8 pages). MacBook Pro, M3 Max, 128 GB, macOS 26.7; LM Studio 0.4.31, Ollama 0.40.24; context 32,768; each model's own reasoning setting.
 
 | Fact | Source | Status |
 | --- | --- | --- |
-| Each row's format, size, counts and seconds | TRIAL, the first pass | measured 2026-12-25 |
+| Each row's format, size, counts and seconds; the median of fourteen times is the mean of the seventh and the eighth; Qwen4's is over 13 answers | TRIAL, the first pass | measured 2026-12-25 |
 | Four of six cited unread pages in a draft: Inkling 2, Qwen3.8 6, Qwen4 7, qwen3 13 of 14; gpt-oss none; Muse did not answer | TRIAL | measured |
 | Muse: three questions on each of three addresses of LM Studio, all refused with a template error | TRIAL | measured |
 | Qwen4's two: the right date with the page named in words, and the right unit with no page opened; 14 of 14 in one more pass, where the test program filled the document in; 12 of 15 over five questions asked three times each, the first pass included | TRIAL, every answer read | measured |

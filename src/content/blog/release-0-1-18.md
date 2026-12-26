@@ -50,13 +50,14 @@ not a link.
 
 ## Six models, measured
 
-We gave six models up to 14 questions about two short made-up documents, on one Mac with an M3 Max and 128 GB, on
-25 December 2026. After every answer was read, three had 14 of 14 right, one had 12, one had 10, and one failed at every
-question. The documents were easy, and real ones are harder. [The table](/guides/lm-studio-ollama-rag#which-models-did-we-measure)
+We asked five models the same 14 questions, once each, about two short made-up documents, on one Mac with an M3 Max and
+128 GB, on 25 December 2026. After every answer was read, three had all 14 right, one had 12 and one had 10. A sixth, Muse
+Glimmer 1.5, was asked three of them and failed at each. The documents were easy, and real ones are harder. [The table](/guides/lm-studio-ollama-rag#which-models-did-we-measure)
 has each model with its size, its seconds and what went wrong.
 
-That was a test program with Manualyst's own search and page tools. In the app itself we asked six of the questions, three
-each on Inkling 2 Mini and gpt-oss 20B: all six right, with the right page.
+That was a test program with Manualyst's own search and page tools. Through the app's own server, on the
+finished code, we asked six of the questions, once each, three on Inkling 2 Mini and three on gpt-oss 20B: all six right,
+with the right page.
 
 In the signed app, as you download it: &lt;N4&gt;.
 
@@ -81,7 +82,7 @@ each answer stands the model that wrote it.
 
 Where you have picked none, Manualyst starts on Opus 5.5 at high effort. You can pick Opus 5.6. Asked our twenty questions
 once each on 0.1.18, Opus 5.6 cited every page we had noted as needed in 20 of 20 answers, but its answers held about a
-third fewer values and quotes that can be checked. So the start stays where it was.
+third fewer values and quotes that can be checked than Opus 5.5's. So the start stays where it was.
 
 In Terminal, `manualyst ask` with neither `--model` nor `--effort` now starts on the same model as the app, no longer on
 the one in your Claude Code settings. [Command line](/docs/cli#what-an-ask-starts-on) says how to go back.
