@@ -5,13 +5,13 @@ metaTitle: "Is Claude Code free? Plans, prices, limits"
 description: "Is Claude Code free? No: Claude's free plan does not include it. It comes with paid plans from $20 a month, or runs on API billing. Prices and limits, sourced."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-16"
+updated: "2026-12-26"
 checked: "14 December 2026"
 ---
 
 No, Claude Code is not free. Anthropic's setup page says: "The free claude.ai plan does not include Claude Code
 access." Claude Code comes with every paid Claude plan, from Pro at $20 a month, or runs on a Claude Console
-account that is billed for the tokens it uses. Manualyst itself is free and needs one of those.
+account that is billed for the tokens it uses. Manualyst itself is free; to answer through Claude it needs one of those.
 
 The prices and limits below are from Anthropic's own pages, read on 14 December 2026, mainly its
 [pricing page](https://claude.com/pricing). They are US prices, and plans change, so check that page before you
@@ -94,7 +94,7 @@ switch to pay-as-you-go API credits through a Console account."
 
 ## What does Manualyst need?
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 
 Manualyst has no plan or subscription of its own. It starts Claude Code for every answer, so whatever Claude
 Code is signed in with pays. On a plan, an answer counts against the plan's usage limits and nothing is billed

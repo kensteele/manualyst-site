@@ -3,7 +3,7 @@ title: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared"
 metaTitle: "Gemini Notebook / NotebookLM alternatives"
 description: "Nine Gemini Notebook (NotebookLM) alternatives for a Mac user, from Manualyst and Elephas to Claude Projects and Elicit. Compared from each tool's own pages."
 pubDate: 2026-12-13
-updated: 2026-12-25
+updated: 2026-12-26
 tags: ["Comparison", "Citations", "PDF"]
 checked: "14 December 2026 (every vendor's page)"
 draft: false
@@ -58,13 +58,13 @@ means the maker's pages read on 14 December 2026 do not say. It never means the 
 | --- | --- | --- | --- | --- | --- |
 | Runs on | Browser, plus Android, iPhone and iPad apps | Mac app | Desktop app for Mac and Windows | Desktop app for macOS, Windows and Linux | Self-hosted with Docker, used in a browser |
 | Mac requirement | Mac app not stated | macOS 13 or later, Apple silicon and Intel | macOS 14 or later on Apple silicon; Intel not stated | macOS 13.3 or later, Apple silicon and Intel | Docker Desktop; macOS version not stated |
-| Where documents are kept | A copy at Google, under your account | On your Mac; the question, the project's profile and the pages read go to Claude | "Your documents stay stored on your computer" | On your device, "with no data leaving your device" | Your own install: "Self-hosted, your data" |
+| Where documents are kept | A copy at Google, under your account | On your Mac; the question, the project's profile and the pages read go to Claude, or to LM Studio or Ollama if you pick a model there | "Your documents stay stored on your computer" | On your device, "with no data leaving your device" | Your own install: "Self-hosted, your data" |
 | What a citation names | "Direct quotes, text, and images"; page numbers not stated | The page number printed in the document | "The quoted passage and the page, slide, or sheet it came from" | "Every answer shows its sources"; page numbers not stated | "The sources, notes and insights they used"; page numbers not stated |
 | File types | Google Docs, Slides and Sheets, PDF, Word, PowerPoint, text, images, audio, ePub, web URLs, YouTube | PDF, Word, HTML, Markdown, text, photos, recordings, YouTube links, a crawled website | PDF, Word, PowerPoint, Excel, Markdown, text, CSV, HTML, EPUB, images of text, a web page | PDF, Word, PowerPoint, Excel, EPUB, images through OCR, audio and video | "PDFs, videos, audio, web pages, Office docs, and more" |
-| Free plan | Yes: 50 sources per notebook | The app is free; answers need a paid Claude plan or an API key | No free plan listed; a 7-day trial | Yes: the desktop app | Yes: free software |
+| Free plan | Yes: 50 sources per notebook | The app is free; answers need a paid Claude plan, an API key or a model in LM Studio or Ollama | No free plan listed; a 7-day trial | Yes: the desktop app | Yes: free software |
 | Paid plans (US) | Google AI Plus $4.99, Pro $19.99, Ultra $99.99 or $199.99 a month | None of its own | $19 a month, or $15 a month billed yearly (Personal) | Hosted Cloud $50 or $99 a month | None: "Pay only for AI usage" |
 | Open source | Not stated | Not stated | Not stated | Yes, MIT | Yes, MIT |
-| Model on your own computer | Not stated | No local-model setting | Yes, an on-computer model | Yes, built in | Yes, through Ollama or another local server |
+| Model on your own computer | Not stated | From 0.1.18, a model in LM Studio or Ollama | Yes, an on-computer model | Yes, built in | Yes, through Ollama or another local server |
 
 ### General assistants and specialist research tools
 
@@ -112,10 +112,11 @@ Intel. It cites the page number printed in the document, and a tap opens that pa
 
 - **Choose it for:** answers you will act on, from papers, reports, patents, court papers, recordings and manuals. A
   reference such as p. 251, p. iv or p. e878 matches the paper copy.
-- **Test carefully:** every answer is written by Claude, so the pages the assistant reads leave your Mac. It has
-  no local-model setting, no phone app in the download, and no audio or video overviews.
-- **Check before paying:** the app is free, but [answers need your own Claude plan](/docs/claude-plan): Pro, Max
-  or Ultra, or an Anthropic API key. Claude's free plan does not include Claude Code.
+- **Test carefully:** answers are written by Claude unless you pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag),
+  so the pages the assistant reads leave your Mac. It has no phone app in the download, and no audio or video overviews.
+- **Check before paying:** the app is free, but [answers from Claude need your own plan](/docs/claude-plan): Pro, Max
+  or Ultra, or an Anthropic API key. Claude's free plan does not include Claude Code. A model in LM Studio or Ollama needs
+  a Mac with enough memory.
 
 ### Elephas: a confidential-work choice for files that stay on your computer
 
@@ -281,15 +282,17 @@ and each quoted passage on the page it cites, with plain code and no second mode
 assistant wrote, measured on 27 November 2026, it found 142 of 144, 103 of 117 and 116 of 122 values on their
 cited pages. None of the other pages read describes such a check.
 
-## Three can answer with a model on your own computer; Manualyst has no setting for one
+## Which ones can answer with a model on your own computer?
 
 Elephas, AnythingLLM and Open Notebook can each answer about your documents with a local model. AnythingLLM
 says its model runs "locally and on device". Open Notebook can use Ollama or another local server. For
 documents that must never leave the machine, those three are the ones to look at.
 
-Manualyst keeps the documents, the search index and the chats on your Mac, but every answer is written by
-Claude. The question, the project's profile and the pages the assistant reads go to Claude under your own plan
-or key. It has no local-model setting, and no local model has been tried with it.
+Manualyst keeps the documents, the search index and the chats on your Mac, but as installed its answers are written
+by Claude: the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key.
+From 0.1.18 you can pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) instead. We measured six on easy
+documents, with mixed results, and what runs after an import stays with Claude. LM Studio may also pass a question to a
+computer you linked with LM Link.
 
 The other six keep the documents themselves in the cloud. Perplexity's Mac app has a Local mode "On a supported
 Apple silicon Mac", for the app's tasks. Its page does not say that mode covers a Project's files.
@@ -378,7 +381,7 @@ trial.
 Manualyst, Elephas and AnythingLLM keep the documents on your computer, and Open Notebook on your own install.
 Where the answer is written differs: Elephas, AnythingLLM and Open Notebook can use a model on your computer,
 while with every question Manualyst sends the question, the project's profile and the pages it reads to
-Claude.
+Claude, or, from 0.1.18, to LM Studio or Ollama if you pick a model there.
 
 ### Which one cites the page number of a PDF?
 

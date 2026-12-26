@@ -5,7 +5,7 @@ metaTitle: "NotebookLM source limits per notebook"
 description: "Gemini Notebook, formerly NotebookLM, takes 50 sources per notebook free and up to 600 on Google AI Ultra, each up to 500,000 words or 200MB. Every limit, sourced."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 checked: "14 December 2026"
 ---
 
@@ -87,8 +87,7 @@ number of documents per project. It does give these limits, from its [FAQ](/#faq
 | An answer | Reads the pages of one project, and cites each page by the number printed in the document; with several documents, the reference names the document too |
 | A collection | A project of more than 12 documents is shown by theme in its interactive pages, never document by document |
 
-Manualyst's answers run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, so
-the usage limits that apply are your Claude plan's. [What each setup takes](/docs/claude-plan).
+Manualyst's answers run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, so the usage limits that apply are your Claude plan's. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer too, with no plan's limits. [What each setup takes](/docs/claude-plan).
 
 ## Questions
 

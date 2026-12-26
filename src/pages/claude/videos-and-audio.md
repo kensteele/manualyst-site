@@ -5,7 +5,7 @@ metaTitle: "Can Claude transcribe audio or watch videos?"
 description: "Can Claude transcribe audio or watch YouTube videos? Not in a chat: its models take in text and images. Three ways to give Claude a transcript, one with times."
 section: "Claude"
 published: "2026-12-25"
-updated: "2026-12-25"
+updated: "2026-12-26"
 checked: "25 December 2026"
 ---
 
@@ -98,7 +98,7 @@ project, and Whisper transcribes it on your Mac, with no Claude run spent on tha
 - **What leaves your Mac:** the recording is never uploaded; text from its transcript is sent to Claude. After an
   import Claude reads parts of it to draft the project's questions and profile, and it can also translate it or
   work out the speakers' names. When you ask, your question, the project's context and the parts of the transcript
-  the assistant reads go to Claude, under your own plan or key. [Your Claude plan](/docs/claude-plan) has the whole
+  the assistant reads go to Claude, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan](/docs/claude-plan) has the whole
   list.
 
 Transcribing needs a Mac with Apple silicon and macOS 14 or later. On an Intel Mac or on macOS 13 you can still
@@ -107,7 +107,7 @@ video up to 4 hours; playlists and live streams are refused.
 [Transcribe recordings on a Mac](/guides/transcribe-recordings-mac) has the steps, and
 [What Manualyst does, and its limits](/docs/limits) the rest.
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 Manualyst %APP_VERSION% is on [the download page](/download/mac).
 
 ## Questions

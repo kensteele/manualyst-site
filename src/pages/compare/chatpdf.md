@@ -2,10 +2,10 @@
 layout: ../../layouts/Guide.astro
 title: "A ChatPDF alternative that cites the printed page: Manualyst and ChatPDF compared"
 metaTitle: "ChatPDF alternative that cites the printed page"
-description: "A ChatPDF alternative, compared fairly: ChatPDF is free in a browser; Manualyst is a Mac app that cites the printed page and runs on your own Claude plan."
+description: "A ChatPDF alternative, compared fairly: ChatPDF is free in a browser; Manualyst is a Mac app that cites the printed page and runs on your own Claude plan or a model in LM Studio or Ollama."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 checked: "14 December 2026"
 ---
 
@@ -27,21 +27,20 @@ The table shows ChatPDF as its pages read on 14 December 2026, and Manualyst as 
 | Criterion | Manualyst | ChatPDF |
 | --- | --- | --- |
 | Where it runs | A Mac app (macOS 13 or later, Apple silicon and Intel). Docling, which reads tables, figures and scans, needs Apple silicon. No phone app. | Any web browser, on a desktop, tablet or phone. Its [home page](https://www.chatpdf.com/) also links a desktop app and a mobile app. |
-| Where documents are kept | In a library folder on your Mac. Your question, the project's profile and the pages the assistant reads go to Claude under your account. | Uploaded to ChatPDF: its [home page](https://www.chatpdf.com/) says "encrypted while stored", with a "SOC2 Type II certified storage provider" it does not name. Its [terms](https://chat-pdf.notion.site/ChatPDF-Terms-of-Service-6a422751d9b74ad8893dea50fd970270) say the services "are hosted in the United States". |
+| Where documents are kept | In a library folder on your Mac. Your question, the project's profile and the pages the assistant reads go to Claude under your account. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. | Uploaded to ChatPDF: its [home page](https://www.chatpdf.com/) says "encrypted while stored", with a "SOC2 Type II certified storage provider" it does not name. Its [terms](https://chat-pdf.notion.site/ChatPDF-Terms-of-Service-6a422751d9b74ad8893dea50fd970270) say the services "are hosted in the United States". |
 | What a citation names | The page number printed in the document (p. 251, p. iv, p. e878); a tap opens that page. | A [page reference](https://www.chatpdf.com/pdf-summary) you can click to go to that part of the PDF. Its pages do not say whether the number is the printed label or the page's position in the file. |
 | File types | PDF, Word, HTML, Markdown and text, photos and screenshots, audio and video files, YouTube links, and a website crawled into one document. Word and HTML need Docling; a crawl needs agent-browser, which Setup and Checks offers. | PDF ([scanned ones](https://www.chatpdf.com/pdf-summary) too), Word, PowerPoint, Markdown and text files, and [YouTube links](https://www.chatpdf.com/youtube). Its [home page](https://www.chatpdf.com/) says "Chat with any file, video or website". |
-| Free plan | The app is free. The answers are not: they need a paid Claude plan or an API key. | 2 documents a day, with no account, says its [home page](https://www.chatpdf.com/). |
-| Paid price | No subscription of its own. Answers run on your own Claude Pro, Max or Ultra plan, or an Anthropic API key. | ChatPDF Plus: $13.99 a month, or $8.25 a month on the yearly plan, as shown to a US visitor on 14 December 2026 in the Plus dialog of its [home page](https://www.chatpdf.com/). |
+| Free plan | The app is free. Answers from Claude are not: they need a paid Claude plan or an API key. From 0.1.18 a model you have in LM Studio or Ollama can answer without either. | 2 documents a day, with no account, says its [home page](https://www.chatpdf.com/). |
+| Paid price | No subscription of its own. Answers run on your own Claude Pro, Max or Ultra plan, an Anthropic API key, or a model in LM Studio or Ollama. | ChatPDF Plus: $13.99 a month, or $8.25 a month on the yearly plan, as shown to a US visitor on 14 December 2026 in the Plus dialog of its [home page](https://www.chatpdf.com/). |
 | What checks the answer | Check sources looks up each quote, and each value with a unit, on the page it cites, with plain code and no model. From 0.1.17 a quote it found in an answer is marked on its page when you tap the citation, where its place is sure. | Clickable citations and a side-by-side view, on its [home page](https://www.chatpdf.com/), so you check the page yourself. |
-| Model | Claude, through Claude Code on your Mac. | Its [home page](https://www.chatpdf.com/) names "smart dynamic routing for queries between GPT-4o and GPT-4o-mini models". |
+| Model | Claude, through Claude Code on your Mac. From 0.1.18 also a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag), with fewer functions. | Its [home page](https://www.chatpdf.com/) names "smart dynamic routing for queries between GPT-4o and GPT-4o-mini models". |
 
 ## Where is ChatPDF better?
 
 ChatPDF is the better pick when you want an answer in the next minute and pay nothing.
 
 - **Free, without an account.** [ChatPDF's home page](https://www.chatpdf.com/) says its free plan "lets you
-  analyze 2 documents every day", and that it "requires no account to get started". Manualyst's answers need
-  a paid Claude plan or an API key.
+  analyze 2 documents every day", and that it "requires no account to get started". Manualyst's answers need a paid Claude plan, an API key, or a Mac with the memory for a model in LM Studio or Ollama.
 - **The web and phones.** ChatPDF says "all you need is a web browser", and offers a mobile app to "chat with your
   documents and study flashcards from your phone". Manualyst has no phone app.
 - **Folders.** With a free account you "create a folder, add your files", and one chat can compare them. ChatPDF
@@ -67,14 +66,14 @@ found, what a claim covers, which torque.
   on the page it cites, with plain code and no model. It is a heuristic: a value it cannot place is "not found on
   the cited page", never "wrong".
 - **A library on your Mac.** Documents, search index and chats stay in one folder on your Mac; your question,
-  the project's profile and the pages the assistant reads [go to Claude](/docs/claude-plan), under your account.
+  the project's profile and the pages the assistant reads [go to Claude](/docs/claude-plan), under your account, or to LM Studio or Ollama if you picked a model there.
 - **Recordings.** [Audio and video files](/docs/recordings), not only YouTube links, are transcribed on your Mac
   (Apple silicon, macOS 14 or later), so a video needs no captions. ChatPDF's list of file types names no audio
   or video files.
 - **The Claude plan you already have.** Manualyst has no subscription of its own: a Claude Pro, Max or Ultra plan
   covers its answers, within that plan's usage limits.
 
-The other side of that: Manualyst needs a Mac and a paid Claude plan or an API key, and it has no free answers.
+The other side of that: Manualyst needs a Mac, and a paid Claude plan, an API key or enough memory for a model of your own. Nothing answers for free until you have set one of them up.
 [How Manualyst works](/how-it-works) has the detail.
 
 ## What does each one say about your documents?
@@ -88,15 +87,14 @@ updated January 05, 2023, lists names, billing addresses and email addresses amo
 mention uploaded documents. So the pages read here give no period for how long a document is kept, and no
 statement on model training.
 
-Manualyst keeps the library on your Mac and sends the pages the assistant reads to Claude, to write each answer.
+Manualyst keeps the library on your Mac and sends the pages the assistant reads to Claude, or to LM Studio or Ollama if you picked a model there, to write each answer.
 
 ## Questions
 
 ### Is there a ChatPDF alternative for Mac?
 
 Yes, if what you want is the page behind the answer. Manualyst is a Mac app (macOS 13 or later, Apple silicon and
-Intel) that answers questions about the documents you import and cites the page number printed in them, through
-your own Claude plan. ChatPDF itself also works on a Mac, in a browser, so the choice is between a free web
+Intel) that answers questions about the documents you import and cites the page number printed in them, through your own Claude plan or a model in LM Studio or Ollama. ChatPDF itself also works on a Mac, in a browser, so the choice is between a free web
 service and an app that keeps your library on your Mac.
 
 ### Is ChatPDF free?
@@ -122,7 +120,6 @@ paper copy.
 
 ### Is Manualyst free?
 
-The app is; the answers are not. Manualyst is free, and its answers run through Claude Code on your Mac with your
-own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The
+The app is; answers from Claude are not. Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code. The
 app is a free download, with no account. Manualyst has no subscription of its own.
 [What each setup takes](/docs/claude-plan).
