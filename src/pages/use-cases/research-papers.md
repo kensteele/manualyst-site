@@ -22,6 +22,8 @@ The Research kind tells the assistant to separate the two in every answer: what 
 
 When papers disagree, it sets out each one's method, population and measures before weighing them, and says which is newer and whether one answers the other. It names a paper by its authors and year, and each new paper gets a short name of its own, such as "Vaswani 2017", which its page references use.
 
+To set papers side by side, ask for a table with one row for each paper and the page in each cell: a [literature review matrix](/guides/literature-review-matrix). That page has a template and four papers filled in.
+
 ## Which page does an answer cite?
 
 The page number printed in the journal, such as "p. 251" or "p. e878", when the PDF has one, and the paper's name when the project holds several. A reference in an answer is a button: tap it and that page opens, so the citation in your notes matches the paper copy.
@@ -35,6 +37,8 @@ Put the papers of the review in one project of the kind Research papers. The ste
 3. Set **Kind** to **Research papers**, under "A set of documents", or leave the kind to the app.
 4. Start from the suggested questions of an empty chat: the main findings with citations, which papers disagree and on what, the methods and data of each, and what evidence supports the central claim.
 5. Tap each reference and read the page before you rely on a number.
+
+To find a passage again, search the pages of the project or ask for it: [document search](/use-cases/document-search) says when to use which.
 
 [Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes so a search finds a result shown only in a chart. It needs an Apple silicon Mac.
 
