@@ -19,7 +19,7 @@ The assistant is told to:
   hearing or a deadline;
 - cite the page, as in every project, and then the document's own locator where it has one: the page
   and lines of pleading paper, such as "(3:12-14)", a paragraph, a section, a rule or the item of a
-  form;
+  form. Lawyers call a citation that exact a pinpoint citation;
 - say so when the documents do not hold the law you ask about, and not recite it from memory.
 
 The suggested questions and the three buttons of an empty chat are worded for legal papers too. The
