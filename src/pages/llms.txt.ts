@@ -3,7 +3,7 @@
 import type { APIRoute } from "astro";
 import { publicPosts } from "../lib/drafts";
 import { ACCOUNT, APP_RELEASED, APP_VERSION, DEFINITION, FREE_DOWNLOAD, REQUIREMENTS, SITE } from "../config";
-import { CHECKED_ISO } from "../lib/compare";
+import { CHECKED_ISO, HEADING } from "../lib/compare";
 import { GUIDES } from "../lib/guides";
 import { all as explainers, isPatent } from "../content/papers/papers";
 
@@ -46,7 +46,7 @@ Facts:
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
 - [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
-- [Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac](${u("/compare/notebooklm")}): a sourced comparison, checked ${CHECKED_ISO}
+- [${HEADING}](${u("/compare/notebooklm")}): a sourced comparison, checked ${CHECKED_ISO}
 - [Compare](${u("/compare")}): every comparison on the site, each from the other tool's own pages
 - [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})

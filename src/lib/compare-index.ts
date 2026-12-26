@@ -28,7 +28,7 @@ function question(path: string): CompareEntry {
 }
 
 export const SIDE_BY_SIDE: CompareEntry[] = [
-  { path: "/compare/notebooklm", title: HEADING, text: `Beside Gemini Notebook (NotebookLM): citations, price, limits. Checked ${CHECKED}.` },
+  { path: "/compare/notebooklm", title: HEADING, text: `Beside Gemini Notebook (NotebookLM): page citations, price, limits. Checked ${CHECKED}.` },
   // The page's heading, not its short label: here it stands beside the other comparison's.
   { ...question("/compare/chatpdf"), title: "ChatPDF alternative for Mac: Manualyst and ChatPDF compared" },
 ];
@@ -37,6 +37,6 @@ export const QUESTIONS: CompareEntry[] = [question("/compare/is-notebooklm-free"
 
 /** Both posts, published or not: the page draws a line only for one that publicPosts() has (src/lib/drafts.ts). */
 export const POSTS: CompareEntry[] = [
-  { path: ALTERNATIVES_POST, title: "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM) and 9 others", text: "Compared from each tool's own pages." },
+  { path: ALTERNATIVES_POST, title: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared", text: "Compared from each tool's own pages." },
   { path: "/blog/apple-intelligence-notion-evernote-alternatives-mac", title: "Asking your documents on a Mac: Apple Intelligence, Notion AI and Evernote alternatives", text: "What each says about answering from your PDFs, what an answer cites, and the price." },
 ];

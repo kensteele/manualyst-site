@@ -55,7 +55,7 @@ describe("the comparison post, folded into the comparison", () => {
   test("what the page lacked is on it now: the use-both examples, no phone app, and the links the post gave", () => {
     const main = page(COMPARE).root.querySelector("main");
     const both = main.querySelectorAll(".faq dt").find((dt) => clean(dt.text) === "Can I use both?").nextElementSibling;
-    assert.ok(clean(both.text).endsWith("A study notebook for a course fits Gemini Notebook well; the owner's manuals of your car, your dishwasher and your drill, and the answers you will act on, fit Manualyst."));
+    assert.ok(clean(both.text).endsWith("A study notebook for a course fits Gemini Notebook well; the papers and reports you will be held to, and the owner's manuals of your car, your dishwasher and your drill, fit Manualyst."));
     const ld = graphOf(page(COMPARE)).find((n) => n["@type"] === "FAQPage").mainEntity.find((q) => q.name === "Can I use both?");
     assert.ok(ld.acceptedAnswer.text.includes("A study notebook for a course fits Gemini Notebook well"));
     const row = (topic) => main.querySelectorAll("table.cmp tbody tr").find((tr) => clean(tr.querySelector("th").text) === topic).querySelectorAll("td")[0];
