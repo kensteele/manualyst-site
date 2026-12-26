@@ -73,14 +73,14 @@ export const FREE_DOWNLOAD = "The app is a free download, with no account.";
  * "manualist" (Google, 2026-12-12; test/static/brand.test.mjs).
  */
 export const APP_IS =
-  "a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document";
+  "a research app that answers questions from the papers, reports, recordings and other sources you import, cites the page number printed in the document, and can look up an answer's numbers and quotes on the pages they cite";
 export const DEFINITION = `Manualyst is ${APP_IS}.`;
 
 export const SITE = {
   name: "Manualyst",
   url: "https://manualyst.com",
   description:
-    "Manualyst is a free Mac app that answers from the manuals and documents you import and cites the page for every answer. Its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key.",
+    "Manualyst is a research app that answers questions from the papers, reports and recordings you import and cites the printed page. It is a free download for Mac; its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key.",
   owner: "Ken Steele",
   /** The support mailbox: the footer, Privacy and /signin name it. scripts/check-content.mjs lets this one address through. */
   support: "support@manualyst.com",

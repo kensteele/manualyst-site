@@ -112,7 +112,7 @@ test("the free download is one sentence, with no account in it, wherever the cos
 test("the default description says the app is free and names the paid plans", () => {
   const m = /description:\s*\n?\s*"([^"]+)"/.exec(config.slice(config.indexOf("export const SITE")));
   assert.ok(m, "no SITE.description");
-  assert.match(m[1], /free Mac app/);
+  assert.match(m[1], /free download for Mac/);
   assert.match(m[1], /paid Claude plan \(Pro, Max or Ultra\)/);
   // A page without a description of its own carries it.
   const users = all.filter((p) => p.root.querySelector('meta[name="description"]')?.getAttribute("content") === m[1]);

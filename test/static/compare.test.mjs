@@ -76,7 +76,7 @@ describe("reframed: Manualyst leads the comparison", () => {
   const row = (topic) => rows().find((r) => r.topic === topic) ?? assert.fail(`no row ${topic}`);
 
   test("the title keeps both names, the intro opens with Manualyst, and the trademark line stays", () => {
-    assert.equal(clean(main().querySelector("h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative for Mac");
+    assert.equal(clean(main().querySelector("h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative");
     assert.match(clean(main().querySelector(".intro p").text), /^Manualyst answers from your documents with the page number printed in them/);
     assert.ok(clean(main().text).includes("Gemini Notebook and NotebookLM are trademarks of Google LLC; this page is not affiliated with Google."));
   });

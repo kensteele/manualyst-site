@@ -1,11 +1,11 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Transcribe recordings and YouTube videos on your Mac, with timestamps you can cite"
-metaTitle: "Transcription with timestamps on your Mac"
-description: "Manualyst makes a transcription with timestamps on your Mac from an audio or video file or a YouTube link, and every answer cites the moment, such as 12:47."
+title: "Transcription with timestamps you can cite, from recordings and YouTube videos"
+metaTitle: "Transcription with timestamps you can cite"
+description: "Turn an interview, talk or YouTube video into a transcription with timestamps, made on your Mac. Answers from Manualyst cite the moment, such as 12:47."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-25"
 ---
 
 Manualyst, a free Mac app, turns an audio or video file or a YouTube link into a transcription with

@@ -6,7 +6,7 @@
 export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = {
   "release-0-1-4": [
     { href: "/docs/recordings", text: "Recordings" },
-    { href: "/guides/transcribe-recordings-mac", text: "Transcribe recordings on a Mac" },
+    { href: "/guides/transcribe-recordings-mac", text: "Transcripts with timestamps" },
     { href: "/docs/check-sources", text: "Check sources" },
   ],
   "release-0-1-5": [
@@ -23,7 +23,7 @@ export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = 
   "release-0-1-10": [{ href: "/docs/legal", text: "Legal document review" }],
   "release-0-1-11": [
     { href: "/docs/share-link", text: "Share link and the Manualyst account" },
-    { href: "/guides/transcribe-recordings-mac", text: "Transcribe recordings on a Mac" },
+    { href: "/guides/transcribe-recordings-mac", text: "Transcripts with timestamps" },
   ],
   "release-0-1-12": [{ href: "/docs/document-graphs", text: "Document graphs" }],
   "release-0-1-13": [
@@ -31,7 +31,7 @@ export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = 
     { href: "/docs/recordings", text: "Recordings" },
   ],
   "release-0-1-14": [
-    { href: "/use-cases/documentation-chatbot", text: "A documentation chatbot for your Mac" },
+    { href: "/use-cases/documentation-chatbot", text: "Documentation chatbot" },
     { href: "/docs/interactive-pages", text: "Quick Card, Interactive Guide and Animated Explainer" },
   ],
   "release-0-1-15": [

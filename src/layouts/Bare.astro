@@ -27,7 +27,7 @@ const fullTitle = `${title} | Manualyst`;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(path, SITE.url).toString();
 const og = new URL("/og.png", SITE.url).toString();
-const ogAlt = "Manualyst: ask your manuals, get the page.";
+const ogAlt = "Manualyst: ask your documents, check every citation.";
 ---
 <!doctype html>
 <html lang="en">

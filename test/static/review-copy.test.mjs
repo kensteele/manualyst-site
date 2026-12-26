@@ -299,7 +299,7 @@ describe("the sharing picture (#207, item 11)", () => {
 
   test("its alt text says what it shows, and no page's alt text speaks of a highlight", () => {
     const alt = (p) => p.root.querySelectorAll('meta[property="og:image:alt"], meta[name="twitter:image:alt"]').map((m) => m.getAttribute("content"));
-    assert.deepEqual([...new Set(alt(page("/")))], ["Manualyst: ask your manuals, get the page. An answer with a page reference, and the page it opens."]);
+    assert.deepEqual([...new Set(alt(page("/")))], ["Manualyst: ask your documents, check every citation. An answer with a page reference, and the page it opens."]);
     for (const p of all) for (const t of [...alt(p), ...p.root.querySelectorAll("img[alt]").map((i) => i.getAttribute("alt"))]) assert.doesNotMatch(t, /highlight/i, p.path);
   });
 });

@@ -18,7 +18,7 @@ const test = (name, fn) => nodeTest(name, { timeout: 90_000 }, fn);
 const SESSION = { accessToken: "access-token-for-the-test", refreshToken: "refresh-token-for-the-test", expiresAt: Math.floor(Date.now() / 1000) + 3600 };
 const PAGES = ["/", "/privacy", "/docs", "/download/mac"];
 // The pages in the header, in the bar and in the phone menu alike (the tests' build has posts, so Blog is there).
-const NAV = ["How it works", "Showcase", "Compare", "Blog", "Docs"];
+const NAV = ["How it works", "Research", "Showcase", "Compare", "Blog", "Docs"];
 
 let site;
 let browser;

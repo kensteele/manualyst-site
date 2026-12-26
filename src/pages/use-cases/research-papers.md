@@ -8,7 +8,7 @@ published: "2026-12-14"
 updated: "2026-12-25"
 ---
 
-Manualyst is a free Mac app that answers questions about the research papers you import and cites the page number the journal printed; a tap opens that page. For a literature review it keeps each paper's claims apart from its evidence and sets out how papers disagree. It reads papers you already have; it is not a database of papers.
+Manualyst is AI for researchers who have to show where each statement comes from. It answers questions about the research papers you import and cites the page number the journal printed; a tap opens that page. For a literature review or an evidence synthesis it keeps each paper's claims apart from its evidence and sets out how papers disagree. It is a free Mac app for papers you already have; it is not a database of papers.
 
 ## What do AI tools for literature review do, and where does Manualyst fit?
 
@@ -21,6 +21,8 @@ It is not a place to discover papers. Without web lookup, the assistant knows on
 The Research kind tells the assistant to separate the two in every answer: what a paper says it found, then the method, data, sample and analysis behind it, and the limitations the authors state. Abstracts and conclusions often say more than the results show, so the assistant is told to read the results.
 
 When papers disagree, it sets out each one's method, population and measures before weighing them, and says which is newer and whether one answers the other. It names a paper by its authors and year, and each new paper gets a short name of its own, such as "Vaswani 2017", which its page references use.
+
+To set papers side by side, ask for a table with one row for each paper and the page in each cell: a [literature review matrix](/guides/literature-review-matrix). That page has a template and four papers filled in.
 
 ## Which page does an answer cite?
 
@@ -36,7 +38,15 @@ Put the papers of the review in one project of the kind Research papers. The ste
 4. Start from the suggested questions of an empty chat: the main findings with citations, which papers disagree and on what, the methods and data of each, and what evidence supports the central claim.
 5. Tap each reference and read the page before you rely on a number.
 
+To find a passage again, search the pages of the project or ask for it: [document search](/use-cases/document-search) says when to use which.
+
 [Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes so a search finds a result shown only in a chart. It needs an Apple silicon Mac.
+
+## Can it help with an evidence synthesis?
+
+Yes, with the reading. Put the studies you have chosen in one project and ask for a table: each study's method, sample, main result and limitations, with the page cited in each row. From 0.1.17, **Save as CSV** under the table [saves it for a spreadsheet](/docs/check-sources#save-a-table-with-its-sources), with a last column, Sources, that names the document and page a row cites.
+
+It is a table you ask for, written by a model, so read the cited pages before you use it. Finding the studies, choosing them and judging whether a method is sound stay with you.
 
 ## How do I check the numbers in an answer?
 

@@ -7,7 +7,7 @@ Read on: 2026-12-14 (every vendor's page, Google's included)
 Why this post: Semrush (US database, pulled 2026-12-12 and 13) puts "notebooklm alternatives" at 590 searches a
 month (KD 13), "notebooklm alternative" 390 (KD 26), "notebooklm alternatives free" 260 (KD 23), "notebooklm free
 alternative" 170 (KD 22) and "is there an alternative to notebooklm" 50 (KD 17): about 1,600 a month in all.
-/compare/notebooklm carries "NotebookLM alternative for Mac" in its title; this post is the wider comparison of
+/compare/notebooklm carries "NotebookLM / Gemini Notebook alternative" in its title; this post is the wider comparison of
 several alternatives, and the two link each other. Rebuilt on 2026-12-14 (checklist P1-3): ten tools, criteria as
 rows, a free-tier table, a trial scorecard, and Google's new name in the heading, one section and the questions.
 

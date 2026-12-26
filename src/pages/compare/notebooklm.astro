@@ -34,7 +34,7 @@ const [lead, tail] = HEADING.split(": ");
     <header class="head intro">
       <span class="eyebrow">Compare</span>
       <h1>{lead}: <span class="aka">{tail}</span></h1>
-      <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. It is for documents where you need the exact page: manuals, papers, patents, court papers and recordings. Gemini Notebook, renamed from NotebookLM in July 2026,<Fragment set:html={sup("g-rename")} /> is Google's research tool,<Fragment set:html={sup("g-rename")} /> free to start, in the browser and on phones. Both build a knowledge base from the sources you add and answer source-grounded, from those sources.<Fragment set:html={sup("g-chat")} /> Here is how they differ, with Google's own pages as sources.</p>
+      <p>Manualyst answers from your documents with the page number printed in them, and checks the numbers and quotes against that page, on your Mac. It is for documents where you need the exact page: papers, reports, patents, court papers, recordings and manuals. Gemini Notebook, renamed from NotebookLM in July 2026,<Fragment set:html={sup("g-rename")} /> is Google's research tool,<Fragment set:html={sup("g-rename")} /> free to start, in the browser and on phones. Both build a knowledge base from the sources you add and answer source-grounded, from those sources.<Fragment set:html={sup("g-chat")} /> Here is how they differ, with Google's own pages as sources.</p>
       <p class="small">Checked against Google's own pages on {CHECKED}. Gemini Notebook changes often; every claim below links to its source. <a href="/docs/limits">What Manualyst does, and its limits</a>.</p>
       <Byline updated={MODIFIED_ISO} />
     </header>
@@ -81,14 +81,14 @@ const [lead, tail] = HEADING.split(": ");
       <h2 id="why-h">Where each one is stronger</h2>
       <h3>Manualyst</h3>
       <p>
-        It is built for the moment you act on an answer: which fuse, which torque, which port, what a claim covers,
-        what a court ordered. The answer cites the page number printed in your document, so it matches the paper copy,
+        It is built for the moment you act on an answer or repeat it: what a paper found, what a claim covers, what a
+        court ordered, which torque. The answer cites the page number printed in your document, so it matches the paper copy,
         and the page is one tap away; a recording is cited by the moment. Check sources goes through an answer or a
         page the assistant wrote, value by value and quote by quote, and tells you what it could not find on the cited
-        page. Each kind of project has its own rules: a patent's claims are kept apart from its description, and a
-        legal paper's allegations apart from what a court ordered. A profile of your exact model and trim keeps answers
-        to the variant you own, and a manual printed in another language becomes searchable in English while quotes stay
-        in the original.
+        page. Each kind of project has its own rules: a paper's claims are kept apart from its evidence, a patent's claims
+        apart from its description, and a legal paper's allegations apart from what a court ordered. A document printed in
+        another language becomes searchable in English while quotes stay in the original, and for a manual a profile of
+        your exact model and trim keeps answers to the variant you own.
       </p>
       <p>
         Manualyst runs on your Mac through Claude Code, signed in with your own Claude subscription. Anthropic's terms say
@@ -106,7 +106,7 @@ const [lead, tail] = HEADING.split(": ");
         lists Standalone Gemini Notebook Enterprise among services that "aren't authorized for FedRAMP High or
         IL4".<Fragment set:html={sup("g-hipaa", "g-gov")} />
       </p>
-      <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.{alternatives && <> Elephas, Open Notebook, AnythingLLM and Claude Projects are set beside both in <a href={ALTERNATIVES_POST}>NotebookLM alternatives for a Mac, compared</a>.</>}</p>
+      <p>Read <a href="/how-it-works">how Manualyst works</a>, or see it in use on the <a href="/showcase">showcase</a>.{alternatives && <> Elephas, Open Notebook, AnythingLLM and Claude Projects are set beside both in <a href={ALTERNATIVES_POST}>Gemini Notebook and NotebookLM alternatives, compared</a>.</>}</p>
 
       <h2 id="faq-h">Questions</h2>
       <dl class="faq" data-reveal>

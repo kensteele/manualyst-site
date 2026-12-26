@@ -1,8 +1,8 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "AI PDF summarizer for Mac that cites the page"
-metaTitle: "AI PDF summarizer for Mac that cites the page"
-description: "Manualyst is a free Mac app you can use as an AI PDF summarizer: ask for a summary in chat, and each point cites the printed page, which Check sources reads."
+title: "An AI PDF summarizer that cites the page"
+metaTitle: "AI PDF summarizer that cites the page"
+description: "Use Manualyst, a free Mac app, as an AI PDF summarizer: ask for a summary of a paper or a report, and each point cites the printed page, one tap away."
 section: "Guides"
 published: "2026-12-14"
 updated: "2026-12-25"
@@ -24,9 +24,9 @@ like any other, so it cites its pages like any other.
 2. **Import the PDF.** Choose **New project** in the top bar and add the file, or a link to it. Pick
    a kind, or leave it to the app and Claude chooses one from the documents.
 3. **Ask for the summary you want**, in plain words: "Summarize chapter 4", "What are the main findings,
-   with citations?", "Sum up the warranty's exclusions in five points".
+   with citations?", "Sum up the report's recommendations in five points".
 4. **Tap a page reference** in the answer to read the page yourself.
-5. **Press Check sources** under the answer to see whether each cited number and quote is on its page.
+5. **Press Check sources** under the answer to see whether each cited quote, and each value with a unit, is on its page.
 
 ## What makes a summary that cites the page different?
 
@@ -60,7 +60,7 @@ and waits for **Send anyway**.
 
 ## How does Check sources check a summary?
 
-It looks up each number and quote of the summary on the page it cites, with plain code. No model reads
+It looks up each quote of the summary, and each value with a unit, on the page it cites, with plain code. No model reads
 anything, nothing is sent anywhere, and it costs nothing. [Check sources](/docs/check-sources) lists:
 
 - each value next to a citation (a percentage, an interval, a rating) and whether it is on the cited
@@ -76,7 +76,7 @@ check.
 
 ## Which documents can it summarize?
 
-Any document you can import: PDF manuals and papers, Word, HTML, Markdown and text files, or a link to
+Any document you can import: PDF papers, reports and manuals, Word, HTML, Markdown and text files, or a link to
 one. Word and HTML need Docling, which setup installs after asking once, on an Apple silicon Mac. Scanned PDFs are read through
 Docling's OCR on your Mac.
 

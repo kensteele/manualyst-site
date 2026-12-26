@@ -120,6 +120,22 @@ describe("the NotebookLM question pages say only what Google's pages say", () =>
   });
 });
 
+describe("the research pages of 25 December 2026 say what they are and what the app does not do", () => {
+  test("the literature review matrix: the filled example is not Manualyst's, every cell of a finding has its page, and there is no matrix feature", () => {
+    const p = page("/guides/literature-review-matrix");
+    const text = clean(p.root.querySelector("main").text);
+    for (const s of ["it is not an answer or a table made by Manualyst", "Manualyst has no separate matrix feature", "how well it fills in a matrix has not been measured"]) assert.ok(text.includes(s), s);
+    const tables = p.root.querySelectorAll("[data-guide-body] table").filter((t) => t.text.includes("Chrupała 2026"));
+    assert.equal(tables.length, 2);
+    for (const td of tables.flatMap((t) => t.querySelectorAll("tbody tr").flatMap((r) => r.querySelectorAll("td").slice(1)))) assert.match(clean(td.text), /\((?:PDF )?pp?\. \d+(?: to \d+)?\)$/, td.text);
+  });
+
+  test("document search: one project at a time, not a company's drives, and page search has no model", () => {
+    const text = clean(page("/use-cases/document-search").root.querySelector("main").text);
+    for (const s of ["It searches one project at a time.", "It does not search company drives, your email or files you have not imported.", "Page search is ordinary code on your Mac"]) assert.ok(text.includes(s), s);
+  });
+});
+
 describe("what Manualyst does, and its limits (P2-9)", () => {
   test("is a docs page linked from the home page, How it works, the comparison and every question page", () => {
     const limits = page("/docs/limits");
@@ -161,7 +177,7 @@ describe("the site audit's text-to-HTML ratio (P2-2)", () => {
 describe("titles that name what people search (P2-4, P2-8, row 20)", () => {
   test("How it works is the AI document reader page", () => {
     const p = page("/how-it-works");
-    assert.equal(p.root.querySelector("title").text, "AI document reader for Mac: how it works | Manualyst");
+    assert.equal(p.root.querySelector("title").text, "AI document reader: how it works | Manualyst");
     assert.match(clean(p.root.querySelector(".lede").text), /^Manualyst is an AI document reader for your Mac\./);
     assert.match(clean(p.root.querySelector("main").text), /That is AI document analysis held to the page/);
   });
