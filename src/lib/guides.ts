@@ -22,6 +22,7 @@ export const GUIDES: Guide[] = [
   { path: "/claude/videos-and-audio", label: "Can Claude transcribe audio?", summary: "what Claude takes in of an audio file or a video, from Anthropic's pages, and three ways to give it a transcript" },
   { path: "/guides/ai-pdf-summarizer", label: "AI PDF summarizer", summary: "summaries of a PDF that cite the page, and Check sources on their numbers and quotes" },
   { path: "/guides/literature-review-matrix", label: "Literature review matrix", summary: "what it is beside a synthesis matrix and an evidence table, a template to copy, and four papers filled in with the page of each cell" },
+  { path: "/guides/lm-studio-ollama-rag", label: "LM Studio and Ollama RAG", summary: "asking your own documents with a model in LM Studio or Ollama: what the model needs, the steps, what is missing, and six models measured, failures included" },
   { path: "/guides/transcribe-recordings-mac", label: "Transcripts with timestamps", summary: "transcripts made on your Mac from recordings and YouTube links, cited by the moment" },
   { path: "/explainers/quick-reference-card", label: "Quick reference card maker", summary: "a one-screen quick reference card or a step-by-step guide made from a manual" },
   { path: "/use-cases/patent-claims", label: "Patent claims, explained", summary: "a patent's claims read with the column or page cited, and interactive patent explainers" },
