@@ -42,7 +42,7 @@ Facts:
 - Use in other apps (an advanced option): a ready configuration lets Claude Code, Claude Desktop or another MCP client on the same Mac search and read one project's documents through read-only tools, without the project's profile or maintenance log.
 - Claude Code's telemetry: every run the app starts sets Claude Code's switches for no telemetry and no error reports, except the user's own chat with an advisor, which keeps telemetry on (the advisor needs it) and error reports off.
 - From the source only (not in the app yet; a public source release is planned): as a preview, an agent skill for the manualyst command line. The manualyst command line itself (--json on every command) comes with the source, and the app's Setup and Checks can install it on a click.
-- Not available: Windows (planned), phone apps, audio or video overviews, and links for other people to ask your library (guest links were removed in 0.1.16, in the app and from the source; Share link shares one page).
+- Not available: Windows (planned), phone apps, audio or video overviews, and links for other people to ask your library (Share link shares one page).
 
 ## Pages
 - [Home](${u("/")}): what it does, in the real app

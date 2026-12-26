@@ -199,7 +199,7 @@ describe("What's new has 0.1.18 first, then 0.1.17 (test/static/docling-words.te
       "A zip opens the same preview as a dropped one.",
     ], "the 0.1.16 entry");
     // The log keeps what was true on its day, and says what is gone.
-    says(textOf("/whats-new"), ["The tunnel prints a second link for someone who should read and ask but not change anything. Removed in 0.1.16.", "Guest links were removed in 0.1.16."], "What's new");
+    says(textOf("/whats-new"), ["The tunnel prints a second link for someone who should read and ask but not change anything. Removed in 0.1.16."], "What's new");
     // The page's words for the dialog, the check and Cloudflare's limit, read in the app's public/index.html,
     // lib/phonelink.mjs and lib/tunnel.mjs; the source's own tunnel prints its link at once (server/server.mjs).
     const phone = textOf("/docs/phone", "article.prose");
@@ -215,18 +215,18 @@ describe("What's new has 0.1.18 first, then 0.1.17 (test/static/docling-words.te
       "When it refuses, wait a minute, then try again; from 0.1.16 Manualyst says that this is the reason.",
       "This starts the server with a link and prints it at once, so a new address may not answer for the first minutes.",
       "it comes back with the same key and a new address.",
-      "From 0.1.16 it makes none, in the app or from the source.",
-      "A guest link made earlier stopped working when the Manualyst that made it was restarted.",
+      "This link is for you alone, and there is no second one for another person.",
     ], "the phone page");
     // No number for Cloudflare's delay: one measurement on one day would read as a promise.
     assert.doesNotMatch(phone, /can take a minute to work|\b\d+ minutes\b|guest revoke/);
-    assert.ok(page("/docs/phone").root.querySelector("#guest-links-are-gone"), "the section's heading");
+    // Two releases later the pages that describe the app no longer name guest links; the log above keeps them.
+    for (const path of ["/docs/phone", "/use-cases/documentation-chatbot", "/privacy", "/how-it-works", "/"]) assert.doesNotMatch(textOf(path), /guest link/i, path);
     const facts = llms.replace(/\s+/g, " ");
-    says(facts, ["From 0.1.16 the link is shown once its address answers, which can take Cloudflare several minutes.", "guest links were removed in 0.1.16, in the app and from the source; Share link shares one page"], "llms.txt");
-    assert.doesNotMatch(facts, /guest links that can read and ask/);
+    says(facts, ["From 0.1.16 the link is shown once its address answers, which can take Cloudflare several minutes.", "links for other people to ask your library (Share link shares one page)"], "llms.txt");
+    assert.doesNotMatch(facts, /guest link/i);
     // The use case's question, in the page and in its FAQPage.
-    const answer = "Guest links, a second link that could read and ask, were removed in 0.1.16, in the app and from the source.";
-    says(textOf("/use-cases/documentation-chatbot"), ["No. Manualyst answers for the person at the Mac, on that person's own Claude plan.", answer], "the use case");
+    const answer = "No. Manualyst answers for the person at the Mac, on that person's own Claude plan or model.";
+    says(textOf("/use-cases/documentation-chatbot"), [answer], "the use case");
     const faq = JSON.parse(page("/use-cases/documentation-chatbot").root.querySelector('script[type="application/ld+json"]').textContent)["@graph"].find((n) => n["@type"] === "FAQPage");
     assert.ok(faq.mainEntity.find((q) => q.name === "Can other people ask my documentation chatbot?").acceptedAnswer.text.includes(answer));
   });

@@ -17,11 +17,11 @@ export const DOC_DATES: Record<string, { published: string; modified: string }> 
   "/docs/limits": { published: "2026-12-14", modified: "2026-12-26" },
   "/docs/manuals": { published: "2026-12-12", modified: "2026-12-26" },
   "/docs/other-apps": { published: "2026-12-12", modified: "2026-12-25" },
-  "/docs/patents": { published: "2026-12-12", modified: "2026-12-15" },
-  "/docs/phone": { published: "2026-11-29", modified: "2026-12-16" },
-  "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-25" },
-  "/docs/recordings": { published: "2026-12-02", modified: "2026-12-13" },
-  "/docs/research-papers": { published: "2026-12-12", modified: "2026-12-25" },
+  "/docs/patents": { published: "2026-12-12", modified: "2026-12-26" },
+  "/docs/phone": { published: "2026-11-29", modified: "2026-12-26" },
+  "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-26" },
+  "/docs/recordings": { published: "2026-12-02", modified: "2026-12-26" },
+  "/docs/research-papers": { published: "2026-12-12", modified: "2026-12-26" },
   "/docs/share-link": { published: "2026-12-11", modified: "2026-12-16" },
 };
 

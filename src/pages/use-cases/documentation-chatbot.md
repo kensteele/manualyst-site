@@ -135,8 +135,7 @@ Check sources then looks up each value and quote on the page it cites.
 
 ### Can other people ask my documentation chatbot?
 
-No. Manualyst answers for the person at the Mac, on that person's own Claude plan. Guest links, a second
-link that could read and ask, were removed in 0.1.16, in the app and from the source. To show someone a
+No. Manualyst answers for the person at the Mac, on that person's own Claude plan or model. To show someone a
 result, share a page the assistant made through a private link: [Share link](/docs/share-link).
 
 ### Does it keep up when the documentation changes?
