@@ -28,11 +28,11 @@ type Item = { title: string; text?: string; points?: Point[]; steps?: boolean; p
 // that a Docling of December 2026 got wrong. The app's update text for 0.1.17 sends people to this page for them.
 const releases: { version: string; date?: string; steps?: boolean; points: Point[] }[] = [
   { version: "0.1.18", points: [
-    ["Answers from LM Studio or Ollama.", "Pick a model you have there in the model list. It searches your documents, reads pages and cites them. Web lookup, interactive pages, charts and figures stay with Claude Code. If you use LM Link, LM Studio may pass a question on to your linked computer."],
+    ["Answers from LM Studio or Ollama.", "Pick a model you have there in the list under the message box. It searches your documents, reads pages and cites them. Web lookup, interactive pages, charts and figures stay with Claude Code. If you use LM Link, LM Studio may pass a question on to your linked computer."],
     ["A page that was not read says so.", "When such a model cites a page it did not open, Manualyst has it look once more. A citation that still has no page behind it says \"not read\" and is not a link."],
-    ["Model names from Claude Code.", "The model list shows the models your installed Claude Code has, by name and version, and each answer names the model that wrote it."],
-    ["Your own API key.", "New, not yet tried by us on a live account: save a key for Anthropic, OpenAI or another service with an OpenAI-compatible address, and one of its models can answer without Claude Code. What it reads goes to that service, which bills you. The key is kept in your Mac's keychain."],
-    ["Fixed:", "a message with an attachment stays in its own chat when you open another chat while the file uploads; manualyst chats check no longer shows part of a serial number where it shortens a long quote."],
+    ["Model names from Claude Code.", "The model list shows what your installed Claude Code has, by name and version, and each answer names the model that wrote it. Where you have picked none, Manualyst starts on Opus 5.5."],
+    ["Setup without Claude Code.", "A running LM Studio or Ollama with a model made for tool use is enough, or your own key for Anthropic, OpenAI or an OpenAI-compatible service. The key is new, not yet tried by us on a live account. The service gets what the model reads, and bills you."],
+    ["Fixed:", "a message with an attachment goes to the chat you sent it from, also when you open another one while the file uploads; five commands no longer show part of a serial number where they shorten a text."],
   ] },
   { version: "0.1.17", date: "2026-12-25", steps: true, points: [
     ["The quoted words, marked.", "After Check sources, tap a citation, or a quote in the report: its page opens with the quoted words marked. The marks last until the page is reloaded."],

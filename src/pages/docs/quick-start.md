@@ -29,7 +29,7 @@ There are no npm dependencies, so `npm install` is not needed.
 
 ```bash
 npm run import -- ~/Downloads/dishwasher.pdf --new-assistant "Kitchen" --kind appliance
-npm run doctor            # checks Node, the library, the tools, the claude CLI, Docling
+npm run doctor            # checks Node, the library, the tools, a way to answer, Docling
 npm run ask -- --assistant kitchen "What does error E4 mean?"
 npm run serve             # the web UI on http://127.0.0.1:8795
 ```
@@ -53,7 +53,7 @@ every download against a pinned checksum.
 
 ```bash
 npm run setup -- status      # what is installed and what is missing
-npm run setup -- install     # folders, the manualyst command, poppler and Claude Code if missing, sign-in, Docling
+npm run setup -- install     # folders, the manualyst command, poppler, Docling, and Claude Code and its sign-in unless something else can answer
 npm run setup -- install --with-recordings   # audio and video too; --with-speakers adds speaker labels
 npm run setup -- login       # sign in to Claude (opens the browser)
 npm run setup -- uninstall --keep-data

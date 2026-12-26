@@ -10,7 +10,8 @@ Manualyst has no plan or subscription of its own and no account with any model p
 pick a model in LM Studio or Ollama, or one of a service you saved a key for, it starts Claude Code (`claude -p`) for every answer, so whatever Claude Code is
 signed in with pays for it. That is the way we measure its citations on real documents. The
 app's setup screen checks that Claude Code is installed and signed in, and names the kind of sign-in
-it found.
+it found. From 0.1.18 Setup also finishes without it, when a model in LM Studio or Ollama or a service with your own key
+can answer.
 
 ## Which Claude plans work
 
@@ -52,8 +53,9 @@ not a paid answer on one. The costs below are what the API would charge.
 
 **New in 0.1.18, not yet tried by us on a live account.** You can save an API key for Anthropic, for OpenAI, or for
 another service with an OpenAI-compatible address. One of its models then answers without Claude Code. The key is kept in
-your Mac's keychain. Your question, the chat so far, the project's instructions and the pages the model reads go to that
-service, and the profile can go along. The service bills you. Web lookup, and pages and charts, stay with Claude Code.
+your Mac's keychain. Your question, the chat so far, the project's name and instructions, its documents' titles and the pages the
+model reads go to that service, which bills you. The profile and the maintenance log go along to Anthropic, and to any
+other service only when you switch that on. Web lookup, and pages and charts, stay with Claude Code.
 
 We have no measurement of how well such a model answers or cites.
 
@@ -72,7 +74,7 @@ There is an older way, through Claude Code itself. Claude Code can send its requ
 server that speaks the Anthropic API, set with `ANTHROPIC_BASE_URL` (and usually `ANTHROPIC_AUTH_TOKEN`). That setting
 reaches Manualyst's runs the same two ways as a key: exported in the shell that starts the command line,
 or in the `env` block of Claude Code's settings for the Mac app. To name the model, set
-`MANUALYST_MODELS` (the models a message may pick, any name) or `MANUALYST_MODEL`. We have not tried a model this way.
+`MANUALYST_MODELS` (the models a message may pick, any name) and pick it. We have not tried a model this way.
 
 A run with **web lookup** cannot reach such a server on your Mac or your network: it goes through
 the web guard, which refuses those addresses.

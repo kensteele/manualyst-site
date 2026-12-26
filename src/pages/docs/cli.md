@@ -41,6 +41,9 @@ manualyst provider list
 manualyst ask --provider ollama --model <id> "..."
 manualyst provider unload
 
+# A key of your own (new, not yet tried by us on a live account)
+manualyst provider key anthropic
+
 # The index, without Claude
 manualyst search --assistant kitchen "error E4"
 manualyst search --read 30-32
@@ -55,6 +58,12 @@ manualyst chats check <chat> --message 3
 # What replies cost, per project, chat or reply
 manualyst costs
 ```
+
+### What an ask starts on
+
+From 0.1.18 `manualyst ask` with neither `--model` nor `--effort` starts on the same model as the app, Opus 5.5 at high
+effort, and no longer on the one in your Claude Code settings. (`ANTHROPIC_MODEL` still counts.) To go back, set
+`MANUALYST_DEFAULT_MODEL` and `MANUALYST_DEFAULT_EFFORT` to nothing.
 
 ## Documents and projects
 
@@ -100,7 +109,8 @@ An image's figure is a converted copy when the file is a HEIC photo, lies on its
 on a Mac by default, never one from PATH). `manualyst doctor` has an Images line that says which
 converter is used, or what is refused without one.
 
-`manualyst doctor` checks what Manualyst needs on your Mac. From 0.1.16 its report names no project and no
+`manualyst doctor` checks what Manualyst needs on your Mac. From 0.1.18 one way to answer is enough for it: Claude Code, a
+model in LM Studio or Ollama, or a service with your own key. From 0.1.16 its report names no project and no
 document: it says how many have a problem, and writes your home folder as `~`, so you can paste it into an
 issue. `manualyst doctor --names` says which project or document each note is about. In 0.1.15 and
 earlier the report itself has those names, so read it before you share it.
