@@ -77,7 +77,7 @@ You can import a folder at once, and it lists what it will import and what it sk
 5. Tap a page in the answer to read it.
 6. Press [Check sources](/docs/check-sources) to look up the answer's numbers and quotes on the pages it cites.
 
-One project for each subject works better than one for everything, since an answer reads one project only.
+Put the documents you want to ask together in one project: an answer reads one project only.
 
 ## How does it find text in scans, drawings and other languages?
 
