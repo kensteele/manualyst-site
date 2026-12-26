@@ -5,7 +5,7 @@ metaTitle: "Patent claim chart help: claims cited by page"
 description: "A patent's claims define what it covers. Manualyst, a Mac app, explains them in plain words with the page and claim number, the start of a patent claim chart."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-15"
+updated: "2026-12-25"
 ---
 
 A patent's claims are the numbered sentences that define what the patent covers; the description and the drawings explain it. Manualyst, a free Mac app, reads a patent you import and explains its claims in plain words, quoting the claim's own words and citing the page with the claim number. It gives no opinion on infringement or validity.
@@ -50,7 +50,7 @@ Import the patent into a project of the kind Patents and ask. The steps:
 4. Ask for the independent claims in plain words, or for the drawing of the main embodiment and its numbered parts.
 5. Tap a reference to open its page, and read the claim itself.
 
-A scanned patent needs [Docling](/docs/docling), which reads the text in the scan and cuts out the drawings. A US patent's pages are numbered by PDF page, since a granted patent prints column numbers rather than page numbers.
+A scanned patent needs [Docling](/docs/docling), which reads the text in the scan and cuts out the drawings, on an Apple silicon Mac. A US patent's pages are numbered by PDF page, since a granted patent prints column numbers rather than page numbers.
 
 ## What does an interactive explainer of a patent look like?
 

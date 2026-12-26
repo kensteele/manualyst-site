@@ -3,7 +3,7 @@ title: "NotebookLM alternatives for a Mac: Gemini Notebook (formerly NotebookLM)
 metaTitle: "NotebookLM alternatives for Mac, compared"
 description: "Gemini Notebook (formerly NotebookLM) beside Manualyst, Elephas, AnythingLLM, Open Notebook, Claude Projects and four more, compared from each tool's own pages."
 pubDate: 2026-12-13
-updated: 2026-12-14
+updated: 2026-12-25
 tags: ["Comparison", "Citations", "PDF"]
 checked: "14 December 2026 (every vendor's page)"
 draft: false
@@ -169,8 +169,8 @@ mobile. [The Mac app needs macOS 13 or higher](https://support.claude.com/en/art
   those with free Claude accounts", up to five projects.
 - **Test carefully:** the articles read do not say whether answers cite a file or a page.
   [A project file can be 30MB](https://support.claude.com/en/articles/8241126-what-kinds-of-documents-can-i-upload-to-claude),
-  and "total content must fit within Claude's context window". A new version of projects is in beta, so details
-  may change.
+  and a classic project holds "Up to 2000 files stored in their original format" (read again on 25 December
+  2026). A new version of projects, in beta, has other limits.
 - **Check before paying:** project knowledge with RAG "is only available to users with paid Claude plans".
   [Claude's pricing page](https://claude.com/pricing) puts Pro at $20 a month, or $17 a month with $200 billed
   up front.

@@ -9,7 +9,7 @@ import { ALTERNATIVES_POST, CHECKED, HEADING } from "./compare";
 import { GUIDES } from "./guides";
 
 /** The day the index last changed: its dateModified and the sitemap's lastmod. Move it with a change to the list or to the page's text (CHECKED is in it), and when a listed comparison gets a later day of its own (test/static/compare.test.mjs holds it to that). */
-export const INDEX_MODIFIED = "2026-12-16";
+export const INDEX_MODIFIED = "2026-12-25";
 // The <title> before " | Manualyst", and the page's name in its JSON-LD.
 export const INDEX_TITLE = "Compare: NotebookLM, Gemini Notebook, ChatPDF";
 export const INDEX_DESCRIPTION = "Manualyst beside Gemini Notebook (formerly NotebookLM) and ChatPDF: sourced, dated comparisons, and where each other tool is the better pick.";
@@ -28,7 +28,7 @@ function question(path: string): CompareEntry {
 }
 
 export const SIDE_BY_SIDE: CompareEntry[] = [
-  { path: "/compare/notebooklm", title: HEADING, text: `Page-exact citations, checked numbers, recordings, and where Google's notebook fits better. Checked ${CHECKED}.` },
+  { path: "/compare/notebooklm", title: HEADING, text: `Beside Gemini Notebook (NotebookLM): citations, price, limits. Checked ${CHECKED}.` },
   // The page's heading, not its short label: here it stands beside the other comparison's.
   { ...question("/compare/chatpdf"), title: "ChatPDF alternative for Mac: Manualyst and ChatPDF compared" },
 ];

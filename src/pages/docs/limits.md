@@ -17,7 +17,7 @@ and Check sources looks each value and quote of an answer up on the page it cite
 ## Which files and sources can it read?
 
 - **Documents:** PDF, Word, HTML, Markdown and text files, or a link to one. Word and HTML need Docling, which the
-  setup screen installs after asking once.
+  setup screen installs after asking once, on an Apple silicon Mac.
 - **Pictures:** a PNG, JPEG, WebP or HEIC file is one page; with Docling its text is read from the picture.
 - **Recordings:** audio and video files and YouTube links, transcribed on the Mac. [Recordings](/docs/recordings).
 - **Websites:** from 0.1.14, a site's address is crawled into one document, 25 pages unless you choose more; an
@@ -58,6 +58,7 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | Limit | What applies |
 | --- | --- |
 | Mac | macOS 13 or later, Apple silicon or Intel |
+| Tables and figures in PDFs, scans, Word and HTML | They need [Docling](/docs/docling), and Docling needs an Apple silicon Mac |
 | Recordings and voice input | Apple silicon and macOS 14 or later |
 | A recording | Up to 9 hours 45 minutes; a YouTube video up to 4 hours |
 | A spoken question | One clip, up to 5 minutes |

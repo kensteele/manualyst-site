@@ -1,0 +1,20 @@
+---
+// Related.astro: the "Related pages" of one page (src/lib/related.ts). A nav of plain links, after the page's own text
+// and outside its article, so that no "Questions" section (src/lib/faq.ts) or docs date reads it as content.
+import { relatedTo } from "../lib/related";
+const links = relatedTo(Astro.url.pathname.replace(/\/$/, ""));
+---
+{links.length > 0 && (
+  <nav class="related" aria-labelledby="related-h" data-related>
+    <h2 id="related-h">Related pages</h2>
+    <ul>
+      {links.map((l) => <li><a href={l.path}>{l.label}</a>{l.label.endsWith("?") ? ` ${l.summary[0].toUpperCase()}${l.summary.slice(1)}` : `: ${l.summary}`}.</li>)}
+    </ul>
+  </nav>
+)}
+<style>
+  .related { max-width: 42rem; margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--rule); }
+  .related h2 { font-size: var(--step-1); margin-bottom: var(--space-3); }
+  .related ul { padding-left: 1.2em; margin: 0; }
+  .related li { margin-bottom: var(--space-2); }
+</style>

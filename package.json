@@ -13,6 +13,7 @@
     "test:browser": "node scripts/run-tests.mjs browser",
     "test:lighthouse": "node scripts/lighthouse.mjs",
     "test:all": "npm test && npm run test:browser -- --no-build && npm run test:lighthouse -- --no-build",
+    "check:deploy": "node scripts/check-deploy.mjs",
     "check:release": "node scripts/check-release.mjs"
   },
   "dependencies": {

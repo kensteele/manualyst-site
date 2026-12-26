@@ -5,7 +5,7 @@ metaTitle: "ChatPDF alternative for Mac, compared"
 description: "A ChatPDF alternative for Mac, compared fairly: ChatPDF is free in a browser with no account; Manualyst cites the printed page and runs on your Claude plan."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-16"
+updated: "2026-12-25"
 checked: "14 December 2026"
 ---
 
@@ -25,13 +25,13 @@ The table shows ChatPDF as its pages read on 14 December 2026, and Manualyst as 
 
 | Criterion | Manualyst | ChatPDF |
 | --- | --- | --- |
-| Where it runs | A Mac app (macOS 13 or later, Apple silicon and Intel). No phone app. | Any web browser, on a desktop, tablet or phone. Its [home page](https://www.chatpdf.com/) also links a desktop app and a mobile app. |
+| Where it runs | A Mac app (macOS 13 or later, Apple silicon and Intel). Docling, which reads tables, figures and scans, needs Apple silicon. No phone app. | Any web browser, on a desktop, tablet or phone. Its [home page](https://www.chatpdf.com/) also links a desktop app and a mobile app. |
 | Where documents are kept | In a library folder on your Mac. Your question, the project's profile and the pages the assistant reads go to Claude under your account. | Uploaded to ChatPDF: its [home page](https://www.chatpdf.com/) says "encrypted while stored", with a "SOC2 Type II certified storage provider" it does not name. Its [terms](https://chat-pdf.notion.site/ChatPDF-Terms-of-Service-6a422751d9b74ad8893dea50fd970270) say the services "are hosted in the United States". |
 | What a citation names | The page number printed in the document (p. 251, p. iv, p. e878); a tap opens that page. | A [page reference](https://www.chatpdf.com/pdf-summary) you can click to go to that part of the PDF. Its pages do not say whether the number is the printed label or the page's position in the file. |
 | File types | PDF, Word, HTML, Markdown and text, photos and screenshots, audio and video files, YouTube links, and a website crawled into one document. Word and HTML need Docling; a crawl needs agent-browser, which Setup and Checks offers. | PDF ([scanned ones](https://www.chatpdf.com/pdf-summary) too), Word, PowerPoint, Markdown and text files, and [YouTube links](https://www.chatpdf.com/youtube). Its [home page](https://www.chatpdf.com/) says "Chat with any file, video or website". |
 | Free plan | The app is free. The answers are not: they need a paid Claude plan or an API key. | 2 documents a day, with no account, says its [home page](https://www.chatpdf.com/). |
 | Paid price | No subscription of its own. Answers run on your own Claude Pro, Max or Ultra plan, or an Anthropic API key. | ChatPDF Plus: $13.99 a month, or $8.25 a month on the yearly plan, as shown to a US visitor on 14 December 2026 in the Plus dialog of its [home page](https://www.chatpdf.com/). |
-| What checks the answer | Check sources looks up each number and quote on the page it cites, with plain code and no model. | Clickable citations and a side-by-side view, on its [home page](https://www.chatpdf.com/), so you check the page yourself. |
+| What checks the answer | Check sources looks up each number and quote on the page it cites, with plain code and no model. From 0.1.17 a quote it found in an answer is marked on its page when you tap the citation, where its place is sure. | Clickable citations and a side-by-side view, on its [home page](https://www.chatpdf.com/), so you check the page yourself. |
 | Model | Claude, through Claude Code on your Mac. | Its [home page](https://www.chatpdf.com/) names "smart dynamic routing for queries between GPT-4o and GPT-4o-mini models". |
 
 ## Where is ChatPDF better?

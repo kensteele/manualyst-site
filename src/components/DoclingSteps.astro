@@ -1,0 +1,92 @@
+---
+// DoclingSteps.astro: what to do about tables and scans that a Docling of December 2026 got wrong. It stands in What's
+// new, inside the 0.1.17 entry and above its bullets, because the app's own update text sends people to
+// manualyst.com/whats-new with the words "what to do" (the app's desktop/release-notes/v0.1.17.md). One part for each
+// kind of Mac, always open, each with an address of its own that the Docling page and the 0.1.17 post link to:
+// #tables-and-scans, #steps-apple-silicon, #steps-macos-13, #steps-intel, #steps-own-docling, #steps-afterwards.
+// Keep the ids: the app cannot be changed after a release, and a link to one may be in somebody's mail.
+// Checked against the app at c2503b0: setup/checks.mjs doclingFound and commandCheck, desktop/lib/setupscreen.mjs
+// doclingQuestion, lib/doclingchoice.mjs DOCLING_COST, scripts/manual.mjs, setup/install.mjs.
+// The commands are strings, since "<ID>" in the markup would be read as a tag. test/static/docling-words.test.mjs.
+---
+<section class="steps" id="tables-and-scans" aria-labelledby="tables-and-scans-h">
+  <h4 id="tables-and-scans-h">Were your tables or scans affected?</h4>
+  <p>Manualyst reads tables and scanned pages with a program called Docling. Two things could go wrong with a Docling that was installed or updated in December:</p>
+  <ul>
+    <li><strong>Tables, from 8 December on.</strong> A table's numbers can stand in the wrong rows. Nothing marks them. We saw it in one table of a flight handbook.</li>
+    <li><strong>Scanned PDFs, from 17 December on.</strong> The import can end with "Docling failed", and nothing is stored.</li>
+  </ul>
+  <p>Updating Manualyst to 0.1.17 does not repair either by itself. What to do depends on your Mac:</p>
+  <ul class="jump">
+    <li><a href="#steps-apple-silicon">Apple silicon, macOS 14 or later</a></li>
+    <li><a href="#steps-macos-13">Apple silicon, macOS 13</a></li>
+    <li><a href="#steps-intel">Intel</a></li>
+    <li><a href="#steps-own-docling">You installed Docling yourself</a></li>
+  </ul>
+  <p class="hint">Not sure? Choose the Apple menu &gt; <strong>About This Mac</strong>. It shows the chip, Apple or Intel, and the macOS version.</p>
+
+  <h5 id="steps-apple-silicon">Apple silicon, macOS 14 or later</h5>
+  <ol>
+    <li>Update Manualyst to 0.1.17.</li>
+    <li>
+      <p>Open <strong>Setup and Checks</strong> from the Manualyst menu. Under Docling, press the button that begins "Optional:" and names Docling 2.151.1. If it asks, choose <strong>Go back to Docling 2.151.1</strong>.</p>
+      <p>It downloads 337 MB and took about 9 minutes on a busy Mac. No import may be running.</p>
+      <p>No such button, and the row says "tested with this Manualyst"? Then this step is done.</p>
+    </li>
+    <li id="steps-scans"><strong>Scans:</strong> import again the scanned PDFs that failed.</li>
+    <li id="steps-tables">
+      <p><strong>Tables:</strong> documents already imported keep the text they have, and Rebuild in the Library does not change that. Read again each document you imported since 8 December whose tables matter to you:</p>
+      <ul>
+        <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window. If Terminal says "command not found", write <code>~/.local/bin/manualyst</code> in place of <code>manualyst</code>.</li>
+        <li><code>manualyst manual list</code> shows each document's ID.</li>
+        <li><code>{"manualyst manual rebuild <ID> --reextract"}</code> reads that document again.</li>
+      </ul>
+      <p>Page text and page numbers can change, so citations you saved may no longer fit. A translation or a document graph of the changed pages is not made again until you start it.</p>
+    </li>
+  </ol>
+
+  <h5 id="steps-macos-13">Apple silicon, macOS 13</h5>
+  <p>The tested Docling needs macOS 14. If you can update macOS, do that and follow <a href="#steps-apple-silicon">the steps above</a>. If not:</p>
+  <ul>
+    <li><strong>Docling:</strong> Setup still offers the newest one here. It can have both faults, and it takes the place of the one Setup installed. If yours works, do not update it.</li>
+    <li><strong>Scans:</strong> if an import fails, run the PDF through an OCR program that adds a text layer, and import that copy.</li>
+    <li><strong>Tables:</strong> reading a document again does not help. Check the numbers against the page (<strong>Open PDF</strong> in the page viewer).</li>
+  </ul>
+
+  <h5 id="steps-intel">Intel</h5>
+  <p>Docling has no build for Intel Macs, so Setup no longer offers it. PDFs are read as text, without tables as tables. A Docling that is already there is left alone and still used.</p>
+  <ul>
+    <li><strong>Scans:</strong> run the PDF through an OCR program that adds a text layer, and import that copy.</li>
+    <li><strong>Tables:</strong> if you have a Docling there that was installed or updated since 8 December, check the numbers against the page.</li>
+  </ul>
+
+  <h5 id="steps-own-docling">You installed Docling yourself</h5>
+  <p>With pipx, for example. Manualyst never changes it, and it can have both faults. If yours works, do not update it for now. On Apple silicon with macOS 14 or later, let Setup put the tested one beside it:</p>
+  <ol>
+    <li>In <strong>Setup and Checks</strong>, press <strong>Install the manualyst command</strong> if it is offered. Then open a new Terminal window. If Terminal says "command not found", write <code>~/.local/bin/manualyst</code> in place of <code>manualyst</code>.</li>
+    <li>Wait until no import is running: Terminal cannot see the app's imports.</li>
+    <li><code>manualyst setup fix docling</code> installs the tested one, and Manualyst uses it from then on. Yours stays as it is.</li>
+    <li>Then <a href="#steps-scans">import failed scans again</a> and <a href="#steps-tables">read tables again</a>, as above.</li>
+  </ol>
+  <p>On <a href="#steps-macos-13">macOS 13</a> and on an <a href="#steps-intel">Intel Mac</a>, see the parts above.</p>
+
+  <h5 id="steps-afterwards">Afterwards</h5>
+  <p>Check a scan's numbers against the page, with the tested Docling too: it can lose short lines, small print and some numbers in tables.</p>
+</section>
+<style>
+  .steps { margin: var(--space-3) 0 var(--space-5); padding: var(--space-5) var(--space-4); background: var(--surface); border: 1px solid var(--rule-strong); border-radius: var(--radius-m); max-width: var(--measure); color: var(--ink-soft); }
+  .steps h4 { margin: 0 0 var(--space-3); font-size: var(--step-1); color: var(--ink); }
+  .steps h5 { margin: var(--space-5) 0 var(--space-2); padding-top: var(--space-5); border-top: 1px solid var(--rule); font-family: var(--font-sans); font-size: var(--step-0); font-weight: 700; color: var(--ink); }
+  .steps p { margin: 0 0 var(--space-3); }
+  .steps ul, .steps ol { margin: 0 0 var(--space-3); padding-left: 1.4rem; }
+  .steps li { margin-bottom: var(--space-2); }
+  .steps li p { margin-bottom: var(--space-2); }
+  .steps strong { color: var(--ink); }
+  .steps code { overflow-wrap: anywhere; }
+  .steps > :last-child { margin-bottom: 0; }
+  .steps .jump { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
+  .steps .jump li { margin: 0; border-bottom: 1px solid var(--rule); }
+  .steps .jump a { display: flex; align-items: center; min-height: 44px; padding-block: var(--space-2); font-weight: 700; }
+  .steps .hint { font-size: var(--step--1); }
+  @media (min-width: 52em) { .steps { padding: var(--space-5); } }
+</style>

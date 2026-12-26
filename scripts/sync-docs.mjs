@@ -44,7 +44,8 @@ click **Open**.
 ### Does Manualyst run on an Intel Mac?
 
 Yes. There is a build for Apple silicon (\`arm64\`) and one for Intel (\`x64\`), both for macOS 13 or later.
-Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later.
+Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later. Docling, and with it
+a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.
 
 ### Do I need an account to use Manualyst?
 

@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 2329c15); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app c2503b0); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -114,7 +114,8 @@ click **Open**.
 ### Does Manualyst run on an Intel Mac?
 
 Yes. There is a build for Apple silicon (`arm64`) and one for Intel (`x64`), both for macOS 13 or later.
-Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later.
+Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later. Docling, and with it
+a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.
 
 ### Do I need an account to use Manualyst?
 

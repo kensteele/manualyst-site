@@ -5,7 +5,7 @@ metaTitle: "Documentation chatbot for Mac, pages cited"
 description: "A documentation chatbot for your Mac: Manualyst answers from the manuals and docs site you import and cites the page. It is not a widget for your own website."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-16"
+updated: "2026-12-25"
 ---
 
 Manualyst is a free Mac app that works as a documentation chatbot for you, the reader: import a product's
@@ -32,7 +32,7 @@ later, Apple silicon and Intel) with no phone app, and its web UI listens on you
 
 PDF manuals and papers, Word, HTML, Markdown and text files, a link to one, photos and screenshots,
 recordings, and from 0.1.14 a website's crawled pages. Word and HTML files need
-[Docling](/docs/docling), which setup installs by default after asking once.
+[Docling](/docs/docling), which setup installs by default after asking once, on an Apple silicon Mac.
 
 A project can hold several documents, so a product's PDF manual, its release notes and its docs site
 can sit in one project and answer together. The [docs index](/docs) lists every kind.

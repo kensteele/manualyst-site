@@ -94,7 +94,8 @@ named do not say; the post words each of those as "not stated" or "does not ment
 | Whether answers cite a file or a page: not stated; open source and a local model: not stated | https://support.claude.com/en/articles/9517075-what-are-projects | verified on the page (absence) | 2026-12-14 |
 | "Chat on web, desktop, and mobile"; Pro "$17 Per month with annual subscription discount ($200 billed up front). $20 if billed monthly." | https://claude.com/pricing | verified on the page | 2026-12-14 |
 | The Mac app: "macOS: macOS 13 (Ventura) or higher" | https://support.claude.com/en/articles/10065433-install-claude-desktop | verified on the page | 2026-12-14 |
-| File types PDF, DOCX, CSV, TXT, HTML, ODT, RTF, EPUB, JSON, XLSX and images; project files "30MB per file"; "total content must fit within Claude's context window" | https://support.claude.com/en/articles/8241126-what-kinds-of-documents-can-i-upload-to-claude | verified on the page | 2026-12-14 |
+| File types PDF, DOCX, CSV, TXT, HTML, ODT, RTF, EPUB, JSON, XLSX and images; project files "30MB per file" | https://support.claude.com/en/articles/8241126-what-kinds-of-documents-can-i-upload-to-claude | verified on the page | 2026-12-14 |
+| A classic project holds "Up to 2000 files stored in their original format"; the new version of projects, in beta, "has different limits" (until mid-December the line read "Unlimited, but total content must fit within Claude's context window") | https://support.claude.com/en/articles/8241126-what-kinds-of-documents-can-i-upload-to-claude | verified on the page | 2026-12-25 |
 
 ## ChatGPT Projects
 

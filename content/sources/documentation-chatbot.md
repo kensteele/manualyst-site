@@ -8,6 +8,7 @@ Short names: README is the app's README.md, its Status table, read on 2026-12-14
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
+| Setup installs Docling after asking once, on an Apple silicon Mac (added 2026-12-25) | app c2503b0 lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | Manualyst is a free Mac app; answers run through your own Claude plan | `src/config.ts` REQUIREMENTS; docs/index, first paragraph | verified in repo |
 | Import a product's PDF manuals or crawl its docs site, then ask; each answer cites the page or section it read | docs/manuals, first paragraph; POST, "A site's address becomes pages you can ask about"; ROW-DOC (sections, each with its Source line) | verified in repo |
 | It is not a chatbot you embed on your own website; no widget and no hosted chat for customers | No site file or README row describes an embed, a widget or a hosted chat; `src/lib/compare.ts` row "Where it runs" ("A Mac app ..., with no phone app. Your library is a folder on your Mac"); docs/phone ("The web UI listens on 127.0.0.1 only"). Stated as the coordinator's task for this page asks | verified in repo |

@@ -5,7 +5,7 @@ metaTitle: "NotebookLM source limits per notebook"
 description: "Gemini Notebook, formerly NotebookLM, takes 50 sources per notebook free and up to 600 on Google AI Ultra, each up to 500,000 words or 200MB. Every limit, sourced."
 section: "Compare"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-25"
 checked: "14 December 2026"
 ---
 
@@ -50,7 +50,8 @@ pages read for this article do not say that this rises on a paid plan. Some type
 - **Audio files:** transcribed at import; files with no speech are not supported. No length limit is stated beyond
   the 200MB and 500,000 words per source.
 
-The mobile app takes fewer types: "Only PDF, Website, YouTube, Audio, or Copied Text are supported as source types."
+The mobile app takes fewer types. On 25 December 2026 Google's page said: "Only PDF, Website, YouTube, Audio, Copied
+Text, and odt, rtf, hwp, and hwpx files are supported as source types."
 
 ## Does NotebookLM have a limit on chats and overviews?
 

@@ -1,23 +1,24 @@
 # Facts ledger: pdf-data-extraction
 
-Read on: 2026-12-14
+Read on: 2026-12-14; the rows on Docling's size and on CSV again on 2026-12-25, for 0.1.17
 
-Targets "PDF data extraction", with "extract tables from PDF" (the AI-prompt cluster "PDF Data Extraction and Parsing"); no volume was given in the task, and the page states none. The page says what the app does with a PDF's tables and figures (question and answer with the page cited, then Check sources), and says plainly that it is not a bulk CSV export.
+Targets "PDF data extraction", with "extract tables from PDF" (the AI-prompt cluster "PDF Data Extraction and Parsing"); no volume was given in the task, and the page states none. The page says what the app does with a PDF's tables and figures (question and answer with the page cited, then Check sources), and says plainly that it is not a bulk CSV export (from 0.1.17 one table of an answer can be saved as CSV).
 
 Short names: "docs/x" is the site's `src/pages/docs/x.md`; CS-POST is `src/content/blog/check-sources.md`; DL-POST is `src/content/blog/building-on-docling.md`; README is the app's README.md, its Status table, read on 2026-12-14.
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
+| On macOS 13 a scanned PDF can fail to import (added 2026-12-25) | app e25ba9d desktop/release-notes/v0.1.17.md, Fixes, first item; docs/docling, "Scanned pages" | verified in repo |
 | Manualyst is a free Mac app | `src/config.ts` REQUIREMENTS; docs/index, first paragraph | verified in repo |
 | Docling rebuilds a PDF's tables as rows and cuts out its figures | docs/docling, first paragraph; `src/pages/how-it-works.astro`, "Import" | verified in repo |
 | An answer cites the page number printed in the document, such as "p. 251", and a tap opens that page | docs/manuals, first paragraph | verified in repo |
 | Check sources looks each value up on the page it cites | docs/check-sources, first paragraph | verified in repo |
 | Values such as a torque, a fuse rating, a percentage | docs/check-sources, "Under an answer" | verified in repo |
-| The site describes no command or button that turns a PDF's tables into a CSV file or a spreadsheet | Searched the site's docs, posts, home page, How it works and `src/lib/compare.ts` for "CSV", "spreadsheet" and "export" on 2026-12-14: the only export named is `manualyst chats ... export <chat> out.html` (docs/cli), a chat saved as HTML | verified in repo |
+| No command turns every table of a PDF into a CSV file or a spreadsheet; from 0.1.17 a table of an answer can be saved as CSV, with a last column, Sources | app c2503b0 desktop/release-notes/v0.1.17.md, New, "Save as CSV"; app c2503b0 public/index.html `addTableSave`, `saveTable`; lib/browser.mjs `tableFile`; scripts/chats.mjs `table` | verified in repo |
 | The assistant writes interactive pages, such as a quick card or a guide, with a page reference on every value | docs/interactive-pages, first paragraph; docs/manuals, "Drawings, tables and other languages" | verified in repo |
 | Docling is the open-source converter that reads a PDF's layout: tables come out as rows, columns read in order | docs/docling, first paragraph | verified in repo |
 | Manualyst uses Docling's standard PDF pipeline with table structure in accurate mode | DL-POST, first paragraph | verified in repo |
-| Setup installs Docling by default and asks first; about 870 MB to download and about 2 GB of disk | docs/docling, first paragraph and "The question at setup" | verified in repo |
+| Setup installs Docling by default and asks first; about 890 MB to download and about 2 GB of disk, and it needs an Apple silicon Mac | docs/docling, "The question at setup" and "Which Docling"; app c2503b0 lib/doclingchoice.mjs `DOCLING_COST`, `DOCLING_INTEL` | verified in repo |
 | Without Docling a PDF is read as text only: no tables as tables, no figures cut out or described | docs/docling, "Without Docling" | verified in repo |
 | A 643-page owner's manual, 148 pages of it with tables, read in 83 to 87 seconds on a Mac | DL-POST, "Speed, and what we have not measured"; README row "Docling extraction" | verified in repo |
 | Docling says where each picture is; Manualyst crops it at twice the PDF's resolution, so callout letters stay legible | DL-POST, "Every picture, cut out and kept" | verified in repo |

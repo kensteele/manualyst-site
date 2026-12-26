@@ -5,7 +5,7 @@ metaTitle: "AI PDF summarizer for Mac that cites the page"
 description: "Manualyst is a free Mac app you can use as an AI PDF summarizer: ask for a summary in chat, and each point cites the printed page, which Check sources reads."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-16"
+updated: "2026-12-25"
 ---
 
 Manualyst is a free Mac app you can use as an AI PDF summarizer whose work you can check. Import a PDF,
@@ -19,7 +19,8 @@ like any other, so it cites its pages like any other.
 
 1. **Install Manualyst** (version %APP_VERSION%) on a Mac with macOS 13 or later, Apple silicon or Intel
    ([Installing Manualyst on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own
-   Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)).
+   Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)). Tables, figures and
+   scanned pages need [Docling](/docs/docling), which runs on Apple silicon only.
 2. **Import the PDF.** Choose **New project** in the top bar and add the file, or a link to it. Pick
    a kind, or leave it to the app and Claude chooses one from the documents.
 3. **Ask for the summary you want**, in plain words: "Summarize chapter 4", "What are the main findings,
@@ -76,7 +77,7 @@ check.
 ## Which documents can it summarize?
 
 Any document you can import: PDF manuals and papers, Word, HTML, Markdown and text files, or a link to
-one. Word and HTML need Docling, which setup installs after asking once. Scanned PDFs are read through
+one. Word and HTML need Docling, which setup installs after asking once, on an Apple silicon Mac. Scanned PDFs are read through
 Docling's OCR on your Mac.
 
 The kind of project shapes the answer. In a [Research project](/docs/research-papers) the assistant keeps
@@ -127,10 +128,11 @@ their cited pages.
 
 ### Can it summarize a scanned PDF?
 
-Yes, with Docling, which setup installs by default. When most pages of a PDF have no text of their own,
+Yes, with Docling, which setup installs by default on an Apple silicon Mac. When most pages of a PDF have no text of their own,
 Docling reads them with OCR on your Mac, so search and answers work on a scan too. OCR can slip on small
 print, so read the cited page before you rely on a number. It has been checked on two scanned patents of
-91 and 85 pages, not yet on a scanned owner's manual.
+91 and 85 pages, not yet on a scanned owner's manual. On macOS 13 a scanned PDF can fail to import
+([Scanned pages](/docs/docling#scanned-pages)).
 
 ### Can I always get a short summary first?
 
