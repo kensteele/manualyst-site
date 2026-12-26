@@ -2,9 +2,7 @@
 
 Read on: 2026-12-25 and 2026-12-26
 
-The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written before the release was built, from the app at 1bad725 and bba2023. Short names: TRIAL is our own measurement of 25 December 2026, described on the page; its answers are kept with the app's records.
-
-**Owed before the deploy:** a real answer from LM Studio and one from Ollama in the signed 0.1.18 app, each with its citations and Check sources; the page's names for the model list, the loading line and Stop, read again in the released app; that Setup accepts one of these programs without Claude Code; and whether the app opens a page when the model leaves out which document it means.
+The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written from the app at 1bad725 and read again against the frozen code, 242c4f5, on 2026-12-26. Short names: TRIAL is our own measurement of 25 December 2026, described on the page; its answers are kept with the app's records. NOTES is the app's `desktop/release-notes/v0.1.18.md`; ROW names a README.md Status row for 0.1.18.
 
 ## Outside facts
 
@@ -26,20 +24,27 @@ The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written before the 
 
 | Fact as written on the page | Source | Status |
 | --- | --- | --- |
-| The seven read-only tools; no figures, web, pages, attachments, code or document graph | app 1bad725 lib/answerer/tools.mjs `OFFERED`, lib/answerer/prompt.mjs | verified in repo |
-| A model without tool use is listed with the reason and cannot be picked; larger than three quarters of the memory likewise; under 16,384 tokens not shown | app 1bad725 lib/answerer/local.mjs `judge`, `MEMORY_SHARE`, `MIN_CONTEXT` | verified in repo |
+| The seven read-only tools; no figures, web, pages, attachments, code or document graph | app 242c4f5 lib/answerer/tools.mjs `OFFERED`, lib/answerer/prompt.mjs | verified in repo |
+| A model without tool use is listed with the reason and cannot be picked; larger than three quarters of the memory likewise; under 16,384 tokens not shown | app 242c4f5 lib/answerer/local.mjs `judge`, `MEMORY_SHARE`, `MIN_CONTEXT` | verified in repo |
 | 16 GB: three quarters is 12.9 GB as file sizes are counted; the smallest model of the table is 13.8 GB | arithmetic | checked |
-| 32,768 tokens asked for; a loaded model with less than 16,384 is refused | app 1bad725 lib/answerer/local.mjs `DEFAULT_CONTEXT`, lib/answerer/errors.mjs `too_little_room` | verified in repo |
-| No token can be sent to LM Studio | app 1bad725 lib/answerer/errors.mjs `bad_key` | verified in repo |
+| 32,768 tokens asked for; a loaded model with less than 16,384 is refused | app 242c4f5 lib/answerer/local.mjs `DEFAULT_CONTEXT`, lib/answerer/errors.mjs `too_little_room` | verified in repo |
+| No token can be sent to LM Studio | app 242c4f5 lib/answerer/errors.mjs `bad_key` | verified in repo |
 | Loads of 1 to 47 seconds | TRIAL: 1.3 s (gpt-oss) to 47 s (Qwen4) | measured |
-| `manualyst provider list`, `manualyst ask --provider ... --model ...` | app 1bad725 scripts/provider.mjs, scripts/asklocal.mjs | verified in repo |
-| Only a model that Manualyst loaded is taken out of LM Studio | app 1bad725 lib/answerer/lmstudio.mjs, lib/answerer/local.mjs `unloadOwn` | verified in repo; not tried for real with a model the owner loaded |
-| One return of a draft that cites unread pages; what stays unread is marked "[p. 251, not read]" | app 1bad725 lib/answerer/loop.mjs, lib/answerer/grounding.mjs | verified in repo; seen in real answers |
-| One answer at a time | app 1bad725 lib/answerer/locallock.mjs | verified in repo |
-| What goes to the program, at 127.0.0.1; the LM Link sentence | app 1bad725 lib/answerer/words.mjs `whoLine`, `LM_LINK` | verified in repo |
-| Models that Ollama runs on its servers are not offered | app 1bad725 lib/answerer/local.mjs `hiddenRemote` | verified in repo |
+| `manualyst provider list`, `manualyst ask --provider ... --model ...` | app 242c4f5 scripts/provider.mjs, scripts/asklocal.mjs | verified in repo |
+| Only a model that Manualyst loaded is taken out of LM Studio | app 242c4f5 lib/answerer/lmstudio.mjs, lib/answerer/local.mjs `unloadOwn` | verified in repo; not tried for real with a model the owner loaded |
+| One return of a draft that cites unread pages; what stays unread is marked "[p. 251, not read]" | app 242c4f5 lib/answerer/loop.mjs, lib/answerer/grounding.mjs | verified in repo; seen in real answers |
+| The chip under the message box, Model, and the line that says who answers and what goes where; the pick is kept for the project | README.md at 242c4f5, "A model in LM Studio or Ollama"; ROW "Picking a model in LM Studio or Ollama in the web UI" | verified in repo |
+| Setup finishes with such a model and without Claude Code; one that is there and signed out stops at Setup until Open Manualyst is pressed | ROW "Setup finishes without Claude Code" | verified in repo, hermetic |
+| Memory: LM Studio at once on quitting, after 30 minutes, or for another model; Ollama after 30 minutes, also after quitting; a model of one's own is left alone | NOTES, "Memory"; ROW "Picking a model" | the first seen for real; a model the owner loaded, with stand-ins |
+| The oldest messages of a long chat are left out, and the answer says so | NOTES, Known limits | verified in repo |
+| A model whose template LM Studio cannot use looks ready and fails | NOTES, Known limits | verified in repo |
+| In the app itself: six of the questions, three each on Inkling 2 Mini (6 to 15 s) and gpt-oss 20B (8 to 12 s), all right with the right page | ROW "Picking a model", its last run, on the frozen code through the app's own server | measured 2026-12-26 |
+| The document filled in where a model leaves it out and one document has the page | NOTES, "Which models we tried" | verified in repo |
+| One answer at a time | app 242c4f5 lib/answerer/locallock.mjs | verified in repo |
+| What goes to the program, at 127.0.0.1; the LM Link sentence | app 242c4f5 lib/answerer/words.mjs `whoLine`, `LM_LINK` | verified in repo |
+| Models that Ollama runs on its servers are not offered | app 242c4f5 lib/answerer/local.mjs `hiddenRemote` | verified in repo |
 | Ollama looked for an update every hour | TRIAL: its own log and the connections seen that day | measured on one Mac |
-| The background steps after an import stay with Claude Code | the app's import steps call Claude Code alone at bba2023 | verified in repo |
+| The background steps after an import stay with Claude Code | NOTES, Good to know, fourth item | verified in repo |
 
 ## The table
 

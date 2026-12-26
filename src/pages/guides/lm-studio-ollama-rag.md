@@ -33,7 +33,7 @@ LM Studio and Ollama run the model. The looking up is a separate job, and there 
 **It must be made for tool use.** Without that it cannot look anything up. LM Studio marks such models with a
 [hammer badge](https://lmstudio.ai/docs/developer/openai-compat/tools), and Ollama's library has a
 [list of models with tools](https://ollama.com/search?c=tools). Manualyst reads what the two programs say about each
-model: one without tool use is listed with the reason and cannot be picked.
+model: one without tool use is listed apart, with the reason, and cannot be picked.
 
 **It must fit in memory.** A model takes about the size of its file, and more while it works. Manualyst does not offer
 a model larger than three quarters of the Mac's memory. On a Mac with 16 GB that is about 13 GB, and every model in the
@@ -41,7 +41,8 @@ table below is larger.
 
 **It needs room for the pages.** That room is called the context, counted in tokens. Ollama's
 [default is 4,096 tokens](https://docs.ollama.com/faq), too little for the instructions and a few pages. Manualyst asks
-for 32,768 when it loads a model, and refuses one that is loaded with less than 16,384.
+for about 32,768 when it loads a model, and refuses one that is loaded with less than 16,384. In a long chat the oldest
+messages are left out, and the answer says so.
 
 **The Mac must run the program.** LM Studio needs [Apple silicon and macOS 14 or later](https://lmstudio.ai/docs/app/system-requirements).
 Ollama needs [macOS 14 or later](https://docs.ollama.com/macos), and on an Intel Mac it works without the graphics chip.
@@ -52,11 +53,13 @@ Ollama needs [macOS 14 or later](https://docs.ollama.com/macos), and on an Intel
 2. **Download a model that can use tools.** In LM Studio, use its **Discover** tab. For Ollama, type
    `ollama pull gpt-oss:20b` in Terminal, for example. The models measured below are files of 14 to 32 GB.
 3. **In LM Studio, start its server:** the **Developer** tab, then **Start server**, or `lms server start` in Terminal. Leave
-   **Require Authentication** off: Manualyst cannot send a token yet. Ollama answers as soon as it runs.
-4. **[Install Manualyst](/docs/install-mac)** and import your documents.
-5. **Open the model list** beside the message box and pick the model, under LM Studio or Ollama.
+   **Require Authentication** off in its server settings: Manualyst cannot send a token. Ollama answers as soon as it runs.
+4. **[Install Manualyst](/docs/install-mac)** and import your documents. Setup needs one way to answer, and a running LM
+   Studio or Ollama with such a model is one. If Claude Code is there but signed out, press **Open Manualyst**.
+5. **Pick the model.** Open the chip under the message box, press **Model**, and choose one under LM Studio or Ollama. The
+   project keeps the choice. A line under the box then says who answers and where the question goes.
 6. **Ask.** The first question waits while the model loads into memory; in our measurement that took from 1 to 47
-   seconds. Manualyst shows the seconds and has a Stop button.
+   seconds. Manualyst shows the seconds meanwhile.
 
 From Terminal, `manualyst provider list` shows which models can answer and which cannot, with the reason. Then:
 
@@ -64,7 +67,11 @@ From Terminal, `manualyst provider list` shows which models can answer and which
 manualyst ask --provider ollama --model gpt-oss:20b "What did the 2024 survey find?"
 ```
 
-Manualyst takes a model out of LM Studio's memory only if it loaded that model itself. One that you loaded stays.
+### When is the memory free again?
+
+- **LM Studio:** at once when you quit Manualyst, after 30 minutes without a question, or when you ask another model.
+- **Ollama:** after 30 minutes without a question, also when you have quit Manualyst.
+- **A model you loaded yourself** is used as it is. Manualyst does not unload it.
 
 ## What does Manualyst do with the answer?
 
@@ -78,7 +85,7 @@ words, read pages, and read the project's profile and maintenance log. Then it h
   Manualyst sends such an answer back once, with the names of those pages. What is still unread after that is marked,
   such as "[p. 251, not read]".
 - **[Check sources](/docs/check-sources)** works under these answers too. It looks up quotes, and values with a unit, on
-  the pages they cite, with plain code and no model. It runs when you press it.
+  the pages they cite, with plain code and no model. It runs when you press it. A page that is marked "not read" is named there and not checked.
 
 "Read" means that the page was in front of the model. It does not mean that the sentence is right. In our measurement
 a model added a sentence that its page does not hold to an otherwise right answer. Open the page before you rely on it.
@@ -119,19 +126,24 @@ because two runs overlapped.
 
 **What went wrong:**
 
-- **Muse Glimmer 1.5** answered nothing. LM Studio could not use the prompt template that came with that copy.
+- **Muse Glimmer 1.5** answered nothing. LM Studio could not use the prompt template that came with that copy. In
+  Manualyst's list such a model still looks ready, and every question to it fails.
 - **qwen3:30b-a3b** cited pages it had not read in 13 of its 14 first drafts. Twice it said that the documents do not
   give a value that they do give, and it took one wrong value from a page it had not read.
 - **Qwen4 35B A3B** gave two right values with no usable page. In one of the two, every page it asked for failed to open,
-  because it left out which document it meant. In one more pass our test program filled that in, and it had 14 of 14.
+  because it left out which document it meant. In one more pass our test program filled that in, as the app now does, and
+  it had 14 of 14.
   Five of the questions were asked three times in all, without that help: 12 of 15 were right.
 - **gpt-oss 20B** put an invented sentence into two of its 14 answers.
 - **Inkling 2 Mini** lost one answer to the strict count, over a page label that Manualyst's own reader misread. Of the
   same five questions, asked three times in all, 15 of 15 were right.
 
+**In the app itself** we asked six of these questions on 26 December 2026, three each on Inkling 2 Mini and gpt-oss 20B.
+All six answers were right, with the right page cited, in 6 to 15 seconds.
+
 **How far this goes.** The documents were two short made-up PDFs, 92 pages in all, with about 1,200 characters a page
 and clean text. Real papers and scans are harder, and we have not measured these models on them. The questions went
-through a test program that used Manualyst's own document tools, before the app's own answering part was finished. Other
+through a test program that used Manualyst's own search and page tools, not the app itself. Other
 work ran on the same Mac, so the seconds are rough. This shows which models failed an easy test, not how good the others
 are on your documents. Claude Code is still the way that Manualyst's citations are measured on real documents before a
 release.
@@ -149,14 +161,14 @@ up to that program:
   for one every hour. It can also run some models on its own servers; Manualyst does not offer those.
 - **LM Studio looks for updates too,** when you open it.
 
-After an import Claude Code still reads parts of your documents, if it is set up, to draft questions and describe
-figures. [Your Claude plan](/docs/claude-plan#what-leaves-your-mac) has that list.
+Drafts, figure descriptions, translations and document graphs are made by Claude Code alone, whoever answers your
+questions. If it is set up, parts of your documents go to Claude for them after an import. [Your Claude plan](/docs/claude-plan#what-leaves-your-mac) has that list.
 
 ## Questions
 
 ### Do I still need Claude Code?
 
-Not to ask questions with a model in LM Studio or Ollama. You need it for the rows marked "Only with Claude Code" above,
+Not to finish Setup, and not to ask questions with a model in LM Studio or Ollama. You need it for the rows marked "Only with Claude Code" above,
 and it is the way we measure Manualyst's citations on real documents. It takes a paid Claude plan or an Anthropic API
 key ([what each setup takes](/docs/claude-plan)).
 
