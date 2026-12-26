@@ -26,7 +26,7 @@ assistant says so.
 Search when you know the words; ask when you know only what you want to find out. Manualyst does both, over the same
 documents.
 
-| | Page search | A question in a chat |
+| Compared | Page search | A question in a chat |
 | --- | --- | --- |
 | What you type | A few words, such as "warranty exclusions" | A question, such as "What does the warranty leave out, and for how long?" |
 | What you get | Up to 20 pages, best first, each with a piece of its text and where it matched | An answer in sentences, or a table if you ask for one, with its pages |
