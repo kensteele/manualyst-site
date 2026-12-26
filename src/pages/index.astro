@@ -39,7 +39,7 @@ const faq = [
   // People ask this (US, 1,600 a month, Semrush, 13 December 2026), so the question stays as they ask it. The answer
   // makes no claim to be best: it opens by saying no tool has been shown best and Manualyst was not measured against
   // others, then says what an answer from Manualyst lets you check, with the Check sources band's dated measurement.
-  { q: "Which AI is best at reading PDFs?", a: `No single tool has been shown to be best at reading PDFs, and Manualyst has not been measured against the others. What it does show is an answer you can check. Manualyst answers through Claude and cites the page number printed in the PDF, and a tap opens that page. Check sources then looks up each number and quote of the answer on the page it cites, with plain code and no second model, and says what it could not find there. On three guides the assistant wrote, measured on 27 November 2026, ${meters.map((m) => `${m.found} of ${m.total}`).join(", ").replace(/, ([^,]+)$/, " and $1")} values were found on their cited pages.`, link: { href: "/docs/check-sources", text: "How Check sources works, and what it cannot find." } },
+  { q: "Which AI is best at reading PDFs?", a: `No single tool has been shown to be best at reading PDFs, and Manualyst has not been measured against the others. What it does show is an answer you can check. Manualyst answers through Claude and cites the page number printed in the PDF, and a tap opens that page. Check sources then looks up each quote, and each value with a unit, on the page it cites, with plain code and no second model, and says what it could not find there. On three guides the assistant wrote, measured on 27 November 2026, ${meters.map((m) => `${m.found} of ${m.total}`).join(", ").replace(/, ([^,]+)$/, " and $1")} values were found on their cited pages.`, link: { href: "/docs/check-sources", text: "How Check sources works, and what it cannot find." } },
   { q: "Does it work with documents in other languages?", a: "Yes. A document that is not in English has its pages translated into English after import, so an English question finds the page. Quotes stay in the original language, with the translation marked as a machine translation." },
   { q: "Is it signed by Apple?", a: `Yes. From version 0.1.1 Manualyst is signed with an Apple Developer ID and notarized by Apple, so it opens with a double-click; macOS may ask once whether to open an app downloaded from the internet. It also installs updates from the app: it checks once a day, and when you choose Download and Install it downloads the new version, checks it and installs it when you restart or next quit.` },
   { q: "How do updates work, and what if I have an older copy?", a: `Once a day at launch, and whenever you choose Check for Updates..., the app asks Manualyst's own service for a newer version. From 0.1.16 that needs no account. Nothing is downloaded until you choose Download and Install. A copy at 0.1.11 to 0.1.15 gets its updates through a free Manualyst account: sign in with Manualyst account in the app, or download the current version once from the download page and replace the app. A copy at 0.1.10 or earlier cannot find a newer version, since it looks for updates where they are no longer published: download the current one once from the download page and replace the app. Your library and chats are kept, since they are not inside the app.` },
@@ -76,7 +76,7 @@ const faq = [
       <div data-reveal>
         <header class="head">
           <h2 id="check-h">A check that is not another AI</h2>
-          <p>Press Check sources under an answer. Plain code looks for each number and quote on the page it cites, and lists what it found there, elsewhere in your documents, or not at all.</p>
+          <p>Press Check sources under an answer. Plain code looks for each quote, and each value with a unit, on the page it cites, and lists what it found there, elsewhere in your documents, or not at all.</p>
         </header>
         <p>On three guides the assistant wrote, measured on 27 November 2026, these values were found on their cited pages:</p>
         <ul class="meters" role="list" data-reveal>
@@ -89,7 +89,7 @@ const faq = [
         </ul>
         <h3>What it cannot tell you</h3>
         <ul class="plain">
-          <li>It runs when you ask. Numbers with a unit, and quotes, looked up on the page they cite when you press Check sources; a value with no citation on its line is not checked.</li>
+          <li>It runs when you ask. Numbers with a unit, and quotes, looked up on the page they cite when you press Check sources; a value with no citation on its line is not checked, and neither is a bare count such as "7 of 50".</li>
           <li>It is a heuristic. A value it cannot find is "not found on the cited page", never "wrong": it may be written another way, or printed only in a drawing. Open the page and look.</li>
           <li>It does not judge whether a method is sound, or whether a cited paper exists.</li>
         </ul>

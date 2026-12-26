@@ -84,7 +84,7 @@ describe("the home page answers \"Which AI is best at reading PDFs?\" without cl
     assert.ok(div, "no such question on the home page");
     const a = clean(div.querySelector("dd").text);
     assert.ok(a.includes("cites the page number printed in the PDF"), a);
-    assert.ok(a.includes("Check sources then looks up each number and quote of the answer on the page it cites"), a);
+    assert.ok(a.includes("Check sources then looks up each quote, and each value with a unit, on the page it cites"), a);
     assert.ok(a.includes("measured on 27 November 2026, 142 of 144, 103 of 117 and 116 of 122 values were found on their cited pages."), a);
     // The final review (13 December 2026): the question keeps the searchers' "best", and the answer's only "best" is
     // the one that says no tool has been shown to be it.
