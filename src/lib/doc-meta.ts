@@ -10,7 +10,7 @@ export const DOC_META: Record<string, { title?: string; description?: string }> 
     description: "How to install Manualyst on a Mac, import manuals, papers, recordings and other documents, ask questions, and check each answer against the page it cites.",
   },
   "/docs/check-sources": {
-    title: "Check an AI answer's citations and numbers",
+    title: "Check sources: look up AI numbers and quotes",
     description: "Check sources looks up each number and quote of an AI answer on the page it cites, with plain code and no second model, and says what it did not find there.",
   },
   "/docs/claude-plan": {
