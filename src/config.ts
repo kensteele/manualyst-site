@@ -51,10 +51,12 @@ export const github = GITHUB_ON
  * test/static/requirements.test.mjs). Checked against the app's code (lib/claude.mjs runEnv passes an
  * ANTHROPIC_API_KEY through to Claude Code, which uses it in -p mode; every run loads Claude Code's own
  * settings) and against claude.com/pricing (Free has no Claude Code; Pro, Max and Ultra do), read 2026-12-12.
+ * From 0.1.18 a model in LM Studio or Ollama can answer too (the app's lib/answerer). Claude Code stays first in the
+ * sentence: it is the way the answers were measured on real documents. /guides/lm-studio-ollama-rag has the other one.
  * /docs/claude-plan says what each setup takes; content/sources/claude-plan.md has the sources.
  */
 export const REQUIREMENTS =
-  "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
+  "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.";
 
 /**
  * What needs a Manualyst account, and that the download needs none: one sentence each, word for word the same on
@@ -80,7 +82,7 @@ export const SITE = {
   name: "Manualyst",
   url: "https://manualyst.com",
   description:
-    "Manualyst is a research app that answers questions from the papers, reports and recordings you import and cites the printed page. It is a free download for Mac; its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key.",
+    "Manualyst is a research app that answers questions from the papers, reports and recordings you import and cites the printed page. It is a free download for Mac; its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key, or through a model in LM Studio or Ollama.",
   owner: "Ken Steele",
   /** The support mailbox: the footer, Privacy and /signin name it. scripts/check-content.mjs lets this one address through. */
   support: "support@manualyst.com",
@@ -95,5 +97,6 @@ export const YEAR = new Date().getFullYear();
  * newest one in place of this, so that page is right before the site's next build too.
  * test/static/version.test.mjs fails a build that names another version anywhere but the small print about 0.1.0.
  */
-export const APP_VERSION = "0.1.17";
-export const APP_RELEASED = "2026-12-25";
+export const APP_VERSION = "0.1.18";
+// The day of the release, in this one place: the 0.1.18 post and its calendar row say "release" and take it from here.
+export const APP_RELEASED = "2026-12-26";

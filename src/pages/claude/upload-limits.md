@@ -5,7 +5,7 @@ metaTitle: "Claude upload limits: files, PDFs, projects"
 description: "Claude's file upload limits: 20 files per chat, 1,000 pages per PDF, 500MB or 30MB per file, 2,000 files per classic project. Each from Anthropic's own pages."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 checked: "25 December 2026"
 ---
 
@@ -134,8 +134,8 @@ Manualyst's documentation gives no number of documents per project. The limits i
 | Documents per project | The documentation gives no number |
 
 Your Claude plan's limits still apply to the answers. The question, the project's profile and the pages the
-assistant reads go to Claude under your own account, and on a plan each answer counts against its usage limits.
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+assistant reads go to Claude under your own account, and on a plan each answer counts against its usage limits. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 [Is Claude Code free?](/claude/plan-and-limits) has the plans and prices, and Manualyst %APP_VERSION% is on
 [the download page](/download/mac).
 
@@ -169,5 +169,4 @@ documents is to divide them into smaller sections to stay within the limits.
 ### Does Manualyst have a limit on documents?
 
 Its documentation gives no number of documents per project or per library. The limits it states are per
-source, such as 9 hours 45 minutes per recording and 25 pages per website crawl unless you choose more. The
-answers run on your own Claude plan or API key, so that plan's usage limits apply to them.
+source, such as 9 hours 45 minutes per recording and 25 pages per website crawl unless you choose more. Answers from Claude run on your own plan or API key, so that plan's usage limits apply to them; a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) has no plan.

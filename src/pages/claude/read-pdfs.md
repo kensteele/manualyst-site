@@ -5,7 +5,7 @@ metaTitle: "Can Claude read PDFs? Limits and the PDF skill"
 description: "Yes, Claude reads PDFs: text and visuals up to 100 pages in claude.ai, text only up to 1,000. What the Claude PDF skill and Claude Code add, with sources."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 checked: "14 December 2026"
 ---
 
@@ -117,11 +117,11 @@ Three things differ from handing a PDF to a chat:
    and figures are cut out. Scanned pages are read with OCR on Apple silicon with macOS 14 or later; on macOS 13
    or an Intel Mac [a scanned PDF can fail to import](/docs/docling#scanned-pages). Claude then describes the
    figures, so search finds them; those figures go to Claude for that.
-3. **The answer can be checked.** [Check sources](/docs/check-sources) looks up each number and quote of an
-   answer on the page it cites.
+3. **The answer can be checked.** When you press [Check sources](/docs/check-sources), it looks up the answer's
+   quotes, and its values with a unit, on the pages they cite, and lists what it did not find there.
 
-The question, the project's profile and the pages the assistant reads go to Claude under your own account.
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+The question, the project's profile and the pages the assistant reads go to Claude under your own account. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 [Installing Claude Code on a Mac](/claude/install-claude-code-mac) covers that part, and Manualyst
 %APP_VERSION% is on [the download page](/download/mac).
 

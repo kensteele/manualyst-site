@@ -19,7 +19,7 @@ The assistant is told to:
   hearing or a deadline;
 - cite the page, as in every project, and then the document's own locator where it has one: the page
   and lines of pleading paper, such as "(3:12-14)", a paragraph, a section, a rule or the item of a
-  form;
+  form. Lawyers call a citation that exact a pinpoint citation;
 - say so when the documents do not hold the law you ask about, and not recite it from memory.
 
 The suggested questions and the three buttons of an empty chat are worded for legal papers too. The
@@ -54,9 +54,7 @@ conditions, amounts and deadlines, each with its page.
 The same as in any project, and court papers often hold names, addresses and other private facts, so it
 is worth saying plainly:
 
-- Your question, the project's context and the pages the assistant reads go to Claude with every
-  question, under your own account. The text is sent as it is in the document: names and numbers in it
-  are not masked.
+- Your question, the project's context and the pages the assistant reads go to Claude with every question, under your own account. The text is sent as it is in the document: names and numbers in it are not masked. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile.
 - For a small document Claude also describes figures, translates pages that are not in English, names a
   recording's speakers and, with graphify installed, reads each page for the
@@ -70,8 +68,7 @@ to prefer the legislature's and the courts' own sites, and to give the date of w
 ## What it costs
 
 The kind adds no Claude run of its own. As in any project, questions, the drafts after an import, and
-the figure descriptions, translations, speaker names and document graph of a small document use your
-Claude plan or API key. A large document waits for your go.
+the figure descriptions, translations, speaker names and document graph of a small document use your Claude plan or API key. A large document waits for your go. Questions alone can go to a model in LM Studio or Ollama instead.
 
 ## Limits
 
@@ -95,10 +92,8 @@ document's own locator. It does not say what the law requires of you.
 ### Can I use AI to review court documents privately on a Mac?
 
 Partly, and it is worth knowing which part. The documents, their search index and your chats stay in your
-library on your Mac, and the Legal kind keeps what a paper alleges apart from what a court ordered. But the
-answers are written by Claude. With every question, the question, the project's context and the pages the
-assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not
-masked. Describing figures or translating pages sends those figures and pages too.
+library on your Mac, and the Legal kind keeps what a paper alleges apart from what a court ordered. But the answers are written by Claude, unless you pick a model in LM Studio or Ollama. With every question, the question, the project's context and the pages the
+assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not masked. Describing figures or translating pages sends those figures and pages too. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), a question and its pages go to that program instead. That program can pass them on: LM Studio to a computer you linked with LM Link.
 
 ### Will Manualyst review a contract for me?
 

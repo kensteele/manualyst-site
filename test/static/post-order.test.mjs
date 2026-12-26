@@ -60,7 +60,7 @@ function approvedPosts() {
       const text = readFileSync(join(BLOG, f), "utf8");
       const front = text.slice(0, text.indexOf("\n---", 3));
       const field = (name) => new RegExp(`^${name}:\\s*(.+)$`, "m").exec(front)?.[1].trim();
-      return { id: f.slice(0, -3), data: { pubDate: new Date(field("pubDate")) }, draft: field("draft") === "true", tags: JSON.parse(field("tags") ?? "[]") };
+      return { id: f.slice(0, -3), data: { pubDate: new Date(field("pubDate") === "release" ? /APP_RELEASED = "([^"]+)"/.exec(readFileSync(join(ROOT, "src", "config.ts"), "utf8"))[1] : field("pubDate")) }, draft: field("draft") === "true", tags: JSON.parse(field("tags") ?? "[]") };
     })
     .filter((p) => !p.draft);
 }

@@ -69,8 +69,7 @@ word for word on the cited page (the swimmer's other 2 ran over a page break).
 ## What leaves your Mac
 
 The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own
-plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and
-describes the figures of a small document. The papers stay in your library on your Mac. See [Your
+plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and describes the figures of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The papers stay in your library on your Mac. See [Your
 Claude plan](/docs/claude-plan) for the whole list.
 
 ## What it costs

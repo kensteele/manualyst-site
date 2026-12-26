@@ -22,7 +22,7 @@ yourself in the **Map of the documents**. A project works without one.
 - **On an Intel Mac** setup cannot install graphify. A project's settings have a **Document graph**
   section there with one button, **Set up document graphs**, which shows the steps to install it
   yourself.
-- **Your Claude plan or API key** ([Your Claude plan](/docs/claude-plan)), since Claude reads the pages.
+- **Your Claude plan or API key** ([Your Claude plan](/docs/claude-plan)), since Claude reads the pages. A model in LM Studio or Ollama cannot build a graph.
 
 None of this needs **Show advanced options**.
 
@@ -86,8 +86,7 @@ The text of each page a build reads goes to Claude, under your own account, each
 project's profile is not sent with it. The graph is put together and kept on your Mac, and the map is
 drawn there: opening it, searching it and following a path send nothing and cost nothing.
 
-When the assistant uses the graph to answer, what it finds there goes to Claude with your question, as
-the pages it reads do.
+When the assistant uses the graph to answer, what it finds there goes to Claude with your question, as the pages it reads do. A model in LM Studio or Ollama does not get the graph.
 
 ## What it costs
 

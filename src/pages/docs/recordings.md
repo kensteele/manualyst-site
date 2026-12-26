@@ -151,7 +151,7 @@ minutes.
   documents for how names are spelled and, for a YouTube video, its description, chapters and tags.
 - Setup downloads the tools and models once.
 - When you ask a question, your question, the project's context and the parts of the transcript the
-  assistant reads go to Claude to write the answer, as a manual's pages do.
+  assistant reads go to Claude to write the answer, as a manual's pages do. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
 
 ## Limits for now
 
@@ -181,5 +181,4 @@ Whisper, on an Intel Mac too.
 ### Is my audio sent anywhere to be transcribed?
 
 No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. With every question,
-the question, the project's context and the parts of the transcript the assistant reads go to Claude, as
-in any project.
+the question, the project's context and the parts of the transcript the assistant reads go to Claude, as in any project, or to LM Studio or Ollama if you picked a model there.

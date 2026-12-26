@@ -43,6 +43,11 @@ export const RELEASE_TOPICS: Record<string, { href: string; text: string }[]> = 
     { href: "/docs/install-mac", text: "Install and update on a Mac" },
     { href: "/docs/phone", text: "Phone access" },
   ],
+  "release-0-1-18": [
+    { href: "/guides/lm-studio-ollama-rag", text: "A model in LM Studio or Ollama" },
+    { href: "/docs/claude-plan", text: "Your Claude plan, an API key or a local model" },
+    { href: "/docs/cli", text: "Command line" },
+  ],
   "release-0-1-17": [
     { href: "/docs/check-sources", text: "Check sources" },
     { href: "/docs/docling", text: "Docling" },

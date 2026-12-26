@@ -5,7 +5,7 @@ metaTitle: "AI tools for literature review, cited by page"
 description: "Among AI tools for literature review, Manualyst is a Mac app for the papers you already have: it keeps claims apart from evidence and cites the journal's page."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 Manualyst is AI for researchers who have to show where each statement comes from. It answers questions about the research papers you import and cites the page number the journal printed; a tap opens that page. For a literature review or an evidence synthesis it keeps each paper's claims apart from its evidence and sets out how papers disagree. It is a free Mac app for papers you already have; it is not a database of papers.
@@ -32,7 +32,7 @@ The page number printed in the journal, such as "p. 251" or "p. e878", when the 
 
 Put the papers of the review in one project of the kind Research papers. The steps:
 
-1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Answers run through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan).
+1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Answers run through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
 2. Choose **New project** in the top bar and add the papers: a PDF, or a link to one, such as an arXiv page's PDF.
 3. Set **Kind** to **Research papers**, under "A set of documents", or leave the kind to the app.
 4. Start from the suggested questions of an empty chat: the main findings with citations, which papers disagree and on what, the methods and data of each, and what evidence supports the central claim.
@@ -101,8 +101,8 @@ The assistant sets out each paper's method, population and measures before it we
 
 ### How long does a question about a paper take, and what does it cost?
 
-In one measured run, a first question about a 31-page paper took 119 seconds and $1.21 over 12 turns, at API-equivalent amounts. The app is a free download; answers use your own paid Claude plan or an Anthropic API key, and on a plan this is usage, not a bill. Drafting a project from the showcase papers took 9 to 15 seconds and $0.07 to $0.17, and describing 7 to 21 figures $0.16 to $0.45.
+In one measured run, a first question about a 31-page paper took 119 seconds and $1.21 over 12 turns, at API-equivalent amounts. The app is a free download; answers use your own paid Claude plan, an Anthropic API key, or a model in LM Studio or Ollama, and on a Claude plan this is usage, not a bill. Drafting a project from the showcase papers took 9 to 15 seconds and $0.07 to $0.17, and describing 7 to 21 figures $0.16 to $0.45.
 
 ### Do my papers stay on my Mac?
 
-The papers, the search index and your chats stay in your library on your Mac. To write an answer, your question, the project's context and the pages the assistant reads go to Claude under your own plan or key. After an import, Claude also reads parts of the papers to draft the project's questions, and describes the figures of a small document. [Your Claude plan](/docs/claude-plan) lists everything that is sent and when.
+The papers, the search index and your chats stay in your library on your Mac. To write an answer, your question, the project's context and the pages the assistant reads go to Claude under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. After an import, Claude also reads parts of the papers to draft the project's questions, and describes the figures of a small document. [Your Claude plan](/docs/claude-plan) lists everything that is sent and when.

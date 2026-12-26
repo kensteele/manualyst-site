@@ -5,7 +5,7 @@ metaTitle: "AI PDF summarizer that cites the page"
 description: "Use Manualyst, a free Mac app, as an AI PDF summarizer: ask for a summary of a paper or a report, and each point cites the printed page, one tap away."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 Manualyst is a free Mac app you can use as an AI PDF summarizer whose work you can check. Import a PDF,
@@ -18,8 +18,7 @@ You ask for the summary in a chat. Manualyst has no separate Summarize button: a
 like any other, so it cites its pages like any other.
 
 1. **Install Manualyst** (version %APP_VERSION%) on a Mac with macOS 13 or later, Apple silicon or Intel
-   ([Installing Manualyst on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own
-   Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)). Tables, figures and
+   ([Installing Manualyst on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). Tables, figures and
    scanned pages need [Docling](/docs/docling), which runs on Apple silicon only.
 2. **Import the PDF.** Choose **New project** in the top bar and add the file, or a link to it. Pick
    a kind, or leave it to the app and Claude chooses one from the documents.
@@ -94,8 +93,7 @@ papers, patents and manuals; no textbook has been measured here.
 
 ## What leaves my Mac when I ask for a summary?
 
-Your question, the project's profile and the pages the assistant reads go to Claude, under your own
-account, to write the answer. The documents you import, their search index and your chats stay in one
+Your question, the project's profile and the pages the assistant reads go to Claude, under your own account, to write the answer. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. The documents you import, their search index and your chats stay in one
 folder on your Mac. After an import, Claude also reads parts of the document to draft the project's
 suggested questions and profile. [Your Claude plan](/docs/claude-plan) has the whole list.
 
@@ -105,16 +103,14 @@ suggested questions and profile. [Your Claude plan](/docs/claude-plan) has the w
   before you rely on a number.
 - Check sources reads values and quotes only, and "not found" often means a value written another way
   than on the page, or printed only in a drawing that has no description.
-- Manualyst needs a Mac, and a paid Claude plan or an Anthropic API key. On a plan, an answer counts
+- Manualyst needs a Mac, and a paid Claude plan, an Anthropic API key or a model in LM Studio or Ollama. On a plan, an answer counts
   against the plan's usage limits.
 
 ## Questions
 
 ### Is there a free AI PDF summarizer for Mac?
 
-Manualyst itself is free, but its answers are not free to run. They go through Claude Code with your own
-Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude
-Code. The app is a free download, with no account. It has no subscription of its own. On
+Manualyst itself is free, but answers from Claude are not free to run. They go through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer without a plan. The app is a free download, with no account. It has no subscription of its own. On
 a plan, a summary counts against your plan's usage limits; with an API key it is billed at the API's
 rates.
 

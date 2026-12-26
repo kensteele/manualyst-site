@@ -5,12 +5,12 @@ metaTitle: "Documentation chatbot that cites the page"
 description: "Manualyst, a Mac app, is a documentation chatbot for you, the reader: it answers from the manuals and docs site you import and cites the page. Not a site widget."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 Manualyst is a free Mac app that works as a documentation chatbot for you, the reader: import a product's
 PDF manuals or crawl its docs site, then ask in plain words. Each answer cites the page or section it read,
-and runs through your own Claude plan. It is not a chatbot you embed on your own website.
+and runs through your own Claude plan or a model in LM Studio or Ollama. It is not a chatbot you embed on your own website.
 
 ## What kind of documentation chatbot is this?
 
@@ -42,8 +42,7 @@ can sit in one project and answer together. The [docs index](/docs) lists every 
 Paste the site's address and let Manualyst crawl it. This came with
 [the 0.1.14 release](/blog/release-0-1-14).
 
-1. **Install Manualyst** from the [download page](/download/mac) (version %APP_VERSION%), and set up
-   Claude Code with [your Claude plan or an API key](/docs/claude-plan).
+1. **Install Manualyst** from the [download page](/download/mac) (version %APP_VERSION%), and set up Claude Code with [your Claude plan or an API key](/docs/claude-plan), or a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
 2. **Install the crawler.** Open **Setup and Checks** and download agent-browser, about 9 MB. It is not
    part of the app's own download.
 3. **Paste the site's address** in the Library or in the New project dialog. A bare address, such as
@@ -96,13 +95,11 @@ too.
 
 ## What does it cost, and what leaves my Mac?
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or
-Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a plan, answers
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code. On a plan, answers
 count against its usage limits. With a key, they are billed at the API's rates.
 
 Your documents, search index and chats stay in one folder on your Mac. Your question, the project's
-profile and the pages the assistant reads go to Claude, under your own account, to write the answer.
-[Your Claude plan](/docs/claude-plan) has the measured runs and the whole list of what leaves your Mac.
+profile and the pages the assistant reads go to Claude, under your own account, to write the answer. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan](/docs/claude-plan) has the measured runs and the whole list of what leaves your Mac.
 
 ## What are the limits?
 
@@ -138,8 +135,7 @@ Check sources then looks up each value and quote on the page it cites.
 
 ### Can other people ask my documentation chatbot?
 
-No. Manualyst answers for the person at the Mac, on that person's own Claude plan. Guest links, a second
-link that could read and ask, were removed in 0.1.16, in the app and from the source. To show someone a
+No. Manualyst answers for the person at the Mac, on that person's own Claude plan or model. To show someone a
 result, share a page the assistant made through a private link: [Share link](/docs/share-link).
 
 ### Does it keep up when the documentation changes?

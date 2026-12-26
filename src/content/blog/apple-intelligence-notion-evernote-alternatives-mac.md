@@ -3,6 +3,7 @@ title: "Asking your documents on a Mac: Apple Intelligence, Notion AI and Everno
 metaTitle: "Apple Intelligence, Notion AI, Evernote for PDFs"
 description: "An Apple Intelligence alternative for Mac, or Notion AI or Evernote? What each says about answering from your PDFs, what an answer cites, and the price."
 pubDate: 2026-12-14
+updated: 2026-12-26
 tags: ["Comparison", "PDF", "Citations"]
 checked: "14 December 2026"
 draft: false
@@ -106,9 +107,11 @@ As an Apple Intelligence alternative for a Mac that is not on macOS 27, it runs 
 silicon and Intel.
 
 Manualyst is free, and its answers run
-through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's
-free plan does not include Claude Code. The documents, the search index and your chats stay in one folder on
-your Mac, but the question, the project's profile and the pages the assistant reads go to Claude.
+through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18,
+through a [model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag); Claude's free plan does not include
+Claude Code. The documents, the search index and your chats stay in one folder on
+your Mac, but the question, the project's profile and the pages the assistant reads go to Claude,
+or to LM Studio or Ollama if you picked a model there.
 [Your Claude plan](/docs/claude-plan) says what leaves your Mac, and [its limits](/docs/limits) are listed:
 there is no phone or Windows app.
 

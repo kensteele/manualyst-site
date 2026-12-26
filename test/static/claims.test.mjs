@@ -98,7 +98,7 @@ export function claimProblems(dist) {
   }
   for (const path of MIXED_PAGES) {
     const text = by.get(path)?.root.querySelector("article.prose")?.text.replace(/\s+/g, " ") ?? "";
-    if (!text.includes("From 0.1.15 the Mac app can make a link to itself for your phone.") || !text.includes("From 0.1.16 it makes none, in the app or from the source.")) problems.push(`${path}: does not say what is in the app, and that guest links are gone from it and from the source`);
+    if (!text.includes("From 0.1.15 the Mac app can make a link to itself for your phone.") || !text.includes("From the source") || !text.includes("there is no second one for another person")) problems.push(`${path}: does not say what is in the app, and that its link is for the owner alone`);
   }
   const lede = by.get("/whats-new")?.root.querySelector(".lede")?.text ?? "";
   if (!/from the source/i.test(lede)) problems.push(`/whats-new: the lede does not say that some entries, such as the tunnel, are from the source`);

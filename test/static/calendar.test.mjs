@@ -34,7 +34,8 @@ export function parseCalendar(text) {
     const c = cells(l);
     if (c.length !== COLUMNS.length) throw new Error(`row ${i + 1} has ${c.length} cells, not ${COLUMNS.length}: ${l}`);
     if (c.some((x) => x === "")) throw new Error(`row ${i + 1} has an empty cell (write "-"): ${l}`);
-    return Object.fromEntries(COLUMNS.map((k, j) => [k, c[j]]));
+    const e = Object.fromEntries(COLUMNS.map((k, j) => [k, c[j]]));
+    return { ...e, target: dayOf(e.slug, e.target) };
   });
 }
 
@@ -44,13 +45,20 @@ const validDate = (s) => {
 };
 const days = (a, b) => (Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86400000;
 
+// The current release's day is one line, APP_RELEASED in src/config.ts: its post and its calendar row say "release" and
+// mean that day. Once a newer release is out, an older post must have its own date.
+const CONFIG = readFileSync(join(ROOT, "src", "config.ts"), "utf8");
+const constant = (name) => new RegExp(`export const ${name} = "([^"]+)";`).exec(CONFIG)[1];
+const CURRENT = `release-${constant("APP_VERSION").replaceAll(".", "-")}`;
+const dayOf = (slug, day) => (day === "release" && slug === CURRENT ? constant("APP_RELEASED") : day);
+
 /** The site's posts: slug -> { draft, pubDate } from each file's front matter. */
 export function readPosts(dir = BLOG) {
   const posts = new Map();
   for (const f of readdirSync(dir).filter((x) => x.endsWith(".md"))) {
     const fm = readFileSync(join(dir, f), "utf8").split(/^---\s*$/m)[1] ?? "";
     const draft = /^draft:\s*false\s*$/m.test(fm) ? false : /^draft:\s*true\s*$/m.test(fm) ? true : null;
-    posts.set(f.replace(/\.md$/, ""), { draft, pubDate: (fm.match(/^pubDate:\s*"?(\d{4}-\d{2}-\d{2})/m) ?? [])[1] ?? null });
+    posts.set(f.replace(/\.md$/, ""), { draft, pubDate: dayOf(f.replace(/\.md$/, ""), (fm.match(/^pubDate:\s*"?(\d{4}-\d{2}-\d{2}|release\b)/m) ?? [])[1] ?? null) });
   }
   return posts;
 }
@@ -113,6 +121,16 @@ test("the calendar parses, uses the fixed statuses and kinds, agrees with the po
   const problems = calendarProblems(TEXT, readPosts());
   assert.deepEqual(problems, [], "\n" + problems.join("\n"));
   assert.ok(parseCalendar(TEXT).length > 0, "the calendar has no entries");
+});
+
+test("the day of the current release is one line: its post and its row say release, and another post may not", () => {
+  assert.equal(readPosts().get(CURRENT).pubDate, constant("APP_RELEASED"));
+  const built = existsSync(join(DIST, "blog", CURRENT, "index.html")) && readFileSync(join(DIST, "blog", CURRENT, "index.html"), "utf8");
+  if (built) assert.equal(/<time datetime="([^"]+)"/.exec(built)[1], constant("APP_RELEASED"), "the built post has another day");
+  const older = TEXT.split("\n").find((l) => l.startsWith("| release-0-1-16 "));
+  const moved = TEXT.replace(older, older.replace("| 2026-12-16 | published", "| release | published"));
+  assert.notEqual(moved, TEXT);
+  assert.ok(calendarProblems(moved, readPosts()).some((p) => p.includes('release-0-1-16: target "release" is not a date')));
 });
 
 test("every entry marked published has a post file, and every post has an entry", () => {

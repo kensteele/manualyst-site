@@ -12,7 +12,9 @@ const blog = defineCollection({
     // with " | Manualyst" (Semrush's site audit, 13 December 2026); the heading and the JSON-LD keep `title`.
     metaTitle: z.string().max(48).optional(),
     description: z.string().min(50).max(220),
-    pubDate: z.coerce.date(),
+    // "release", in the post of the current release, is the day in src/config.ts. src/lib/drafts.ts puts it in, not this
+    // schema: Astro keeps a post's parsed data between builds, and would keep the old day after a change of that line.
+    pubDate: z.union([z.literal("release"), z.coerce.date()]),
     updated: z.coerce.date().optional(),
     // A comparison post: the day its vendors' pages were read, for its closing note (src/components/AuthorNote.astro).
     checked: z.string().optional(),

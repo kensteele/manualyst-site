@@ -41,3 +41,14 @@ AUTH is https://code.claude.com/docs/en/authentication.
 | Manualyst's service sees downloads and update checks, from 0.1.16 with no account, and with Share link the account and the shared pages (encrypted) | `src/pages/privacy.astro`; `docs/share-link.md`; the app README's Status row "Downloads and updates without an account" | verified in repo | 2026-12-16 |
 | Telemetry off except the owner's chat with an advisor | CLAUDE `TELEMETRY_OFF`, `telemetryEnv` l. 632-690; llms.txt | verified in repo | 2026-12-12 |
 | No built-in tools; web search and fetch only with web lookup; read-only tools for one project; writes into the chat's folder; dontAsk; no memory or hooks; only the app's skills | app `CLAUDE.md` invariants (`lockedFlags`); CLAUDE l. 203-260; the blog post "Interactive artifacts with Claude Code" | verified in repo | 2026-12-12 |
+
+## Your own key, without Claude Code (0.1.18)
+
+Read at the app's frozen code, 242c4f5, on 2026-12-26.
+
+| Fact as written | Source | Status | Read |
+| --- | --- | --- | --- |
+| A key for Anthropic, OpenAI or an OpenAI-compatible address, kept in the login keychain and sent only to its address | the app's README.md, "A key of your own" | verified in repo | 2026-12-26 |
+| What goes to the service: the question, the chat, the project's name and instructions, the documents' titles, the pages read; the profile and the maintenance log to Anthropic, and to others only when switched on | the same section, "What goes there" | verified in repo | 2026-12-26 |
+| Not yet tried on a live account; no measurement | the README.md Status row "A key of your own": stand-ins only, and one test question with a made-up key, which the service refused | stated as such | 2026-12-26 |
+| Setup finishes without Claude Code | the README.md Status row "Setup finishes without Claude Code" | verified in repo | 2026-12-26 |

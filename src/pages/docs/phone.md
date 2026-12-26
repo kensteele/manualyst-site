@@ -54,11 +54,9 @@ This starts the server with a link and prints it at once, so a new address may n
 minutes. `--tunnel-hours <n>` changes the 12 hours, and `--keep-open` leaves it open until you stop the
 server. If the tunnel drops, it comes back with the same key and a new address. The source is not public yet; a public source release is planned.
 
-## Guest links are gone
+## To show someone else
 
-Up to 0.1.15 Manualyst could make a second link for another person, who could read and ask but not change
-anything. From 0.1.16 it makes none, in the app or from the source. A guest link made earlier stopped
-working when the Manualyst that made it was restarted. To show someone a page the assistant made, use
+This link is for you alone, and there is no second one for another person. To show someone a page the assistant made, use
 [Share link](/docs/share-link).
 
 ## Install it on a phone, read offline
@@ -67,5 +65,5 @@ The project menu has **Install as an app** (Chrome and Edge; on an iPhone use Sh
 Home Screen; not in the desktop app, which is an app already). Chats, pages and figures opened on that device stay readable without a connection;
 asking needs one. This was checked in desktop Chrome; a real phone in airplane mode is still to check. Because a quick tunnel's address changes every run, install from a stable address.
 
-> **The link is for you.** Anyone with the full link can use your Claude subscription and read and
-> change your library. Turn it off when you are done.
+> **The link is for you.** Anyone with the full link can ask through your Claude subscription, a
+> model in LM Studio or Ollama and, from 0.1.18, a service that you saved a key for, and can read and change your library. Turn it off when you are done.

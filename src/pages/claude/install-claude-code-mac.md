@@ -5,7 +5,7 @@ metaTitle: "Install Claude Code on a Mac, step by step"
 description: "How to install Claude Code on a Mac: the native installer, Homebrew or npm, then sign in and check it works. Needs macOS 13.0 or later and a paid Claude plan."
 section: "Claude"
 published: "2026-12-14"
-updated: "2026-12-14"
+updated: "2026-12-26"
 checked: "14 December 2026"
 ---
 
@@ -152,7 +152,7 @@ Code for every answer, so it checks for it first.
 4. **Start asking.** When everything it needs is ready, the app goes on to its window. The screen is always at
    Manualyst menu > **Setup and Checks...**.
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 [Your Claude plan, an API key or a local model](/docs/claude-plan) says what each setup takes.
 
 ## Questions

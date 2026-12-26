@@ -197,7 +197,7 @@ describe("the post comparing NotebookLM alternatives", () => {
     const h2 = body.querySelectorAll("h2").map((h) => clean(h.text));
     assert.ok(h2.includes("Where the others are better"));
     assert.ok(h2.includes("What this comparison does not do"));
-    assert.ok(h2.includes("Three can answer with a model on your own computer; Manualyst has no setting for one"));
+    assert.ok(h2.includes("Which ones can answer with a model on your own computer?"));
     assert.doesNotMatch(textOf(P), /\bbest\b/i);
     assert.deepEqual(questions(P).map((f) => f.q), ["Is NotebookLM now called Gemini Notebook?", "What are Gemini Notebook alternatives?", "Is there a free NotebookLM alternative for a Mac?", "Which NotebookLM alternative keeps my documents on my Mac?", "Which one cites the page number of a PDF?"]);
   });
@@ -249,9 +249,9 @@ describe("the final review's fixes (13 December 2026)", () => {
     assert.ok(answer(R, "Is my audio sent anywhere to be transcribed?").a.includes("With every question, the question, the project's context and the parts of the transcript the assistant reads go to Claude"));
   });
 
-  test("no heading says Manualyst cannot use a local model, which /docs/claude-plan says may work untried", () => {
+  test("no heading says Manualyst cannot use a local model: from 0.1.18 one in LM Studio or Ollama can answer", () => {
     assert.ok(page(P).root.querySelectorAll(".post-body h2").every((h) => !/Manualyst cannot/.test(h.text)));
-    assert.ok(textOf("/docs/claude-plan").includes("Manualyst has no local-model setting for its answers."));
+    assert.ok(textOf("/docs/claude-plan").includes("From 0.1.18 you can pick a model in LM Studio or Ollama in the model list"));
   });
 });
 

@@ -27,7 +27,14 @@ type Item = { title: string; text?: string; points?: Point[]; steps?: boolean; p
 // `steps` puts src/components/DoclingSteps.astro above the bullets of its release: what to do about tables and scans
 // that a Docling of December 2026 got wrong. The app's update text for 0.1.17 sends people to this page for them.
 const releases: { version: string; date?: string; steps?: boolean; points: Point[] }[] = [
-  { version: "0.1.17", steps: true, points: [
+  { version: "0.1.18", points: [
+    ["Answers from LM Studio or Ollama.", "Pick a model you have there in the list under the message box. It searches your documents, reads pages and cites them. Web lookup, interactive pages, charts and figures stay with Claude Code. If you use LM Link, LM Studio may pass a question on to your linked computer."],
+    ["A page that was not read says so.", "When such a model cites a page it did not open, Manualyst has it look once more. A citation that still has no page behind it says \"not read\" and is not a link."],
+    ["Model names from Claude Code.", "The model list shows what your installed Claude Code has, by name and version, and each answer names the model that wrote it. Where you have picked none, Manualyst starts on Opus 5.5."],
+    ["Setup without Claude Code.", "A running LM Studio or Ollama with a model made for tool use is enough, or your own key for Anthropic, OpenAI or an OpenAI-compatible service. The key is new, not yet tried by us on a live account. The service gets what the model reads, and bills you."],
+    ["Fixed:", "a message with an attachment goes to the chat you sent it from, also when you open another one while the file uploads; five commands no longer show part of a serial number where they shorten a text."],
+  ] },
+  { version: "0.1.17", date: "2026-12-25", steps: true, points: [
     ["The quoted words, marked.", "After Check sources, tap a citation, or a quote in the report: its page opens with the quoted words marked. The marks last until the page is reloaded."],
     ["Check sources finds more.", "An answer's \"8 quarts\" is now found where the page says \"8-quart\", and \"1/4 inch\" is read as one number. In twenty saved answers it found 118 of 133 quotes and values on their cited pages; before, 107."],
     ["Save as CSV.", "A button under a reply's table saves it for a spreadsheet, with a last column, Sources, for the document and page a row cites."],
@@ -142,7 +149,7 @@ const entries: { date: string; items: Item[] }[] = [
   {
     date: "2026-11-30",
     items: [
-      { title: "What to know before you install it", text: "It needs Claude Code on your Mac, signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key. From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.16 updates need no account; a copy at 0.1.11 to 0.1.15 updates once it is signed in to a free Manualyst account, and an older copy needs one fresh download. From 0.1.15 the app can make a link for your phone. Guest links were removed in 0.1.16. The manualyst command can be installed from Setup and Checks. Windows comes later." },
+      { title: "What to know before you install it", text: "It needs Claude Code on your Mac, signed in with your own Claude Pro, Max or Ultra plan or set up with an Anthropic API key; from 0.1.18 a model in LM Studio or Ollama can answer too. From 0.1.1 it is signed and notarized by Apple, so it opens with a double-click. From 0.1.16 updates need no account; a copy at 0.1.11 to 0.1.15 updates once it is signed in to a free Manualyst account, and an older copy needs one fresh download. From 0.1.15 the app can make a link for your phone. The manualyst command can be installed from Setup and Checks. Windows comes later." },
     ],
   },
   {

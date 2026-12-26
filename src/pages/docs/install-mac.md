@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app c2503b0); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app 474928d); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -29,8 +29,11 @@ Your library and chats are kept (they are not inside the app; see below).
 Manualyst opens on its setup screen and checks this Mac: the PDF text tools, Claude Code, and
 whether you are signed in to Claude. When everything it needs is ready it goes straight on to
 its window; otherwise each item says what is wrong, and a **Fix** button does it for you where
-Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). You
-can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
+Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). From
+version 0.1.18 you can do without Claude Code: LM Studio or Ollama, running, with a model that
+supports tool use is enough, or a service that you have a key for, such as Anthropic or OpenAI. The screen says what
+Manualyst leaves out then. Later the app opens also when LM Studio or Ollama is
+not running; start it to ask. You can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
 
 Your library is kept in your user folder under Library > Application Support > Manualyst, never
 inside the app, so replacing or removing the app keeps it.

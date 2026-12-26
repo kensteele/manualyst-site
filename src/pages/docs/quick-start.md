@@ -14,7 +14,7 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 - Node.js 24.16 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
 - Claude Code (`claude`), signed in with your Claude plan or set up with an Anthropic API key
-  ([Your Claude plan](/docs/claude-plan)).
+  ([Your Claude plan](/docs/claude-plan)). From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer questions without it.
 - Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
   it on an Apple silicon Mac, unless you decline.
 - For recordings (optional): a Mac with Apple silicon and macOS 14 or later; the setup utility
@@ -29,7 +29,7 @@ There are no npm dependencies, so `npm install` is not needed.
 
 ```bash
 npm run import -- ~/Downloads/dishwasher.pdf --new-assistant "Kitchen" --kind appliance
-npm run doctor            # checks Node, the library, the tools, the claude CLI, Docling
+npm run doctor            # checks Node, the library, the tools, a way to answer, Docling
 npm run ask -- --assistant kitchen "What does error E4 mean?"
 npm run serve             # the web UI on http://127.0.0.1:8795
 ```
@@ -53,7 +53,7 @@ every download against a pinned checksum.
 
 ```bash
 npm run setup -- status      # what is installed and what is missing
-npm run setup -- install     # folders, the manualyst command, poppler and Claude Code if missing, sign-in, Docling
+npm run setup -- install     # folders, the manualyst command, poppler, Docling, and Claude Code and its sign-in unless something else can answer
 npm run setup -- install --with-recordings   # audio and video too; --with-speakers adds speaker labels
 npm run setup -- login       # sign in to Claude (opens the browser)
 npm run setup -- uninstall --keep-data

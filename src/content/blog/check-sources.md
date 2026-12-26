@@ -1,12 +1,12 @@
 ---
-title: "Check sources: verifying every number on a page without another model call"
-metaTitle: "Check sources: every number, no model call"
+title: "Check sources: looking up numbers and quotes without another model call"
+metaTitle: "Check sources: numbers and quotes, no model"
 description: "When the assistant writes you a guide, Check sources looks up each value and quote on the page it cites, with plain code and no second model. What it checks, how it reads tables, and how often it is right."
 pubDate: 2026-11-30
 updated: 2026-12-12
 tags: ["Check sources", "Citations"]
 draft: false
-ogAlt: "Check sources: every number looked up on the page it cites"
+ogAlt: "Check sources: numbers and quotes looked up on the page they cite"
 ---
 
 Ask Manualyst for a guide, a checklist or an explainer and the assistant writes an interactive page: every
