@@ -10,7 +10,7 @@ draft: false
 ogAlt: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared"
 ---
 
-The right Gemini Notebook alternative (a NotebookLM alternative, by its old name) depends on the job. Manualyst
+The right Gemini Notebook alternative, or NotebookLM alternative under its old name, depends on the job. Manualyst
 cites the printed page of papers, reports and manuals. Elephas and AnythingLLM keep files on your computer and can answer with a local model. Open Notebook is
 open source and self-hosted. Claude Projects, ChatGPT Projects and Perplexity Projects are general assistants
 with project files. Elicit and SciSpace are AI research tools for papers. Google's own tool remains the free

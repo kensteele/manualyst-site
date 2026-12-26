@@ -2,7 +2,7 @@
 layout: ../../layouts/Guide.astro
 title: "A documentation chatbot that cites the page: ask a product's manuals and docs site"
 metaTitle: "Documentation chatbot that cites the page"
-description: "A documentation chatbot for the reader: Manualyst, a Mac app, answers from the manuals and docs site you import and cites the page. Not a widget for your own site."
+description: "Manualyst, a Mac app, is a documentation chatbot for you, the reader: it answers from the manuals and docs site you import and cites the page. Not a site widget."
 section: "Use cases"
 published: "2026-12-14"
 updated: "2026-12-25"

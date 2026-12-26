@@ -15,9 +15,9 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Your Claude plan, an API key or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
 - [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.
-- [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Patents](/docs/patents): the Patent kind, claims apart from the description, and its explainers.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
+- [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
 - [Legal document review](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
 - [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.

@@ -52,7 +52,6 @@ Facts:
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
 - [Your Claude plan, an API key or a local model](${u("/docs/claude-plan")}): which plans work, an API key, a local model, measured usage, what leaves the Mac, what a run may do
-- [Quick Card, Interactive Guide and Animated Explainer](${u("/docs/interactive-pages")}): what each makes, measured time and cost, the sandbox, the page check, Check sources, Share link and Print
 - [Research papers](${u("/docs/research-papers")}): the Research kind and its explainers
 - [Patents](${u("/docs/patents")}): the Patent kind and its explainers
 - [What's new](${u("/whats-new")}): what each version added
@@ -66,6 +65,7 @@ Facts:
 - [Check sources](${u("/docs/check-sources")}): looking up the numbers and quotes of an AI answer on the pages it cites
 - [Document graphs and the Map of the documents](${u("/docs/document-graphs")}): how a project's documents connect; building a graph and what it costs
 - [Legal document review](${u("/docs/legal")}): the Legal kind, what it changes and what it does not do
+- [Quick Card, Interactive Guide and Animated Explainer](${u("/docs/interactive-pages")}): what each makes, measured time and cost, the sandbox, the page check, Check sources, Share link and Print
 - [Owner's manuals](${u("/docs/manuals")}): asking about a car, an appliance, electronics or a tool and getting the page printed in its manual; the item kinds, the profile, recalls, drawings and other languages
 - [Use in other apps](${u("/docs/other-apps")}): a project's documents in Claude Code, Claude Desktop or another MCP client
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for
