@@ -14,8 +14,8 @@ Prices are as a signed-out browser reporting en-US saw them; the country ChatPDF
 
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
-| Docling, which reads tables, figures and scans, needs Apple silicon (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
-| From 0.1.17 a quote Check sources found in an answer is marked on its page when you tap the citation, where its place is sure (added 2026-12-25) | app 48fec8e desktop/release-notes/v0.1.17.md, New, first item, and Known limits; docs/check-sources | verified in repo |
+| Docling, which reads tables, figures and scans, needs Apple silicon (added 2026-12-25) | app c2503b0 lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
+| From 0.1.17 a quote Check sources found in an answer is marked on its page when you tap the citation, where its place is sure (added 2026-12-25) | app c2503b0 desktop/release-notes/v0.1.17.md, New, first item, and Known limits; docs/check-sources | verified in repo |
 | ChatPDF answers questions about a PDF in a browser | HOME, tagline: "Your PDF AI - like ChatGPT but for PDFs. Summarize and answer questions for free."; FAQ "Is ChatPDF available on any device?": "all you need is a web browser" | verified on the page |
 | ChatPDF is free without an account: the free plan "lets you analyze 2 documents every day"; it "requires no account to get started" | HOME, FAQ "Is ChatPDF free?" ("We offer a free plan that lets you analyze 2 documents every day.") and "Do I need to create an account to use ChatPDF?" ("ChatPDF is free to try and requires no account to get started.") | verified on the page |
 | A free account adds saved history and chats across several documents | HOME, FAQ: "creating a free account unlocks additional features like saved history and multi-document chats" | verified on the page |

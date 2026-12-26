@@ -7,7 +7,7 @@ Short names: MANUALS is the site's src/pages/docs/manuals.md; INSTALL is src/pag
 | Fact as written on the page | Source (site file and section, or app README row) | Status |
 | --- | --- | --- |
 | On macOS 13 a scanned PDF can fail to import (added 2026-12-25) | app e25ba9d desktop/release-notes/v0.1.17.md, Fixes, first item; docs/docling, "Scanned pages" | verified in repo |
-| A manual's tables and drawings, and a scanned manual, need Docling, which runs on Apple silicon only (added 2026-12-25) | app 07aa23f lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
+| A manual's tables and drawings, and a scanned manual, need Docling, which runs on Apple silicon only (added 2026-12-25) | app c2503b0 lib/doclingchoice.mjs `DOCLING_INTEL`; docs/docling, first paragraph | verified in repo |
 | Manualyst is a free Mac app; import a PDF, ask, and get the printed page | HOME (the page's description; "The printed page on every answer"); MANUALS opening paragraph | verified in repo |
 | A quick start guide, the warranty or a spec sheet can be added beside the manual | MANUALS "How do I ask about my manual and get the page?" step 2 | verified in repo |
 | A manual covers every variant; the profile says which one you have; an answer says when an "if equipped" passage could go either way | MANUALS "Your exact model: the profile" | verified in repo |

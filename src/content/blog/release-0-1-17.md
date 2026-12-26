@@ -70,8 +70,11 @@ faults above. A Docling you installed yourself, with pipx for example, is never 
 update it for now.
 [Docling](/docs/docling#which-docling) has the details.
 
-Tested against 0.1.16 before release, both with the tested Docling: the same page text on &lt;N3&gt;, &lt;N1&gt; of 20
-in our citation test, and twenty questions asked of both: &lt;N2&gt;.
+Tested before release, both versions with the tested Docling: 0.1.17 and 0.1.16 give the same page text on
+all 965 pages of seven test documents. We asked both the same twenty questions, once each: both cited the
+pages we had noted as needed for every answer, and no page that does not exist. In our citation test, ten
+other questions asked twice of 0.1.17 alone, 20 of 20 answers passed. All these answers ran without
+Manualyst's skills.
 
 ## Fixed
 
