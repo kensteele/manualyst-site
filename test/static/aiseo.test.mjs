@@ -34,26 +34,26 @@ const NEW_DOCS = ["/docs/claude-plan", "/docs/interactive-pages", "/docs/researc
 const papers = readdirSync(join(ROOT, "src", "content", "papers")).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(src("src", "content", "papers", f)));
 
 describe("the home page names the category", () => {
-  // Google read the site as a Mac app and not as PDF or manual software (Keyword Planner page themes, 14 December
-  // 2026), so the title and the category sentence name PDFs and manuals; "chat with pdf" is wording, not the target.
-  test("its title says PDFs and manuals on Mac, and its first sentence is the category sentence, which names PDFs", () => {
+  // From 25 December 2026 the site speaks first to people who do research with their own sources, so the title names
+  // that category; the platform and the Claude plan stay beside the download button.
+  test("its title says AI research assistant, its first sentence is the definition, and the download has its requirements beside it", () => {
     const home = page("/");
     const title = home.root.querySelector("title").text;
-    assert.equal(title, "Manualyst: chat with your PDFs and manuals on Mac");
+    assert.equal(title, "AI research assistant that cites the exact page | Manualyst");
     assert.ok(title.length <= 60, `${title.length} characters`);
     assert.equal(
       clean(home.root.querySelector(".hero .lede").text).split(". ")[0] + ".",
-      "Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents through your own Claude plan, and cites the page number printed in the document.",
+      "Manualyst is a research app that answers questions from the papers, reports, recordings and other sources you import, cites the page number printed in the document, and can look up an answer's numbers and quotes on the pages they cite.",
     );
-    assert.match(home.root.querySelector('meta[name="description"]').getAttribute("content"), /^Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents/);
-    // The H1 stays the slogan.
-    assert.equal(clean(home.root.querySelector("h1").text), "Ask your manuals. Get the page.");
+    assert.match(home.root.querySelector('meta[name="description"]').getAttribute("content"), /^Ask questions across your papers, reports, recordings and other sources\. Manualyst cites the printed page/);
+    assert.equal(clean(home.root.querySelector("h1").text), "Ask your documents. Check every citation.");
+    assert.match(clean(home.root.querySelector(".hero .cta-note").text), /for macOS 13 or later, Apple silicon or Intel\. .*Claude Pro, Max or Ultra plan or an Anthropic API key/);
   });
 
-  test("every page of the layout links home with the words \"chat with your PDFs and manuals\"", () => {
+  test("every page of the layout links home with the words \"research your own documents\"", () => {
     const linked = all.filter((p) => p.root.querySelector(".site-footer")).map((p) => p.root.querySelectorAll('.site-footer a[href="/"]').map((a) => clean(a.text)));
     assert.ok(linked.length > 50, `${linked.length} pages`);
-    for (const texts of linked) assert.deepEqual(texts, ["chat with your PDFs and manuals"]);
+    for (const texts of linked) assert.deepEqual(texts, ["research your own documents"]);
   });
 
   test("its section on interactive pages links the docs page for the three buttons", () => {
@@ -223,7 +223,7 @@ describe("the public README", () => {
   const readme = src("README.md");
   test("opens with what Manualyst is and a link to manualyst.com", () => {
     const top = readme.split("\n").slice(0, 8).join(" ");
-    assert.match(top, /Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents/);
+    assert.match(top, /Manualyst is a research app that answers questions from the papers, reports, recordings and other sources you import/);
     assert.match(top, /\[manualyst\.com\]\(https:\/\/manualyst\.com\)/);
   });
 

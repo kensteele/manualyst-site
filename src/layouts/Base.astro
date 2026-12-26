@@ -19,8 +19,7 @@ import { GUIDES } from "../lib/guides";
 interface Props {
   title?: string;
   /**
-   * The whole <title>, for the home page only: there the site's name comes first ("Manualyst: ..."), as Google
-   * reads the home page's title for the site's name; every other page is "<title> | Manualyst".
+   * The whole <title>, for the home page only, which says it in full; every other page is "<title> | Manualyst".
    */
   homeTitle?: string;
   description?: string;
@@ -45,14 +44,14 @@ const {
   description = SITE.description,
   noindex = false,
   ogImage = "/og.png",
-  ogAlt = "Manualyst: ask your manuals, get the page. An answer with a page reference, and the page it opens.",
+  ogAlt = "Manualyst: ask your documents, check every citation. An answer with a page reference, and the page it opens.",
   ogType = "website",
   published,
   modified,
   schema = [],
   analytics = true,
 } = Astro.props;
-const fullTitle = homeTitle ?? (title ? `${title} | Manualyst` : "Manualyst: ask your manuals, get the page");
+const fullTitle = homeTitle ?? (title ? `${title} | Manualyst` : "Manualyst: ask your documents, check every citation");
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(path, SITE.url).toString();
 const ogUrl = new URL(ogImage, SITE.url).toString();
@@ -61,6 +60,7 @@ const ld = graph([organization, person, website, ...schema]);
 const blogOn = (await posts()).length > 0;
 const nav = [
   { href: "/how-it-works", label: "How it works" },
+  { href: "/use-cases/research-papers", label: "Research" },
   { href: "/showcase", label: "Showcase" },
   // The index of every comparison (src/pages/compare/index.astro), not the one with Gemini Notebook. Compare was out of
   // the bar from 2026-12-12; the owner put it back, third, on 2026-12-15.
@@ -154,7 +154,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
       <div class="wrap foot">
         <div class="foot-brand">
           <Logo size={26} />
-          <p class="small">A free Mac app to <a href="/">chat with your PDFs and manuals</a> and other documents, with the page for every answer, through your own Claude plan.</p>
+          <p class="small">An app to <a href="/">research your own documents</a>, with the printed page for every answer. A free download for Mac; answers run through your own Claude plan or API key.</p>
           <DownloadButton />
         </div>
         <nav class="foot-cols" aria-label="Footer">
@@ -415,7 +415,7 @@ const current = (href: string) => path === href || path.startsWith(href + "/");
   @media (min-width: 64em) and (max-width: 76em) {
     .bar { column-gap: var(--space-3); }
     .nav ul { gap: 0; }
-    .nav a { padding-inline: var(--space-2); }
+    .nav a { padding-inline: 0.25rem; font-size: 0.93rem; }
     .actions { margin-left: var(--space-1); }
   }
 

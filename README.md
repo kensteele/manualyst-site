@@ -1,8 +1,9 @@
 # manualyst.com
 
-**Manualyst is a free Mac app that answers questions about your manuals, papers, patents and other documents
-through your own Claude plan, and cites the page number printed in the document.** Tap a reference and that
-page opens; Check sources looks up the numbers and quotes of an answer on the pages they cite. Download it, read
+**Manualyst is a research app that answers questions from the papers, reports, recordings and other sources you import,
+and cites the page number printed in the document.** Tap a page number and that page opens; Check sources looks up the
+numbers and quotes of an answer on the pages they cite. It is a free download for Mac, and its answers run through your
+own Claude plan or API key. Download it, read
 the docs and see explainers it made at **[manualyst.com](https://manualyst.com)**.
 
 This repository is the source of that website, not of the app: what it does, the download, a showcase and the
@@ -968,7 +969,8 @@ for review.
    text has a Cyrillic "З" for the 3).
 2. **Phone stills** (`public/media/stills/*.webp`, 804 x 1748): the same sources, both themes; used in posts.
 3. **Mac stills** (`public/media/stills/desk-*.webp`, 1600 x 1000): the web UI at 1280 x 800 in a drawn Mac
-   window: the laptop answer with the ports drawing (the home hero), the translated page, the paper answer.
+   window: the laptop answer with the ports drawing (the showcase), the translated page, the paper answer.
+   The home page's example (`ReadingDesk.astro`) is no picture: it is text of the bee-code explainer and of its paper.
 4. **Terminal recordings** (`public/media/term/*.mp4`, posters `.webp`): VHS with macOS window chrome, on a
    separate copy of the same cut-down library. `cli-tour` (`project list`, `search`), `cli-sources` (`outputs
    sources` on the laptop guide), `cli-ask` (a real `ask`, low effort, no web; the line with its estimated cost
