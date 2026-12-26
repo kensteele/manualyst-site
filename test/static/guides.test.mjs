@@ -127,7 +127,7 @@ describe("the research pages of 25 December 2026 say what they are and what the 
     for (const s of ["it is not an answer or a table made by Manualyst", "Manualyst has no separate matrix feature", "how well it fills in a matrix has not been measured"]) assert.ok(text.includes(s), s);
     const tables = p.root.querySelectorAll("[data-guide-body] table").filter((t) => t.text.includes("Chrupała 2026"));
     assert.equal(tables.length, 2);
-    for (const td of tables.flatMap((t) => t.querySelectorAll("tbody tr").flatMap((r) => r.querySelectorAll("td").slice(1)))) assert.match(clean(td.text.replace(/&nbsp;/g, " ")), /\((?:PDF )?pp?\. \d+/, td.text);
+    for (const td of tables.flatMap((t) => t.querySelectorAll("tbody tr").flatMap((r) => r.querySelectorAll("td").slice(1)))) assert.match(clean(td.text), /\((?:PDF )?pp?\. \d+(?: to \d+)?\)$/, td.text);
   });
 
   test("document search: one project at a time, not a company's drives, and page search has no model", () => {

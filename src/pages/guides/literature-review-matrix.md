@@ -16,14 +16,14 @@ back to the passage.
 ## What is the difference between a literature matrix, a synthesis matrix and an evidence table?
 
 A literature matrix describes each paper, a synthesis matrix sorts what the papers say by theme, and an evidence table
-is a table of studies in a health review, with columns such as the design and the risk of bias. The names overlap,
+is a table of studies in a health review, with columns such as the study design, the outcomes and the limitations. The names overlap,
 and library guides do not all use them the same way, so go by the columns your course or journal asks for.
 
 | Name | Rows | Columns | Use it to |
 | --- | --- | --- | --- |
 | Literature review matrix, also called a research table | One for each source | The same facts about each: question, method, sample, finding, limits | Record what you read, once |
 | Synthesis matrix | One for each source | Your themes, or the findings you compare | See who agrees, who does not, and what nobody covers |
-| Evidence table | One for each study | Population, intervention, design, outcome, risk of bias | Weigh studies in a health review |
+| Evidence table | One for each study | Population and setting, design, intervention, outcomes, limitations | Weigh studies in a health review |
 
 Three library guides show the shapes. Montclair State University calls a synthesis matrix "a table that can be used to
 organize your research by theme and source" ([Synthesis Matrix](https://montclair.libguides.com/literature-reviews/matrix)).
@@ -44,7 +44,7 @@ One paper at a time, from the paper itself and not from its abstract.
 6. **Keep the authors' words apart from yours.** Limits the authors state go in one column, your doubts in another.
 7. **Write "not stated"** where a paper says nothing. An empty cell looks like one you forgot.
 
-The Cochrane Handbook, written for systematic reviews, gives the reason for steps 3 and 5: check early extractions
+The Cochrane Handbook, written for systematic reviews, asks for the same as steps 3 and 5: check early extractions
 "against the source document", and "retain clear information on the provenance of the data"
 ([Chapter 5: Collecting data](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-05)).
 
@@ -124,7 +124,8 @@ other answer, and it is drawn from the papers you imported.
 2. Ask for the table, and name the columns: "Make a table with one row for each paper: question, method and data, main
    finding, and the limits the authors state. Cite the page for each cell."
 3. Tap a page in the answer to open it, and read the passage.
-4. Press [Check sources](/docs/check-sources) to look up the table's numbers and quotes on the pages they cite.
+4. Press [Check sources](/docs/check-sources) to look up the table's quotes, and its values that have a unit or a
+   percent sign, on the pages they cite. A bare count, such as "3 of 50 runs", is not looked up: read those on the page.
 5. From version 0.1.17, press **Save as CSV** under the table. The file has your columns, and a last one, **Sources**,
    with the document and page each row cites.
 
@@ -133,7 +134,8 @@ want to know which page belongs to which cell. And Sources stays empty where Man
 sure, so compare it with the table.
 
 The table is written by a model. It can miss a paper or misread a result, and how well it fills in a matrix has not been
-measured. Check sources is a heuristic: it finds numbers and quotes, and does not judge whether a summary is fair. Your
+measured. Check sources is a heuristic: it finds quotes and values with a unit, not bare counts, and does not judge
+whether a summary is fair. Your
 question, the project's context and the pages it reads go to Claude ([what is sent](/docs/claude-plan)).
 
 For the rest of the review, see [AI for research papers and literature review](/use-cases/research-papers). To find a
@@ -145,7 +147,7 @@ passage again across the papers, see [document search](/use-cases/document-searc
 
 Start with six: the paper, its question, its method and data, its main finding, the limits its authors state, and your
 own notes. Add a column only when your review question needs it, such as the population, the country or the measure.
-Give each fact its page. A health review usually also needs the study design and the risk of bias.
+Give each fact its page. A health review usually also needs the study design and an assessment of the risk of bias.
 
 ### Is a synthesis matrix the same as a literature review matrix?
 
@@ -155,9 +157,10 @@ the first while they read, and build the second from it when they start to write
 
 ### Can I fill in a matrix from the abstracts?
 
-For sorting papers, yes; for the finding and the limits, no. In the example above, the bee paper's abstract says that
-under favorable conditions the change of code "proceeds reliably". Its page 31 calls the result "a demonstration of the
-feasibility of transition, rather than a claim about its likelihood". Only the second tells you how to cite it.
+For sorting papers, yes; for the limits, no. In the example above, the bee paper's abstract gives the finding: under
+favorable conditions the change of code "proceeds reliably", and outside them it "remains possible, though rarer". Only
+page 31 says how far that reaches: "a claim about what is possible, not what was likely in the actual evolutionary
+history of Apis". You need the second to cite the first fairly.
 
 ### Can I make the matrix in Excel or Google Sheets?
 

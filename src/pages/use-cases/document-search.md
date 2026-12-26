@@ -31,13 +31,12 @@ documents.
 | What you type | A few words, such as "warranty exclusions" | A question, such as "What does the warranty leave out, and for how long?" |
 | What you get | Up to 20 pages, best first, each with a piece of its text and where it matched | An answer in sentences, or a table if you ask for one, with its pages |
 | What it reads | Page text, headings, figure descriptions and stored translations | The same pages, which the assistant searches and then reads |
-| Who does the work | Code on your Mac; no AI model, unless you turn on the option below | Claude, on your own plan or API key |
+| Who does the work | Code on your Mac; no AI model as installed | Claude, on your own plan or API key |
 | Best for | A name, a part number, a phrase you remember | An answer spread over several pages or documents |
 | Watch out for | A page that says it in other words can be missed | A model writes it, so read the page before you rely on it |
 
 Page search is the **Search** button at the top of a project. All the documents of the project are ranked together, so
-the best page comes first whichever document it is in. It matches words, as installed. An optional setting adds a search
-by meaning, with a small model that also runs on your Mac ([what runs on local models](/docs/claude-plan)).
+the best page comes first whichever document it is in. It matches words.
 
 ## Which documents can it search?
 
@@ -49,7 +48,7 @@ The ones you import into a project. This is what works, and what does not:
 | Word, HTML, Markdown and text files | Company drives and shared folders, as a whole |
 | Pictures and scanned pages, read with OCR | Email |
 | Websites, crawled into a document: 25 pages unless you choose more | Other projects: an answer reads one |
-| Recordings and YouTube links, once transcribed on your Mac | Files on your Mac that you did not import |
+| Recordings and YouTube links, once transcribed on your Mac (Apple silicon, macOS 14 or later) | Files on your Mac that you did not import |
 | A folder of documents, or a zip of one, imported at once | Private GitHub repositories |
 
 Code is a case of its own: a public GitHub repository, or a folder of code, can be added to a project and asked about, once you
@@ -76,7 +75,8 @@ You can import a folder at once, and it lists what it will import and what it sk
 4. To get an answer, ask in the chat. Name what you want: "Which of these reports give a figure for water use, and on
    which page?"
 5. Tap a page in the answer to read it.
-6. Press [Check sources](/docs/check-sources) to look up the answer's numbers and quotes on the pages it cites.
+6. Press [Check sources](/docs/check-sources) to look up the answer's quotes, and its values with a unit, on the pages it
+   cites.
 
 Put the documents you want to ask together in one project: an answer reads one project only.
 
@@ -94,9 +94,10 @@ finds only the page's own text.
 
 Open the page. That is what the citation is for, and no check replaces it.
 
-Check sources helps with the numbers and quotes. It looks each one up on its page with plain code and says whether it
+Check sources helps with quotes and with values that have a unit. It looks each one up on its page with plain code and says whether it
 was found there. It runs when you press it, and it is a heuristic: "not found" means look yourself, not that the value
-is wrong. It does not check a sentence that has no number or quote, and it cannot tell you about a page the search
+is wrong. It does not check a bare count, or a sentence that has no value or quote, and it cannot tell you about a page
+the search
 missed.
 
 ## What stays on my Mac?
@@ -123,7 +124,8 @@ gives no limit on the number of documents in a project.
 ### Does page search use AI?
 
 Not as installed. Page search is ordinary code on your Mac: it ranks pages by the words you type, sends nothing and costs
-nothing. The optional search by meaning uses a small model, on your Mac too, and that model writes no answers. Some
+nothing. A search by meaning exists as an option that is set from a shell, with an embedding model on your Mac that
+writes no answers ([what runs on local models](/docs/claude-plan)); the app has no switch for it. Some
 of the words it searches were written by Claude earlier, such as the description of a figure or a translation, and a
 hit says so when it matched one of those.
 

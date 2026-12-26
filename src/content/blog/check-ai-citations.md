@@ -25,7 +25,7 @@ idea:
   do not take these numbers for today's.
 - In a preprint of 8 May 2026, Zhenyue Zhao and colleagues checked the references of 2.5 million papers and found "a
   sharp rise in non-existent references following widespread LLM adoption"
-  ([arXiv:2605.07723](https://arxiv.org/abs/2605.07723)).
+  ([arXiv:2605.07723v1](https://arxiv.org/abs/2605.07723v1)).
 
 So a wrong reference may also sit in a published paper that you trust. Check what you copy from a reference list too.
 
@@ -35,8 +35,8 @@ So a wrong reference may also sit in a published paper that you trust. Check wha
 | --- | --- | --- | --- |
 | 1. Does the work exist? | doi.org, Crossref, a library catalog, the journal's own issue | No such title, or a DOI that opens another paper | No |
 | 2. Does it say that? | The results and limits in the work itself | The passage is about something else, or claims less | It opens the page; you read it |
-| 3. Is the page right? | The number printed on the page | The passage is on another page, or in another edition | Yes, for documents you import |
-| 4. Are the numbers and quotes there? | The cited page, word for word | A different unit, a changed word, a missing "not" | Yes: Check sources, when you press it |
+| 3. Is the page right? | The number printed on the page | The passage is on another page, or in another edition | It cites the printed number and opens that page; you compare |
+| 4. Are the numbers and quotes there? | The cited page, word for word | A different unit, a changed word, a missing "not" | Yes, for quotes and for values with a unit: Check sources, when you press it |
 
 Stop at the first no. A work that does not exist has no page to check.
 
@@ -116,8 +116,9 @@ It works the other way round. You import the documents you already have, and the
 their pages. That helps with the last three questions:
 
 - A tap on a citation opens the page, with the number printed in the document.
-- [Check sources](/docs/check-sources), a button under an answer, looks up each number and quote that stands beside a
-  citation. It is plain code, with no second AI. It says whether each one was found on its page.
+- [Check sources](/docs/check-sources), a button under an answer, looks up each quote, and each value with a unit, that
+  stands beside a citation: a percentage, an interval, a count with its percentage. A bare count, such as "12 of 50", is
+  not looked up. It is plain code, with no second AI. It says whether each one was found on its page.
 
 It runs when you press it, and it is a heuristic. In twenty saved answers it found 118 of 133 quotes and values on their
 cited pages; the rest need your eyes. A number found on its page does not make the sentence around it right:
@@ -152,6 +153,7 @@ first, get the paper, and import it if you want to ask it questions with the pag
 
 ### Is there a quick way to check a long reference list?
 
-For the first question, yes. Paste the list into Crossref's Simple Text Query, with an empty line between references, and
+For the first question, yes. Paste the list into Crossref's Simple Text Query, numbered or in alphabetical order, with an empty line between
+references, and
 look by hand at each one it cannot match. For the others there is no shortcut: open the works that carry your argument
 first, and check their pages, numbers and quotes.

@@ -10,7 +10,7 @@ The page /guides/literature-review-matrix. Short names: CHECK is `src/pages/docs
 | --- | --- | --- |
 | A synthesis matrix is "a table that can be used to organize your research by theme and source"; sources down the side, themes along the top | https://montclair.libguides.com/literature-reviews/matrix (last updated Jun 24, 2025) | read 2026-12-25 |
 | A research table first, a synthesis table once the sources are gathered; in the synthesis table each row is a source and each finding has its own column | https://usi.libguides.com/literature-review-basics/tables (last updated Sep 26, 2023) | read 2026-12-25 |
-| An evidence table's columns (population, intervention, design, outcome, risk of bias), shown on made-up data ("a simple table based on fictitious data") | https://guides.lib.uiowa.edu/reviewshealthsciences/synthesis (last updated Dec 10, 2026) | read 2026-12-25 |
+| An evidence table's columns, shown on made-up data ("a simple table based on fictitious data"): Reference; Population, Sample, and Setting; Study Design; Independent Variable; Outcomes and Results; Limitations. "Risk of bias" stands in a cell under Limitations | https://guides.lib.uiowa.edu/reviewshealthsciences/synthesis (last updated Dec 10, 2026) | read 2026-12-25 |
 | Check early extractions "against the source document"; "retain clear information on the provenance of the data" | https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-05 (Cochrane Handbook version 6.5, chapter 5, last updated October 2019: pilot testing of forms, and the tabulation paragraph) | read 2026-12-25 |
 | The names overlap and guides use them differently | The three library guides above: Southern Indiana says "synthesis table or synthesis matrix" and calls the first kind a research table | read 2026-12-25 |
 | The seven steps, the columns, the template and the question on how many columns | The writer's advice, given as advice | the page itself |
@@ -36,7 +36,8 @@ The papers: https://arxiv.org/abs/2608.25779v3, https://arxiv.org/abs/2609.12306
 | Chrupała 2026 | p. 7 | Theme 1: computed | "Our goal is not to model bee biology in detail" |
 | Chrupała 2026 | p. 22 | Theme 2: two ways of reading | "we run the experiments below with each variant" |
 | Chrupała 2026 | p. 1 | Questions: the abstract | "the transition proceeds reliably and without a breakdown of communication" |
-| Chrupała 2026 | p. 31 | Questions: page 31 | "a demonstration of the feasibility of transition, rather than a claim about its likelihood" |
+| Chrupała 2026 | p. 1 | Questions: the abstract, outside those conditions | "Outside that confluence it remains possible, though rarer" |
+| Chrupała 2026 | p. 31 | Questions: page 31 | "This is a claim about what is possible, not what was likely in the actual evolutionary history of Apis" |
 | Zhou et al. 2026 | p. 2 | Question | "time-dependent problems without volumetric or temporal discretization" |
 | Zhou et al. 2026 | p. 2 | Method: time budget | "We augment each random walk with a time budget" |
 | Zhou et al. 2026 | p. 13 | Method: other random-walk methods | "We compare against walk on boundary (WoB) and walk on heat balls (WoHB)" |
@@ -82,7 +83,7 @@ The papers: https://arxiv.org/abs/2608.25779v3, https://arxiv.org/abs/2609.12306
 | --- | --- | --- |
 | No separate matrix feature; a table is an answer you ask for | No site page or README row names one; CHECK, "Save a table with its sources" ("a table the assistant wrote") | verified in repo |
 | From 0.1.17 Save as CSV under a table; the cells without their citations, and a last column, Sources, with the document and page a row cites; empty where a page cannot be read for sure | CHECK, "Save a table with its sources" | verified in repo |
-| Check sources reads a table row as a unit, looks up numbers and quotes, and is a heuristic | CHECK, "What it reads" and "Reading the report" | verified in repo |
+| Check sources reads a table row as a unit, looks up quotes and values with a unit, not bare counts, and is a heuristic | CHECK, "Under an answer", "What it reads" and "Reading the report"; `src/pages/use-cases/research-papers.md`, "How do I check the numbers in an answer?" | verified in repo |
 | The kind Research papers; a PDF or a link to one | RESEARCH, "Choosing it" | verified in repo |
 | macOS 13 or later; own paid Claude plan or an Anthropic API key | LIMITS; `src/config.ts` REQUIREMENTS | verified in repo |
 | The question, the project's context and the pages go to Claude | RESEARCH; `src/pages/docs/claude-plan.md` | verified in repo |
