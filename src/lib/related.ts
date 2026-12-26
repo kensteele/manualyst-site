@@ -33,7 +33,7 @@ const PAGES: Record<string, { label: string; summary: string }> = {
 };
 
 export const RELATED: Record<string, string[]> = {
-  "/how-it-works": ["/use-cases/research-papers", "/guides/ai-pdf-summarizer", "/use-cases/documentation-chatbot", "/use-cases/pdf-data-extraction"],
+  "/how-it-works": ["/claude/read-pdfs", "/guides/ai-pdf-summarizer", "/use-cases/documentation-chatbot", "/use-cases/pdf-data-extraction"],
 
   "/docs": ["/how-it-works", "/use-cases/research-papers", "/guides/transcribe-recordings-mac", "/compare"],
   "/docs/limits": ["/claude/upload-limits", "/compare/notebooklm-source-limits", "/guides/ai-pdf-summarizer", "/compare"],

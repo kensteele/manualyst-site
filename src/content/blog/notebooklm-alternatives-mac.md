@@ -1,7 +1,7 @@
 ---
 title: "Gemini Notebook (formerly NotebookLM) alternatives: nine tools compared"
 metaTitle: "Gemini Notebook / NotebookLM alternatives"
-description: "Nine Gemini Notebook (NotebookLM) alternatives that a Mac user can run, from Manualyst and Elephas to Claude Projects and Elicit. Compared from each tool's own pages."
+description: "Nine Gemini Notebook (NotebookLM) alternatives for a Mac user, from Manualyst and Elephas to Claude Projects and Elicit. Compared from each tool's own pages."
 pubDate: 2026-12-13
 updated: 2026-12-25
 tags: ["Comparison", "Citations", "PDF"]

@@ -12,9 +12,9 @@ line of the post was read against the page; what the page did not already say an
 | How to set up a profile: Owner's manuals (the link e062be4 added to the post) | the "Your exact item" row links `/docs/manuals` | site `src/pages/docs/manuals.md` |
 | Interactive pages and Check sources, each linked (the post linked `/docs/interactive-pages` and the Check sources post) | the "What it makes from your sources" row links `/docs/interactive-pages`; the "Checking numbers and quotes" row links `/docs/check-sources` | site docs pages |
 
-On 2026-12-25 the answer "Can I use both?" was reworded: papers and reports come before the owner's manuals. The page's
-heading, its description and the order of its lists changed the same day. One line is new there: a paper's claims are
-kept apart from its evidence (site `/docs/research-papers`, "What it changes"). Nothing about Google's tool changed.
+On 2026-12-25 the page's heading, its description and the order of its lists changed. One line is new there: a paper's
+claims are kept apart from its evidence (site `/docs/research-papers`, "What it changes"). Nothing about Google's tool
+changed.
 
 Everything else in the post the page already said, in its cards, table, prose or FAQ (citations by printed page,
 Check sources with no model call, recordings and YouTube transcribed on the Mac, papers, patents and court
