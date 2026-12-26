@@ -83,6 +83,13 @@ test("negatives: from 0.1.2, 0.1.1's update wording outside history is caught, a
   assert.deepEqual(versionProblems("/", page("<p>It checks for a newer version once a day and tells you; it never installs one by itself.</p>"), "0.1.1"), []);
 });
 
+test("a version of LM Studio or Ollama after its name is theirs; the same number anywhere else is caught", () => {
+  const page = (body) => `<html><head><title>T</title></head><body><main>${body}</main></body></html>`;
+  assert.deepEqual(versionProblems("/", page("<p>Measured with LM Studio 0.4.31 and Ollama 0.40.24.</p>"), "0.1.18"), []);
+  assert.equal(versionProblems("/", page("<p>From 0.4.31 on.</p>"), "0.1.18").length, 1);
+  assert.equal(versionProblems("/", page("<p>LM Studio answers from 0.9.0 on.</p>"), "0.1.18").length, 1);
+});
+
 // A release whose What's new entry is written ahead (a `releases` entry newer than APP_VERSION) must stay out of
 // the build until the version bump, and the bump alone must turn it on: a copy of the site with only the two
 // lines of src/config.ts changed builds, passes the version, link, metadata, JSON-LD and sitemap checks, and opens

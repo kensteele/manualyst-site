@@ -27,7 +27,13 @@ type Item = { title: string; text?: string; points?: Point[]; steps?: boolean; p
 // `steps` puts src/components/DoclingSteps.astro above the bullets of its release: what to do about tables and scans
 // that a Docling of December 2026 got wrong. The app's update text for 0.1.17 sends people to this page for them.
 const releases: { version: string; date?: string; steps?: boolean; points: Point[] }[] = [
-  { version: "0.1.17", steps: true, points: [
+  { version: "0.1.18", points: [
+    ["Answers from LM Studio or Ollama.", "Pick a model you have there in the model list. It searches your documents, reads pages and cites them. Web lookup, interactive pages, charts and figures stay with Claude Code. If you use LM Link, LM Studio may pass a question on to your linked computer."],
+    ["A page that was not read says so.", "When such a model cites a page it did not open, Manualyst has it look once more. A citation that still has no page behind it says \"not read\" and is not a link."],
+    ["Model names from Claude Code.", "The model list shows the models your installed Claude Code has, by name and version, and each answer names the model that wrote it."],
+    ["Fixed:", "a message with an attachment stays in its own chat when you open another chat while the file uploads; manualyst chats check no longer shows part of a serial number where it shortens a long quote."],
+  ] },
+  { version: "0.1.17", date: "2026-12-25", steps: true, points: [
     ["The quoted words, marked.", "After Check sources, tap a citation, or a quote in the report: its page opens with the quoted words marked. The marks last until the page is reloaded."],
     ["Check sources finds more.", "An answer's \"8 quarts\" is now found where the page says \"8-quart\", and \"1/4 inch\" is read as one number. In twenty saved answers it found 118 of 133 quotes and values on their cited pages; before, 107."],
     ["Save as CSV.", "A button under a reply's table saves it for a spreadsheet, with a last column, Sources, for the document and page a row cites."],

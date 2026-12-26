@@ -168,20 +168,32 @@ describe("a copy at 0.1.10 or earlier is told what to do, wherever its owner may
   });
 });
 
-describe("What's new has 0.1.17 first (test/static/docling-words.test.mjs), then 0.1.16, 0.1.15, 0.1.14, 0.1.13, 0.1.12 and 0.1.11, from the app's release notes", () => {
+describe("What's new has 0.1.18 first, then 0.1.17 (test/static/docling-words.test.mjs), 0.1.16, 0.1.15, 0.1.14, 0.1.13, 0.1.12 and 0.1.11, from the app's release notes", () => {
   const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
   const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
 
+  test("0.1.18: a model in LM Studio or Ollama, what was not read, model names, the fixes; no bullet over 55 words", () => {
+    assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.18 for Mac");
+    const points = entries[0].querySelectorAll(".points > li").map((el) => el.text.replace(/\s+/g, " ").trim());
+    assert.ok(points.length >= 3 && points.length <= 5, `${points.length} bullets`);
+    for (const p of points) assert.ok(p.split(" ").length <= 55, `${p.split(" ").length} words: ${p}`);
+    says(points.join(" "), [
+      "Web lookup, interactive pages, charts and figures stay with Claude Code.",
+      "If you use LM Link, LM Studio may pass a question on to your linked computer.",
+      'A citation that still has no page behind it says "not read" and is not a link.',
+    ], "the 0.1.18 entry");
+  });
+
   test("0.1.16: no account for downloads and updates, the phone link once it works, zips in the menu, no guest links; the phone page and llms.txt say the same", () => {
-    assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.16 for Mac");
-    assert.deepEqual(entries[1].querySelectorAll(".points > li > strong").map((el) => el.text), [
+    assert.equal(entries[2].querySelector("h3").text, "Manualyst 0.1.16 for Mac");
+    assert.deepEqual(entries[2].querySelectorAll(".points > li > strong").map((el) => el.text), [
       "Download and update without an account.",
       "The phone link is shown once it works.",
       "Zip files in Import Documents.",
       "Guest links are gone.",
       "On 0.1.15 or earlier?",
     ]);
-    says(entries[1].text.replace(/\s+/g, " "), [
+    says(entries[2].text.replace(/\s+/g, " "), [
       "the daily update check sends nothing about you or your library. A Manualyst account is now only for Share link.",
       "The app now waits, says so, and shows the link once the address answers.",
       "A zip opens the same preview as a dropped one.",
@@ -220,8 +232,8 @@ describe("What's new has 0.1.17 first (test/static/docling-words.test.mjs), then
   });
 
   test("0.1.15: code repositories, folders, the phone link and website graphs; its post, the docs, Privacy and llms.txt say the same", () => {
-    assert.equal(entries[2].querySelector("h3").text, "Manualyst 0.1.15 for Mac");
-    says(entries[2].text.replace(/\s+/g, " "), [
+    assert.equal(entries[3].querySelector("h3").text, "Manualyst 0.1.15 for Mac");
+    says(entries[3].text.replace(/\s+/g, " "), [
       "Chat with a code repository.",
       "Answers cite the file and its lines. Manualyst asks before it turns local tools on.",
       "Import a whole folder.",
@@ -252,8 +264,8 @@ describe("What's new has 0.1.17 first (test/static/docling-words.test.mjs), then
   });
 
   test("0.1.14: a crawled website, the chat's proposal, the Website kind, light or dark and the new look; its post, the docs and llms.txt say the same", () => {
-    assert.equal(entries[3].querySelector("h3").text, "Manualyst 0.1.14 for Mac");
-    says(entries[3].text.replace(/\s+/g, " "), [
+    assert.equal(entries[4].querySelector("h3").text, "Manualyst 0.1.14 for Mac");
+    says(entries[4].text.replace(/\s+/g, " "), [
       "Chat with a website.",
       "A bare address crawls the site, 25 pages unless you choose more; an address with a path imports that one page.",
       "Each page is cited with its address, and Crawl again brings a site up to date.",
@@ -300,8 +312,8 @@ describe("What's new has 0.1.17 first (test/static/docling-words.test.mjs), then
   });
 
   test("0.1.13: Share link without the Publish setting, comments in the graph, whole speaker names; its post and the docs say the same", () => {
-    assert.equal(entries[4].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
-    says(entries[4].text.replace(/\s+/g, " "), [
+    assert.equal(entries[5].querySelector("h3").text, "Manualyst 0.1.13 for Mac");
+    says(entries[5].text.replace(/\s+/g, " "), [
       "Share link works with Publish turned off.",
       "Share link no longer needs the project's Offer Publish to claude.ai setting, which is off by default.",
       "A video's comments reach the document graph.",
@@ -330,8 +342,8 @@ describe("What's new has 0.1.17 first (test/static/docling-words.test.mjs), then
   });
 
   test("0.1.12: the map with a labeled recording, macOS 13, the new Claude Code; its post and the docs say the same", () => {
-    assert.equal(entries[5].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
-    says(entries[5].text.replace(/\s+/g, " "), [
+    assert.equal(entries[6].querySelector("h3").text, "Manualyst 0.1.12 for Mac");
+    says(entries[6].text.replace(/\s+/g, " "), [
       "The Map opens for a project with a labeled recording.",
       "A graph you already have opens as it is, with no rebuild.",
       "macOS 13 is the minimum, and the app now says so.",
