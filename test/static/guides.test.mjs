@@ -161,7 +161,7 @@ describe("the site audit's text-to-HTML ratio (P2-2)", () => {
 describe("titles that name what people search (P2-4, P2-8, row 20)", () => {
   test("How it works is the AI document reader page", () => {
     const p = page("/how-it-works");
-    assert.equal(p.root.querySelector("title").text, "AI document reader for Mac: how it works | Manualyst");
+    assert.equal(p.root.querySelector("title").text, "AI document reader: how it works | Manualyst");
     assert.match(clean(p.root.querySelector(".lede").text), /^Manualyst is an AI document reader for your Mac\./);
     assert.match(clean(p.root.querySelector("main").text), /That is AI document analysis held to the page/);
   });
