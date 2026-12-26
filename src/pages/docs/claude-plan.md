@@ -7,7 +7,7 @@ description: "Manualyst is free; its answers run through Claude Code on your Mac
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 
 Manualyst has no plan or subscription of its own and no account with any model provider. Unless you
-pick a model in LM Studio or Ollama, it starts Claude Code (`claude -p`) for every answer, so whatever Claude Code is
+pick a model in LM Studio or Ollama, or one of a service you saved a key for, it starts Claude Code (`claude -p`) for every answer, so whatever Claude Code is
 signed in with pays for it. That is the way we measure its citations on real documents. The
 app's setup screen checks that Claude Code is installed and signed in, and names the kind of sign-in
 it found.
@@ -47,6 +47,15 @@ line. How the key reaches a run depends on how you start Manualyst:
 
 An API key with Manualyst has not been run live: the app's tests check that the key is passed through,
 not a paid answer on one. The costs below are what the API would charge.
+
+## With your own key, without Claude Code
+
+**New in 0.1.18, not yet tried by us on a live account.** You can save an API key for Anthropic, for OpenAI, or for
+another service with an OpenAI-compatible address. One of its models then answers without Claude Code. The key is kept in
+your Mac's keychain. Your question, the chat so far, the project's instructions and the pages the model reads go to that
+service, and the profile can go along. The service bills you. Web lookup, and pages and charts, stay with Claude Code.
+
+We have no measurement of how well such a model answers or cites.
 
 ## With a local model
 

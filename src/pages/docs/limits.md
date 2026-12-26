@@ -71,12 +71,14 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | Answers | Read one project's documents; the web only when you tick the box for that message |
 | A model in LM Studio or Ollama | From 0.1.18, one that is made for tool use and fits in memory; no web lookup, no pages or charts, no figures, one answer at a time |
 | Documents per project | The documentation gives no number |
+| Your own API key, without Claude Code | New in 0.1.18, not yet tried by us on a live account: [Anthropic, OpenAI or an OpenAI-compatible address](/docs/claude-plan#with-your-own-key-without-claude-code) |
 | Windows and phone apps | Not available; a Windows version is planned |
 
 ## What does it not do?
 
 It gives no legal or medical advice, and no legal texts come with the app. It does not make audio or video overviews.
-It does not come with a model of its own: answers come from Claude, or from a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) that you installed. From 0.1.15 the app
+It does not come with a model of its own: answers come from Claude, or from a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) that you
+installed, or from a service you [saved a key for](/docs/claude-plan#with-your-own-key-without-claude-code). From 0.1.15 the app
 can make a [link for your own phone](/docs/phone); there is no phone app.
 
 ## Questions

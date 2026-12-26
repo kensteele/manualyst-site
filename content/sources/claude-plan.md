@@ -41,3 +41,12 @@ AUTH is https://code.claude.com/docs/en/authentication.
 | Manualyst's service sees downloads and update checks, from 0.1.16 with no account, and with Share link the account and the shared pages (encrypted) | `src/pages/privacy.astro`; `docs/share-link.md`; the app README's Status row "Downloads and updates without an account" | verified in repo | 2026-12-16 |
 | Telemetry off except the owner's chat with an advisor | CLAUDE `TELEMETRY_OFF`, `telemetryEnv` l. 632-690; llms.txt | verified in repo | 2026-12-12 |
 | No built-in tools; web search and fetch only with web lookup; read-only tools for one project; writes into the chat's folder; dontAsk; no memory or hooks; only the app's skills | app `CLAUDE.md` invariants (`lockedFlags`); CLAUDE l. 203-260; the blog post "Interactive artifacts with Claude Code" | verified in repo | 2026-12-12 |
+
+## Your own key, without Claude Code (0.1.18)
+
+**Owed before the deploy:** this section of the page read again against the app at the release commit; its key and address part was not finished when the page was written.
+
+| Fact as written | Source | Status | Read |
+| --- | --- | --- | --- |
+| A key for Anthropic, OpenAI or an OpenAI-compatible address, kept in the keychain; what goes to the service; what stays with Claude Code | not finished in the app at c9312c4 (lib/answerer/address.mjs and http.mjs hold the connection) | to read again at the release commit | 2026-12-26 |
+| No run on a real key, and no measurement | none exists | stated as such | 2026-12-26 |
