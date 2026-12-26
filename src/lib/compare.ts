@@ -21,7 +21,7 @@ export const MODIFIED_ISO = "2026-12-25";
 // so the title carries each once and "Manualyst" only in its suffix (checklist P2-3); the heading keeps both too. The
 // platform is in the description, the cards, the table and the first question. The page splits HEADING at its one ": ".
 export const TITLE = "NotebookLM / Gemini Notebook alternative";
-export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative that cites the page";
+export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative";
 // The blog post that compares more alternatives than this page does; the page links it and it links the page.
 export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
 export const DESCRIPTION = `A Mac app that answers on your Mac through your own Claude plan, beside Gemini Notebook (NotebookLM): page citations, price, limits. Checked ${CHECKED}.`;

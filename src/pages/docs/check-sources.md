@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Doc.astro
-title: "Check sources: look up the numbers and quotes of an AI answer"
+title: "Check sources: look up AI numbers and quotes"
 description: "Look up each number and quote of an answer, or of a page the assistant wrote, on the page it cites, with plain code and no model."
 ---
 

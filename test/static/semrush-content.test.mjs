@@ -51,8 +51,8 @@ describe("the comparison carries \"NotebookLM alternative\"", () => {
     // Checklist P2-3 (14 December 2026): both of Google's names, and "Manualyst" once, in the suffix.
     assert.equal(titleOf(C), "NotebookLM / Gemini Notebook alternative | Manualyst");
     assert.ok(titleOf(C).length <= 60);
-    assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative that cites the page");
-    assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative that cites the page");
+    assert.equal(clean(page(C).root.querySelector("main h1").text), "Manualyst vs Gemini Notebook: a NotebookLM alternative");
+    assert.equal(graphOf(page(C)).find((n) => n["@type"] === "WebPage").name, "Manualyst vs Gemini Notebook: a NotebookLM alternative");
   });
 
   test("its questions are the ones people ask, in its FAQPage too", () => {
