@@ -1,9 +1,9 @@
 ---
 title: "0.1.18: answers from a model in LM Studio or Ollama"
 description: "From the 0.1.18 release a model in LM Studio or Ollama can answer from your documents and cite the page. What it cannot do, what goes where, and six models measured."
-pubDate: 2026-12-26
+pubDate: release
 tags: ["Releases"]
-draft: true
+draft: false
 ogAlt: "0.1.18: answers from a model in LM Studio or Ollama"
 ---
 
@@ -18,8 +18,9 @@ once and replace the app. Your library and chats are kept.
 
 ## A model in LM Studio or Ollama
 
-Open the model list beside the message box and pick a model under LM Studio or Ollama. It has to be made for tool use
-and fit in your Mac's memory. A model that cannot read documents is listed with the reason.
+Open the chip under the message box, press **Model**, and pick one under LM Studio or Ollama. It has to be made for tool use
+and fit in your Mac's memory. A model that cannot read documents is listed apart, with the
+reason.
 
 The model gets read-only tools for the one project: it searches, reads pages and cites them.
 [Check sources](/docs/check-sources) works under its answers as before.
@@ -28,7 +29,16 @@ The model gets read-only tools for the one project: it searches, reads pages and
 use code and the document graph. After an import, the suggested questions, the profile, figure descriptions,
 translations and speakers' names still come from Claude.
 
+Manualyst loads the model into LM Studio when it is not loaded yet, and takes out only what it loaded: at once when you
+quit, after 30 minutes without a question, or when you ask another model. A model in Ollama stays until 30 minutes have
+passed without a question, also after you quit.
+
 [How to set it up](/guides/lm-studio-ollama-rag) has the steps.
+
+## Setup without Claude Code
+
+One way to answer is enough: Claude Code, a running LM Studio or Ollama with a model made for tool use, or a service that
+you have a key for. Setup says what is left out without Claude Code.
 
 ## A page that was not read says so
 
@@ -41,11 +51,14 @@ not a link.
 ## Six models, measured
 
 We gave six models up to 14 questions about two short made-up documents, on one Mac with an M3 Max and 128 GB, on
-25 December 2026. After every answer was read, three had 14 of 14 right, one had 12, one had 10, and one could not
-start. The documents were easy, and real ones are harder. [The table](/guides/lm-studio-ollama-rag#which-models-did-we-measure)
+25 December 2026. After every answer was read, three had 14 of 14 right, one had 12, one had 10, and one failed at every
+question. The documents were easy, and real ones are harder. [The table](/guides/lm-studio-ollama-rag#which-models-did-we-measure)
 has each model with its size, its seconds and what went wrong.
 
-In the finished app: &lt;N4&gt;.
+That was a test program with Manualyst's own search and page tools. In the app itself we asked six of the questions, three
+each on Inkling 2 Mini and gpt-oss 20B: all six right, with the right page.
+
+In the signed app, as you download it: &lt;N4&gt;.
 
 ## What goes where
 
@@ -64,25 +77,44 @@ pages it reads go to that service, which bills you. The key is kept in your Mac'
 ## Model names from Claude Code
 
 The model list now asks the Claude Code on your Mac which models it has, so a new model shows up under its own name. Under
-each answer stands the model that wrote it. Manualyst starts on &lt;N3&gt;.
+each answer stands the model that wrote it.
+
+Where you have picked none, Manualyst starts on Opus 5.5 at high effort. You can pick Opus 5.6. Asked our twenty questions
+once each on 0.1.18, Opus 5.6 cited every page we had noted as needed in 20 of 20 answers, but its answers held about a
+third fewer values and quotes that can be checked. So the start stays where it was.
+
+In Terminal, `manualyst ask` with neither `--model` nor `--effort` now starts on the same model as the app, no longer on
+the one in your Claude Code settings. [Command line](/docs/cli#what-an-ask-starts-on) says how to go back.
 
 ## Compared with 0.1.17
 
-Answers through Claude Code, before release: in our citation test &lt;N1&gt; answers passed, and of twenty questions asked
-of both versions, &lt;N2&gt;.
+We ran both versions before release, with the tested Docling. The answers are Claude's: Claude Code 2.1.358 with Opus 5.5 at
+high effort, without Manualyst's skills and without the web.
+
+- **Page text:** the same on all 965 pages of seven test documents.
+- **Twenty questions, asked once of each version:** 0.1.18 cited every page we had noted as needed in 19 of 20 answers,
+  0.1.17 in all 20. Neither cited a page that does not exist. With one answer a question, so small a difference can be chance.
+- **Our citation test, ten other questions asked twice of 0.1.18 alone:** 20 of 20 answers passed.
 
 ## Fixed
 
 - When you opened another chat while an attachment was still uploading, the message was not sent, and its text appeared
-  in the other chat. Now it stays in the chat you sent it from.
-- `manualyst chats check` could print the first part of a serial number that it should hide, where it shortened a long
-  quote. The number is now hidden before the quote is shortened.
+  in the other chat. Now it goes to the chat you sent it from. If it cannot be sent, its text and files wait in that chat's message
+  box.
+- `manualyst chats check`, `chats search`, `chats artifacts`, `costs` and `service` could show part of a serial number that
+  they should hide, where they shortened a text. It is now hidden first.
 
 ## Known limits
 
+- We have not measured models in LM Studio or Ollama on real documents. Check their answers against the page.
 - One model in LM Studio or Ollama answers at a time. A second question is refused until the first is answered.
 - The first question to a model waits while it loads. In our measurement that took from 1 to 47 seconds.
-- LM Studio's **Require Authentication** has to be off: Manualyst cannot send a token yet.
+- LM Studio's **Require Authentication** has to be off: Manualyst cannot send a token.
+- A model whose prompt template LM Studio cannot use, such as our copy of Muse Glimmer 1.5, looks ready in the list and
+  fails at every question.
+- In a project with several documents, a page number beside a document's name can become a link to that document, also
+  where the sentence sets it aside in unusual words.
+- If you go back to 0.1.17, it opens these chats, but shows every answer as Claude's.
 - Manualyst cannot tell which models in LM Studio belong to a computer linked with LM Link.
 
 [What's new](/whats-new) has every release in short.

@@ -1,19 +1,25 @@
 # Facts ledger: release-0-1-18
 
-App commits: 1bad725 (a model in LM Studio or Ollama in Terminal) and bba2023 (the base of the page's part).
-Read on: 2026-12-26. The post was written before the release was built; read every row again at the release commit.
+App commit: 242c4f5, the frozen code.
+Read on: 2026-12-26. The post was written before the release was built.
 
-**Owed before the post goes out:** N1 (of 20 in the citation test), N2 (twenty questions asked of 0.1.17 and 0.1.18), N3 (the model Manualyst starts on, with its result), N4 (a real answer from LM Studio and one from Ollama in the signed app, with citations and Check sources), and the day of the release. Also owed, for the post and for What's new alike: a second reading, at the release commit, of what was not in the app when they were written: the page's model list, the model names read from Claude Code and the model named under an answer, the attachment fix and the serial number fix.
+Short names: NOTES is the app's `desktop/release-notes/v0.1.18.md`, ROW names a README.md Status row, both read at 474928d, where the app's texts for 0.1.18 are. GUIDE is content/sources/lm-studio-ollama-rag.md.
 
-| Fact as written in the post | Source | Status |
+The post has one number left open, N4: a real answer from LM Studio and one from Ollama in the signed app.
+
+| Fact as written in the post, or in What's new | Source | Status |
 | --- | --- | --- |
-| A model in LM Studio or Ollama searches, reads pages and cites them; what it cannot do; one answer at a time; no token | the ledger of /guides/lm-studio-ollama-rag, content/sources/lm-studio-ollama-rag.md | verified in repo at 1bad725 |
-| Picked in the page's model list | the page's part of the app is not finished at bba2023 | to read again at the release commit |
-| One return of a draft; "[p. 251, not read]"; not a link | app 1bad725 lib/answerer/loop.mjs, lib/answerer/grounding.mjs | verified in repo |
-| Six models, up to 14 questions; 14, 14, 14, 12, 10 and none | the same ledger, "The table" | measured 2026-12-25 |
-| What goes to which program; LM Link; Ollama's updates | app 1bad725 lib/answerer/words.mjs; the same ledger | verified in repo |
-| Your own API key: Anthropic, OpenAI, an OpenAI-compatible address; the keychain; what goes to the service; not run with a real key, owed a second reading | not finished in the app at c9312c4 | to read again at the release commit; no number is given for it |
-| The model list is read from the installed Claude Code; the model that answered stands under the answer | not finished in the app at bba2023 | to read again at the release commit |
-| The attachment and the other chat | app issue #281 | to read again: the fix is not in the app at bba2023 |
-| `manualyst chats check` and part of a serial number | app issue #283 | to read again: the fix is not in the app at bba2023 |
-| Updating: no account from 0.1.16; at 0.1.11 to 0.1.15 sign in first; 0.1.10 or earlier is replaced by one download | content/sources/release-0-1-17.md | verified in repo |
+| A model in LM Studio or Ollama searches, reads pages and cites them; where it is picked; what it cannot do; one answer at a time; no token; memory | NOTES, New, first item, and Good to know; GUIDE | verified in repo |
+| One return of a draft; "[p. 251, not read]"; not a link | app 242c4f5 lib/answerer/loop.mjs, lib/answerer/grounding.mjs; GUIDE | verified in repo |
+| Six models, up to 14 questions: 14, 14, 14, 12, 10 and none; six of the questions in the app itself, all right | ROW "Models in LM Studio and Ollama measured"; ROW "Picking a model in LM Studio or Ollama in the web UI" | measured 2026-12-25 and 2026-12-26 |
+| What goes to which program; LM Link; Ollama's updates | NOTES, "What goes where"; app 242c4f5 lib/answerer/words.mjs | verified in repo |
+| Setup without Claude Code | NOTES, New, second item; ROW "Setup finishes without Claude Code" | verified in repo, hermetic |
+| Your own API key: Anthropic, OpenAI, an OpenAI-compatible address; the keychain; what goes to the service | NOTES, New, third item; ROW "A key of your own for Anthropic, OpenAI or another address" | stand-ins only; no answer was ever made with a real key, and no number is given |
+| The model list is read from the installed Claude Code; the answer names its model | ROW "The models Claude Code really has" | verified in repo; the list read for real on 2.1.358 |
+| The start: Opus 5.5 at high effort; Opus 5.6 cited every needed page in 20 of 20 answers, with 6.9 values and quotes to check in an answer on average, against 10.7 | ROW "Release 0.1.18, compared with 0.1.17"; app 242c4f5 lib/startpick.mjs | measured 2026-12-26, one answer a question |
+| `manualyst ask` without a model and an effort starts there too; how to go back | NOTES, "In Terminal"; ROW "The models Claude Code really has" | verified in repo |
+| Against 0.1.17: 965 of 965 pages of seven test documents; twenty questions once each, every needed page cited in 19 of 20 answers and in 20; no page that does not exist; the citation test on 0.1.18 alone, ten other questions twice, 20 of 20 | ROW "Release 0.1.18, compared with 0.1.17"; NOTES, last item of Good to know | measured on Claude Code 2.1.358, Opus 5.5, high effort, without the app's skills and without the web |
+| The attachment and the other chat | NOTES, Fixes, first item; ROW "Another chat opened while a message is sent" | verified in repo |
+| Part of a serial number in five commands | NOTES, Fixes, second item; ROW "Identifiers in shortened reports" | verified in repo |
+| The known limits | NOTES, Known limits | verified in repo |
+| Updating: no account from 0.1.16; at 0.1.11 to 0.1.15 sign in first; 0.1.10 or earlier is replaced by one download | NOTES, Download; content/sources/release-0-1-17.md | verified in repo |
