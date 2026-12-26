@@ -121,7 +121,7 @@ their pages. That helps with the last three questions:
 
 It runs when you press it, and it is a heuristic. In twenty saved answers it found 118 of 133 quotes and values on their
 cited pages; the rest need your eyes. It would find the 45% above on its page and could not tell you that the sentence
-around it is wrong. [How Check sources works](/blog/check-sources) has the measurements.
+around it is wrong. [How Check sources works](/blog/check-sources) has earlier measurements.
 
 If you are reading many papers for a review, write the page down as you go: a
 [literature review matrix](/guides/literature-review-matrix) has a place for it in every cell. To find a passage again in
