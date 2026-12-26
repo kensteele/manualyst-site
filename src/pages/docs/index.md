@@ -4,7 +4,7 @@ title: "Docs"
 description: "How to install, run and use Manualyst."
 ---
 
-Manualyst is an assistant for the manuals and documents you import. It runs on your own computer.
+Manualyst answers questions from the papers, reports, recordings and other documents you import, and cites the page. It runs on your own computer.
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), with no
@@ -14,14 +14,14 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 - [What Manualyst does, and its limits](/docs/limits): short answers on what it reads, what it costs, where documents are kept, how a citation names the page and the limits that apply.
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
 - [Your Claude plan, an API key or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
-- [Owner's manuals](/docs/manuals): ask about a car, an appliance, electronics or a tool and get the page printed in its manual; your model's profile, recalls, drawings and other languages.
-- [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.
 - [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.
+- [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Patents](/docs/patents): the Patent kind, claims apart from the description, and its explainers.
 - [Recordings](/docs/recordings): audio, video and YouTube links as transcripts made on your Mac, cited by the moment.
-- [Check sources](/docs/check-sources): the numbers and quotes of an answer looked up on the pages they cite.
 - [Document graphs and the Map of the documents](/docs/document-graphs): how a project's documents connect, each relation with its page; what a build costs.
 - [Legal document review](/docs/legal): the Legal kind, for court papers, contracts and law; what it changes, and what it does not do.
+- [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages): the three interactive pages of an empty chat, with their measured time and cost.
+- [Owner's manuals](/docs/manuals): ask about a car, an appliance, electronics or a tool and get the page printed in its manual; your model's profile, recalls, drawings and other languages.
 - [Share link and the Manualyst account](/docs/share-link): a private, encrypted link to a page the assistant made, and the free account it needs.
 - [Use in other apps](/docs/other-apps): let Claude Code, Claude Desktop or another MCP client read a project's documents through Manualyst's read-only MCP server.
 - [Docling](/docs/docling): better PDFs, installed by default on an Apple silicon Mac; what it takes and what changes without it.
@@ -39,9 +39,9 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 - A **recording** is an audio or video file, or a YouTube video's audio, transcribed on your Mac
   and split into segments of a few minutes. Its citations show the moment, such as "Talk 12:47", and
   the viewer plays it from there. See [Recordings](/docs/recordings).
-- A **project** is what you chat with: a name, a kind (an appliance, electronics, a tool, a vehicle,
-  or a set of documents, research papers, patents, recordings or legal papers, a crawled website, or code), one or more documents, and a short profile of
-  your own item or the project's context. The command line calls it an assistant.
+- A **project** is what you chat with: a name, a kind (a set of documents, research papers,
+  patents, recordings or legal papers, a crawled website, code, or an appliance, electronics, a tool or a vehicle
+  with its manual), one or more documents, and a short profile of the project's context or your own item. The command line calls it an assistant.
 - A **patent** project (from 0.1.3) reads a patent the way it is cited: the claims apart from the
   description, the paragraph, claim or figure number next to the page, and each drawing tied to its
   numbered parts. It gives no opinion on infringement or validity. A US patent's pages are numbered
@@ -64,5 +64,5 @@ the app's **Setup and Checks** can install it too; a public source release is pl
   lines. It works with no graphify; with it, a code graph of what calls what is built too, with no model.
 - A **document graph** is a map of how a project's documents connect, each relation with the page it was
   read on. See [Document graphs](/docs/document-graphs).
-- A **citation** is a page reference in an answer, such as `[p. 31]`, or `[Warranty p. 12]` when a
+- A **citation** is a page reference in an answer, such as `[p. 31]`, or `[Vaswani 2017 p. 12]` when a
   project has several documents. In the web UI it opens that page.

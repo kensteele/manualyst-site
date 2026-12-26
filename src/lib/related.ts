@@ -33,9 +33,9 @@ const PAGES: Record<string, { label: string; summary: string }> = {
 };
 
 export const RELATED: Record<string, string[]> = {
-  "/how-it-works": ["/claude/read-pdfs", "/guides/ai-pdf-summarizer", "/use-cases/documentation-chatbot", "/use-cases/pdf-data-extraction"],
+  "/how-it-works": ["/use-cases/research-papers", "/guides/ai-pdf-summarizer", "/use-cases/documentation-chatbot", "/use-cases/pdf-data-extraction"],
 
-  "/docs": ["/how-it-works", "/guides/owners-manual", "/use-cases/research-papers", "/compare"],
+  "/docs": ["/how-it-works", "/use-cases/research-papers", "/guides/transcribe-recordings-mac", "/compare"],
   "/docs/limits": ["/claude/upload-limits", "/compare/notebooklm-source-limits", "/guides/ai-pdf-summarizer", "/compare"],
   "/docs/install-mac": ["/claude/install-claude-code-mac", "/claude/plan-and-limits", "/guides/owners-manual"],
   "/docs/claude-plan": ["/claude/plan-and-limits", "/claude/upload-limits", "/claude/install-claude-code-mac"],

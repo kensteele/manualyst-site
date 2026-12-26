@@ -20,7 +20,7 @@ Facts:
 - Released: Manualyst ${APP_VERSION} for Mac (macOS 13 or later, Apple silicon and Intel), ${APP_RELEASED}, signed with an Apple Developer ID and notarized. ${FREE_DOWNLOAD} It checks for a newer version once a day, asking Manualyst's own service; from 0.1.16 the request needs no account and carries nothing about the user or the library. When the user chooses Download and Install it downloads the update, checks its size, checksum and signature, and installs it on restart or at the next quit (the signed copy in Applications, on a macOS account that may replace it; any other copy gets the download page). A copy at 0.1.11 to 0.1.15 checks only while signed in to a free Manualyst account (an email address and the 6-digit code sent to it), or is replaced by one download from the site. A copy at 0.1.10 or earlier asks GitHub and finds no newer version: download the current one once from the site and replace the app.
 - Share link (from 0.1.11; tested against stand-ins before that release, the live service is new): a page the assistant made can be shared with a private link, viewed at manualyst.com/s/<id>. The page is encrypted on the user's Mac and the key never goes to the service (it is in the link, and kept on the sharer's Mac), so the service cannot read the page. A link lasts 1, 7 or 30 days, can be limited to the first view, and can be revoked. Sharing needs an approved Manualyst account; from 0.1.13 it does not depend on the project's Publish setting.
 - Requires: ${REQUIREMENTS} An API key reaches the Mac app only through Claude Code's own settings or sign-in, and a local model only through Claude Code's ANTHROPIC_BASE_URL; no local model has been tried with it (${u("/docs/claude-plan")}). The app runs on the user's Mac. ${ACCOUNT}
-- Kinds of project: appliances, electronics, tools, vehicles and other items with their manuals; and sets of documents, research papers, patents, recordings and legal papers, each kind with its own rules (a paper's claims apart from its evidence; a patent's claims apart from its description, with the paragraph, claim or figure number; no legal opinion on patents or legal papers).
+- Kinds of project: sets of documents, research papers, patents, recordings and legal papers; and appliances, electronics, tools, vehicles and other items with their manuals; each kind with its own rules (a paper's claims apart from its evidence; a patent's claims apart from its description, with the paragraph, claim or figure number; no legal opinion on patents or legal papers).
 - Interactive pages: an empty chat has three buttons, Quick Card (one screen), Interactive Guide (sections to explore) and Animated Explainer (scenes with a recap), each an HTML page written from the project's documents with page references, opened in a sandboxed viewer, checked in headless Chrome, and checkable with Check sources. Measured: a Quick Card 5.4 to 8.9 minutes and $2.52 to $3.68 on Opus 5.5 (one on Fable 5.2, $5.19); an Animated Explainer 997 seconds to 40 minutes and $5.61 to $17.74 for its build, API-equivalent (${u("/docs/interactive-pages")}).
 - Imports PDF, Word, HTML, Markdown and text files, or links to them. Setup installs Docling (better tables, figures, OCR of scans; needed for Word and HTML) after asking once; the user may decline. Docling needs an Apple silicon Mac; on an Intel Mac PDFs are read as text. From 0.1.17, on Apple silicon with macOS 14 or later, Setup installs the one Docling version that Manualyst was tested with.
 - Images: a PNG, JPEG, WebP or HEIC file imports as a document of one page. With Docling the page's text is OCR of the whole picture; the picture is the page's figure, which Claude can describe. The stored figure is a copy: upright, PNG or JPEG, at most 4 MB and 8,000 pixels on a side, without the file's metadata (place, time, camera, thumbnail) except its color profile; the imported file is kept beside it on the Mac. HEIC needs ffmpeg 9 or later, or macOS's sips. GIF files and links to images are not imported.
@@ -45,14 +45,13 @@ Facts:
 
 ## Pages
 - [Home](${u("/")}): what it does, in the real app
-- [How it works](${u("/how-it-works")}): import, describe and translate, search, ask, check; what leaves the computer
+- [How it works](${u("/how-it-works")}): an AI document reader, step by step: import, describe and translate, search, ask, check; what leaves the computer
 - [${HEADING}](${u("/compare/notebooklm")}): a sourced comparison, checked ${CHECKED_ISO}
 - [Compare](${u("/compare")}): every comparison on the site, each from the other tool's own pages
 - [Showcase](${u("/showcase")}): paper and patent explainers made with Manualyst, with each run's model, time and cost and its Check sources report, then clips of the real app
 - [Download for Mac](${u("/download/mac")})
 - [Install it on a Mac](${u("/docs/install-mac")}): download, first open, updates
 - [Your Claude plan, an API key or a local model](${u("/docs/claude-plan")}): which plans work, an API key, a local model, measured usage, what leaves the Mac, what a run may do
-- [Owner's manuals](${u("/docs/manuals")}): asking about a car, an appliance, electronics or a tool and getting the page printed in its manual; the item kinds, the profile, recalls, drawings and other languages
 - [Quick Card, Interactive Guide and Animated Explainer](${u("/docs/interactive-pages")}): what each makes, measured time and cost, the sandbox, the page check, Check sources, Share link and Print
 - [Research papers](${u("/docs/research-papers")}): the Research kind and its explainers
 - [Patents](${u("/docs/patents")}): the Patent kind and its explainers
@@ -64,9 +63,10 @@ Facts:
 - [Phone access](${u("/docs/phone")}): a private link to the app on your own Mac, for your phone
 - [Command line](${u("/docs/cli")}): the manualyst command, its JSON output and exit codes
 - [Recordings](${u("/docs/recordings")}): audio, video and YouTube links as cited transcripts
-- [Check sources](${u("/docs/check-sources")}): checking an answer against its pages
+- [Check sources](${u("/docs/check-sources")}): looking up the numbers and quotes of an AI answer on the pages it cites
 - [Document graphs and the Map of the documents](${u("/docs/document-graphs")}): how a project's documents connect; building a graph and what it costs
 - [Legal document review](${u("/docs/legal")}): the Legal kind, what it changes and what it does not do
+- [Owner's manuals](${u("/docs/manuals")}): asking about a car, an appliance, electronics or a tool and getting the page printed in its manual; the item kinds, the profile, recalls, drawings and other languages
 - [Use in other apps](${u("/docs/other-apps")}): a project's documents in Claude Code, Claude Desktop or another MCP client
 - [Share link and the Manualyst account](${u("/docs/share-link")}): a private link to a page the assistant made; what the account is for
 - [Docling](${u("/docs/docling")}): what it adds to PDFs, and installing it
