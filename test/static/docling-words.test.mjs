@@ -118,7 +118,7 @@ describe("the Docling page from 0.1.17", () => {
   });
 
   test("a page that says scans are read says that they can fail on macOS 13", () => {
-    for (const path of ["/docs/manuals", "/guides/ai-pdf-summarizer", "/guides/owners-manual", "/use-cases/pdf-data-extraction", "/how-it-works"]) {
+    for (const path of ["/docs/manuals", "/guides/ai-pdf-summarizer", "/guides/owners-manual", "/use-cases/pdf-data-extraction", "/use-cases/document-search", "/how-it-works"]) {
       assert.match(textOf(path), /[Oo]n macOS 13 a scanned PDF can fail to import \(Scanned pages\)\./, path);
       assert.ok(page(path).root.querySelector('main a[href="/docs/docling#scanned-pages"]'), path);
     }
@@ -142,6 +142,7 @@ describe("the Docling page from 0.1.17", () => {
       "/use-cases/research-papers": "It needs an Apple silicon Mac.",
       "/use-cases/patent-claims": "cuts out the drawings, on an Apple silicon Mac.",
       "/use-cases/pdf-data-extraction": "about 890 MB to download and about 2 GB of disk, and it needs an Apple silicon Mac.",
+      "/use-cases/document-search": "Word, HTML, scans and the tables and figures of a PDF need Docling, which runs on Apple silicon only.",
       "/use-cases/documentation-chatbot": "which setup installs by default after asking once, on an Apple silicon Mac.",
     };
     for (const [path, words] of Object.entries(WORDS)) says(textOf(path), [words], path);

@@ -11,7 +11,7 @@ export const DOC_META: Record<string, { title?: string; description?: string }> 
   },
   "/docs/check-sources": {
     title: "Check sources: look up AI numbers and quotes",
-    description: "Check sources looks up each number and quote of an AI answer on the page it cites, with plain code and no second model, and says what it did not find there.",
+    description: "Check sources looks up the quotes of an AI answer, and its values with a unit, on the pages they cite, with plain code and no second model, and says what is missing.",
   },
   "/docs/claude-plan": {
     description: "Which Claude plans run Manualyst's answers, how an Anthropic API key or a local model reaches a run, what a question costs, and what leaves your Mac.",

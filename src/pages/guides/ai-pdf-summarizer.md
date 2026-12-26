@@ -26,7 +26,7 @@ like any other, so it cites its pages like any other.
 3. **Ask for the summary you want**, in plain words: "Summarize chapter 4", "What are the main findings,
    with citations?", "Sum up the report's recommendations in five points".
 4. **Tap a page reference** in the answer to read the page yourself.
-5. **Press Check sources** under the answer to see whether each cited number and quote is on its page.
+5. **Press Check sources** under the answer to see whether each cited quote, and each value with a unit, is on its page.
 
 ## What makes a summary that cites the page different?
 
@@ -60,7 +60,7 @@ and waits for **Send anyway**.
 
 ## How does Check sources check a summary?
 
-It looks up each number and quote of the summary on the page it cites, with plain code. No model reads
+It looks up each quote of the summary, and each value with a unit, on the page it cites, with plain code. No model reads
 anything, nothing is sent anywhere, and it costs nothing. [Check sources](/docs/check-sources) lists:
 
 - each value next to a citation (a percentage, an interval, a rating) and whether it is on the cited
