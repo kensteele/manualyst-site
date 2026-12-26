@@ -59,7 +59,9 @@ That was a test program with Manualyst's own search and page tools. Through the 
 finished code, we asked six of the questions, once each, three on Inkling 2 Mini and three on gpt-oss 20B: all six right,
 with the right page.
 
-In the signed app, as you download it: &lt;N4&gt;.
+In the signed app, as you download it, we asked about the same handbook again: three questions on Inkling 2 Mini
+in LM Studio and five on gpt-oss 20B in Ollama. All eight answers were right. Two of gpt-oss's, in a chat that Claude had
+begun, named the page in a form of its own, so it stayed plain text there and was no link.
 
 ## What goes where
 
