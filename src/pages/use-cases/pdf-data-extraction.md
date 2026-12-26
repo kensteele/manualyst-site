@@ -5,7 +5,7 @@ metaTitle: "PDF data extraction with the page cited"
 description: "PDF data extraction as questions and answers: Manualyst quotes a table value or a figure with the page it is printed on, and Check sources looks each one up."
 section: "Use cases"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 To pull a value out of a PDF and know where it came from, import the PDF into Manualyst, a free Mac app,
@@ -54,8 +54,7 @@ an estimate. The assistant can also look at any figure while it answers.
 ## How do I get a table value with its page?
 
 1. **Install Manualyst** from the [download page](/download/mac) (version %APP_VERSION%) and say yes to
-   Docling at setup, on an Apple silicon Mac. Answers run through Claude Code with
-   [your own Claude plan or an API key](/docs/claude-plan).
+   Docling at setup, on an Apple silicon Mac. Answers run through Claude Code with [your own Claude plan or an API key](/docs/claude-plan), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
 2. **Import the PDF** into a project: a file, or a link to one.
 3. **Ask for the value** in plain words, and name the table or the row if you know it.
 4. **Tap the page reference** in the answer and read the value on the page itself.
@@ -110,8 +109,7 @@ guides went from 8 to 0 and from 16 to 3. Those numbers were printed only in dra
   before you rely on a number.
 - Check sources checks values with a unit, statistics written whole and quotes next to a page
   reference. A bare number with no unit is not checked.
-- With every question, the question, the project's profile and the pages the assistant reads go to
-  Claude under your own plan or key. The PDF, the search index and your chats stay in a folder on your
+- With every question, the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. The PDF, the search index and your chats stay in a folder on your
   Mac.
 
 ## Questions
@@ -147,7 +145,6 @@ description on the cited page.
 
 ### What does PDF data extraction cost in Manualyst?
 
-The app is free, and it has no subscription of its own. Answers run through Claude Code with your own
-Claude Pro, Max or Ultra plan or an Anthropic API key. Measured on a Claude subscription, two questions
+The app is free, and it has no subscription of its own. Answers run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). Measured on a Claude subscription, two questions
 about a research paper came to $0.19 and $0.20, API-equivalent. On a plan these count against its usage
 limits; with an API key they are what the API bills.

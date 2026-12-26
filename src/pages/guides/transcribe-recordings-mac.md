@@ -5,7 +5,7 @@ metaTitle: "Transcription with timestamps you can cite"
 description: "Turn an interview, talk or YouTube video into a transcription with timestamps, made on your Mac. Answers from Manualyst cite the moment, such as 12:47."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 Manualyst, a free Mac app, turns an audio or video file or a YouTube link into a transcription with
@@ -109,9 +109,9 @@ transcript are kept in your library.
 | Reading a video's comments | Fetched from YouTube when you ask | No, except in a project with a document graph: adding the comments to the graph does |
 | Working out speakers' names | Sends the transcript to Claude | Yes |
 | After an import | Claude reads parts of your documents to draft the project's questions and profile | Yes |
-| Asking a question | Your question, the project's context and the parts of the transcript the assistant reads go to Claude | Yes |
+| Asking a question | Your question, the project's context and the parts of the transcript the assistant reads go to Claude, or to LM Studio or Ollama if you picked a model there | Yes, for Claude |
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 [Your Claude plan](/docs/claude-plan) has the whole list of what leaves your Mac.
 
 ## How long can a recording be, and how fast is it?
@@ -134,8 +134,7 @@ question box uses the same Whisper to turn what you say into the text of your qu
 
 No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. Manualyst never uploads
 a recording. A YouTube link downloads that video's audio from YouTube to your Mac. When you ask a
-question, your question, the project's context and the parts of the transcript the assistant reads go to
-Claude to write the answer, under your own plan or key.
+question, your question, the project's context and the parts of the transcript the assistant reads go to Claude to write the answer, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
 
 ### Does the YouTube video need captions?
 

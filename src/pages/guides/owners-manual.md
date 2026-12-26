@@ -5,7 +5,7 @@ metaTitle: "Owner's manual: find it online, then ask it"
 description: "To find an owner's manual online, look up the model number and get the PDF from the maker's own support site. Then import it into Manualyst and ask questions."
 section: "Guides"
 published: "2026-12-14"
-updated: "2026-12-25"
+updated: "2026-12-26"
 ---
 
 To find your owner's manual online, read the model number off the product's label or its settings
@@ -101,12 +101,11 @@ and it does not invent repair steps, wiring, part numbers or specifications it h
 
 ## What does it cost, and what leaves my Mac?
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
 The app is a free download, with no account.
 
 The manual, its pages, the search index and your chats are kept in one folder on your Mac. With every
-question, the question, your profile and the pages the assistant reads go to Claude under your own plan
-or key. [Your Claude plan](/docs/claude-plan) has the whole list.
+question, the question, your profile and the pages the assistant reads go to Claude under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan](/docs/claude-plan) has the whole list.
 
 ## Questions
 
@@ -121,15 +120,11 @@ number.
 ### Is there a manual AI that answers from my own manual?
 
 Yes, that is what Manualyst does. You import the manual's PDF into a project, ask in plain words, and
-every answer cites the page number printed in the manual, one tap from the page itself. Answers come from
-Claude, through Claude Code with your own Claude plan or an API key, and the assistant reads the pages
-before it answers. Where the manual is silent, it says so. It runs on a Mac with macOS 13 or later.
+every answer cites the page number printed in the manual, one tap from the page itself. Answers come from Claude, through Claude Code with your own Claude plan or an API key, or from a model in LM Studio or Ollama. The assistant is told to read the pages before it answers. Where the manual is silent, it says so. It runs on a Mac with macOS 13 or later.
 
 ### Can I ask questions about a user manual PDF for free?
 
-The app is a free download, with no account. Manualyst has no subscription of its own. Its answers need Claude Code with your own
-Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude
-Code. On a plan, answers count against your plan's usage limits; with an API key they're billed at the
+The app is a free download, with no account. Manualyst has no subscription of its own. Answers from Claude need Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer without a plan. On a plan, answers count against your plan's usage limits; with an API key they're billed at the
 API's rates.
 
 ### Does it work with a car manual?
