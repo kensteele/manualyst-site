@@ -112,3 +112,4 @@ answer with Claude, the usage limits of your Claude plan. A model in LM Studio o
 
 A document that is not in English has its pages translated into English for search after import, so an English
 question finds the page. Quotes stay in the original language, with the translation marked as a machine translation.
+The translation is an extra that Claude does: without Claude Code the pages stay in their own language, and search finds them by their own words.

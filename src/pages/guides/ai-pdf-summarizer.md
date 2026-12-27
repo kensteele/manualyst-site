@@ -86,7 +86,7 @@ alone is not a summary of the paper.
 
 A PDF that is not in English has its pages translated into English after import, so an English request
 finds the page. Quotes stay in the original language, with the translation marked as a machine
-translation.
+translation. The translation is an extra that Claude does: without Claude Code the pages stay in their own language, and search finds them by their own words.
 
 If you use it as an AI textbook summarizer, ask chapter by chapter. The measured runs on this site are
 papers, patents and manuals; no textbook has been measured here.

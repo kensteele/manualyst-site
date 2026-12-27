@@ -123,3 +123,4 @@ NHTSA.
 
 Yes. After import its pages are translated into English, so an English question finds the right page.
 Quotes stay in the manual's own language, with the translation marked as a machine translation.
+The translation is an extra that Claude does: without Claude Code the pages stay in their own language, and search finds them by their own words.
