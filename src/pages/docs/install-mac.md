@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 489b539f); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app b2c782bc); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -40,8 +40,11 @@ its **Use** button first. A key you type goes into Manualyst's Settings, which S
 then **Open Manualyst**: you can import and search documents without any model. If something else is missing, its row says
 what is wrong, and a **Fix** button does it for you where Manualyst can.
 
-If you choose another way and Claude Code is not installed or is signed out, Manualyst does not start it. You can
-change who answers at any time in Settings, under **Answering and defaults**.
+If you choose another way and Claude Code is not installed or is signed out, Claude Code is turned off, and Setup says
+so. It stays off, also when you sign in to it later in Terminal, until you turn it on in Settings or choose it in Setup.
+If it is signed in, Setup shows a ticked box, **Also keep Claude Code for what only it does**, such as figure descriptions
+and translation. With the tick, Claude Code can read your documents after an import, also when another model answers. Take
+the tick out to keep Claude Code out. You can change who answers at any time in Settings, under **Answering and defaults**.
 
 After an update the app opens as before. It also opens when LM Studio or Ollama is not running; start it to ask. You can
 come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
