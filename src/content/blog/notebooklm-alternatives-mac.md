@@ -23,7 +23,7 @@ below comes from each maker's own pages, read on 14 December 2026. A fact no pag
 
 Costs differ widely. Gemini Notebook starts free with 50 sources per notebook, Elephas costs $19 a month, or
 $15 a month billed yearly, after a 7-day trial, and Manualyst is a free app whose answers need a paid Claude
-plan or an API key. Manualyst is this site's app, so its facts come from its source code and tests, and a
+plan, an API key, or a model you run in LM Studio or Ollama. Manualyst is this site's app, so its facts come from its source code and tests, and a
 section below says where the others are better.
 
 ## Which Gemini Notebook alternative fits your job?
@@ -243,12 +243,13 @@ analyzing, and writing scientific literature." It runs on the web. The pages rea
 ## Which NotebookLM alternatives are free?
 
 Most of them, in some form. Six are free plans of paid services, two are free software you run yourself, and
-Manualyst is a free app that needs a paid Claude plan. Elephas has a trial only.
+Manualyst is a free app that answers through your own paid Claude plan, an API key, or a model in LM Studio or
+Ollama. Elephas has a trial only.
 
 | Tool | Where it runs | What it costs | What is free | Limits its pages state |
 | --- | --- | --- | --- | --- |
 | Gemini Notebook | Browser, plus Android, iPhone and iPad apps | Free; Google AI Plus is $4.99 a month in the US | "Sign up at no charge" with a Google account | 50 sources per notebook, 100 notebooks; a source up to 500,000 words or 200MB |
-| Manualyst | Mac app, macOS 13 or later, Apple silicon and Intel | Free app; answers need a Claude Pro, Max or Ultra plan or an API key | The app; it has no subscription of its own | A recording up to 9 hours 45 minutes; a website crawl 25 pages unless you choose more |
+| Manualyst | Mac app, macOS 13 or later, Apple silicon and Intel | Free app; answers need a Claude Pro, Max or Ultra plan, an API key, or a model in LM Studio or Ollama | The app; it has no subscription of its own | A recording up to 9 hours 45 minutes; a website crawl 25 pages unless you choose more |
 | Elephas | Desktop app for macOS 14 or later on Apple silicon, and Windows | $19 a month, or $15 a month billed yearly; Professional $29 a month | A 7-day trial, "No card needed" | The trial "runs on one computer" |
 | AnythingLLM | Desktop app for macOS 13.3 or later, Windows and Linux | Desktop app free; hosted Cloud $50 or $99 a month | The desktop app: "Download Free" | "No token limits"; no file limit stated |
 | Open Notebook | Self-hosted with Docker | No plan or price | The software, MIT licensed | None stated |
@@ -351,8 +352,9 @@ mention may still exist. That is why the tables say "not stated" and never "no".
 Prices and limits change quickly. Every figure here was read on 14 December 2026. The prices of ChatGPT,
 Perplexity and SciSpace are drawn by script and were read from a US connection, so yours may differ.
 
-Manualyst's own limits are plain. It needs a Mac and a paid Claude plan or an API key. It has no phone app in
-the download and no audio or video overviews. Recordings need Apple silicon and macOS 14 or later.
+Manualyst's own limits are plain. It needs a Mac, and a paid Claude plan, an API key, or enough memory for a model
+in LM Studio or Ollama. It has no phone app in the download and no audio or video overviews.
+Recordings need Apple silicon and macOS 14 or later.
 
 ## Questions
 
@@ -373,8 +375,8 @@ allows.
 
 Several start free. AnythingLLM's desktop app is a free download for macOS 13.3 or later. Open Notebook is
 MIT-licensed software you run with Docker. Claude Projects and ChatGPT Projects are on their free plans, with
-limits. Manualyst is a free app, but its answers need a paid Claude plan or an API key. Elephas has a 7-day
-trial.
+limits. Manualyst is a free app, but its answers need a paid Claude plan, an API key, or a model you run in
+LM Studio or Ollama. Elephas has a 7-day trial.
 
 ### Which NotebookLM alternative keeps my documents on my Mac?
 

@@ -86,17 +86,17 @@ on Google Cloud Platform.
 
 | Criterion | Apple Intelligence | Notion AI | Evernote | Manualyst |
 | --- | --- | --- | --- | --- |
-| Where it runs | Part of macOS 27; Siri AI is a beta | Notion's cloud, with desktop and mobile apps | Apps for iOS, Android, web, Windows and Mac | A Mac app; answers are written by Claude |
+| Where it runs | Part of macOS 27; Siri AI is a beta | Notion's cloud, with desktop and mobile apps | Apps for iOS, Android, web, Windows and Mac | A Mac app; answers are written by Claude, or by a model in LM Studio or Ollama if you pick one |
 | Mac requirement | Siri AI: macOS 27; a Mac with M1 or later, or MacBook Neo | [Apple silicon or Intel](https://www.notion.com/desktop); minimum macOS not on the download page | [A Mac download](https://evernote.com/en-us/download); minimum macOS not on the download page | macOS 13 or later, Apple silicon or Intel |
-| Where documents are kept | Where they already are: on screen, in the Finder or added to a conversation | In Notion's cloud, in the United States by default | On Google Cloud Platform, in the United States | In a folder on your Mac; the question and the pages read go to Claude |
+| Where documents are kept | Where they already are: on screen, in the Finder or added to a conversation | In Notion's cloud, in the United States by default | On Google Cloud Platform, in the United States | In a folder on your Mac; the question and the pages read go to Claude, or to LM Studio or Ollama if you pick a model there |
 | What an answer cites | Not mentioned on the pages read | Its sources; the page of a PDF is not mentioned | The feature pages do not say | The page number printed in the document |
-| Price | No price given; daily limits, more with certain iCloud+ plans | Business: $20 per seat a month yearly, $24 monthly | AI on every plan, with limits; Free $0, Starter $8.25 a month yearly | Free app; needs a Claude Pro, Max or Ultra plan or an API key |
+| Price | No price given; daily limits, more with certain iCloud+ plans | Business: $20 per seat a month yearly, $24 monthly | AI on every plan, with limits; Free $0, Starter $8.25 a month yearly | Free app; answers need a Claude Pro, Max or Ultra plan, an API key, or a model in LM Studio or Ollama |
 
 ## Where does Manualyst fit?
 
 Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents
-through your own Claude plan, and cites the page number printed in the document. Among Notion AI
-alternatives and Evernote alternatives it is the narrow one: a library kept on your own Mac, and answers you can
+through your own Claude plan or a model in LM Studio or Ollama, and cites the page number
+printed in the document. Among Notion AI alternatives and Evernote alternatives it is the narrow one: a library kept on your own Mac, and answers you can
 check against the printed page.
 
 You import PDFs, Word files, web pages, pictures, recordings or YouTube links. An answer cites the page label

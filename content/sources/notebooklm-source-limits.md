@@ -33,4 +33,4 @@ Short names. HELP is https://support.google.com/gemininotebook/answer/. SITE is 
 | A recording up to 9 hours 45 minutes; a YouTube video up to 4 hours | SITE index.astro FAQ "Which documents can I import?" | verified in repo |
 | An answer reads one project's pages; cites the printed page; the reference names the document when there are several | SITE how-it-works.astro ("limited to the one project"); CLAUDE.md of the app ("a ref names its manual when a project has several"); src/config.ts APP_IS | verified in repo |
 | More than 12 documents shown by theme in interactive pages | SITE src/pages/docs/interactive-pages.md ("A project of more than 12 documents is shown as a collection, by theme, never document by document.") | verified in repo |
-| Answers through Claude Code with Claude Pro, Max or Ultra or an API key | SITE src/config.ts REQUIREMENTS | verified in repo |
+| Answers through Claude Code with Claude Pro, Max or Ultra or an Anthropic API key, or, from 0.1.18, through a model in LM Studio or Ollama; the plan's usage limits count when Claude answers | SITE src/config.ts REQUIREMENTS | verified in repo |

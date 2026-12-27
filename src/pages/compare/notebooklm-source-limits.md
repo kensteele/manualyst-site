@@ -117,6 +117,6 @@ pages say.
 ### Is there a NotebookLM alternative without a source limit per notebook?
 
 Manualyst groups documents into projects on your Mac, and its documentation gives no number of documents per
-project. Its limits are the ones listed above, such as 9 hours 45 minutes per recording, and the usage limits of
-your Claude plan. It is a different kind of tool: answers cite the printed page, and Check sources looks the values
-up on it.
+project. Its limits are the ones listed above, such as 9 hours 45 minutes per recording, and, when Claude
+answers, the usage limits of your plan. It is a different kind of tool: answers cite the
+printed page, and Check sources looks the values up on it.

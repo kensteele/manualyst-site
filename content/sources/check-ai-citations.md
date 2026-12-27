@@ -34,4 +34,4 @@ A draft for the owner's yes. Every outside page below was opened on 2026-12-25. 
 | Check sources: a button, plain code, no second AI; each quote, and each value with a unit, beside a citation, and no bare count; a heuristic; 118 of 133 quotes and values in twenty saved answers | CHECK, opening, "What it reads" and "Reading the report" | verified in repo |
 | A tap opens the page, with the number printed in the document | `src/pages/docs/limits.md`, "How does a citation name the page?" | verified in repo |
 | Web lookup, ticked for a message, lets the assistant search the web | `src/pages/docs/research-papers.md`, "What it changes" | verified in repo |
-| macOS 13 or later; own paid Claude plan or an Anthropic API key | `src/config.ts` REQUIREMENTS; `src/pages/docs/limits.md` | verified in repo |
+| macOS 13 or later; own paid Claude plan, an Anthropic API key, or a model in LM Studio or Ollama | `src/config.ts` REQUIREMENTS; `src/pages/docs/limits.md` | verified in repo |

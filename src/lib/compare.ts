@@ -24,7 +24,7 @@ export const TITLE = "NotebookLM / Gemini Notebook alternative";
 export const HEADING = "Manualyst vs Gemini Notebook: a NotebookLM alternative";
 // The blog post that compares more alternatives than this page does; the page links it and it links the page.
 export const ALTERNATIVES_POST = "/blog/notebooklm-alternatives-mac";
-export const DESCRIPTION = `A Mac app that answers on your Mac through your own Claude plan, beside Gemini Notebook (NotebookLM): page citations, price, limits. Checked ${CHECKED}.`;
+export const DESCRIPTION = `A Mac app answering on your Mac with your own Claude plan or a local model, beside Gemini Notebook (NotebookLM): citations, price, limits. Checked ${CHECKED}.`;
 // In the order they are first cited on the page, so the numbers read 1, 2, 3 from the top.
 export const sources = [
   { id: "g-rename", title: "NotebookLM is now Gemini Notebook", pub: "Google blog", url: "https://blog.google/innovation-and-ai/products/gemini-notebook/notebooklm-gemini-notebook/", date: "16 July 2026" },
