@@ -19,7 +19,7 @@ import { breadcrumbs } from "../../lib/seo";
 ---
 <Base
   title="Download for Mac, free: macOS 13 or later"
-  description={`Download Manualyst ${APP_VERSION} for Mac, free: macOS 13 or later, Apple silicon and Intel, signed and notarized. Answers run on your own Claude plan or API key, or a model in LM Studio or Ollama.`}
+  description={`Download Manualyst ${APP_VERSION} for Mac, free: macOS 13 or later, Apple silicon and Intel, notarized. Claude is not required: a model in LM Studio or Ollama can answer.`}
   schema={[breadcrumbs([{ name: "Download for Mac", path: "/download/mac" }])]}
 >
   {DOWNLOADS_OPEN && <link slot="head" rel="stylesheet" href="/share/download.css" />}
@@ -43,7 +43,7 @@ import { breadcrumbs } from "../../lib/seo";
       <FirstOpen />
     </section>
 
-    <p class="small"><a href="/docs/claude-plan">What a Claude plan, an API key or a local model takes</a></p>
+    <p class="small"><a href="/docs/claude-plan">What a local model, a Claude plan or an API key takes</a></p>
     <p class="small"><a href="/download/windows">Looking for Windows?</a></p>
   </div>
 </Base>

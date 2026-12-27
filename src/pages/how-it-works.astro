@@ -28,7 +28,7 @@ const stages = [
     <header class="intro">
       <span class="eyebrow">How it works</span>
       <h1>An AI document reader you can check</h1>
-      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your papers, reports, recordings and other documents into a library on your computer, and gives Claude a small set of read-only tools to search it, read its pages and look at its pictures. From 0.1.18 a model in LM Studio or Ollama can do the reading instead. The answer has to cite those pages.</p>
+      <p class="lede">Manualyst is an AI document reader for your Mac. It turns your papers, reports, recordings and other documents into a library on your computer, and gives the model you choose a small set of read-only tools to search it and read its pages. Claude is not required: from 0.1.18 that model can be one in LM Studio or Ollama. The answer has to cite those pages.</p>
     </header>
 
     <ol class="flow">
@@ -57,7 +57,8 @@ const stages = [
           a larger one the figures on pages with little text), and translates the pages of a document that is not
           in English. Search then finds a label printed only in a drawing, and an English question finds a page printed in
           Ukrainian. Page numbers and citations do not change. These runs have no tools at all: one picture or one page in,
-          one description or translation out.
+          one description or translation out. They are an extra that Claude does: without Claude Code on your Mac they are left
+          out, and importing, page search and answers work without them.
         </p>
         <div class="pair">
           <blockquote class="excerpt">
@@ -81,16 +82,19 @@ const stages = [
       <li id="ask" data-reveal>
         <h2>Ask</h2>
         <p>
-          Each question starts Claude Code on your computer with your own sign-in. Its built-in tools are off: no shell and
-          no file edits. Instead it gets read-only tools that search this project's documents, read their pages, look at a
-          figure and read your profile, limited to the one project, and tools that write only the pages you ask for, into
-          that chat's own folder. It reads the pages before it answers and cites
-          them, and where the documents are silent, it says so. That is AI document analysis held to the page: the numbers
+          Each question goes to the model you choose. It gets read-only tools that search this project's documents, read their
+          pages and read your profile, limited to the one project. It is told to read the pages before it answers and to cite
+          them, and to say so where the documents are silent. That is AI document analysis held to the page: the numbers
           in a paper's table, a comparison across two reports or the dates in a contract each come back with the page they are on.
         </p>
         <p>
-          From 0.1.18 you can pick a <a href="/guides/lm-studio-ollama-rag">model in LM Studio or Ollama</a> instead. It gets the tools that search and
-          read, without figures, the web or pages to write, and a page it cites but did not read is marked "not read".
+          With a <a href="/guides/lm-studio-ollama-rag">model in LM Studio or Ollama</a>, from 0.1.18, it gets reading tools only: no
+          figures, no web and no pages to write. A page it cites but did not read is marked "not read".
+        </p>
+        <p>
+          With Claude in place of a local model, a question starts Claude Code on your computer with your own sign-in. Claude
+          Code's built-in tools are off: no shell and no file edits. It can also look at a figure, and write the pages you ask
+          for, into that chat's own folder.
         </p>
         <Screen device="mac" name="desk-answer-paper" width={720} alt="A chat about a research paper on a Mac: the answer explains the method, cites p. 1 and shows the paper's own figure with its page reference." caption="An answer about a 50-page paper, with the paper's own figure and its page." />
         {artPost && <p class="small"><a href={artPost.href}>{artPost.text}</a></p>}
@@ -168,10 +172,11 @@ const stages = [
         <div>
           <h3>Leaves, and where to</h3>
           <ul>
-            <li>Your question, the project's profile, and the pages and figures the assistant reads, go to Claude through Claude Code, under your own account.</li>
-            <li>If you pick a <a href="/guides/lm-studio-ollama-rag#what-leaves-my-mac">model in LM Studio or Ollama</a>, your question, the chat so far, the profile and the pages it reads go to that program on your Mac, and not to Claude. LM Studio may pass them to a computer you linked with LM Link, and Ollama goes online by itself for its updates.</li>
+            <li>Your question, the project's profile and the pages the assistant reads go to the model you choose: one in LM Studio or Ollama, or Claude.</li>
+            <li>With a <a href="/guides/lm-studio-ollama-rag#what-leaves-my-mac">model in LM Studio or Ollama</a>, they and the chat so far go to that program on your Mac, and not to Claude. LM Studio may pass them to a computer you linked with LM Link, and Ollama goes online by itself for its updates.</li>
+            <li>With Claude in place of a local model, they go to Claude through Claude Code, under your own account, and so do the figures it looks at.</li>
             <li>If you <a href="/docs/claude-plan#with-your-own-key-without-claude-code">save an API key</a> for Anthropic, OpenAI or another service and pick its model, the question, the chat so far and the pages it reads go to that service, and your profile only where you allow it (on for Anthropic, off for every other). This is new, and not yet tried by us on a live account.</li>
-            <li>Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go.</li>
+            <li>Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go. Without Claude Code on your Mac, none of this runs.</li>
             <li>Publish to claude.ai, an advanced option that is off until you turn it on: the page you choose goes to your own claude.ai account.</li>
             <li>Claude Code's own telemetry: every run the Mac app starts sets Claude Code's switches for no telemetry and no error reports. Your own chat with an advisor is the exception: it keeps telemetry on, which the advisor needs, and only error reports off.</li>
             <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>

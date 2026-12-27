@@ -51,12 +51,13 @@ export const github = GITHUB_ON
  * test/static/requirements.test.mjs). Checked against the app's code (lib/claude.mjs runEnv passes an
  * ANTHROPIC_API_KEY through to Claude Code, which uses it in -p mode; every run loads Claude Code's own
  * settings) and against claude.com/pricing (Free has no Claude Code; Pro, Max and Ultra do), read 2026-12-12.
- * From 0.1.18 a model in LM Studio or Ollama can answer too (the app's lib/answerer). Claude Code stays first in the
- * sentence: it is the way the answers were measured on real documents. /guides/lm-studio-ollama-rag has the other one.
+ * From 0.1.18 a model in LM Studio or Ollama can answer too (the app's lib/answerer), so Claude is a choice and the
+ * sentence says that first (the owner, 2026-12-26). /guides/lm-studio-ollama-rag has what such a model needs, what is
+ * missing with it, and that the answers were measured on real documents with Claude only.
  * /docs/claude-plan says what each setup takes; content/sources/claude-plan.md has the sources.
  */
 export const REQUIREMENTS =
-  "Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.";
+  "Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
 
 /**
  * What needs a Manualyst account, and that the download needs none: one sentence each, word for word the same on
@@ -82,7 +83,7 @@ export const SITE = {
   name: "Manualyst",
   url: "https://manualyst.com",
   description:
-    "Manualyst is a research app that answers questions from the papers, reports and recordings you import and cites the printed page. It is a free download for Mac; its answers run through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key, or through a model in LM Studio or Ollama.",
+    "Manualyst is a research app that answers questions from the papers, reports and recordings you import and cites the printed page. It is a free download for Mac, and Claude is not required: answers run through a model in LM Studio or Ollama, or through Claude Code with your own paid Claude plan (Pro, Max or Ultra) or an Anthropic API key.",
   owner: "Ken Steele",
   /** The support mailbox: the footer, Privacy and /signin name it. scripts/check-content.mjs lets this one address through. */
   support: "support@manualyst.com",

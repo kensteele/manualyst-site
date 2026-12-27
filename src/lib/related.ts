@@ -17,7 +17,7 @@ const PAGES: Record<string, { label: string; summary: string }> = {
   "/blog/interactive-artifacts-claude-code": { label: "Interactive artifacts with Claude Code", summary: "eight lessons from building these pages" },
   "/showcase": { label: "Explainers made from real documents", summary: "papers and patents, each with its model, time and cost" },
   "/docs/limits": { label: "What Manualyst does, and its limits", summary: "short answers on files, cost, citations and limits" },
-  "/docs/claude-plan": { label: "Your Claude plan, an API key or another model", summary: "which plans work, what a question costs, and what leaves your Mac" },
+  "/docs/claude-plan": { label: "Your Claude plan, an API key or a local model", summary: "Claude is not required: what each choice takes, what a question costs, and what leaves your Mac" },
   "/docs/manuals": { label: "Ask an owner's manual", summary: "the item kinds, your model's profile, and the printed page" },
   "/docs/interactive-pages": { label: "Interactive pages", summary: "a Quick Card, an Interactive Guide or an Animated Explainer from your documents" },
   "/docs/research-papers": { label: "The Research kind", summary: "a paper's claims kept apart from its evidence" },
@@ -37,7 +37,7 @@ export const RELATED: Record<string, string[]> = {
 
   "/docs": ["/how-it-works", "/use-cases/research-papers", "/guides/transcribe-recordings-mac", "/compare"],
   "/docs/limits": ["/claude/upload-limits", "/compare/notebooklm-source-limits", "/guides/ai-pdf-summarizer", "/compare"],
-  "/docs/install-mac": ["/claude/install-claude-code-mac", "/claude/plan-and-limits", "/guides/owners-manual"],
+  "/docs/install-mac": ["/guides/lm-studio-ollama-rag", "/claude/install-claude-code-mac", "/claude/plan-and-limits", "/guides/owners-manual"],
   "/docs/claude-plan": ["/guides/lm-studio-ollama-rag", "/claude/plan-and-limits", "/claude/upload-limits", "/claude/install-claude-code-mac"],
   "/docs/manuals": ["/guides/owners-manual", "/explainers/quick-reference-card", "/use-cases/documentation-chatbot"],
   "/docs/interactive-pages": ["/explainers/quick-reference-card", "/showcase", "/use-cases/patent-claims", "/blog/interactive-artifacts-claude-code"],
@@ -51,7 +51,7 @@ export const RELATED: Record<string, string[]> = {
   "/docs/other-apps": ["/claude/read-pdfs", "/docs/cli", "/docs/document-graphs"],
   "/docs/phone": ["/guides/owners-manual", "/explainers/quick-reference-card", "/how-it-works"],
   "/docs/docling": ["/use-cases/pdf-data-extraction", "/use-cases/document-search", "/claude/read-pdfs", "/docs/limits"],
-  "/docs/quick-start": ["/claude/install-claude-code-mac", "/docs/cli", "/docs/install-mac"],
+  "/docs/quick-start": ["/guides/lm-studio-ollama-rag", "/claude/install-claude-code-mac", "/docs/cli", "/docs/install-mac"],
   "/docs/cli": ["/guides/lm-studio-ollama-rag", "/docs/other-apps", "/docs/check-sources", "/docs/document-graphs"],
 
   "/compare/is-notebooklm-free": ["/compare/notebooklm-source-limits", "/compare/notebooklm", "/blog/notebooklm-alternatives-mac", "/claude/plan-and-limits"],

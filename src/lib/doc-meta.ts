@@ -14,7 +14,7 @@ export const DOC_META: Record<string, { title?: string; description?: string }> 
     description: "Check sources looks up the quotes of an AI answer, and its values with a unit, on the pages they cite, with plain code and no second model, and says what is missing.",
   },
   "/docs/claude-plan": {
-    description: "Which Claude plans run Manualyst's answers, how an API key or a model in LM Studio or Ollama is used, what a question costs, and what leaves your Mac.",
+    description: "Claude is not required: how a model in LM Studio or Ollama, a Claude plan or an API key answers in Manualyst, what a question costs, and what leaves your Mac.",
   },
   "/docs/cli": {
     title: "The manualyst command line",
@@ -28,7 +28,7 @@ export const DOC_META: Record<string, { title?: string; description?: string }> 
     description: "A map of how a project's documents connect: parts, steps and facts, each with its page. What a graph needs, how to build one, and what it costs.",
   },
   "/docs/install-mac": {
-    description: "How to download, install and open Manualyst on a Mac with macOS 13 or later, set up Claude Code and the optional tools, and how the app updates itself.",
+    description: "How to install and open Manualyst on a Mac with macOS 13 or later, and set up a model in LM Studio or Ollama, or Claude, to answer. How the app updates itself.",
   },
   "/docs/interactive-pages": {
     title: "Interactive pages made from your documents",
