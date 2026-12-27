@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 19d21caa); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app 489b539f); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -35,9 +35,10 @@ Claude is not required:
   tried by us on a live account). It bills you.
 - **Your Claude subscription**, through Claude Code. Setup can install it and sign you in through your browser.
 
-Choose one, press **Use this as my default**, then **Open Manualyst**. Or press **Later**: you can import and search
-documents without any model. If something else is missing, its row says what is wrong, and a **Fix** button does it for
-you where Manualyst can.
+Choose one and its model, press **Use this as my default**, then **Open Manualyst**. For a key in your environment, press
+its **Use** button first. A key you type goes into Manualyst's Settings, which Setup opens for you. Or press **Later**,
+then **Open Manualyst**: you can import and search documents without any model. If something else is missing, its row says
+what is wrong, and a **Fix** button does it for you where Manualyst can.
 
 If you choose another way and Claude Code is not installed or is signed out, Manualyst does not start it. You can
 change who answers at any time in Settings, under **Answering and defaults**.
