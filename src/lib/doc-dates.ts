@@ -7,11 +7,11 @@
 export const DOC_DATES: Record<string, { published: string; modified: string }> = {
   "/docs": { published: "2026-11-29", modified: "2026-12-26" },
   "/docs/check-sources": { published: "2026-12-02", modified: "2026-12-26" },
-  "/docs/claude-plan": { published: "2026-12-12", modified: "2026-12-26" },
+  "/docs/claude-plan": { published: "2026-12-12", modified: "2026-12-27" },
   "/docs/cli": { published: "2026-11-29", modified: "2026-12-26" },
   "/docs/docling": { published: "2026-12-02", modified: "2026-12-26" },
   "/docs/document-graphs": { published: "2026-12-12", modified: "2026-12-26" },
-  "/docs/install-mac": { published: "2026-11-29", modified: "2026-12-26" },
+  "/docs/install-mac": { published: "2026-11-29", modified: "2026-12-27" },
   "/docs/interactive-pages": { published: "2026-12-12", modified: "2026-12-26" },
   "/docs/legal": { published: "2026-12-12", modified: "2026-12-26" },
   "/docs/limits": { published: "2026-12-14", modified: "2026-12-26" },
