@@ -39,7 +39,7 @@ describe("the home page names the category", () => {
   test("its title says AI research assistant, its first sentence is the definition, and the download has its requirements beside it", () => {
     const home = page("/");
     const title = home.root.querySelector("title").text;
-    assert.equal(title, "AI research assistant that cites the exact page | Manualyst");
+    assert.equal(title, "Manualyst: AI research assistant that cites the exact page");
     assert.ok(title.length <= 60, `${title.length} characters`);
     assert.equal(
       clean(home.root.querySelector(".hero .lede").text).split(". ")[0] + ".",

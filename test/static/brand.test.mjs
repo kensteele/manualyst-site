@@ -23,9 +23,9 @@ const DEFINITION = `Manualyst is ${APP_IS}.`;
 const home = () => page("/");
 
 describe("the name in the titles", () => {
-  test("the home page's title names the category, ends with the name, is about 60 characters at most, and og:title says the same", () => {
+  test("the home page's title starts with the name, names the category, is about 60 characters at most, and og:title says the same", () => {
     const title = home().root.querySelector("title").text;
-    assert.match(title, / \| Manualyst$/);
+    assert.match(title, /^Manualyst: /);
     assert.ok(title.length <= 60, `${title.length} characters: "${title}"`);
     assert.equal(home().root.querySelector('meta[property="og:title"]').getAttribute("content"), title);
   });
