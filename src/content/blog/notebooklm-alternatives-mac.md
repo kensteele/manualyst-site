@@ -22,8 +22,8 @@ below comes from each maker's own pages, read on 14 December 2026. A fact no pag
 "not stated", not guessed. No tool was installed or tried for this post.
 
 Costs differ widely. Gemini Notebook starts free with 50 sources per notebook, Elephas costs $19 a month, or
-$15 a month billed yearly, after a 7-day trial, and Manualyst is a free app whose answers need a paid Claude
-plan, an API key, or a model you run in LM Studio or Ollama. Manualyst is this site's app, so its facts come from its source code and tests, and a
+$15 a month billed yearly, after a 7-day trial, and Manualyst is a free app that answers through a model you run in LM Studio or Ollama, at no charge, or through a paid
+Claude plan or an API key. Manualyst is this site's app, so its facts come from its source code and tests, and a
 section below says where the others are better.
 
 ## Which Gemini Notebook alternative fits your job?
@@ -58,10 +58,10 @@ means the maker's pages read on 14 December 2026 do not say. It never means the 
 | --- | --- | --- | --- | --- | --- |
 | Runs on | Browser, plus Android, iPhone and iPad apps | Mac app | Desktop app for Mac and Windows | Desktop app for macOS, Windows and Linux | Self-hosted with Docker, used in a browser |
 | Mac requirement | Mac app not stated | macOS 13 or later, Apple silicon and Intel | macOS 14 or later on Apple silicon; Intel not stated | macOS 13.3 or later, Apple silicon and Intel | Docker Desktop; macOS version not stated |
-| Where documents are kept | A copy at Google, under your account | On your Mac; the question, the project's profile and the pages read go to Claude, or to LM Studio or Ollama if you pick a model there | "Your documents stay stored on your computer" | On your device, "with no data leaving your device" | Your own install: "Self-hosted, your data" |
+| Where documents are kept | A copy at Google, under your account | On your Mac; the question, the project's profile and the pages read go to the model you choose, in LM Studio or Ollama or Claude | "Your documents stay stored on your computer" | On your device, "with no data leaving your device" | Your own install: "Self-hosted, your data" |
 | What a citation names | "Direct quotes, text, and images"; page numbers not stated | The page number printed in the document | "The quoted passage and the page, slide, or sheet it came from" | "Every answer shows its sources"; page numbers not stated | "The sources, notes and insights they used"; page numbers not stated |
 | File types | Google Docs, Slides and Sheets, PDF, Word, PowerPoint, text, images, audio, ePub, web URLs, YouTube | PDF, Word, HTML, Markdown, text, photos, recordings, YouTube links, a crawled website | PDF, Word, PowerPoint, Excel, Markdown, text, CSV, HTML, EPUB, images of text, a web page | PDF, Word, PowerPoint, Excel, EPUB, images through OCR, audio and video | "PDFs, videos, audio, web pages, Office docs, and more" |
-| Free plan | Yes: 50 sources per notebook | The app is free; answers need a paid Claude plan, an API key or a model in LM Studio or Ollama | No free plan listed; a 7-day trial | Yes: the desktop app | Yes: free software |
+| Free plan | Yes: 50 sources per notebook | The app is free, and so are answers from a model in LM Studio or Ollama; Claude's need a paid plan or an API key | No free plan listed; a 7-day trial | Yes: the desktop app | Yes: free software |
 | Paid plans (US) | Google AI Plus $4.99, Pro $19.99, Ultra $99.99 or $199.99 a month | None of its own | $19 a month, or $15 a month billed yearly (Personal) | Hosted Cloud $50 or $99 a month | None: "Pay only for AI usage" |
 | Open source | Not stated | Not stated | Not stated | Yes, MIT | Yes, MIT |
 | Model on your own computer | Not stated | From 0.1.18, a model in LM Studio or Ollama | Yes, an on-computer model | Yes, built in | Yes, through Ollama or another local server |
@@ -112,11 +112,10 @@ Intel. It cites the page number printed in the document, and a tap opens that pa
 
 - **Choose it for:** answers you will act on, from papers, reports, patents, court papers, recordings and manuals. A
   reference such as p. 251, p. iv or p. e878 matches the paper copy.
-- **Test carefully:** answers are written by Claude unless you pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag),
-  so the pages the assistant reads leave your Mac. It has no phone app in the download, and no audio or video overviews.
-- **Check before paying:** the app is free, but [answers from Claude need your own plan](/docs/claude-plan): Pro, Max
-  or Ultra, or an Anthropic API key. Claude's free plan does not include Claude Code. A model in LM Studio or Ollama needs
-  a Mac with enough memory.
+- **Test carefully:** with a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) we measured easy documents only, and with Claude the pages the assistant reads leave your Mac. It has no phone app in the download, and no audio or video overviews.
+- **Check before paying:** you may not have to. The app is free, and a model in LM Studio or Ollama answers at no charge on a Mac with
+  enough memory. [Answers from Claude need your own plan](/docs/claude-plan): Pro, Max or Ultra, or an Anthropic API key.
+  Claude's free plan does not include Claude Code.
 
 ### Elephas: a confidential-work choice for files that stay on your computer
 
@@ -243,13 +242,12 @@ analyzing, and writing scientific literature." It runs on the web. The pages rea
 ## Which NotebookLM alternatives are free?
 
 Most of them, in some form. Six are free plans of paid services, two are free software you run yourself, and
-Manualyst is a free app that answers through your own paid Claude plan, an API key, or a model in LM Studio or
-Ollama. Elephas has a trial only.
+Manualyst is a free app that answers through a model in LM Studio or Ollama, or your own paid Claude plan or an API key. Elephas has a trial only.
 
 | Tool | Where it runs | What it costs | What is free | Limits its pages state |
 | --- | --- | --- | --- | --- |
 | Gemini Notebook | Browser, plus Android, iPhone and iPad apps | Free; Google AI Plus is $4.99 a month in the US | "Sign up at no charge" with a Google account | 50 sources per notebook, 100 notebooks; a source up to 500,000 words or 200MB |
-| Manualyst | Mac app, macOS 13 or later, Apple silicon and Intel | Free app; answers need a Claude Pro, Max or Ultra plan, an API key, or a model in LM Studio or Ollama | The app; it has no subscription of its own | A recording up to 9 hours 45 minutes; a website crawl 25 pages unless you choose more |
+| Manualyst | Mac app, macOS 13 or later, Apple silicon and Intel | Free app; no charge per answer with a model in LM Studio or Ollama, or a Claude Pro, Max or Ultra plan or an API key | The app; it has no subscription of its own | A recording up to 9 hours 45 minutes; a website crawl 25 pages unless you choose more |
 | Elephas | Desktop app for macOS 14 or later on Apple silicon, and Windows | $19 a month, or $15 a month billed yearly; Professional $29 a month | A 7-day trial, "No card needed" | The trial "runs on one computer" |
 | AnythingLLM | Desktop app for macOS 13.3 or later, Windows and Linux | Desktop app free; hosted Cloud $50 or $99 a month | The desktop app: "Download Free" | "No token limits"; no file limit stated |
 | Open Notebook | Self-hosted with Docker | No plan or price | The software, MIT licensed | None stated |
@@ -289,11 +287,10 @@ Elephas, AnythingLLM and Open Notebook can each answer about your documents with
 says its model runs "locally and on device". Open Notebook can use Ollama or another local server. For
 documents that must never leave the machine, those three are the ones to look at.
 
-Manualyst keeps the documents, the search index and the chats on your Mac, but as installed its answers are written
-by Claude: the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key.
-From 0.1.18 you can pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) instead. We measured six on easy
-documents, with mixed results, and what runs after an import stays with Claude. LM Studio may also pass a question to a
-computer you linked with LM Link.
+Manualyst can too, from 0.1.18, and Claude is not required: pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). We
+measured six on easy documents, with mixed results. LM Studio may pass a question to a computer you linked with LM Link, and if
+Claude Code is set up, what runs after an import still goes to Claude. The documents, the search index and the chats are kept on your
+Mac. If you pick Claude, the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key.
 
 The other six keep the documents themselves in the cloud. Perplexity's Mac app has a Local mode "On a supported
 Apple silicon Mac", for the app's tasks. Its page does not say that mode covers a Project's files.
@@ -335,8 +332,8 @@ Manualyst is one of the ten, so here is where the others do something it does no
 
 - **Gemini Notebook:** free, in the browser, apps for phones, audio and video overviews, and Drive files kept in
   sync.
-- **Elephas, AnythingLLM and Open Notebook:** a model on your own computer. Elephas and AnythingLLM also run on
-  Windows.
+- **Elephas, AnythingLLM and Open Notebook:** AnythingLLM has a model built in, Open Notebook is open source and
+  self-hosted, and Elephas and AnythingLLM also run on Windows.
 - **Claude Projects, ChatGPT Projects and Perplexity Projects:** a free plan that includes projects, on the web.
 - **Elicit and SciSpace:** built for scientific papers. Elicit searches more than 138 million of them.
 
@@ -352,8 +349,8 @@ mention may still exist. That is why the tables say "not stated" and never "no".
 Prices and limits change quickly. Every figure here was read on 14 December 2026. The prices of ChatGPT,
 Perplexity and SciSpace are drawn by script and were read from a US connection, so yours may differ.
 
-Manualyst's own limits are plain. It needs a Mac, and a paid Claude plan, an API key, or enough memory for a model
-in LM Studio or Ollama. It has no phone app in the download and no audio or video overviews.
+Manualyst's own limits are plain. It needs a Mac, and enough memory for a model in LM Studio or Ollama, or a paid Claude
+plan or an API key. It has no phone app in the download and no audio or video overviews.
 Recordings need Apple silicon and macOS 14 or later.
 
 ## Questions
@@ -375,15 +372,15 @@ allows.
 
 Several start free. AnythingLLM's desktop app is a free download for macOS 13.3 or later. Open Notebook is
 MIT-licensed software you run with Docker. Claude Projects and ChatGPT Projects are on their free plans, with
-limits. Manualyst is a free app, but its answers need a paid Claude plan, an API key, or a model you run in
-LM Studio or Ollama. Elephas has a 7-day trial.
+limits. Manualyst is a free app, and from 0.1.18 a model you run in LM Studio or Ollama answers at no charge; Claude is a choice that
+needs a paid plan or an API key. Elephas has a 7-day trial.
 
 ### Which NotebookLM alternative keeps my documents on my Mac?
 
 Manualyst, Elephas and AnythingLLM keep the documents on your computer, and Open Notebook on your own install.
-Where the answer is written differs: Elephas, AnythingLLM and Open Notebook can use a model on your computer,
-while with every question Manualyst sends the question, the project's profile and the pages it reads to
-Claude, or, from 0.1.18, to LM Studio or Ollama if you pick a model there.
+Where the answer is written is your choice in all four: each can use a model on your computer, Manualyst from 0.1.18 through LM
+Studio or Ollama. If you choose Claude there, with every question Manualyst sends the question, the project's profile and the pages
+it reads to Claude.
 
 ### Which one cites the page number of a PDF?
 

@@ -61,14 +61,16 @@ describe("the comparison carries \"NotebookLM alternative\"", () => {
     assert.deepEqual(ldFaq(page(C)).map((f) => f.q), faq);
   });
 
-  test("\"Is NotebookLM free?\" is answered from Google's dated plans page, and Manualyst's own cost names the paid plan", () => {
+  test("\"Is NotebookLM free?\" is answered from Google's dated plans page, and Manualyst's own cost names the local model first, then the paid plan", () => {
     const dd = (q) => clean(page(C).root.querySelectorAll(".faq div").find((d) => clean(d.querySelector("dt").text) === q).querySelector("dd").text);
     const google = dd("Is NotebookLM free?");
     assert.ok(google.includes('says to "Sign up at no charge" with a Google account. The free plan takes 50 sources per notebook'), google);
     assert.ok(google.includes("(Google's plans page, read 14 December 2026)"), google);
     assert.ok(page(C).root.querySelector("#src-g-limits a[href='https://support.google.com/gemininotebook/answer/16213268']"));
     const ours = dd("Is Manualyst a free NotebookLM alternative?");
-    assert.ok(ours.startsWith("The app is; the answers are not."), ours);
+    // The owner, 2026-12-26: Claude is not required, so the answer is yes and names the local choice before the plan.
+    assert.ok(ours.startsWith("Yes. The app is a free download, with no account."), ours);
+    assert.ok(ours.indexOf("LM Studio or Ollama is enough") > 0 && ours.indexOf("LM Studio or Ollama is enough") < ours.indexOf("Claude Pro, Max or Ultra plan"), ours);
     assert.ok(ours.includes("Claude's free plan does not include Claude Code."), ours);
   });
 

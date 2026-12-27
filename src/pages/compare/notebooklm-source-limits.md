@@ -87,7 +87,7 @@ number of documents per project. It does give these limits, from its [FAQ](/#faq
 | An answer | Reads the pages of one project, and cites each page by the number printed in the document; with several documents, the reference names the document too |
 | A collection | A project of more than 12 documents is shown by theme in its interactive pages, never document by document |
 
-Manualyst's answers run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, so the usage limits that apply are your Claude plan's. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer too, with no plan's limits. [What each setup takes](/docs/claude-plan).
+Claude is not required, and which usage limits apply depends on who answers. A [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag), from 0.1.18, has no plan's limits. Claude answers through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, within your Claude plan's limits. [What each setup takes](/docs/claude-plan).
 
 ## Questions
 
@@ -118,5 +118,5 @@ pages say.
 
 Manualyst groups documents into projects on your Mac, and its documentation gives no number of documents per
 project. Its limits are the ones listed above, such as 9 hours 45 minutes per recording, and, when Claude
-answers, the usage limits of your Claude plan. It is a different kind of tool: answers cite the
+answers and not a model in LM Studio or Ollama, the usage limits of your Claude plan. It is a different kind of tool: answers cite the
 printed page, and Check sources looks the values up on it.

@@ -86,16 +86,16 @@ on Google Cloud Platform.
 
 | Criterion | Apple Intelligence | Notion AI | Evernote | Manualyst |
 | --- | --- | --- | --- | --- |
-| Where it runs | Part of macOS 27; Siri AI is a beta | Notion's cloud, with desktop and mobile apps | Apps for iOS, Android, web, Windows and Mac | A Mac app; answers are written by Claude, or by a model in LM Studio or Ollama if you pick one |
+| Where it runs | Part of macOS 27; Siri AI is a beta | Notion's cloud, with desktop and mobile apps | Apps for iOS, Android, web, Windows and Mac | A Mac app; answers are written by the model you choose, one in LM Studio or Ollama or Claude |
 | Mac requirement | Siri AI: macOS 27; a Mac with M1 or later, or MacBook Neo | [Apple silicon or Intel](https://www.notion.com/desktop); minimum macOS not on the download page | [A Mac download](https://evernote.com/en-us/download); minimum macOS not on the download page | macOS 13 or later, Apple silicon or Intel |
-| Where documents are kept | Where they already are: on screen, in the Finder or added to a conversation | In Notion's cloud, in the United States by default | On Google Cloud Platform, in the United States | In a folder on your Mac; the question and the pages read go to Claude, or to LM Studio or Ollama if you pick a model there |
+| Where documents are kept | Where they already are: on screen, in the Finder or added to a conversation | In Notion's cloud, in the United States by default | On Google Cloud Platform, in the United States | In a folder on your Mac; the question and the pages read go to the model you choose, in LM Studio or Ollama or Claude |
 | What an answer cites | Not mentioned on the pages read | Its sources; the page of a PDF is not mentioned | The feature pages do not say | The page number printed in the document |
-| Price | No price given; daily limits, more with certain iCloud+ plans | Business: $20 per seat a month yearly, $24 monthly | AI on every plan, with limits; Free $0, Starter $8.25 a month yearly | Free app; answers need a Claude Pro, Max or Ultra plan, an API key, or a model in LM Studio or Ollama |
+| Price | No price given; daily limits, more with certain iCloud+ plans | Business: $20 per seat a month yearly, $24 monthly | AI on every plan, with limits; Free $0, Starter $8.25 a month yearly | Free app; no charge per answer with a model in LM Studio or Ollama, or a Claude Pro, Max or Ultra plan or an API key |
 
 ## Where does Manualyst fit?
 
 Manualyst is a free Mac app that answers questions about your PDFs, manuals, papers, patents and other documents
-through your own Claude plan or a model in LM Studio or Ollama, and cites the page number
+through a model in LM Studio or Ollama or your own Claude plan, and cites the page number
 printed in the document. Among Notion AI alternatives and Evernote alternatives it is the narrow one: a library kept on your own Mac, and answers you can
 check against the printed page.
 
@@ -106,13 +106,11 @@ with plain code and no second model.
 As an Apple Intelligence alternative for a Mac that is not on macOS 27, it runs on macOS 13 or later, on Apple
 silicon and Intel.
 
-Manualyst is free, and its answers run
-through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18,
-through a [model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag); Claude's free plan does not include
-Claude Code. The documents, the search index and your chats stay in one folder on
-your Mac, but the question, the project's profile and the pages the assistant reads go to Claude,
-or to LM Studio or Ollama if you picked a model there.
-[Your Claude plan](/docs/claude-plan) says what leaves your Mac, and [its limits](/docs/limits) are listed:
+Manualyst is free, and Claude is not required: from 0.1.18 a [model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag)
+is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude
+Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The documents, the search index and your chats stay in one folder on
+your Mac, but the question, the project's profile and the pages the assistant reads go to the model you choose, in LM Studio or Ollama or Claude.
+[Your Claude plan, an API key or a local model](/docs/claude-plan) says what leaves your Mac, and [its limits](/docs/limits) are listed:
 there is no phone or Windows app.
 
 See also

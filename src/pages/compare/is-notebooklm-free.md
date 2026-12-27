@@ -70,19 +70,19 @@ for the Google AI plans.
 
 Gemini Notebook runs in the browser and in apps for Android and for iPhone and iPad; Google names no Mac or Windows
 app. [Manualyst](/compare/notebooklm) is a Mac app. The app is a free download, with no account. It has no
-subscription of its own. Answers from Claude are not free, though: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer without a plan, if your Mac has the memory for one. [What each setup takes](/docs/claude-plan).
+subscription of its own. Claude is not required: from 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) answers with no plan, no key and no charge, if your Mac has the memory for one. Answers from Claude are a choice and are not free: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. [What each setup takes](/docs/claude-plan).
 
 So the honest comparison is this:
 
 | Criterion | Gemini Notebook | Manualyst |
 | --- | --- | --- |
 | The app | Free in the browser and on phones | Free Mac app (macOS 13 or later) |
-| The answers | Free within standard limits; more with a Google AI plan | Your own paid Claude plan or API key, or a model in LM Studio or Ollama |
+| The answers | Free within standard limits; more with a Google AI plan | No charge with a model in LM Studio or Ollama; or your own paid Claude plan or API key |
 | Where your sources are kept | A copy at Google, under your Google account | A library folder on your Mac; the pages the assistant reads go to Claude, or to LM Studio or Ollama if you picked a model there |
 | What a citation names | A quote from the source | The page number printed in the document, one tap from the page |
 
-If you already pay for Claude, Manualyst adds no cost of its own. If you pay for nothing, Gemini Notebook's free
-plan is the cheaper start. [The full comparison](/compare/notebooklm) sets the two side by side, with Google's own
+If your Mac can run a model in LM Studio or Ollama, or you already pay for Claude, Manualyst adds no cost of its own. If neither is
+so, Gemini Notebook's free plan is the cheaper start. [The full comparison](/compare/notebooklm) sets the two side by side, with Google's own
 pages as sources, and [the post on other alternatives](/blog/notebooklm-alternatives-mac) adds more tools.
 
 ## Questions
@@ -114,5 +114,5 @@ school accounts are not reviewed by people and not used for training, according 
 
 ### What is the cheapest way to use Manualyst?
 
-The app is free; answers from Claude need Claude Code with a Claude Pro, Max or Ultra plan, or an Anthropic API key billed at the API's rates. If you already have one of these, Manualyst costs nothing more. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer too. On a plan, an answer counts against
+With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag), from 0.1.18: the app is free, and so is each answer. Your Mac needs enough memory for the model. Answers from Claude need Claude Code with a Claude Pro, Max or Ultra plan, or an Anthropic API key billed at the API's rates. If you already have one of these, Manualyst costs nothing more. On a plan, an answer counts against
 the plan's usage limits. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the details.
