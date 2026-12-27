@@ -56,6 +56,10 @@ When you turn it on again, it does not catch up by itself on what was passed ove
 If `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set, Setup and Settings offer to use it, without Claude Code. Manualyst stores only the
 variable's name and sends the key only to api.anthropic.com or api.openai.com. The service bills you.
 
+An app opened from the Finder does not get a variable that only your shell sets. Setup in the Mac app can ask your shell for it, if that
+is zsh or bash. If you choose such a key while Manualyst is open, the app says: "Quit Manualyst and open it again to use this key."
+We have not tried this yet in the app opened from the Finder. [How it works](/docs/claude-plan#with-your-own-key-without-claude-code).
+
 Claude Code no longer gets that key from Manualyst. If it is signed out now, sign in, or choose the key itself as your way to answer.
 
 ## See how far a crawl is

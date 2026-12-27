@@ -203,6 +203,13 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
     says(textOf("/docs/share-link"), ["A link for only the first view has been used by then, so loading it again shows that the page is gone."], "/docs/share-link");
   });
 
+  test("0.1.19: a key that only the shell sets: what the app says when it is chosen, and that it was not tried from the Finder", () => {
+    for (const path of ["/blog/release-0-1-19", "/docs/claude-plan"]) {
+      says(textOf(path), ['the app says: "Quit Manualyst and open it again to use this key."'], path);
+      assert.match(textOf(path), /We have not tried (?:it|this) yet in the app opened from the Finder\./, path);
+    }
+  });
+
   test("0.1.18: a model in LM Studio or Ollama, what was not read, model names, the fixes; no bullet over 55 words", () => {
     assert.equal(entries[1].querySelector("h3").text, "Manualyst 0.1.18 for Mac");
     const points = entries[1].querySelectorAll(".points > li").map((el) => el.text.replace(/\s+/g, " ").trim());

@@ -10,6 +10,7 @@ The numbers of the comparison with 0.1.18 are missing: <N1> to <N6>. A second re
 | Fact as written in the post, or in What's new | Source | Status |
 | --- | --- | --- |
 | Who answers: Setup's question, the default, a project's choice, Never use it, off after the update, a key from the environment, an exported key that Claude Code no longer gets | content/sources/claude-plan.md, "Who answers by default, Never use it, and keys (0.1.19)" | verified in repo; stand-ins and made-up keys only |
+| A key that only the shell sets: Setup can ask zsh or bash, and the app is to be quit and opened again when the key is chosen while it is open | NOTES, "More on who answers"; app c5da8072 setup/answering.mjs `shellChoose`, `shellQuit`, desktop/lib/shellcommand.mjs (nobody is asked where the app holds a key or a sign-in itself, so "can") | verified in repo; not tried in the app opened from the Finder |
 | Turned on again, Claude Code does not catch up by itself | NOTES, "More on who answers" | from the note |
 | Going back to 0.1.18: no defaults, no Never use it, a key from the environment is asked for again, an open page of 0.1.19 is to be loaded again | NOTES, "Known limits" | from the note; read in the code there, not tried |
 | A page that was open before the update is to be loaded again; else it may refuse a question, and the words it then shows | NOTES, "After the update"; app c5da8072 server/chats.mjs `OLD_PAGE`: only where a default or a project's choice is stored, so "may" | verified in repo |

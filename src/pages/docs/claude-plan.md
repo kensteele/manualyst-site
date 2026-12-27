@@ -88,8 +88,10 @@ other service only when you switch that on. Web lookup, and pages and charts, st
 say so and offer to use it. Manualyst keeps only the variable's name. It sends the key only to the service's own address,
 api.anthropic.com or api.openai.com, and never gives it to Claude Code. If the variable is gone later, Manualyst says so and
 uses nothing else in its place. An app opened from the Finder does not get a variable that only your shell sets.
-So Setup in the Mac app asks your login shell whether a key is set, which can take 5 seconds, and Manualyst starts its own
-background part through that shell if you choose the key. This works with zsh and bash; with another shell, type the key instead.
+So Setup in the Mac app can ask your login shell whether a key is set, which can take 5 seconds. If you choose that key, Manualyst
+starts its own background part through that shell from then on, which reads the shell's startup files at each start. If you choose it
+while Manualyst is open, the app says: "Quit Manualyst and open it again to use this key." This works with zsh and bash; with
+another shell, type the key instead. We have not tried it yet in the app opened from the Finder.
 
 Such a service is separate from Claude Code: it is asked only where you chose it, also with **Never use it**.
 
