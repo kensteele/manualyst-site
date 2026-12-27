@@ -181,6 +181,7 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
       "Crawl anyway... goes on for that one crawl, at your own risk.",
       "Only at the Mac, not over the phone link.",
       'If you relied on "Default" for it, tick Advisor once in each project',
+      "That may not get further either: it solves no captcha and signs in nowhere.",
       "If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that",
     ], "the 0.1.19 entry");
     // robots.txt: no page says that it is always followed.

@@ -64,6 +64,21 @@ goes on until you press **Crawl at my own risk**.
 If you crawl a site again and it comes back much smaller than the document, the document still stays as it was. New is
 **Keep the smaller crawl...**, for when the site really did shrink.
 
+## When a site turns programs away
+
+Some sites answer Manualyst's browsers with a refusal, or with a check for a person. The crawl's row then says what the site
+answered, and has **Crawl anyway...** with a question of its own. After a yes, at your own risk and for that one crawl, Manualyst
+tries once more with a browser that looks more like a person's.
+
+**That may not get further either.** It solves no captcha and signs in nowhere. It got into sites we made up for the test, and
+it did not get into the one public test page we tried that really refuses. It needs Crawl4AI. The page limit and the pause
+between pages stay.
+
+If you chose not to follow a site's robots.txt and the site turns programs away as well, that crawl has this further try too.
+
+When it fails, open the pages in your own browser, save them as HTML files, and add those to the project. In
+Terminal, `--ignore-block` asks the same question.
+
 ## The advisor is off until you tick it
 
 An advisor is a stronger Claude model that the answering one can consult, and it uses more of your plan. Until now the

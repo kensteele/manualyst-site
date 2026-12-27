@@ -111,6 +111,12 @@ can press **Crawl anyway...** and go on for that one crawl, at your own risk: th
 site may block your computer. The page limit and the pause between pages stay, and the document says that robots.txt was
 not followed.
 
+## What if the site turns the crawl away?
+
+From 0.1.19 you can let Manualyst try once more, at your own risk, with a browser that looks more like a person's. It needs
+Crawl4AI, the second crawler in Setup and Checks. It may not get further either: it solves no captcha and signs in nowhere. What
+works then is to open the pages in your own browser, save them as HTML files, and add those files to the project.
+
 ## What does it cost, and what leaves my Mac?
 
 Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code. On a plan, answers
