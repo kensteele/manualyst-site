@@ -21,7 +21,7 @@ fact is used. Limits change, so check the linked page before you plan around a n
 | claude.ai and the apps | Text and visual elements up to 100 pages; text only from 101 to 1,000 | 1,000 pages a PDF |
 | The Claude API | Each page as an image, with the page's extracted text | 600 pages a request (100 when the context window is under 1M tokens); 128 MB a request |
 | Claude Code | Its Read tool: a short PDF whole, a longer one in page ranges | Ranges of up to 20 pages at a time |
-| Manualyst | Imports the PDF on your Mac; Claude Code reads its pages through read-only tools | Your Claude plan's usage limits |
+| Manualyst | Imports the PDF on your Mac; Claude Code, or a model in LM Studio or Ollama, reads its pages through read-only tools | With Claude, your Claude plan's usage limits |
 
 ## Can Claude read PDFs in claude.ai?
 
@@ -104,7 +104,8 @@ Both can be true, not built in but installable. No Anthropic page read for this 
 ## How does Manualyst read PDFs with Claude?
 
 Manualyst is a free Mac app that does the reading set-up for you. You import PDFs into a library on your Mac,
-and each question starts Claude Code with its built-in tools off. Claude Code gets
+and you choose who reads them: Claude, or a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). With Claude, each
+question starts Claude Code with its built-in tools off. Claude Code gets
 [read-only tools](/how-it-works) instead: search the project's documents, read a page, look at a figure. It
 reads the pages before it answers and cites them.
 
@@ -121,8 +122,8 @@ Three things differ from handing a PDF to a chat:
    quotes, and its values with a unit, on the pages they cite, and lists what it did not find there.
 
 The question, the project's profile and the pages the assistant reads go to Claude under your own account. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
-[Installing Claude Code on a Mac](/claude/install-claude-code-mac) covers that part, and Manualyst
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+[Installing Claude Code on a Mac](/claude/install-claude-code-mac) covers the part for Claude, and Manualyst
 %APP_VERSION% is on [the download page](/download/mac).
 
 ## Questions
@@ -131,14 +132,14 @@ Manualyst is free, and its answers run through Claude Code on your Mac with your
 
 Manualyst is one. It is a free Mac app: you import PDFs, Word files, web pages or recordings into a project, and
 each question starts Claude Code, which searches that project through read-only tools and answers with the printed
-page cited. Claude Code has to be installed and signed in on the same Mac, and Manualyst's setup screen checks
-both.
+page cited. For that, Claude Code has to be installed and signed in on the same Mac, and Manualyst's setup screen
+checks both. Manualyst does not require it: from 0.1.18 a model in LM Studio or Ollama can answer without Claude Code.
 
 ### Can I chat with PDFs on my Claude subscription, without an API key?
 
-Yes, in two ways. Claude's own apps read a PDF you upload to a chat. In Manualyst, the answers run through Claude
-Code signed in with a Claude Pro, Max or Ultra plan, so no API key is needed, and each answer counts toward that
-plan's usage limits. Claude's free plan does not include Claude Code.
+Yes, in two ways. Claude's own apps read a PDF you upload to a chat. In Manualyst, if you choose Claude, the answers run through
+Claude Code signed in with a Claude Pro, Max or Ultra plan, so no API key is needed, and each answer counts toward that
+plan's usage limits. Claude's free plan does not include Claude Code; a model in LM Studio or Ollama answers with no plan at all.
 
 ### Can Claude read images and charts in a PDF?
 

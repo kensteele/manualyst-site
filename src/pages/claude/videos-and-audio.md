@@ -69,7 +69,7 @@ As text. There are three ways, from the quickest to the one that keeps the times
 2. **Connect a tool.** Anthropic's directory has connectors and plugins from other companies that work with
    video or transcripts. Each has its own terms, price and view of your files, so read its page first.
 3. **Transcribe it on your Mac.** [Manualyst](/docs/recordings) takes a YouTube link or an audio or video file,
-   makes the transcript on your Mac with Whisper, and has Claude answer from it with the moment cited.
+   makes the transcript on your Mac with Whisper, and has Claude, or a model in LM Studio or Ollama, answer from it with the moment cited.
 
 If you use no Claude plan, Google's Gemini Notebook reads YouTube too. Its
 [source page](https://support.google.com/gemininotebook/answer/16215270) says that "Only the text transcript of
@@ -97,8 +97,8 @@ project, and Whisper transcribes it on your Mac, with no Claude run spent on tha
   transcript.
 - **What leaves your Mac:** the recording is never uploaded; text from its transcript is sent to Claude. After an
   import Claude reads parts of it to draft the project's questions and profile, and it can also translate it or
-  work out the speakers' names. When you ask, your question, the project's context and the parts of the transcript
-  the assistant reads go to Claude, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan](/docs/claude-plan) has the whole
+  work out the speakers' names; without Claude Code on your Mac these steps are left out. When you ask, your question, the project's context and the parts of the transcript
+  the assistant reads go to Claude, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole
   list.
 
 Transcribing needs a Mac with Apple silicon and macOS 14 or later. On an Intel Mac or on macOS 13 you can still
@@ -107,7 +107,7 @@ video up to 4 hours; playlists and live streams are refused.
 [Transcribe recordings on a Mac](/guides/transcribe-recordings-mac) has the steps, and
 [What Manualyst does, and its limits](/docs/limits) the rest.
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 Manualyst %APP_VERSION% is on [the download page](/download/mac).
 
 ## Questions

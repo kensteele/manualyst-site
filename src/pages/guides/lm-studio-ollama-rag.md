@@ -11,7 +11,7 @@ updated: "2026-12-26"
 To question your own documents with a model in LM Studio or Ollama, you need three things: a model that can use tools,
 enough memory for it, and a program that searches the documents and hands the model their pages. From 0.1.18 Manualyst
 can be that program. The model reads the pages, the answer cites the page number printed on them, and a page it cites
-but did not read is marked "not read".
+but did not read is marked "not read". You need no Claude plan and no API key for that.
 
 ## What is RAG with LM Studio or Ollama?
 
@@ -162,13 +162,13 @@ up to that program:
 - **LM Studio looks for updates too,** when you open it.
 
 Drafts, figure descriptions, translations and document graphs are made by Claude Code alone, whoever answers your
-questions. If it is set up, parts of your documents go to Claude for them after an import. [Your Claude plan](/docs/claude-plan#what-leaves-your-mac) has that list.
+questions; without Claude Code they are left out. If it is set up, parts of your documents go to Claude for them after an import. [Your Claude plan, an API key or a local model](/docs/claude-plan#what-leaves-your-mac) has that list.
 
 ## Questions
 
 ### Do I still need Claude Code?
 
-Not to finish Setup, and not to ask questions with a model in LM Studio or Ollama. You need it for the rows marked "Only with Claude Code" above,
+No. Claude is not required to finish Setup, or to ask questions with a model in LM Studio or Ollama. You need it only for the rows marked "Only with Claude Code" above,
 and it is the way we measure Manualyst's citations on real documents. It takes a paid Claude plan or an Anthropic API
 key ([what each setup takes](/docs/claude-plan)).
 

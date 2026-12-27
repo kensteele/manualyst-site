@@ -27,7 +27,7 @@ one diagram or chart of the core idea. Every value and quote carries its page re
 Import the manual, open an empty chat and press one button.
 
 1. **Install Manualyst** (version %APP_VERSION%) on a Mac ([Installing Manualyst on a
-   Mac](/docs/install-mac)). These cards are written through Claude Code with your own Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)); a model in LM Studio or Ollama cannot make them.
+   Mac](/docs/install-mac)). These cards are written through Claude Code with your own Claude plan or an Anthropic API key ([what each setup takes](/docs/claude-plan)); a model in LM Studio or Ollama cannot make them. Claude is needed for this extra only: such a model does answer questions about the manual.
 2. **Make a project for the item.** Choose **New project** in the top bar and add the manual: a
    PDF, or a link to one. [Asking an owner's manual](/docs/manuals) covers the item kinds.
 3. **Press Create a Quick Card** in an empty chat. It is sent at once, with no note first.

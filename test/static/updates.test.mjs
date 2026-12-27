@@ -249,7 +249,7 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
     says(facts, ["From 0.1.16 the link is shown once its address answers, which can take Cloudflare several minutes.", "links for other people to ask your library (Share link shares one page)"], "llms.txt");
     assert.doesNotMatch(facts, /guest link/i);
     // The use case's question, in the page and in its FAQPage.
-    const answer = "No. Manualyst answers for the person at the Mac, on that person's own Claude plan or model.";
+    const answer = "No. Manualyst answers for the person at the Mac, through that person's own model in LM Studio or Ollama, or Claude plan.";
     says(textOf("/use-cases/documentation-chatbot"), [answer], "the use case");
     const faq = JSON.parse(page("/use-cases/documentation-chatbot").root.querySelector('script[type="application/ld+json"]').textContent)["@graph"].find((n) => n["@type"] === "FAQPage");
     assert.ok(faq.mainEntity.find((q) => q.name === "Can other people ask my documentation chatbot?").acceptedAnswer.text.includes(answer));

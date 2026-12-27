@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Install Claude Code on a Mac (the setup Manualyst needs)"
+title: "Install Claude Code on a Mac (optional for Manualyst)"
 metaTitle: "Install Claude Code on a Mac, step by step"
 description: "How to install Claude Code on a Mac: the native installer, Homebrew or npm, then sign in and check it works. Needs macOS 13.0 or later and a paid Claude plan."
 section: "Claude"
@@ -11,7 +11,8 @@ checked: "14 December 2026"
 
 To install Claude Code on a Mac, run Anthropic's native installer in Terminal, then start `claude` and sign in
 through your browser. It needs macOS 13.0 or later and a paid Claude plan or a Claude Console account. Homebrew
-and npm work too. Manualyst's setup screen can do the download and the sign-in for you.
+and npm work too. Manualyst does not require it, since a model in LM Studio or Ollama can answer too; if
+you want Claude to answer there, its setup screen can do the download and the sign-in for you.
 
 The commands and requirements are from Anthropic's own
 [setup page](https://code.claude.com/docs/en/setup), read on 14 December 2026. Copy commands from there if
@@ -140,19 +141,20 @@ claude doctor
 ## How does Manualyst check for Claude Code?
 
 On its setup screen, the first time it opens and whenever you ask. Manualyst is a free Mac app that answers
-questions about the documents you import and cites the page number printed in the document. It starts Claude
-Code for every answer, so it checks for it first.
+questions about the documents you import and cites the page number printed in the document. Claude Code is one of its ways to answer and is not required:
+a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) is enough. If you choose Claude, Manualyst starts Claude Code for every
+answer, so it checks for it first.
 
 1. **Install Manualyst** %APP_VERSION% from [the download page](/download/mac); it needs macOS 13 or later,
    Apple silicon or Intel ([Installing Manualyst on a Mac](/docs/install-mac)).
-2. **Open it.** The setup screen checks this Mac: the PDF text tools, Claude Code, and whether you are signed
-   in to Claude. It names the kind of sign-in it found.
+2. **Open it.** The setup screen checks this Mac: the PDF text tools, and a way to answer. For Claude, that is Claude Code and
+   whether you are signed in, and the screen names the kind of sign-in it found. Without Claude, a model in LM Studio or Ollama is enough.
 3. **Fix what is missing.** Each item that is not ready says what is wrong, and a **Fix** button does it where
    Manualyst can: downloading Claude Code, or signing in through your browser with **Sign in to Claude**.
 4. **Start asking.** When everything it needs is ready, the app goes on to its window. The screen is always at
    Manualyst menu > **Setup and Checks...**.
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 [Your Claude plan, an API key or a local model](/docs/claude-plan) says what each setup takes.
 
 ## Questions
@@ -187,6 +189,6 @@ command shows what you have.
 ### Is there a way to use Claude Code without the terminal?
 
 Yes. Anthropic's setup page says: "Prefer a graphical interface? The Desktop app lets you use Claude Code
-without the terminal." For questions about your own documents, Manualyst is another way: it runs Claude Code
-for you behind a Mac app, with read-only tools over the documents you import, and its setup screen handles the
-install and sign-in.
+without the terminal." For questions about your own documents, Manualyst is another way: if you choose Claude there, it runs Claude
+Code for you behind a Mac app, with read-only tools over the documents you import, and its setup screen handles the install and
+sign-in. It works without Claude too, with a model in LM Studio or Ollama.

@@ -118,9 +118,8 @@ files, and a zip or folder of documents. It does not import Excel or EPUB files.
 ## How does Manualyst read a whole library past those limits?
 
 It does not upload the library to a chat. [Manualyst](/docs/limits) is a free Mac app that imports your
-documents into a library folder on your Mac and builds a search index there. For each question, Claude Code
-searches the project and reads the pages it needs through
-[read-only tools](/how-it-works), then cites them by the page number printed in the document. A project can
+documents into a library folder on your Mac and builds a search index there. For each question, the model you choose,
+Claude or one in LM Studio or Ollama, searches the project and reads the pages it needs through [read-only tools](/how-it-works), then cites them by the page number printed in the document. A project can
 hold one manual or hundreds of documents, ranked together.
 
 Manualyst's documentation gives no number of documents per project. The limits it does give:
@@ -133,9 +132,9 @@ Manualyst's documentation gives no number of documents per project. The limits i
 | A photo or screenshot | A file over 40 MB or 100 megapixels is refused |
 | Documents per project | The documentation gives no number |
 
-Your Claude plan's limits still apply to the answers. The question, the project's profile and the pages the
+If Claude answers, your Claude plan's limits still apply; Claude is not required. With Claude, the question, the project's profile and the pages the
 assistant reads go to Claude under your own account, and on a plan each answer counts against its usage limits. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 [Is Claude Code free?](/claude/plan-and-limits) has the plans and prices, and Manualyst %APP_VERSION% is on
 [the download page](/download/mac).
 

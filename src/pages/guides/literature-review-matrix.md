@@ -122,7 +122,7 @@ You can ask it for one. Manualyst has no separate matrix feature: a matrix is a 
 other answer, and it is drawn from the papers you imported.
 
 1. Put the papers in one project of the kind [Research papers](/docs/research-papers). You need a Mac with macOS 13 or
-   later, and your own paid Claude plan, an Anthropic API key or a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) ([Installing Manualyst](/docs/install-mac)).
+   later, and a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag), or your own paid Claude plan or an Anthropic API key ([Installing Manualyst](/docs/install-mac)).
 2. Ask for the table, and name the columns: "Make a table with one row for each paper: question, method and data, main
    finding, and the limits the authors state. Cite the page for each cell."
 3. Tap a page in the answer to open it, and read the passage.
@@ -138,7 +138,7 @@ sure, so compare it with the table.
 The table is written by a model. It can miss a paper or misread a result, and how well it fills in a matrix has not been
 measured. Check sources is a heuristic: it finds quotes and values with a unit, not bare counts, and does not judge
 whether a summary is fair. Your
-question, the project's context and the pages it reads go to Claude ([what is sent](/docs/claude-plan)), or to LM Studio or Ollama if you picked a model there.
+question, the project's context and the pages it reads go to the model you choose, in LM Studio or Ollama or Claude ([what is sent](/docs/claude-plan)).
 
 For the rest of the review, see [AI for research papers and literature review](/use-cases/research-papers). To find a
 passage again across the papers, see [document search](/use-cases/document-search).

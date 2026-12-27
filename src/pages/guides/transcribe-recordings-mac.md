@@ -82,7 +82,7 @@ the quotes it rests on, and the app checks every quote against its moment. A nam
 only when the transcript shows it plainly. Every other name is a suggestion to **Use** or **Dismiss**,
 and names you set are never changed.
 
-Naming uses your Claude plan or API key, unlike transcription. It runs by itself after an import only
+Naming uses your Claude plan or API key, unlike transcription; it is an extra, and without Claude Code you name the speakers yourself. It runs by itself after an import only
 for a transcript of up to 120,000 characters, under the project's switch **Describe, translate and name
 speakers**; a longer transcript is offered with an estimate first.
 
@@ -109,10 +109,10 @@ transcript are kept in your library.
 | Reading a video's comments | Fetched from YouTube when you ask | No, except in a project with a document graph: adding the comments to the graph does |
 | Working out speakers' names | Sends the transcript to Claude | Yes |
 | After an import | Claude reads parts of your documents to draft the project's questions and profile | Yes |
-| Asking a question | Your question, the project's context and the parts of the transcript the assistant reads go to Claude, or to LM Studio or Ollama if you picked a model there | Yes, for Claude |
+| Asking a question | Your question, the project's context and the parts of the transcript the assistant reads go to the model you choose, in LM Studio or Ollama or Claude | Only if you choose Claude |
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
-[Your Claude plan](/docs/claude-plan) has the whole list of what leaves your Mac.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+[Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list of what leaves your Mac.
 
 ## How long can a recording be, and how fast is it?
 
@@ -134,7 +134,7 @@ question box uses the same Whisper to turn what you say into the text of your qu
 
 No. Transcription runs on your Mac with Whisper, and no Claude run is spent on it. Manualyst never uploads
 a recording. A YouTube link downloads that video's audio from YouTube to your Mac. When you ask a
-question, your question, the project's context and the parts of the transcript the assistant reads go to Claude to write the answer, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
+question, your question, the project's context and the parts of the transcript the assistant reads go to the model you choose to write the answer: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude, under your own plan or key.
 
 ### Does the YouTube video need captions?
 

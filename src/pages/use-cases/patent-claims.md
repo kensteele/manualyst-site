@@ -44,9 +44,9 @@ The other column, and any conclusion from it, is yours or your patent attorney's
 
 Import the patent into a project of the kind Patents and ask. The steps:
 
-1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Answers run through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
+1. [Install Manualyst on your Mac](/docs/install-mac) (macOS 13 or later, Apple silicon or Intel). Claude is not required: answers run through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) (from 0.1.18), or through Claude Code with [your own paid Claude plan or an Anthropic API key](/docs/claude-plan).
 2. Choose **New project** in the top bar and add the patent: its PDF, or a link to the PDF.
-3. Set **Kind** to **Patents**, under "A set of documents", or leave the kind to the app and let Claude choose it from the pages.
+3. Set **Kind** to **Patents**, under "A set of documents", or, if you have Claude Code set up, leave the kind to the app and let Claude choose it from the pages.
 4. Ask for the independent claims in plain words, or for the drawing of the main embodiment and its numbered parts.
 5. Tap a reference to open its page, and read the claim itself.
 
@@ -95,8 +95,8 @@ Yes. The Patent kind is for granted patents, published applications and papers f
 
 ### What does the app send to Claude when I ask about a patent?
 
-Your question, the project's context and the pages the assistant reads, under your own plan or key. If you pick a model in LM Studio or Ollama, that question goes there and not to Claude. After an import, Claude also reads parts of the patent to draft the project's questions, and describes the drawings of a small document. The patent itself, the search index and your chats stay in your library on your Mac. [Your Claude plan](/docs/claude-plan) has the whole list of what is sent and when.
+Your question, the project's context and the pages the assistant reads, under your own plan or key, if you chose Claude. If you pick a model in LM Studio or Ollama, that question goes there and not to Claude. After an import, with Claude Code set up, Claude also reads parts of the patent to draft the project's questions, and describes the drawings of a small document. The patent itself, the search index and your chats stay in your library on your Mac. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list of what is sent and when.
 
 ### What does it cost to read a patent this way?
 
-The app is a free download, and the Patent kind adds no Claude run of its own. Answers use your own paid Claude plan, an Anthropic API key, or a model in LM Studio or Ollama. On the two showcase patents, drafting the project took 14 to 15 seconds and $0.12 to $0.21, and describing 54 and 55 drawings took about 2 minutes and $1.26 to $1.32, at API-equivalent amounts. On a plan these count as usage, not a bill.
+The app is a free download, and the Patent kind adds no Claude run of its own. Claude is not required: a model in LM Studio or Ollama answers at no charge, or answers use your own paid Claude plan or an Anthropic API key. On the two showcase patents, drafting the project took 14 to 15 seconds and $0.12 to $0.21, and describing 54 and 55 drawings took about 2 minutes and $1.26 to $1.32, at API-equivalent amounts. On a plan these count as usage, not a bill.

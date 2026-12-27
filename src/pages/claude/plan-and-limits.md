@@ -1,6 +1,6 @@
 ---
 layout: ../../layouts/Guide.astro
-title: "Is Claude Code free? Plans, prices and limits for using Manualyst"
+title: "Is Claude Code free? Plans, prices and limits, and using Manualyst without it"
 metaTitle: "Is Claude Code free? Plans, prices, limits"
 description: "Is Claude Code free? No: Claude's free plan does not include it. It comes with paid plans from $20 a month, or runs on API billing. Prices and limits, sourced."
 section: "Claude"
@@ -11,7 +11,8 @@ checked: "14 December 2026"
 
 No, Claude Code is not free. Anthropic's setup page says: "The free claude.ai plan does not include Claude Code
 access." Claude Code comes with every paid Claude plan, from Pro at $20 a month, or runs on a Claude Console
-account that is billed for the tokens it uses. Manualyst itself is free; to answer through Claude it needs one of those.
+account that is billed for the tokens it uses. Manualyst is free and does not require
+Claude: a model in LM Studio or Ollama can answer. To answer through Claude it needs one of those.
 
 The prices and limits below are from Anthropic's own pages, read on 14 December 2026, mainly its
 [pricing page](https://claude.com/pricing). They are US prices, and plans change, so check that page before you
@@ -92,12 +93,15 @@ account, which Anthropic's [quickstart](https://code.claude.com/docs/en/quicksta
 with pre-paid credits", billed for the tokens used instead of by the month. The pricing page offers the same to subscribers: "For heavy coding sessions, you can also
 switch to pay-as-you-go API credits through a Console account."
 
-## What does Manualyst need?
+## Does Manualyst need Claude Code?
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+No, only if you want Claude to answer.
 
-Manualyst has no plan or subscription of its own. It starts Claude Code for every answer, so whatever Claude
-Code is signed in with pays. On a plan, an answer counts against the plan's usage limits and nothing is billed
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+
+Manualyst has no plan or subscription of its own. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) nobody bills
+you for an answer; the Mac needs enough memory for it. If you choose Claude, Manualyst starts Claude Code for every answer, so whatever
+Claude Code is signed in with pays. On a plan, an answer counts against the plan's usage limits and nothing is billed
 per answer. With an API key, the API bills it.
 
 As a size, not a price: two questions about a research paper came to $0.19 and $0.20 at API-equivalent rates,
@@ -105,7 +109,7 @@ measured on a Claude subscription. An API key with Manualyst has not been run li
 measured on a Team or Enterprise seat. [Your Claude plan, an API key or a local model](/docs/claude-plan) has
 every measured run, how a key reaches the Mac app, and what leaves your Mac.
 
-To set it up, see [Install Claude Code on a Mac](/claude/install-claude-code-mac), or let the setup screen of
+To set Claude Code up, see [Install Claude Code on a Mac](/claude/install-claude-code-mac), or let the setup screen of
 Manualyst %APP_VERSION% do it ([download](/download/mac)).
 
 ## Questions
@@ -138,4 +142,5 @@ state is relative: Pro gives at least 5x more usage per 5-hour session than Free
 
 Yes. The app is free and has no subscription of its own, so with Claude Pro, Max or Ultra it adds no cost.
 Each answer counts against your plan's usage limits, the same pool as your chats and your other Claude Code
-work. The app is a free download, with no account.
+work. The app is a free download, with no account. If you do not pay for Claude,
+a model in LM Studio or Ollama can answer instead.

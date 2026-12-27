@@ -63,9 +63,9 @@ Import the manual into a project for that one item, then ask in plain words.
    silicon only.
 2. **Make a project for the item.** Choose **New project** and add the manual: the PDF, or a link to it.
 3. **Pick the kind:** Vehicle, Appliance, Electronics, Tool or Something else. If you leave it to the
-   app, Claude chooses one from the documents.
+   app, Claude chooses one from the documents; without Claude Code, pick it yourself.
 4. **Name your model and trim** in the project's profile. Claude drafts it from your documents, and what
-   no source states stays "unknown".
+   no source states stays "unknown". Without Claude Code you write it yourself.
 5. **Ask.** An empty chat suggests questions for the kind, such as "What does this error code mean?" for
    an appliance.
 
@@ -101,11 +101,11 @@ and it does not invent repair steps, wiring, part numbers or specifications it h
 
 ## What does it cost, and what leaves my Mac?
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 The app is a free download, with no account.
 
 The manual, its pages, the search index and your chats are kept in one folder on your Mac. With every
-question, the question, your profile and the pages the assistant reads go to Claude under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan](/docs/claude-plan) has the whole list.
+question, the question, your profile and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude under your own plan or key. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list.
 
 ## Questions
 
@@ -120,11 +120,11 @@ number.
 ### Is there a manual AI that answers from my own manual?
 
 Yes, that is what Manualyst does. You import the manual's PDF into a project, ask in plain words, and
-every answer cites the page number printed in the manual, one tap from the page itself. Answers come from Claude, through Claude Code with your own Claude plan or an API key, or from a model in LM Studio or Ollama. The assistant is told to read the pages before it answers. Where the manual is silent, it says so. It runs on a Mac with macOS 13 or later.
+every answer cites the page number printed in the manual, one tap from the page itself. Answers come from a model in LM Studio or Ollama, or from Claude, through Claude Code with your own Claude plan or an API key. The assistant is told to read the pages before it answers. Where the manual is silent, it says so. It runs on a Mac with macOS 13 or later.
 
 ### Can I ask questions about a user manual PDF for free?
 
-The app is a free download, with no account. Manualyst has no subscription of its own. Answers from Claude need Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer without a plan. On a plan, answers count against your plan's usage limits; with an API key they're billed at the
+Yes, with a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag): from 0.1.18 it answers with no plan and no key, if your Mac has the memory for it. The app is a free download, with no account. Manualyst has no subscription of its own. Answers from Claude are a choice and need Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and Claude's free plan does not include Claude Code. On a plan, answers count against your plan's usage limits; with an API key they're billed at the
 API's rates.
 
 ### Does it work with a car manual?

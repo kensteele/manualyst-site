@@ -31,7 +31,7 @@ documents.
 | What you type | A few words, such as "warranty exclusions" | A question, such as "What does the warranty leave out, and for how long?" |
 | What you get | Up to 20 pages, best first, each with a piece of its text and where it matched | An answer in sentences, or a table if you ask for one, with its pages |
 | What it reads | Page text, headings, figure descriptions and stored translations | The same pages, which the assistant searches and then reads |
-| Who does the work | Code on your Mac; no AI model as installed | Claude, on your own plan or API key, or a model in LM Studio or Ollama |
+| Who does the work | Code on your Mac; no AI model as installed | A model in LM Studio or Ollama, or Claude, on your own plan or API key |
 | Best for | A name, a part number, a phrase you remember | An answer spread over several pages or documents |
 | Watch out for | A page that says it in other words can be missed | A model writes it, so read the page before you rely on it |
 
@@ -68,8 +68,8 @@ You can import a folder at once, and it lists what it will import and what it sk
 
 ## How do I search my documents with AI?
 
-1. [Install Manualyst](/docs/install-mac) (macOS 13 or later). Answers run through Claude Code with your own paid Claude
-   plan or an Anthropic API key; [Your Claude plan](/docs/claude-plan) says which plans work. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer too.
+1. [Install Manualyst](/docs/install-mac) (macOS 13 or later). Claude is not required: answers run through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) (from 0.1.18), or through Claude Code with your own paid Claude plan or an
+   Anthropic API key ([what each takes](/docs/claude-plan)). Page search needs none of them.
 2. Choose **New project**, and add the documents that belong together: files, a folder or links.
 3. To find a page, press **Search** and type a few words. A hit opens in the page viewer.
 4. To get an answer, ask in the chat. Name what you want: "Which of these reports give a figure for water use, and on
@@ -83,8 +83,8 @@ Put the documents you want to ask together in one project: an answer reads one p
 ## How does it find text in scans, drawings and other languages?
 
 It searches words that were added to the page at import. OCR gives a scan its text. Claude describes a figure in words,
-so a search finds a label printed only in a drawing. A page in another language gets an English translation, so an
-English word finds it. Each hit says whether it matched the text, a heading, a figure's description or the machine
+so a search finds a label printed only in a drawing. A page in another language gets an English translation, so an English word finds it. Both are extras: without Claude Code, search finds
+the page's own text. Each hit says whether it matched the text, a heading, a figure's description or the machine
 translation.
 
 In a large document, describing figures and translating pages wait for your go, after an estimate. Until then a search
@@ -103,7 +103,7 @@ missed.
 ## What stays on my Mac?
 
 The documents, the search index and your chats stay in one folder on your Mac, and a page search sends nothing. A
-question does: the question, the project's profile and the pages the assistant reads go to Claude, under your own account. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. After an import Claude also reads parts of the documents, to draft the project's questions, describe figures and
+question does: the question, the project's profile and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude, under your own account. After an import, if you have Claude Code set up, Claude also reads parts of the documents, to draft the project's questions, describe figures and
 translate pages. [Privacy](/privacy) has the whole list.
 
 ## Questions
@@ -112,7 +112,7 @@ translate pages. [Privacy](/privacy) has the whole list.
 
 Yes, Manualyst does that on a Mac, for documents you import. Ask a question and the answer cites the page number printed
 in the document, such as "p. 251"; a tap opens the page. A page with no printed number is cited by its place in the
-file. The app is a free download, and its answers use your own paid Claude plan, an Anthropic API key, or a model in LM Studio or Ollama.
+file. The app is a free download, and its answers use a model in LM Studio or Ollama, or your own paid Claude plan or an Anthropic API key.
 
 ### Can it search across several documents at once?
 
