@@ -40,7 +40,8 @@ cannot be opened by anyone, the service included.
 
 The link opens a viewer on this website. It fetches the encrypted page, decrypts it in the browser
 with the key from the link, and shows it under a banner that says when the link ends, with a
-**Report** link.
+**Report** link. The reader can close the banner to give the page more room; it is there again the
+next time the page is opened.
 
 - The viewer takes the key out of the address bar once the page is open. To pass the page on, send
   the original link, not the tab's address.

@@ -49,6 +49,8 @@ before(async () => {
   shares[links.once.id] = { envelope: b64(small.envelopeBase64), once: true };
   links.onceBanner = { id: id(n++), key: small.key };
   shares[links.onceBanner.id] = { envelope: b64(small.envelopeBase64), once: true };
+  links.onceClose = { id: id(n++), key: small.key };
+  shares[links.onceClose.id] = { envelope: b64(small.envelopeBase64), once: true };
   links.never = { id: id(n++), key: small.key };
   shares[links.never.id] = { envelope: b64(small.envelopeBase64), expires: "never" };
   links.onceWrongKey = { id: id(n++), key: FIXTURE.envelope.failing.find((v) => v.name === "wrong-key").key };
@@ -469,6 +471,93 @@ for (const engine of engines()) {
       await wrong.page.close();
     });
 
+    // What the notice says, in one string, to compare before and after a reload.
+    const noticeOf = (page) => page.evaluate(() => [...document.querySelectorAll(".banner-lines > :not([hidden])")].map((e) => e.textContent).join(" | "));
+    const heights = (page) => page.evaluate(() => ["banner", "page"].map((i) => document.getElementById(i).getBoundingClientRect().height));
+
+    test("the notice can be closed: the page gets its room and stays as it was, and a reload shows the notice again", async () => {
+      const { page, frame, errors } = await openShared("form");
+      const said = await noticeOf(page);
+      assert.ok(said.startsWith("Shared from Manualyst. Made by AI"), said);
+      const button = page.getByRole("button", { name: "Close this notice", exact: true });
+      const box = await button.boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44, JSON.stringify(box));
+      // Something half filled in, and a mark that only this very document has.
+      await frame.fill('input[name="miles"]', "150");
+      await frame.evaluate(() => { window.sameDocument = true; });
+      const kept = await page.evaluate(() => { window.frameBefore = document.getElementById("page"); return [JSON.stringify(history.state), history.length, location.href]; });
+      const before = await heights(page);
+      await button.click();
+      assert.equal(await page.isVisible("#banner"), false);
+      const after = await heights(page);
+      assert.equal(after[0], 0);
+      assert.ok(Math.abs(after[1] - before[1] - before[0]) < 1.5, `the frame went from ${before[1]} to ${after[1]} px, under a notice of ${before[0]} px`);
+      await eventually(() => page.evaluate(() => document.activeElement?.id === "page"), "the focus in the shared page, not nowhere");
+      assert.deepEqual(await frame.evaluate(() => [window.sameDocument, document.querySelector('input[name="miles"]').value]), [true, "150"], "the shared page was loaded again");
+      assert.ok(await page.evaluate(() => window.frameBefore === document.getElementById("page") && window.frameBefore.isConnected));
+      assert.equal(reads[links.form.id], 1, "closing the notice read the share again");
+      // Kept nowhere: the entry holds the key and nothing more.
+      assert.deepEqual(await page.evaluate(() => [JSON.stringify(history.state), history.length, location.href]), kept);
+      assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length, document.cookie]), [0, 0, ""]);
+      await page.reload({ waitUntil: "load" });
+      await sharedFrame(page);
+      assert.ok(await page.isVisible("#banner"));
+      assert.equal(await noticeOf(page), said);
+      assert.ok(await button.isVisible());
+      assert.deepEqual(errors, []);
+      await page.close();
+    });
+
+    test("the notice of a one-view link closes by keyboard: the page stays, the link is read once, and the next key goes to the page", async () => {
+      const { page, frame } = await openShared("onceClose");
+      assert.ok(await page.isVisible("#banner-once"));
+      await frame.evaluate(() => { window.keys = []; addEventListener("keydown", (e) => window.keys.push(e.key)); });
+      const button = page.getByRole("button", { name: "Close this notice", exact: true });
+      // By Tab in Chrome: the button is the next stop after Report. Whether Tab stops at buttons in the others
+      // depends on the browser and the system's settings, so there the test gives it the focus.
+      if (engine.name === "chromium") {
+        await page.locator("#report-link").focus();
+        await page.keyboard.press("Tab");
+      } else await button.focus();
+      assert.equal(await page.evaluate(() => document.activeElement?.id), "banner-close");
+      await page.keyboard.press("Enter");
+      assert.equal(await page.isVisible("#banner"), false);
+      // Firefox lets no focus into the frame while the key is handled (measured): it moves just after.
+      await eventually(() => page.evaluate(() => document.activeElement?.id === "page"), "the focus in the shared page after a key");
+      await page.keyboard.press("a");
+      await eventually(async () => (await frame.evaluate(() => window.keys)).includes("a"), "the key pressed after closing, in the shared page");
+      assert.equal(await frame.evaluate(() => document.querySelector("h1").textContent), "Hello");
+      assert.equal((await statusOf(page)).state, "ok");
+      assert.equal(reads[links.onceClose.id], 1);
+      await page.close();
+    });
+
+    test("an older script beside this page shows no button, and an older page beside this script still opens", async () => {
+      const script = async (page, change) => page.route("**/share/viewer.js", async (route) => {
+        const response = await route.fetch();
+        await route.fulfill({ response, body: change(await response.text()) });
+      });
+      const older = await context.newPage();
+      // A script that does not know the button: the lines that name it are gone.
+      await script(older, (js) => { const cut = js.replace(/\n  const close = [\s\S]*?\n  \}\n/, "\n"); assert.ok(!cut.includes("banner-close") && cut !== js); return cut; });
+      await older.goto(url("small"));
+      await sharedFrame(older);
+      assert.ok(await older.isVisible("#banner"));
+      assert.equal(await older.isVisible("#banner-close"), false, "a button that does nothing");
+      await older.close();
+      const markup = await context.newPage();
+      await markup.route(`**/s/${links.small.id}`, async (route) => {
+        const response = await route.fetch();
+        const html = (await response.text()).replace(/<button[^>]*id="banner-close"[\s\S]*?<\/button>/, "");
+        assert.ok(!html.includes(`id="banner-close"`));
+        await route.fulfill({ response, body: html });
+      });
+      await markup.goto(url("small"));
+      await sharedFrame(markup);
+      assert.equal((await statusOf(markup)).state, "ok");
+      await markup.close();
+    });
+
     test("a link that never expires says so", async () => {
       const { page } = await openShared("never");
       assert.equal(await page.textContent("#banner-expiry"), "This link does not expire.");
@@ -601,11 +690,14 @@ for (const engine of engines()) {
         await sharedFrame(page);
         for (const font of [WIDE_FONT, ""]) {
           await page.evaluate((f) => (f ? document.documentElement.style.setProperty("--font-sans", f) : document.documentElement.style.removeProperty("--font-sans")), font);
-          const fit = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: Math.round(document.getElementById("page").getBoundingClientRect().height), report: document.getElementById("report-link").getBoundingClientRect().height }));
+          const fit = await page.evaluate(() => ({ extra: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: Math.round(document.getElementById("page").getBoundingClientRect().height), report: document.getElementById("report-link").getBoundingClientRect().height, box: document.getElementById("banner-close").getBoundingClientRect().toJSON(), reportBox: document.getElementById("report-link").getBoundingClientRect().toJSON(), width: innerWidth }));
           const where = `${name}, ${font ? "wide" : "system"} font, 320 x 640`;
           assert.equal(fit.extra, 0, `${where}: the viewer scrolls sideways`);
           assert.ok(fit.frame > 400, `${where}: the frame is only ${fit.frame} px tall`);
           assert.ok(fit.report >= 24, where);
+          // The close button: a finger's size, last in the top row beside Report, at the right edge.
+          assert.ok(fit.box.width >= 44 && fit.box.height >= 44, `${where}: ${JSON.stringify(fit.box)}`);
+          assert.ok(fit.box.left >= fit.reportBox.right && Math.abs(fit.box.top - fit.reportBox.top) < 2 && fit.width - fit.box.right < 20, `${where}: ${JSON.stringify([fit.reportBox, fit.box])}`);
         }
       }
       await page.addScriptTag({ content: AXE });

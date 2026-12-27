@@ -49,6 +49,19 @@ async function main() {
     $("banner-once").hidden = false;
   }
   const frame = $("page");
+  // The reader can close the notice, for this view only: nothing is kept, so a reload shows it again. Only the
+  // notice goes; the frame is not touched, so what the page holds stays and the share is not read again. The
+  // button is missing beside an older copy of the page.
+  const close = $("banner-close");
+  if (close) {
+    close.addEventListener("click", () => {
+      $("banner").hidden = true;
+      // A turn later: while a key is being handled, Firefox lets no focus into a frame of another origin, and a
+      // reader who closed the notice with Enter would be left with the focus nowhere.
+      setTimeout(() => frame.focus(), 0);
+    });
+    close.hidden = false;
+  }
   frame.srcdoc = result.html;
   $("status").hidden = true;
   $("banner").hidden = false;
