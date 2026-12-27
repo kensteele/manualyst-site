@@ -55,8 +55,7 @@ When you turn it on again, it does not catch up by itself on what was passed ove
 If `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set, Setup and Settings offer to use it, without Claude Code. Manualyst stores only the
 variable's name and sends the key only to api.anthropic.com or api.openai.com. The service bills you.
 
-Claude Code no longer gets that key from Manualyst. If it shows as not signed in now, sign in, or choose the key itself as
-your way to answer.
+Claude Code no longer gets that key from Manualyst. If it is signed out now, sign in, or choose the key itself as your way to answer.
 
 ## See how far a crawl is
 
@@ -165,8 +164,8 @@ high effort, without Manualyst's skills and without the web.
 
 - We have not tried a key of your own on a real account, nor a real Claude subscription in the new Setup. We tested with
   stand-ins and made-up keys.
-- If you go back to 0.1.18, it knows neither your defaults nor **Never use it**, and uses Claude Code again. We know this
-  from the code and did not try it.
+- If you go back to 0.1.18, it knows neither your defaults nor **Never use it**: it may start Claude Code again, also where a
+  model in LM Studio or Ollama answers. We know this from the code and did not try it.
 - We have not tried **Crawl anyway** on a real site whose robots.txt refuses. We tried it on made-up ones.
 - A page that was shared before can be refused now. Share link and Publish also see a citation or a serial number that a
   page's script holds in character codes, and a page that cites a document marked **Not for publishing** that way is refused.

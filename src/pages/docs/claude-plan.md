@@ -39,7 +39,7 @@ anything, in any project, until you turn it on. What only Claude Code does is le
 another model.
 
 **Claude Code is off and you did not turn it off?** It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a
-local model. It also goes off when you finish Setup with another way to answer and Claude Code is not installed or not signed in. The app says so.
+local model. It also goes off when you finish Setup with another way to answer and Claude Code is not installed or is signed out. The app says so.
 Settings turns it on, and so does choosing Claude Code in Setup or signing in there.
 
 ## Which Claude plans work
@@ -63,8 +63,8 @@ plan. From 0.1.19 the key reaches it in one way only, however you start Manualys
 sign-in. That is an `ANTHROPIC_API_KEY` in the `env` block of `~/.claude/settings.json`, an `apiKeyHelper` there, or a
 Claude Console sign-in from `claude auth login`.
 
-- **A key you export in your shell** is no longer passed on to Claude Code. If Claude Code ran on that key and now shows as
-  not signed in, sign in, or let the key answer [without Claude Code](#with-your-own-key-without-claude-code).
+- **A key you export in your shell** is no longer passed on to Claude Code. If Claude Code ran on that key and is signed out
+  now, sign in, or let the key answer [without Claude Code](#with-your-own-key-without-claude-code).
 - **Until 0.1.18,** Manualyst passed it on when you started it from Terminal. Claude Code's documentation says that in this
   mode (`-p`) the key is always used when it is present, even when you are signed in to a plan.
 - **What changes in the app:** with a key in Claude Code's settings, a helper or any other `env` entry in Claude Code's settings,
@@ -97,7 +97,7 @@ We have no measurement of how well such a model answers or cites.
 
 From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code's models. It searches your
 documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".
-It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code, and Claude Code reads your documents for it also when a local model answers. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything.
+It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code. For that it reads your documents also when a local model answers. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything.
 
 [Ask your documents with a model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) has what the model needs, the steps, and six models
 measured, failures included. In Terminal it is `manualyst ask --provider lmstudio` or `--provider ollama`, with

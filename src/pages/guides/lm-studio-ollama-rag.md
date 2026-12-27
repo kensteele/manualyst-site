@@ -56,8 +56,8 @@ Ollama needs [macOS 14 or later](https://docs.ollama.com/macos), and on an Intel
    **Require Authentication** off in its server settings: Manualyst cannot send a token. Ollama answers as soon as it runs.
 4. **[Install Manualyst](/docs/install-mac)** and open it. From 0.1.19 Setup asks **Who answers**: choose the box for LM Studio
    or Ollama and a model, and press **Use this as my default**. If Claude Code is signed in on this Mac, a tick keeps it for
-   what only it does, such as figure descriptions; take the tick away if you do not want that. If Claude Code is not installed or not
-   signed in, Manualyst does not start it. You can change all of this in Settings.
+   what only it does, such as figure descriptions; take the tick away if you do not want that. If Claude Code is not installed or is
+   signed out, Manualyst does not start it. You can change all of this in Settings.
 5. **Pick the model** in a project, if you want another one there. Open the chip under the message box, press **Model**, and choose
    one under LM Studio or Ollama. The project keeps the choice. A line under the box says who answers and where the question goes.
 6. **Import your documents, and ask.** The first question waits while the model loads into memory; in our measurement that took from 1 to 47

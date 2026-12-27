@@ -54,8 +54,7 @@ the app's **Setup and Checks** can install it too; a public source release is pl
   [Legal projects](/docs/legal).
 - A **website** project (from 0.1.14) is made of crawled sites. Paste a site's address in the Library or
   the New project dialog: a bare address, such as example.com, crawls the site, 25 pages unless you choose
-  more. When the site has more pages than that, Claude picks those most worth reading from their addresses and titles, if you use Claude Code; otherwise the crawl takes the site's own order. An address with a path
-  imports that one page. Each page is cited with its address, and **Crawl again** brings the site up to
+  more; an address with a path imports that one page. When the site has more pages than your limit, Claude picks those most worth reading from their addresses and titles, if you use Claude Code; otherwise the crawl takes the site's own order. Each page is cited with its address, and **Crawl again** brings the site up to
   date. Answers say a price or version is as of the crawl, and keep the site's own claims apart from what
   it documents. The crawler, agent-browser, is offered in **Setup and Checks** (about 9 MB). From 0.1.19 the
   project's settings and the top bar show how far a crawl is.
