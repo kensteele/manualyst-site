@@ -39,7 +39,7 @@ anything, in any project, until you turn it on. What only Claude Code does is le
 another model.
 
 **Claude Code is off and you did not turn it off?** It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a
-local model. It also goes off when you finish Setup with another way to answer and Claude Code is not installed or is signed out. The app says so.
+local model and without a signed-in Claude Code. It also goes off when you finish Setup with another way to answer and Claude Code is not installed or is signed out. The app says so.
 Settings turns it on, and so does choosing Claude Code in Setup or signing in there.
 
 ## Which Claude plans work

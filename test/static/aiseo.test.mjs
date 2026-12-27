@@ -80,7 +80,7 @@ describe("the new docs pages", () => {
       "Manualyst keeps only the variable's name.",
       "A project's own choice always wins.",
       "If your default cannot answer, Manualyst says so and asks nobody else.",
-      "It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a local model.",
+      "It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a local model and without a signed-in Claude Code.",
       "An API key with Manualyst has not been run live",
       'From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code\'s models. It searches your documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".',
       "What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code.",

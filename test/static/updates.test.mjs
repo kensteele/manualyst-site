@@ -181,9 +181,9 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
       "Your choice is the default for every project that did not choose for itself.",
       "An exported ANTHROPIC_API_KEY is no longer passed on to Claude Code.",
       "Choose Never use it in Settings, and Manualyst does not start it for anything.",
-      "If you finished Setup in 0.1.18 with a local model, it is off now, and Settings turns it on.",
+      "If you set up 0.1.18 with a local model and without a signed-in Claude Code, it is off now, and Settings turns it on.",
       "Crawl anyway... goes on for that one crawl, at your own risk.",
-      "Only at the Mac, not over the phone link.",
+      "A site on your own Mac or network needs such a yes too, given at the Mac and not over the phone link.",
       'If you relied on "Default" for it, tick Advisor once in each project',
       "If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that",
     ], "the 0.1.19 entry");
@@ -194,7 +194,7 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
     assert.ok(meta('name="description"').length < 155, `the description has ${meta('name="description"').length} characters`);
     // The post has what the entry has no room for.
     says(textOf("/blog/release-0-1-19"), ["That may not get further either. It solves no captcha and signs in nowhere.", "If your default cannot answer, Manualyst says so and asks nobody else.",
-      "Load that page again. Else it may refuse a question: \"This page is from before the update. Load it again, then ask.\""], "the 0.1.19 post");
+      "Load that page again. Otherwise it may refuse a question: \"This page is from before the update. Load it again, then ask.\""], "the 0.1.19 post");
     // robots.txt: no page says that it is always followed.
     says(textOf("/docs/limits"), ["From 0.1.19, when it refuses, you can choose to go on for that one crawl, at your own risk"], "/docs/limits");
     says(textOf("/use-cases/documentation-chatbot"), ["Manualyst follows robots.txt, the file in which a site says what programs may read, so the crawl stops."], "the use case");

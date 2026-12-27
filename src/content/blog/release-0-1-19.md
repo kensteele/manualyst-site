@@ -19,12 +19,12 @@ once and replace the app. Your library and chats are kept.
 
 **After the update, look whether one of these is you:**
 
-- **You finished Setup in 0.1.18 with a local model.** Claude Code is off now, and the app says so. If you want it,
-  [turn it on in Settings](#claude-code-can-stay-off).
-- **Your Claude Code ran on an exported `ANTHROPIC_API_KEY`.** It [no longer gets that key](#a-key-from-your-environment).
+- **You set up 0.1.18 with a local model and without a signed-in Claude Code.** Claude Code is off now, and the app says so.
+  If you want it, [turn it on in Settings](#claude-code-can-stay-off).
+- **You start Manualyst from Terminal with `ANTHROPIC_API_KEY` set.** Claude Code [no longer gets that key](#a-key-from-your-environment).
 - **You relied on "Default" for the advisor.** [Tick its box](#the-advisor-is-off-until-you-tick-it) once in each project.
 - **You installed Crawl4AI.** [Update it](#update-crawl4ai-yourself) in Setup and Checks.
-- **Manualyst is open in a browser or on your phone.** Load that page again. Else it may refuse a question: "This page is from
+- **Manualyst is open in a browser or on your phone.** Load that page again. Otherwise it may refuse a question: "This page is from
   before the update. Load it again, then ask."
 
 ## You choose who answers
@@ -47,7 +47,8 @@ until you turn it on. Importing, searching and answers with links to the pages w
 interactive pages, figure descriptions, translation, document graphs, speakers' names and the drafts of a project's questions and profile.
 
 While Claude Code may be used, it also reads documents that another model answers from: for those drafts after an import and, in a small
-document, for the figures, the translation, the speakers' names and the graph. That goes to Anthropic. With **Never use it**, none of it runs.
+document, for the figures, the translation, the speakers' names and the graph. When a website has more pages than your limit, it also
+picks among their addresses and titles. All of that goes to Anthropic. With **Never use it**, none of it runs.
 
 When you turn it on again, it does not catch up by itself on what was passed over. [How the choice works](/docs/claude-plan#who-answers-by-default).
 
@@ -98,7 +99,7 @@ A robots.txt file says which pages a site wants programs to leave alone. Manualy
 refuses a crawl, or cannot be read, the crawl's row has **Crawl anyway...**. The question names the site, and nothing
 goes on until you press **Crawl at my own risk**.
 
-- The yes is for that one crawl. Crawling the site again asks again.
+- The yes is for that one crawl. Crawling the site again asks again. You can give it over the [phone link](/docs/phone) too.
 - Every page of the site within your page limit may then be read, also those that robots.txt keeps out. The page limit
   and the pause between pages stay.
 - The site's terms may forbid the crawl, and the site may block your computer.
