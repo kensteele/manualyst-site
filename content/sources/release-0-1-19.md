@@ -11,8 +11,8 @@ The numbers of the comparison with 0.1.18 are missing: <N1> to <N6>. A second re
 | --- | --- | --- |
 | Who answers: Setup's question, the default, a project's choice, Never use it, off after the update, a key from the environment, an exported key that Claude Code no longer gets | content/sources/claude-plan.md, "Who answers by default, Never use it, and keys (0.1.19)" | verified in repo; stand-ins and made-up keys only |
 | Turned on again, Claude Code does not catch up by itself | NOTES, "More on who answers" | from the note |
-| Going back to 0.1.18: no defaults, no Never use it | NOTES, "Known limits" | from the note; read in the code there, not tried |
-| A page that was open before the update is to be loaded again | NOTES, "After the update" | from the note |
+| Going back to 0.1.18: no defaults, no Never use it, a key from the environment is asked for again, an open page of 0.1.19 is to be loaded again | NOTES, "Known limits" | from the note; read in the code there, not tried |
+| A page that was open before the update is to be loaded again; else it may refuse a question, and the words it then shows | NOTES, "After the update"; app c5da8072 server/chats.mjs `OLD_PAGE`: only where a default or a project's choice is stored, so "may" | verified in repo |
 | `manualyst ask` without `--advisor`: the project's choice or the default, else the Claude Code settings | app `scripts/ask.mjs` | verified in repo |
 | Claude may read a local site's pages right after the crawl | app `lib/siterun.mjs` `LOCAL_RISK` | verified in repo |
 | A crawl's progress in the settings and the top bar, its list with Cancel; Start the crawl starts at once and goes on after Save or Close; files and links wait for Save; the graph waits for the pages; a large document is offered in the top bar, with its cost; a failed crawl stays until it is dismissed | ROW "Site crawl: progress in the settings and the top bar, and a graph that waits for the documents (0.1.19)" | verified in repo; tried in a browser on a made-up library |

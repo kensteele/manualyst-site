@@ -193,7 +193,8 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
     assert.equal(meta('property="og:image:alt"'), "0.1.19: choose who answers, and follow a crawl");
     assert.ok(meta('name="description"').length < 155, `the description has ${meta('name="description"').length} characters`);
     // The post has what the entry has no room for.
-    says(textOf("/blog/release-0-1-19"), ["That may not get further either. It solves no captcha and signs in nowhere.", "If your default cannot answer, Manualyst says so and asks nobody else."], "the 0.1.19 post");
+    says(textOf("/blog/release-0-1-19"), ["That may not get further either. It solves no captcha and signs in nowhere.", "If your default cannot answer, Manualyst says so and asks nobody else.",
+      "Load that page again. Else it may refuse a question: \"This page is from before the update. Load it again, then ask.\""], "the 0.1.19 post");
     // robots.txt: no page says that it is always followed.
     says(textOf("/docs/limits"), ["From 0.1.19, when it refuses, you can choose to go on for that one crawl, at your own risk"], "/docs/limits");
     says(textOf("/use-cases/documentation-chatbot"), ["Manualyst follows robots.txt, the file in which a site says what programs may read, so the crawl stops."], "the use case");

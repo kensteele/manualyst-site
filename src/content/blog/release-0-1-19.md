@@ -24,7 +24,8 @@ once and replace the app. Your library and chats are kept.
 - **Your Claude Code ran on an exported `ANTHROPIC_API_KEY`.** It [no longer gets that key](#a-key-from-your-environment).
 - **You relied on "Default" for the advisor.** [Tick its box](#the-advisor-is-off-until-you-tick-it) once in each project.
 - **You installed Crawl4AI.** [Update it](#update-crawl4ai-yourself) in Setup and Checks.
-- **Manualyst is open in a browser or on your phone.** Load that page again.
+- **Manualyst is open in a browser or on your phone.** Load that page again. Else it may refuse a question: "This page is from
+  before the update. Load it again, then ask."
 
 ## You choose who answers
 
@@ -162,10 +163,11 @@ high effort, without Manualyst's skills and without the web.
 
 ## Known limits
 
-- We have not tried a key of your own on a real account, nor a real Claude subscription in the new Setup. We tested with
-  stand-ins and made-up keys.
+- We have not tried this version with a key of your own on a real account, with a real Claude subscription in the new Setup, on a
+  real phone, on an Intel Mac or with a screen reader. We tested with stand-ins and made-up keys.
 - If you go back to 0.1.18, it knows neither your defaults nor **Never use it**: it may start Claude Code again, also where a
-  model in LM Studio or Ollama answers. We know this from the code and did not try it.
+  model in LM Studio or Ollama answers, and it asks again for a key that came from your environment. A page of 0.1.19 that is
+  still open must be loaded again before it can send a question. We know this from the code and did not try it.
 - We have not tried **Crawl anyway** on a real site whose robots.txt refuses. We tried it on made-up ones.
 - A page that was shared before can be refused now. Share link and Publish also see a citation or a serial number that a
   page's script holds in character codes, and a page that cites a document marked **Not for publishing** that way is refused.

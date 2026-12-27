@@ -65,7 +65,7 @@ Claude Console sign-in from `claude auth login`.
 
 - **A key you export in your shell** is no longer passed on to Claude Code. If Claude Code ran on that key and is signed out
   now, sign in, or let the key answer [without Claude Code](#with-your-own-key-without-claude-code).
-- **Until 0.1.18,** Manualyst passed it on when you started it from Terminal. Claude Code's documentation says that in this
+- **Up to 0.1.18,** Manualyst passed it on when you started it from Terminal. Claude Code's documentation says that in this
   mode (`-p`) the key is always used when it is present, even when you are signed in to a plan.
 - **What changes in the app:** with a key in Claude Code's settings, a helper or any other `env` entry in Claude Code's settings,
   your own chats run without Manualyst's own skill (the guide it reads before walking a document graph),
