@@ -76,7 +76,11 @@ describe("the new docs pages", () => {
     const t = clean(page("/docs/claude-plan").root.querySelector("article.prose").text);
     for (const s of [
       "Claude's pricing page lists Claude Code in the Pro, Max and Ultra plans, and in Team and Enterprise seats. It lists no Claude Code in the free plan, so a free Claude account cannot run Manualyst's answers through Claude.",
-      "The Mac app does not read your shell, so an exported key does not reach it.",
+      "A key you export in your shell is no longer passed on to Claude Code.",
+      "Manualyst keeps only the variable's name.",
+      "A project's own choice always wins.",
+      "If your default cannot answer, Manualyst says so and asks nobody else.",
+      "It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a local model.",
       "An API key with Manualyst has not been run live",
       'From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code\'s models. It searches your documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".',
       "What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code.",

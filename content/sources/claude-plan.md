@@ -15,8 +15,8 @@ AUTH is https://code.claude.com/docs/en/authentication.
 | Claude Code is in Pro, Max and Ultra and in Team and Enterprise seats; not in the free plan | PRICING (the comparison table's "Claude Code" row: No, Yes, Yes, Yes) and AUTH ("Claude Pro, Max, or Ultra subscription"; Teams or Enterprise) | read on the page | 2026-12-12 |
 | The app's measurements were made on a Claude subscription | app README (Status rows marked "Run for real": "the real Claude Code on the owner's subscription") | verified in repo | 2026-12-12 |
 | In `-p` mode an ANTHROPIC_API_KEY is always used when present | ENV, ANTHROPIC_API_KEY; AUTH, "Authentication precedence" | read on the page | 2026-12-12 |
-| The app removes no API key from a run's environment and passes none on a command line | CLAUDE `runEnv` l. 698-707 (drops only the Hugging Face token, the tunnel token, the embedding settings, and on a skill run the plugin-loading variables); l. 516-521 ("Credentials are never copied onto a command line") | verified in repo | 2026-12-12 |
-| The Mac app does not read the shell; its server's environment is the app's own | app `desktop/lib/server.mjs` `childEnv` l. 42 (no login-shell read anywhere in `desktop/`) | verified in repo | 2026-12-12 |
+| The app removes no API key from a run's environment and passes none on a command line | CLAUDE `runEnv` l. 698-707 (drops only the Hugging Face token, the tunnel token, the embedding settings, and on a skill run the plugin-loading variables); l. 516-521 ("Credentials are never copied onto a command line") | up to 0.1.18 only; from 0.1.19 see "Who answers by default" below | 2026-12-12 |
+| The Mac app does not read the shell; its server's environment is the app's own | app `desktop/lib/server.mjs` `childEnv` l. 42 (no login-shell read anywhere in `desktop/`) | up to 0.1.18 only; from 0.1.19 see below | 2026-12-12 |
 | Every run but an owner's skill run loads Claude Code's user settings, so an `env` block or `apiKeyHelper` there reaches it | CLAUDE l. 203-209 (`--setting-sources user`) | verified in repo | 2026-12-12 |
 | With such settings the owner's chats go without the app's skill, and "The app's skills" row says why | CLAUDE `SIGN_IN_KEYS`, `signInKeys`, `skillsOff` l. 516-551; app `setup/checks.mjs` `skillsCheck` (in `runChecks`) | verified in repo | 2026-12-12 |
 | A Claude Console sign-in from `claude auth login` is a Claude Code credential | AUTH, "Claude Console authentication" | read on the page | 2026-12-12 |
@@ -51,7 +51,7 @@ Read in the app's code for 0.1.19, 4915fd45, on 2026-12-26. Short names: ANSWERI
 | A model in LM Studio or Ollama is enough to finish Setup and to ask questions | ANSWERING ("One way is enough, so somebody without Claude Code can finish Setup", `localWay`); the app README's Status row "Setup finishes without Claude Code" | verified in repo | 2026-12-26 |
 | It takes no plan and no key, and nobody bills an answer | the model runs in a program of the person's own at 127.0.0.1 (`content/sources/lm-studio-ollama-rag.md`); Ollama's own servers are not offered (ANSWERING `lacks`) | verified in repo | 2026-12-26 |
 | It needs enough memory, and was measured on fewer and easier questions | `content/sources/lm-studio-ollama-rag.md`: up to 14 questions on two short made-up documents | verified in repo | 2026-12-26 |
-| Without Claude Code: no drafted name, profile and questions, no figure descriptions, translation, document graphs or speakers' names, no overview of a code repository, no Publish; in a chat no web, figures, code, graph, pages to write or attachments | ANSWERING `WITHOUT_CLAUDE` | verified in repo; the app may change this before the release, so read it again then | 2026-12-26 |
+| Without Claude Code: no drafted name, profile and questions, no figure descriptions, translation, document graphs or speakers' names, no overview of a code repository, no Publish; in a chat no web, figures, code, graph, pages to write or attachments | ANSWERING `WITHOUT_CLAUDE` | verified in repo | 2026-12-26 |
 | Without Claude Code a crawl takes the site's own order | ANSWERING, the comment on `WITHOUT_CLAUDE`; the app's `lib/sitepick.mjs` | verified in repo | 2026-12-26 |
 
 ## Your own key, without Claude Code (0.1.18)
@@ -64,4 +64,20 @@ Read at the app's frozen code, 242c4f5, on 2026-12-26.
 | What goes to the service: the question, the chat, the project's name and instructions, the documents' titles, the pages read; the profile and the maintenance log to Anthropic, and to others only when switched on | the same section, "What goes there" | verified in repo | 2026-12-26 |
 | Not yet tried on a live account; no measurement | the README.md Status row "A key of your own": stand-ins only, and one test question with a made-up key, which the service refused | stated as such | 2026-12-26 |
 | Setup finishes without Claude Code | the README.md Status row "Setup finishes without Claude Code" | verified in repo | 2026-12-26 |
-| Never use it, chosen for Claude Code in Settings: Manualyst does not start Claude Code for anything (from 0.1.19) | the app's plan for 0.1.19; the label and what it stops are read against the finished app before the deploy | to be checked in the app | 2026-12-26 |
+
+## Who answers by default, Never use it, and keys (0.1.19)
+
+Read in the app's code for 0.1.19 on 2026-12-26, before the release was built. Read again at the release commit.
+
+| Fact as written | Source | Status | Read |
+| --- | --- | --- | --- |
+| Setup asks Who answers: four ways, none picked, "Use this as my default" or "Later"; a new install waits for it, an update opens as before | app `setup/answering.mjs` `SAY`, `desktop/setup/index.html`, `desktop/lib/answerscreen.mjs` `choosing` | verified in repo | 2026-12-26 |
+| The default counts where a project did not choose; the project's choice wins; it holds the effort, an advisor and web lookup for new projects; changed at the Mac | app `lib/browser.mjs` `whoAnswers`, `defaultsHtml`; `server/defaults.mjs` | verified in repo | 2026-12-26 |
+| If the default cannot answer, nobody else is asked | app `lib/browser.mjs` `whoAnswers` (`blocked`), `defaultAway`; `server/chats.mjs` | verified in repo | 2026-12-26 |
+| A pick at the Mac counts on the phone and for `manualyst ask`; a pick on the phone there only | app `lib/browser.mjs` `whoFromText`, `scripts/ask.mjs` | verified in repo | 2026-12-26 |
+| Never use it: Claude Code is started for nothing, in any project | app `lib/claudestart.mjs` (the one place that starts it), `lib/claudeuse.mjs`, `lib/browser.mjs` `defaultsHtml` (the label) | verified in repo | 2026-12-26 |
+| Off after the update where Setup of 0.1.18 ended with a local model; off when Setup ends with another way and Claude Code is not installed or not signed in; Settings, or Claude Code chosen or signed in to in Setup, turns it on | app `lib/claudeuse.mjs` `seed`, `SINCE_UPDATE`, `SINCE_SETUP`; `setup/answeredonce.mjs` `finishedWithout`; `setup/install.mjs` `choosingClaude` | verified in repo | 2026-12-26 |
+| While it may be used, the drafts, figures, translation, speakers' names, graph and a crawl's page pick run whichever model answers | app `lib/derive.mjs`, `lib/enrich.mjs`, `lib/docgraph.mjs`, `lib/sitepick.mjs`: each asks only whether Claude Code may be used | verified in repo | 2026-12-26 |
+| The drafts are made for a document of any size; the other four by themselves for a small one only | app `lib/derive.mjs` `changed`; `lib/enrich.mjs` `decideEnrich` | verified in repo | 2026-12-26 |
+| An exported ANTHROPIC_API_KEY is not passed on to Claude Code | app `lib/answerer/envkey.mjs`; `setup/answering.mjs` `SAY.notHanded` | verified in repo, with made-up keys | 2026-12-26 |
+| A key from the environment: only the variable's name is stored; the key goes to api.anthropic.com or api.openai.com only | app `setup/answering.mjs` `SAY.keyUse`; `lib/answerer/services.mjs` `useEnvKey` | verified in repo; not tried on a real account | 2026-12-26 |

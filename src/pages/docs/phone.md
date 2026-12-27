@@ -33,6 +33,9 @@ other goes through Cloudflare. While the link is on, the top bar says
 The link closes after 12 hours, when you press **Turn off**, or when you quit the app. The next link has a
 new address and a new key.
 
+From 0.1.19 a model you pick for a project at the Mac counts on your phone too. What you pick on the phone counts on that
+phone only. [Your defaults](/docs/claude-plan#who-answers-by-default), and whether Claude Code is used at all, are set at the Mac.
+
 ## How long a new link takes
 
 We cannot promise a time. A quick tunnel is a free service of Cloudflare's, and Cloudflare opens a new

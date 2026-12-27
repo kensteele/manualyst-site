@@ -147,11 +147,11 @@ answer, so it checks for it first.
 
 1. **Install Manualyst** %APP_VERSION% from [the download page](/download/mac); it needs macOS 13 or later,
    Apple silicon or Intel ([Installing Manualyst on a Mac](/docs/install-mac)).
-2. **Open it.** The setup screen checks this Mac: the PDF text tools, and a way to answer. For Claude, that is Claude Code and
-   whether you are signed in, and the screen names the kind of sign-in it found. Without Claude, a model in LM Studio or Ollama is enough.
-3. **Fix what is missing.** Each item that is not ready says what is wrong, and a **Fix** button does it where
-   Manualyst can: downloading Claude Code, or signing in through your browser with **Sign in to Claude**.
-4. **Start asking.** When everything it needs is ready, the app goes on to its window. The screen is always at
+2. **Open it.** The setup screen checks the PDF text tools and asks who answers. For Claude, it looks for Claude Code and
+   whether you are signed in. Without Claude, a model in LM Studio or Ollama is enough.
+3. **Fix what is missing.** The box **Your Claude subscription** has **Install Claude Code**, or **Sign in to Claude**, which opens
+   your browser.
+4. **Start asking.** Choose Claude there, press **Use this as my default**, then **Open Manualyst**. The screen is always at
    Manualyst menu > **Setup and Checks...**.
 
 Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.

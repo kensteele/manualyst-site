@@ -44,6 +44,13 @@ manualyst provider unload
 # A key of your own (new, not yet tried by us on a live account)
 manualyst provider key anthropic
 
+# Who can answer here (0.1.19); it chooses nothing
+manualyst setup answer
+
+# Claude Code: never start it, or use it again (0.1.19)
+manualyst provider claude never
+manualyst provider claude use
+
 # The index, without Claude
 manualyst search --assistant kitchen "error E4"
 manualyst search --read 30-32
@@ -61,9 +68,16 @@ manualyst costs
 
 ### What an ask starts on
 
-From 0.1.18 `manualyst ask` with neither `--model` nor `--effort` starts on the same model as the app, Opus 5.5 at high
-effort, and no longer on the one in your Claude Code settings. (`ANTHROPIC_MODEL` still counts.) To go back, set
+From 0.1.19 `manualyst ask` follows the project's own choice, then
+[your default](/docs/claude-plan#who-answers-by-default). It says which of the two it used. To ask another model for one question, use
+`--provider` and `--model`; `--provider claude-code` asks Claude Code.
+
+If neither is set and Claude Code may be used, it starts on the same model as the app, Opus 5.5 at high effort, and not on
+the one in your Claude Code settings. (`ANTHROPIC_MODEL` still counts.) To leave the model to Claude Code, set
 `MANUALYST_DEFAULT_MODEL` and `MANUALYST_DEFAULT_EFFORT` to nothing.
+
+`--advisor off` asks without an advisor. Without `--advisor`, the project's choice or your default decides, and if neither
+says, your Claude Code settings do.
 
 ## Documents and projects
 

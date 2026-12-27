@@ -81,7 +81,7 @@ and its [Pro plan article](https://support.claude.com/en/articles/8325606-what-i
 
 - **A key in your environment wins.** With an `ANTHROPIC_API_KEY` environment variable set, Claude Code uses the
   key "instead of your Claude subscription", "resulting in API usage charges rather than using your
-  subscription's included usage."
+  subscription's included usage." Manualyst, from 0.1.19, does not pass such a key on to Claude Code.
 - **The plan's API credits do not pay for it.** "Monthly API credits included with the Max plan can't be used
   in Claude Code or the Claude apps, including for usage credits."
 - **Pro has no API usage.** "The Pro plan does not include API usage through the Claude Console."

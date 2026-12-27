@@ -48,9 +48,8 @@ export const github = GITHUB_ON
 /**
  * What Manualyst costs and what its answers run on: one sentence, word for word the same on every page that
  * says it (the home page, the download page, the comparison, the docs, llms.txt and the JSON-LD;
- * test/static/requirements.test.mjs). Checked against the app's code (lib/claude.mjs runEnv passes an
- * ANTHROPIC_API_KEY through to Claude Code, which uses it in -p mode; every run loads Claude Code's own
- * settings) and against claude.com/pricing (Free has no Claude Code; Pro, Max and Ultra do), read 2026-12-12.
+ * test/static/requirements.test.mjs). Checked against the app's code (every run loads Claude Code's own
+ * settings, where a key can stand; from 0.1.19 an exported ANTHROPIC_API_KEY is not passed on to Claude Code) and against claude.com/pricing (Free has no Claude Code; Pro, Max and Ultra do), read 2026-12-12.
  * From 0.1.18 a model in LM Studio or Ollama can answer too (the app's lib/answerer), so Claude is a choice and the
  * sentence says that first (the owner, 2026-12-26). /guides/lm-studio-ollama-rag has what such a model needs, what is
  * missing with it, and that the answers were measured on real documents with Claude only.

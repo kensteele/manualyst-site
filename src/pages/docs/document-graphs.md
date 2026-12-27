@@ -50,7 +50,7 @@ The switch **Build a document graph of new documents** is in the project's setti
 project and off for one made before document graphs existed. With it on, graphify installed and Claude Code in use, importing a small document builds its graph **without asking first**. Small means at most 40 pages and
 120,000 characters of text. A larger document is offered with its cost and waits for your go.
 
-These builds run only if you use Claude Code (it is set up, and not set to **Never use it** in Settings). To stop them, turn that switch off; **Build graph** still works when you press it. Turning off **Describe, translate and name speakers** stops
+These builds run only if you use Claude Code (it is set up, and not set to **Never use it** in Settings). With **Never use it**, **Build graph** builds nothing either. To stop only the builds that start by themselves, turn that switch off; **Build graph** still works when you press it. Turning off **Describe, translate and name speakers** stops
 them too.
 
 ## The Map of the documents
@@ -92,7 +92,7 @@ When the assistant uses the graph to answer, what it finds there goes to Claude 
 A build is one Claude run for each page. On a subscription it uses your plan. Before your own builds
 give the app an average, it counts with rates we measured: about $0.058 a page at API prices on Opus
 5.5 and about $0.037 on Sonnet 5.5, at about 7 seconds a page. So 100 pages is about $5.80 and 13
-minutes on Opus. The build uses your default Claude model. The Mac app has no switch to pick Sonnet for it; from the
+minutes on Opus. The build uses the default model of your Claude Code, not the default you chose in Manualyst. The Mac app has no switch to pick Sonnet for it; from the
 command line, `manualyst manual graph` takes `--model`.
 
 With **Show advanced options** on, the details of a running build also show the cost so far.

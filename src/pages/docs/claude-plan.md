@@ -17,8 +17,30 @@ So this page is about a choice, and one of these is enough:
 
 Manualyst has no plan or subscription of its own and no account with any model provider. If you choose Claude, it starts Claude
 Code (`claude -p`) for every answer, so whatever Claude Code is signed in with pays for it; a model in LM Studio or Ollama
-bills nobody. The app's setup screen looks for all of these, and names the kind of Claude sign-in it found. From 0.1.18 Setup
-finishes with any one of them.
+bills nobody. The app's setup screen looks for all of these and shows what it found. Any one of them is enough.
+
+## Who answers by default
+
+From 0.1.19 Setup asks **Who answers** and shows four ways: a model in LM Studio or Ollama, the key in your environment, a key
+you type, and your Claude subscription. It picks none for you. Choose one and press **Use this as my default**, or press **Later**:
+importing and searching need no model. After an update Manualyst opens as before, and the question is in **Setup and Checks**.
+
+- **Your default** answers in every project that did not choose for itself. A project's own choice always wins.
+- **To change it,** open **Answering and defaults** in Settings, at the Mac. It also holds the effort, an advisor, and
+  whether new projects offer web lookup.
+- **If your default cannot answer,** Manualyst says so and asks nobody else.
+- **A model you pick for a project at the Mac** counts on your phone and for `manualyst ask` too. A pick on the phone counts
+  on that phone only.
+
+### How do I keep Claude Code out?
+
+In Settings, under **Answering and defaults**, choose **Never use it** for Claude Code. Manualyst then does not start it for
+anything, in any project, until you turn it on. What only Claude Code does is left out, and a project that is set to it asks you to pick
+another model.
+
+**Claude Code is off and you did not turn it off?** It is off after the update to 0.1.19 if you finished Setup in 0.1.18 with a
+local model. It also goes off when you finish Setup with another way to answer and Claude Code is not installed or not signed in. The app says so.
+Settings turns it on, and so does choosing Claude Code in Setup or signing in there.
 
 ## Which Claude plans work
 
@@ -37,24 +59,22 @@ on the app's setup screen, which opens your browser.
 ## With an Anthropic API key
 
 Claude Code can also run on an API key, billed by the Anthropic API at its per-token rates instead of a
-plan. Manualyst does not remove a key from a run's environment, and it never passes one on a command
-line. How the key reaches a run depends on how you start Manualyst:
+plan. From 0.1.19 the key reaches it in one way only, however you start Manualyst: through Claude Code's own settings or
+sign-in. That is an `ANTHROPIC_API_KEY` in the `env` block of `~/.claude/settings.json`, an `apiKeyHelper` there, or a
+Claude Console sign-in from `claude auth login`.
 
-- **From the command line** (`manualyst ask`, or the web UI from the source): a shell with
-  `ANTHROPIC_API_KEY` exported passes it to every run. Claude Code's documentation says that in this
+- **A key you export in your shell** is no longer passed on to Claude Code. If Claude Code ran on that key and now shows as
+  not signed in, sign in, or let the key answer [without Claude Code](#with-your-own-key-without-claude-code).
+- **Until 0.1.18,** Manualyst passed it on when you started it from Terminal. Claude Code's documentation says that in this
   mode (`-p`) the key is always used when it is present, even when you are signed in to a plan.
-- **The Mac app** does not read your shell, so an exported key does not reach it. It reaches the app's
-  runs only through Claude Code's own settings or sign-in: an `ANTHROPIC_API_KEY` in the `env` block of
-  `~/.claude/settings.json`, an `apiKeyHelper` there, or a Claude Console sign-in from
-  `claude auth login`.
-- **What changes in the app:** with a key, a helper or any other `env` entry in Claude Code's settings,
+- **What changes in the app:** with a key in Claude Code's settings, a helper or any other `env` entry in Claude Code's settings,
   your own chats run without Manualyst's own skill (the guide it reads before walking a document graph),
   because the stricter command line that loads the skill does not load those settings. The row
   "The app's skills" in **Setup and Checks** says when this is the case. Everything else works as on a
   plan.
 
-An API key with Manualyst has not been run live: the app's tests check that the key is passed through,
-not a paid answer on one. The costs below are what the API would charge.
+An API key with Manualyst has not been run live: the app's tests use made-up keys, and we have not tried a
+paid answer on a real one. The costs below are what the API would charge.
 
 ## With your own key, without Claude Code
 
@@ -64,13 +84,20 @@ your Mac's keychain. Your question, the chat so far, the project's name and inst
 model reads go to that service, which bills you. The profile and the maintenance log go along to Anthropic, and to any
 other service only when you switch that on. Web lookup, and pages and charts, stay with Claude Code.
 
+**From 0.1.19 the key can come from your environment.** If `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set, Setup and Settings
+say so and offer to use it. Manualyst keeps only the variable's name. It sends the key only to the service's own address,
+api.anthropic.com or api.openai.com, and never gives it to Claude Code. If the variable is gone later, Manualyst says so and
+uses nothing else in its place. An app opened from the Finder does not get a variable that only your shell sets.
+
+Such a service is separate from Claude Code: it is asked only where you chose it, also with **Never use it**.
+
 We have no measurement of how well such a model answers or cites.
 
 ## With a local model
 
 From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code's models. It searches your
 documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".
-It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything.
+It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code, and Claude Code reads your documents for it also when a local model answers. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything.
 
 [Ask your documents with a model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) has what the model needs, the steps, and six models
 measured, failures included. In Terminal it is `manualyst ask --provider lmstudio` or `--provider ollama`, with
@@ -78,7 +105,7 @@ measured, failures included. In Terminal it is `manualyst ask --provider lmstudi
 
 There is an older way, through Claude Code itself. Claude Code can send its requests to another
 server that speaks the Anthropic API, set with `ANTHROPIC_BASE_URL` (and usually `ANTHROPIC_AUTH_TOKEN`). That setting
-reaches Manualyst's runs the same two ways as a key: exported in the shell that starts the command line,
+reaches Claude Code in two ways: exported in the shell that starts the command line,
 or in the `env` block of Claude Code's settings for the Mac app. To name the model, set
 `MANUALYST_MODELS` (the models a message may pick, any name) and pick it. We have not tried a model this way.
 
@@ -122,9 +149,10 @@ large document wait for your go too, with an estimate; if you use Claude Code, a
 - When you pick a model in LM Studio or Ollama, the same things and the chat so far go to that program, at your Mac's own
   address (127.0.0.1), and not to Claude. LM Studio can pass them to a computer you linked with LM Link, and Ollama goes
   online by itself for its updates. [What leaves my Mac](/guides/lm-studio-ollama-rag#what-leaves-my-mac) has the detail.
-- After an import, Claude reads parts of the documents to draft the project's questions and profile; for
-  a small document it also describes figures, translates pages that are not in English, names a
-  recording's speakers and reads pages for a document graph, if you use those. Without Claude Code on your Mac, or with **Never use it** chosen for it in Settings, none of this runs.
+- After an import, also when another model answers your questions, Claude reads parts of the documents to draft the project's
+  questions and profile; for a small document it also describes figures, translates pages that are not in English, names a
+  recording's speakers and reads pages for a document graph, if you use those. When a website you crawl has more pages than
+  your limit, Claude gets their addresses and titles and picks among them. Without Claude Code on your Mac, or with **Never use it** chosen for it in Settings, none of this runs.
 - With web lookup ticked for a message, the assistant can search and fetch public pages, through a guard
   on your Mac that refuses addresses on your own network. A recall lookup sends at most the maker, model
   and year, never a serial number or VIN.
@@ -178,10 +206,14 @@ answers cite the pages it read.
 
 ### Can the Mac app use an Anthropic API key?
 
-Yes, through Claude Code's own settings: an `ANTHROPIC_API_KEY` in the `env` block of
-`~/.claude/settings.json`, an `apiKeyHelper`, or a Claude Console sign-in. A key exported in your shell
-does not reach the app. With a key, your chats run without the app's own skill. A paid answer on a key
-has not been run live.
+Yes, in two ways, and a paid answer on a key has not been run live in either.
+
+- **Without Claude Code:** save the key in Manualyst or, from 0.1.19, let it use the `ANTHROPIC_API_KEY` of your
+  environment. See [With your own key](#with-your-own-key-without-claude-code).
+- **Through Claude Code's own settings:** an `ANTHROPIC_API_KEY` in the `env` block of `~/.claude/settings.json`, an
+  `apiKeyHelper`, or a Claude Console sign-in. Your chats then run without the app's own skill.
+
+From 0.1.19 Manualyst does not pass a key that your shell exports on to Claude Code.
 
 ### How much of my plan does one question use?
 
