@@ -65,6 +65,7 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | A recording | Up to 9 hours 45 minutes; a YouTube video up to 4 hours |
 | A spoken question | One clip, up to 5 minutes |
 | A website | 25 pages unless you choose more, 500 at most |
+| A website on your own Mac or network | From 0.1.19, after a yes at your own risk, for one crawl, and only at the Mac; nothing is loaded from the internet meanwhile |
 | A website's robots.txt | Followed. From 0.1.19, when it refuses, you can choose to go on for that one crawl, at your own risk |
 | A folder | Over 500 files or 2 GB, you are asked first; a zip in the app's page is at most 300 MB |
 | Code | Public GitHub repositories or a folder on this Mac; no private repositories and no other hosts |

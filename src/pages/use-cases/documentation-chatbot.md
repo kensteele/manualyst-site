@@ -94,6 +94,16 @@ documents. The three buttons of an empty chat, the
 [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages), are worded for a site
 too.
 
+## Can it read a docs site on my own computer or network?
+
+Yes, from 0.1.19, over plain http too. Type the address whole, such as `http://localhost:3000`, with **Crawl the site** ticked, and
+press **Crawl anyway...**. A yes, at your own risk, opens that one address for that one crawl. It has to be given at the
+Mac that runs Manualyst, not over the phone link.
+
+Nothing is loaded from the internet during such a crawl, so a site that builds its text with a script from there reads as
+empty, and the app says why. The document starts as **Not for publishing**. An answer from it sends passages to the model
+you chose, as with any document.
+
 ## What if the site's robots.txt refuses the crawl?
 
 Manualyst follows robots.txt, the file in which a site says what programs may read, so the crawl stops. From 0.1.19 you

@@ -29,6 +29,7 @@ type Item = { title: string; text?: string; points?: Point[]; steps?: boolean; p
 const releases: { version: string; date?: string; steps?: boolean; points: Point[] }[] = [
   { version: "0.1.19", points: [
     ["Crawls you can follow.", "The project's settings and the top bar show how far a crawl is, and the document graph waits until the pages are in. When a site's robots.txt asks programs to stay away, Crawl anyway... goes on for that one crawl, at your own risk."],
+    ["Sites on your own Mac or network.", "Type the address whole, http too, and a yes at your own risk opens that one site for one crawl. Only at the Mac, not over the phone link. Nothing is loaded from the internet meanwhile, and the document starts as Not for publishing."],
     ["The advisor is off until you tick it.", "If you relied on \"Default\" for it, tick Advisor once in each project, in the chip under the message box. An advisor you had picked by name stays on."],
     ["Fixed:", "pages that could not be shared or checked because of \"Invalid code point\"; a thinking box that jumped to its top; documents that dropped out of a project on Save. If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that, and Crawl4AI 0.9.7 closes security holes."],
   ] },

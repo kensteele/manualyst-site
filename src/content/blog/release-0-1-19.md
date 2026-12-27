@@ -31,6 +31,24 @@ open. Press it for the list, where each crawl has **Cancel**.
   cost before anything is read.
 - A crawl that failed stays in the top bar, with its reason, until you dismiss it.
 
+## Crawl a site on your own Mac or network
+
+A wiki at home, the docs your project serves at `http://localhost:3000`: from 0.1.19 Manualyst can read such a site into a
+project, over plain http too. Type its address whole, with **Crawl the site** ticked. The crawl is refused first, and
+**Crawl anyway...** asks you, since the choice is at your own risk.
+
+- **What a yes opens:** that one address, for that one crawl. Another port, or another device on your network, stays closed.
+- **What is read:** the site's pages, also those only you can reach. An answer from the document sends passages of them to
+  the model you chose.
+- **Only at the Mac that runs Manualyst.** Over the [phone link](/docs/phone) there is no button for it.
+- **Nothing is loaded from the internet during such a crawl.** A site that builds its text with a script from there reads
+  as empty, and the app says why.
+- **The document starts as Not for publishing**, so a page that cites it cannot be shared or published. You can untick
+  that in the Library.
+
+A certificate that does not check is refused, and so is a Tailscale address. In Terminal, `--allow-local` asks the same
+question. We tried this with made-up sites on one Mac, not yet with a real site on a home or office network.
+
 ## When a site's robots.txt says no
 
 A robots.txt file says which pages a site wants programs to leave alone. Manualyst follows it. From 0.1.19, when it
