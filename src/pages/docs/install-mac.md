@@ -31,8 +31,8 @@ whether you are signed in to Claude. When everything it needs is ready it goes s
 its window; otherwise each item says what is wrong, and a **Fix** button does it for you where
 Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). From
 version 0.1.18 you can do without Claude Code: LM Studio or Ollama, running, with a model that
-supports tool use is enough, or a service that you have a key for, such as Anthropic or OpenAI. The screen says what
-Manualyst leaves out then. Later the app opens also when LM Studio or Ollama is
+supports tool use is enough, or a service that you have an API key for (new, and not yet tried by us on a
+live account). The screen says what Manualyst leaves out then. Later the app opens also when LM Studio or Ollama is
 not running; start it to ask. You can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
 
 Your library is kept in your user folder under Library > Application Support > Manualyst, never

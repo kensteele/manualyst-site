@@ -28,6 +28,13 @@ test("the sentence says the app is free, names Pro, Max and Ultra and the API ke
   assert.match(REQUIREMENTS, /Claude's free plan does not include Claude Code\.$/);
 });
 
+test("the install page says a key of one's own is new and not yet tried, and names no service for it", () => {
+  // The rest of the page is the app's own text (scripts/sync-docs.mjs): a sync that brings the old sentence back fails here.
+  const install = text("/docs/install-mac");
+  assert.match(install, /a service that you have an API key for \(new, and not yet tried by us on a live account\)/);
+  assert.doesNotMatch(install, /OpenAI/);
+});
+
 test("every page that states the requirements states them in the one sentence", () => {
   const where = {
     "/": ["main .cta-note", "main dl.faq"],
