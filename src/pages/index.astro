@@ -105,7 +105,7 @@ const faq = [
     <div class="wrap">
       <header class="head" data-reveal>
         <h2 id="bring-h">Bring the sources you already have</h2>
-        <p>Put everything for one question in one project. Answers come from those documents, and when they say nothing about it, the assistant is told to say so.</p>
+        <p>Put everything for one question in one project. Answers come from those documents, and when they say nothing about it, the assistant is told to say so. To find a page yourself, use <a href="/use-cases/document-search">document search</a> in the same project.</p>
       </header>
       <dl class="sources" data-reveal>
         {sources.map((s) => <div><dt>{s.k}</dt><dd>{s.v}</dd></div>)}
@@ -124,7 +124,7 @@ const faq = [
         <div>
           <h3>A literature review</h3>
           <p>Ask what each paper found, by which method, on what sample, and where two papers disagree. A research project keeps what a paper claims apart from its evidence, and cites the journal's page for both.</p>
-          <p><a href="/use-cases/research-papers">AI tools for literature review, cited by page</a></p>
+          <p><a href="/use-cases/research-papers">AI tools for literature review, cited by page</a>, and a <a href="/guides/literature-review-matrix">literature review matrix template</a> to set the papers side by side</p>
         </div>
         <a class="poster" href="/showcase/oscillator-attention" aria-label="Explainer of the paper Attention by Synchronization in Coupled Oscillator Networks, in the showcase">
           {["light", "dark"].map((t) => <img class={`th-${t}`} src={mediaUrl(`/showcase/oscillator-attention/poster-wide-${t}.webp`)} alt="An explainer Manualyst wrote about a machine learning paper, with the paper's page beside each statement." width="1100" height="900" loading="lazy" decoding="async" />)}
