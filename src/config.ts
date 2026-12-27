@@ -97,6 +97,6 @@ export const YEAR = new Date().getFullYear();
  * newest one in place of this, so that page is right before the site's next build too.
  * test/static/version.test.mjs fails a build that names another version anywhere but the small print about 0.1.0.
  */
-export const APP_VERSION = "0.1.18";
-// The day of the release, in this one place: the 0.1.18 post and its calendar row say "release" and take it from here.
+export const APP_VERSION = "0.1.19";
+// The day of the release, in this one place: the 0.1.19 post and its calendar row say "release" and take it from here.
 export const APP_RELEASED = "2026-12-26";

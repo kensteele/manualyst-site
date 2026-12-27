@@ -1,7 +1,7 @@
 ---
 title: "0.1.18: answers from a model in LM Studio or Ollama"
 description: "From the 0.1.18 release a model in LM Studio or Ollama can answer from your documents and cite the page. What it cannot do, what goes where, and six models measured."
-pubDate: release
+pubDate: 2026-12-26
 tags: ["Releases"]
 draft: false
 ogAlt: "0.1.18: answers from a model in LM Studio or Ollama"

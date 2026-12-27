@@ -1,0 +1,101 @@
+---
+title: "0.1.19: follow a crawl, and decide when robots.txt says no"
+description: "The 0.1.19 release shows a website crawl's progress, lets you go on when robots.txt refuses, keeps the advisor off until you tick it, and fixes sharing."
+pubDate: release
+tags: ["Releases"]
+draft: false
+ogAlt: "0.1.19: follow a crawl, and decide when robots.txt says no"
+---
+
+With the 0.1.19 release you can see how far a website's crawl is, wherever you are in the project. When a site's
+robots.txt asks programs to stay away, you can decide to go on, at your own risk. The advisor is now off until you tick
+its box, and a page that could not be shared because of "Invalid code point" can be checked and shared again.
+
+In the app, choose **Check for Updates...**, then **Download and Install**. From 0.1.16 no account is needed; on
+0.1.11 to 0.1.15, sign in to your Manualyst account first. Or download it from the
+[download page](/download/mac). If you have 0.1.10 or earlier, the app cannot find this update, so download it
+once and replace the app. Your library and chats are kept.
+
+**Two things to do after the update:** if you relied on "Default" for the advisor, [tick its box](#the-advisor-is-off-until-you-tick-it)
+once in each project. If you installed Crawl4AI, [update it](#update-crawl4ai-yourself) in Setup and Checks.
+
+## See how far a crawl is
+
+While Manualyst reads a website into a project, the project's settings and the top bar say how far it is, whatever chat is
+open. Press it for the list, where each crawl has **Cancel**.
+
+- **Start the crawl** in an existing project's settings starts at once. Before, the crawl waited for **Save** and the
+  row did not say so. It goes on when you save or close the settings. Files and links still wait for Save.
+- The project's [document graph](/docs/document-graphs) is put together once the pages are in, not before.
+- A large document still goes into the graph only when you say so. The top bar now offers it, and **Add them** shows the
+  cost before anything is read.
+- A crawl that failed stays in the top bar, with its reason, until you dismiss it.
+
+## When a site's robots.txt says no
+
+A robots.txt file says which pages a site wants programs to leave alone. Manualyst follows it. From 0.1.19, when it
+refuses a crawl, or cannot be read, the crawl's row has **Crawl anyway...**. The question names the site, and nothing
+goes on until you press **Crawl at my own risk**.
+
+- The yes is for that one crawl. Crawling the site again asks again.
+- Every page of the site within your page limit may then be read, also those that robots.txt keeps out. The page limit
+  and the pause between pages stay.
+- The site's terms may forbid the crawl, and the site may block your computer.
+- The document says that robots.txt was not followed. Pages that the chat proposes always follow it.
+
+If you crawl a site again and it comes back much smaller than the document, the document still stays as it was. New is
+**Keep the smaller crawl...**, for when the site really did shrink.
+
+## The advisor is off until you tick it
+
+An advisor is a stronger Claude model that the answering one can consult, and it uses more of your plan. Until now the
+chip under the message box had "Default" for it, which left the choice to your Claude Code settings. If those named an
+advisor, every message had one, and the app did not say so.
+
+Now there is a box, **Advisor**, with no tick in it. Tick it and choose Opus, Sonnet or Fable. Each project remembers
+your choice.
+
+- If you relied on "Default", tick the box once in each project where you want an advisor.
+- An advisor you had picked by name stays on.
+- In Terminal, `manualyst ask` without `--advisor` still follows your Claude Code settings. `--advisor off` turns it off.
+
+## Update Crawl4AI yourself
+
+Crawl4AI is the second, optional crawler. If you installed it, open **Setup and Checks** and use the button in its row:
+updating Manualyst does not update it. Crawl4AI 0.9.7 closes security holes. The download is about 186 MB. If you only
+have agent-browser, there is nothing to do. On an Intel Mac, on macOS 13, or for a copy that you named to Manualyst
+yourself, the row says what to update by hand.
+
+With either version, Manualyst now takes in the words of a page's frames as text.
+
+## Fixed
+
+- **Share link, Publish and Check sources** failed on some pages with "Invalid code point" and a number. The page's
+  script held a character code that Manualyst read wrongly.
+- **The thinking text** jumped back to its top while a reply was written. Now it stays where you scrolled it. Scroll it to
+  its bottom and it follows the newest line.
+- **Save in a project's settings** could leave out a document that arrived while they were open. It is still in the
+  Library: tick it in the project's settings to have it back.
+
+## Compared with 0.1.18
+
+We ran both versions before release, with the tested Docling. The answers are Claude's: Claude Code &lt;N1&gt; with Opus 5.5 at
+high effort, without Manualyst's skills and without the web.
+
+- **Page text:** the same on &lt;N2&gt; pages of our test documents.
+- **Twenty questions, asked once of each version:** 0.1.19 cited every page we had noted as needed in &lt;N3&gt; of 20 answers,
+  0.1.18 in &lt;N4&gt;. Answers that cited a page that does not exist: &lt;N5&gt;. With one answer a question, a small difference can
+  be chance.
+- **Our citation test, ten other questions asked twice of 0.1.19 alone:** &lt;N6&gt; of 20 answers passed.
+
+## Known limits
+
+- We have not tried **Crawl anyway** on a real site whose robots.txt refuses. We tried it on made-up ones.
+- A page that was shared before can be refused now. Share link and Publish also see a citation or a serial number that a
+  page's script holds in character codes, and a page that cites a document marked **Not for publishing** that way is refused.
+- That no advisor is asked without the tick rests on a switch of Claude Code's own. We send it, and did not check in a live
+  run what Claude Code does with it.
+- While a failed crawl stands in the top bar, the offer to add new pages to the graph waits behind it. The Library has
+  that offer too.
+
+[What's new](/whats-new) has every release in short.

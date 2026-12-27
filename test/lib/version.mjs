@@ -72,8 +72,8 @@ export function versionProblems(path, html, want) {
     problems.push(`${path}: shows version ${v}, the release is ${want}: "${sentenceAt(text, at).slice(0, 160)}"`);
   }
   for (const m of text.matchAll(/\b(\d+\.\d+\.\d+)\b/g)) {
-    // Another program's own version, right after its name: "LM Studio 0.4.31", "Ollama 0.40.24".
-    if (/\b(?:LM Studio|Ollama) $/.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
+    // Another program's own version, right after its name: "LM Studio 0.4.31", "Ollama 0.40.24", "Crawl4AI 0.9.7".
+    if (/\b(?:LM Studio|Ollama|Crawl4AI) $/.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
     // A bare version newer than the release is never right ("0.1.2" while 0.1.1 is out).
     if (/^0\.\d+\.\d+$/.test(m[1]) && cmp(m[1], want) > 0) problems.push(`${path}: names ${m[1]}, newer than the release ${want}`);
   }

@@ -52,8 +52,9 @@ Paste the site's address and let Manualyst crawl it. This came with
 5. **Ask.** Tap a reference in the answer to read the page it came from.
 6. **Press Crawl again** on the site's document when the site has changed.
 
-When the site has a sitemap, Claude picks the pages most worth reading. A crawl honors the site's
-robots.txt, stays within the start page's host and folder, and reads 500 pages at most.
+When the site has a sitemap, Claude picks the pages most worth reading. A crawl follows the
+site's robots.txt [unless you choose otherwise](#what-if-the-sites-robotstxt-refuses-the-crawl), stays within the start
+page's host and folder, and reads 500 pages at most. From 0.1.19 the project's settings and the top bar show how far it is.
 
 ## How is an answer cited?
 
@@ -92,6 +93,13 @@ that a price or a version is as of the crawl, and to keep the site's own claims 
 documents. The three buttons of an empty chat, the
 [Quick Card, Interactive Guide and Animated Explainer](/docs/interactive-pages), are worded for a site
 too.
+
+## What if the site's robots.txt refuses the crawl?
+
+Manualyst follows robots.txt, the file in which a site says what programs may read, so the crawl stops. From 0.1.19 you
+can press **Crawl anyway...** and go on for that one crawl, at your own risk: the site's terms may forbid it, and the
+site may block your computer. The page limit and the pause between pages stay, and the document says that robots.txt was
+not followed.
 
 ## What does it cost, and what leaves my Mac?
 
@@ -142,5 +150,6 @@ result, share a page the assistant made through a private link: [Share link](/do
 
 Only when you ask. A crawled site is read once, and its answers are as of that crawl. Press **Crawl
 again** on the site's document to bring it up to date. When the site is rate limiting, or a crawl comes
-back much smaller than the document, Crawl again refuses and the document stays as it was. With web
+back much smaller than the document, Crawl again refuses and the document stays as it was; from 0.1.19 you can
+choose to keep the smaller crawl. With web
 lookup ticked for a message, the assistant can also search and fetch public pages.
