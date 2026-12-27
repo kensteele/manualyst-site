@@ -91,7 +91,8 @@ uses nothing else in its place. An app opened from the Finder does not get a var
 So Setup in the Mac app can ask your login shell whether a key is set, which can take 5 seconds. If you choose that key, Manualyst
 starts its own background part through that shell from then on, which reads the shell's startup files at each start. If you choose it
 while Manualyst is open, the app says: "Quit Manualyst and open it again to use this key." This works with zsh and bash; with
-another shell, type the key instead. We have not tried it yet in the app opened from the Finder.
+another shell, type the key instead. We tried it with zsh and a made-up key, so no
+question has gone to a service with it yet.
 
 Such a service is separate from Claude Code: it is asked only where you chose it, also with **Never use it**.
 

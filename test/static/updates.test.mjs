@@ -203,10 +203,10 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
     says(textOf("/docs/share-link"), ["A link for only the first view has been used by then, so loading it again shows that the page is gone."], "/docs/share-link");
   });
 
-  test("0.1.19: a key that only the shell sets: what the app says when it is chosen, and that it was not tried from the Finder", () => {
+  test("0.1.19: a key that only the shell sets: what the app says when it is chosen, and how far it was tried", () => {
     for (const path of ["/blog/release-0-1-19", "/docs/claude-plan"]) {
       says(textOf(path), ['the app says: "Quit Manualyst and open it again to use this key."'], path);
-      assert.match(textOf(path), /We have not tried (?:it|this) yet in the app opened from the Finder\./, path);
+      assert.match(textOf(path), /We tried (?:it|this) with zsh and a made-up key, so no question has gone to a service with it yet\./, path);
     }
   });
 
