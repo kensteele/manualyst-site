@@ -13,6 +13,9 @@ So it is a PDF MCP server with a library behind it. The PDFs are imported once, 
 searches them and reads the pages it needs, by the page number printed in the document. It reads the project's
 Word files, web pages and transcripts in the same way.
 
+Questions asked in Manualyst itself need no Claude, since a [model that supports tool use, in LM Studio or
+Ollama](/guides/lm-studio-ollama-rag), is enough (from 0.1.18); this page is about using your library from other apps.
+
 ## What you need
 
 - A project with its documents imported.

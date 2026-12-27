@@ -27,6 +27,13 @@ and Check sources looks each value and quote of an answer up on the page it cite
 - **Folders:** from 0.1.15, a folder of documents, or a zip of one, is imported at once, after a list of what will
   be imported and what is skipped.
 
+## Can it read handwriting?
+
+We have not measured it on handwriting, so we promise nothing there. The text of a scan or a photo comes from Docling, on an
+Apple silicon Mac. The Docling that Setup installs from 0.1.17 on macOS 14 or later reads it with
+[macOS's own text recognition](/docs/docling#scanned-pages), and what we tested that on is printed text. For a handwritten
+page, look at the page itself before you rely on an answer.
+
 ## What does it cost?
 
 The app is free, and Manualyst has no subscription of its own. Claude is not required: from 0.1.18 a
@@ -44,6 +51,17 @@ and the pages the assistant reads go to the model you choose, to write the answe
 Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), where LM Studio can pass them to a computer you linked with
 LM Link, or to Claude, under your own account. After an import, if you use Claude Code, Claude also reads parts of your documents to draft the project's questions and profile,
 whichever model answers. For a small document it describes the figures and translates the pages too; for a large one these two wait for your go. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything. [Privacy](/privacy).
+
+## Is it for one person or a team?
+
+For one person. The library is on your Mac, and the app knows one user, you. It has no library that several people
+share, no sign-in for a second person and no roles. Two links reach further, and they do different things:
+
+- **The phone link** is for your own phone. Whoever has the whole link can use Manualyst as you: ask, read and change your
+  library. So keep it to yourself. [Phone access](/docs/phone).
+- **Share link** shows someone else one page the assistant made, such as a Quick Card, for 1, 7 or 30 days. They can read
+  that page, but not ask questions or open your library. Making such a link takes an approved Manualyst account; reading the page
+  takes none. [Share link](/docs/share-link).
 
 ## How does a citation name the page?
 
@@ -113,3 +131,13 @@ answer with Claude, the usage limits of your Claude plan. A model in LM Studio o
 A document that is not in English has its pages translated into English for search after import, so an English
 question finds the page. Quotes stay in the original language, with the translation marked as a machine translation.
 The translation is an extra that Claude does: without Claude Code the pages stay in their own language, and search finds them by their own words.
+
+### What does Manualyst add if I already pay for Claude?
+
+For a few files, Claude alone may be all you want: in claude.ai it reads a PDF's
+[text and visuals up to 100 pages, and text only up to 1,000](/claude/read-pdfs), and its projects
+[keep many files](/claude/upload-limits). Manualyst adds a library on your Mac. Answers cite the
+[page number printed in the document](/docs/manuals); a tap opens that page. Press [Check sources](/docs/check-sources), and it
+looks up the answer's quotes, and its values with a unit, on the pages they cite. [Recordings](/docs/recordings) are transcribed on
+your Mac and cited by the moment. With Claude, answers count against your plan's usage limits; a model in LM Studio or
+Ollama can answer instead.
