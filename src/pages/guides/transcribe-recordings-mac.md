@@ -82,8 +82,7 @@ the quotes it rests on, and the app checks every quote against its moment. A nam
 only when the transcript shows it plainly. Every other name is a suggestion to **Use** or **Dismiss**,
 and names you set are never changed.
 
-Naming uses your Claude plan or API key, unlike transcription; it is an extra, and without Claude Code you name the speakers yourself. It runs by itself after an import only
-for a transcript of up to 120,000 characters, under the project's switch **Describe, translate and name
+Naming uses your Claude plan or API key, unlike transcription; it is an extra, and without Claude Code you name the speakers yourself. It runs by itself after an import only if you use Claude Code, and only for a transcript of up to 120,000 characters, under the project's switch **Describe, translate and name
 speakers**; a longer transcript is offered with an estimate first.
 
 ## Can it read a YouTube video's comments?
@@ -107,8 +106,8 @@ transcript are kept in your library.
 | Speaker labels (Speaker 1, Speaker 2) | On your Mac | No |
 | A YouTube link | The audio is downloaded from YouTube, then transcribed on your Mac | No |
 | Reading a video's comments | Fetched from YouTube when you ask | No, except in a project with a document graph: adding the comments to the graph does |
-| Working out speakers' names | Sends the transcript to Claude | Yes |
-| After an import | Claude reads parts of your documents to draft the project's questions and profile | Yes |
+| Working out speakers' names | Sends the transcript to Claude | Yes, if you use Claude Code |
+| After an import | Claude reads parts of your documents to draft the project's questions and profile | Yes, if you use Claude Code |
 | Asking a question | Your question, the project's context and the parts of the transcript the assistant reads go to the model you choose, in LM Studio or Ollama or Claude | Only if you choose Claude |
 
 Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.

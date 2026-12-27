@@ -47,11 +47,10 @@ on. When the bar says **Graph ready**, it links to the map.
 ### Builds that start by themselves
 
 The switch **Build a document graph of new documents** is in the project's settings. It is on for a new
-project and off for one made before document graphs existed. With it on, and graphify installed,
-importing a small document builds its graph **without asking first**. Small means at most 40 pages and
+project and off for one made before document graphs existed. With it on, graphify installed and Claude Code in use, importing a small document builds its graph **without asking first**. Small means at most 40 pages and
 120,000 characters of text. A larger document is offered with its cost and waits for your go.
 
-To stop these runs, turn that switch off; **Build graph** still works when you press it. Turning off **Describe, translate and name speakers** stops
+These builds run only if you use Claude Code (it is set up, and not set to **Never use it** in Settings). To stop them, turn that switch off; **Build graph** still works when you press it. Turning off **Describe, translate and name speakers** stops
 them too.
 
 ## The Map of the documents

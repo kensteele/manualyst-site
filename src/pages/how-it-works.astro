@@ -19,7 +19,7 @@ const stages = [
   { k: "pdftotext", t: "The text layer first: printed page numbers and running headers, found by repetition." },
   { k: "Docling, optional", t: "Each page's layout and reading order, tables as rows, a box around every picture.", by: "docling" },
   { k: "Page ids and figures", t: "Ids from the labels printed on the pages; every picture cropped and stored once." },
-  { k: "After import", t: "Figures described and pages in other languages translated, in runs with no tools." },
+  { k: "After import", t: "Figures described and pages in other languages translated if you use Claude Code, in runs with no tools." },
   { k: "Search", t: "Page text, figure descriptions and translations, ranked together." },
 ];
 ---
@@ -57,8 +57,7 @@ const stages = [
           a larger one the figures on pages with little text), and translates the pages of a document that is not
           in English. Search then finds a label printed only in a drawing, and an English question finds a page printed in
           Ukrainian. Page numbers and citations do not change. These runs have no tools at all: one picture or one page in,
-          one description or translation out. They are an extra that Claude does: without Claude Code on your Mac they are left
-          out, and importing, page search and answers work without them.
+          one description or translation out. They are an extra that Claude does: without Claude Code on your Mac, or with Never use it chosen for it in Settings, they are left out, and importing, page search and answers work without them.
         </p>
         <div class="pair">
           <blockquote class="excerpt">
@@ -67,7 +66,7 @@ const stages = [
             <footer>A 12-page laptop manual printed in Ukrainian, p. 4. The "З" is how the scan read "3".</footer>
           </blockquote>
           <p class="small">
-            A small document is described and translated right after it is imported. For anything bigger
+            If you use Claude Code, a small document is described and translated right after it is imported. For anything bigger
             Manualyst shows an estimate first and waits for your go. Each run's cost is recorded.
           </p>
         </div>
@@ -147,7 +146,7 @@ const stages = [
             <tr><td>Each page's text in reading order, with headers and footers marked</td><td>Page ids from the labels printed on the pages ("iv", "251"), journal pages ("e878") only as a run of three or more, else <code>pdf-N</code>; sections of Word and HTML files as <code>sec-N</code>, split the same way in Python and JavaScript</td></tr>
             <tr><td>A box around every picture</td><td>Each picture cropped at twice the PDF's resolution, icons told apart from figures by size, stored once by content hash: 1,515 pictures in 9 s (610 figures, 905 icons)</td></tr>
             <tr><td>Picture captions</td><td>A description by Claude of every figure in a document with fewer than 20, else of those on pages with little text, with no tools, cached by image, prompt and model, and searchable with its page; a page that is only a drawing becomes findable</td></tr>
-            <tr><td>Text in the document's language</td><td>Language detected without a model; pages of a non-English document translated after import and searched as a fifth index column, quotes kept in the original</td></tr>
+            <tr><td>Text in the document's language</td><td>Language detected without a model; pages of a non-English document translated after import, if you use Claude Code, and searched as a fifth index column, quotes kept in the original</td></tr>
             <tr><td>Tables as rows (Markdown pipe tables)</td><td>Check sources reads them cell by cell: a cell under a "%" header, the share in "n (p)", a rate as a fraction</td></tr>
             <tr><td>The PDF's metadata</td><td>A title rule that rejects producer strings and placeholders, then the first page's heading, then the file name: on a 20-document library it proposed 4 new titles, none wrong</td></tr>
             <tr><td>The whole manual, 148 pages of it with tables, in 83 to 87 s</td><td>One Markdown file per page with one reused serializer: that step went from 364 s to 1.0 s, byte for byte the same</td></tr>
@@ -176,7 +175,7 @@ const stages = [
             <li>With a <a href="/guides/lm-studio-ollama-rag#what-leaves-my-mac">model in LM Studio or Ollama</a>, they and the chat so far go to that program on your Mac, and not to Claude. LM Studio may pass them to a computer you linked with LM Link, and Ollama goes online by itself for its updates.</li>
             <li>With Claude in place of a local model, they go to Claude through Claude Code, under your own account, and so do the figures it looks at.</li>
             <li>If you <a href="/docs/claude-plan#with-your-own-key-without-claude-code">save an API key</a> for Anthropic, OpenAI or another service and pick its model, the question, the chat so far and the pages it reads go to that service, and your profile only where you allow it (on for Anthropic, off for every other). This is new, and not yet tried by us on a live account.</li>
-            <li>Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go. Without Claude Code on your Mac, none of this runs.</li>
+            <li>Some of this starts without a question: after an import, Claude reads parts of your documents to draft the project's questions and profile, and for a small document it also describes figures, translates pages that are not in English, names a recording's speakers and reads pages for a document graph, if you use those. For a large document these wait for your go. Without Claude Code on your Mac, or with Never use it chosen for it in Settings, none of this runs.</li>
             <li>Publish to claude.ai, an advanced option that is off until you turn it on: the page you choose goes to your own claude.ai account.</li>
             <li>Claude Code's own telemetry: every run the Mac app starts sets Claude Code's switches for no telemetry and no error reports. Your own chat with an advisor is the exception: it keeps telemetry on, which the advisor needs, and only error reports off.</li>
             <li>A recall lookup sends the maker, model and year to NHTSA for a vehicle, and only the maker to the CPSC for other items. Never a VIN or serial number.</li>

@@ -42,8 +42,8 @@ plan or an Anthropic API key; Claude's free plan does not include Claude Code. O
 Your documents, search index, chats and profiles stay in one folder on your Mac. Your question, the project's profile
 and the pages the assistant reads go to the model you choose, to write the answer: to a [model in LM Studio or
 Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), where LM Studio can pass them to a computer you linked with
-LM Link, or to Claude, under your own account. After an import, if you have Claude Code set up, Claude also reads parts of a small document to draft the project's questions and profile, describe its figures and
-translate its pages; for a large document these wait for your go. [Privacy](/privacy).
+LM Link, or to Claude, under your own account. After an import, if you use Claude Code, Claude also reads parts of a small document to draft the project's questions and profile, describe its figures and
+translate its pages; for a large document these wait for your go. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything. [Privacy](/privacy).
 
 ## How does a citation name the page?
 
@@ -72,7 +72,7 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 | A website that turns programs away | From 0.1.19, one further try after a yes at your own risk, with Crawl4AI; it may not get further, solves no captcha and signs in nowhere |
 | A folder | Over 500 files or 2 GB, you are asked first; a zip in the app's page is at most 300 MB |
 | Code | Public GitHub repositories or a folder on this Mac; no private repositories and no other hosts |
-| Figures described by themselves | Only for a small document; a large one waits for your go |
+| Figures described by themselves | Only for a small document, and only if you use Claude Code; a large one waits for your go |
 | Answers | Read one project's documents; the web only when you tick the box for that message |
 | A model in LM Studio or Ollama | From 0.1.18, one that is made for tool use and fits in memory; no web lookup, no pages or charts, no figures, one answer at a time |
 | Documents per project | The documentation gives no number |

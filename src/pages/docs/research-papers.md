@@ -34,8 +34,7 @@ page's PDF), and set **Kind** to **Research papers**, under "A set of documents"
 to the app, Claude chooses one from the documents, and Research is one it can choose; without Claude Code, choose it yourself. A project you have
 can change its kind in **Settings for** the project; the change applies to new chats.
 
-[Docling](/docs/docling), installed by default on an Apple silicon Mac, gives better tables and cuts out each figure, which
-Claude then describes so a search finds a result shown only in a chart.
+[Docling](/docs/docling), installed by default on an Apple silicon Mac, gives better tables and cuts out each figure, which Claude then describes, if you use Claude Code, so a search finds a result shown only in a chart.
 
 ## Checking an answer
 
@@ -69,7 +68,7 @@ word for word on the cited page (the swimmer's other 2 ran over a page break).
 ## What leaves your Mac
 
 The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own
-plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and describes the figures of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The papers stay in your library on your Mac. See [Your Claude plan, an API key or a local model](/docs/claude-plan) for the whole list.
+plan or key, and after an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude reads parts of the papers to draft the project's questions, and describes the figures of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The papers stay in your library on your Mac. See [Your Claude plan, an API key or a local model](/docs/claude-plan) for the whole list.
 
 ## What it costs
 

@@ -162,7 +162,7 @@ up to that program:
 - **LM Studio looks for updates too,** when you open it.
 
 Drafts, figure descriptions, translations and document graphs are made by Claude Code alone, whoever answers your
-questions; without Claude Code they are left out. If it is set up, parts of your documents go to Claude for them after an import. [Your Claude plan, an API key or a local model](/docs/claude-plan#what-leaves-your-mac) has that list.
+questions; without Claude Code, or with **Never use it** chosen for it in Settings, they are left out. If you use it, parts of your documents go to Claude for them after an import. [Your Claude plan, an API key or a local model](/docs/claude-plan#what-leaves-your-mac) has that list.
 
 ## Questions
 

@@ -91,8 +91,7 @@ speakers yourself, and transcripts, search and answers work the same.
   button that opens **Name speakers**, and naming asks for a quote with the speaker's whole name,
   so a name the recording says plainly is filled in instead of waiting as a suggestion.
 - Names you set are never changed.
-- This step uses your Claude plan or API key, unlike transcription. It runs by itself after an import
-  only for a transcript that fits one run (up to 120,000 characters), under the project's switch
+- This step uses your Claude plan or API key, unlike transcription. It runs by itself after an import only if you use Claude Code, and only for a transcript that fits one run (up to 120,000 characters), under the project's switch
   **Describe, translate and name speakers**; a longer transcript is offered with an estimate first.
 
 In the app's own run on a 57-minute podcast with three voices, all three names were right: the
@@ -120,8 +119,7 @@ row in the Library for a video you already have.
 - Reading the comments uses no Claude run. Comment ids, channel ids, channel addresses and avatar
   addresses are never kept.
 - From 0.1.13, in a project with a [document graph](/docs/document-graphs), the comments are added
-  to the graph after they are read. That step uses your Claude plan or API key: a short set of
-  comments is read by itself, a long one is offered first with its estimated cost. Comments are
+  to the graph after they are read. That step uses your Claude plan or API key: if you use Claude Code, a short set of comments is read by itself, a long one is offered first with its estimated cost. Comments are
   never described, translated or labeled with speakers.
 
 Reading comments has been tested against a stand-in, not yet against YouTube itself. Comment dates are approximate, as YouTube shows them ("2 years ago").
@@ -149,7 +147,7 @@ minutes.
   Mac either.
 - A YouTube link downloads that video's audio from YouTube, and its comments only when you ask.
 - Working out speakers' names sends the transcript to Claude. That run may also read the project's
-  documents for how names are spelled and, for a YouTube video, its description, chapters and tags.
+  documents for how names are spelled and, for a YouTube video, its description, chapters and tags. It runs only if you use Claude Code.
 - Setup downloads the tools and models once.
 - When you ask a question, your question, the project's context and the parts of the transcript the
   assistant reads go to Claude to write the answer, as a manual's pages do. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.

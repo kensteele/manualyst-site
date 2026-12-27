@@ -5,7 +5,7 @@ description: "Docling reads a PDF's tables, figures and page structure, and the 
 ---
 
 Docling is the open-source converter that reads a PDF's layout: tables come out as rows, the
-figures are cut out (and then described, so search finds them), and columns read in order.
+figures are cut out (and then described, if you use Claude Code, so search finds them), and columns read in order.
 Manualyst's setup installs it by default, and asks first. It needs an Apple silicon Mac: Docling has no
 build for an Intel one.
 

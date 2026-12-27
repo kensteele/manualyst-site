@@ -77,9 +77,9 @@ only mentions.
   only as a run of three or more with one offset; pages with no label are `pdf-N`, and sections of Word, HTML,
   Markdown and text files `sec-N`.
 - **[Figures, cut out and described](/blog/building-on-docling#every-picture-cut-out-and-kept).** Every picture Docling finds is cropped from the PDF at twice its
-  resolution, stored once by the hash of its bytes, and described by Claude in a run with no tools. Descriptions
+  resolution, stored once by the hash of its bytes, and, if you use Claude Code, described by Claude in a run with no tools. Descriptions
   are cached by image, prompt version and model, and searched with their page.
-- **[Translation folded into search](/blog/building-on-docling#pages-in-another-language).** Pages of a document that is not in English are translated after import
+- **[Translation folded into search](/blog/building-on-docling#pages-in-another-language).** If you use Claude Code, pages of a document that is not in English are translated after import
   and indexed next to the original, so an English question finds them; quotes stay in the original.
 - **[Tables read cell by cell](/blog/building-on-docling#tables-cell-by-cell).** Docling's Markdown tables let [Check sources](/blog/check-sources) find a
   number printed without its unit, which sits in the column header.

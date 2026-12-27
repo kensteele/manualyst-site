@@ -94,7 +94,7 @@ papers, patents and manuals; no textbook has been measured here.
 ## What leaves my Mac when I ask for a summary?
 
 Your question, the project's profile and the pages the assistant reads go to the model you choose, to write the answer: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude, under your own account. The documents you import, their search index and your chats stay in one
-folder on your Mac. After an import, if you have Claude Code set up, Claude also reads parts of the document to draft the project's
+folder on your Mac. After an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude also reads parts of the document to draft the project's
 suggested questions and profile. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list.
 
 ## What are the limits?

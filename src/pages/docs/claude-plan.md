@@ -70,8 +70,7 @@ We have no measurement of how well such a model answers or cites.
 
 From 0.1.18 you can pick a model in LM Studio or Ollama in the model list, beside Claude Code's models. It searches your
 documents with read-only tools, reads pages and cites them, and a page it cites but did not read is marked "not read".
-It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the
-suggested questions and the figure descriptions, stays with Claude Code.
+It has no web lookup, makes no pages or charts, and does not look at figures. What runs after an import, such as the suggested questions and the figure descriptions, stays with Claude Code. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything.
 
 [Ask your documents with a model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) has what the model needs, the steps, and six models
 measured, failures included. In Terminal it is `manualyst ask --provider lmstudio` or `--provider ollama`, with
@@ -111,8 +110,7 @@ on the app's own projects, so take them as sizes, not prices.
 
 A message that asks for a page of a whole project says first what such runs have taken (10 to 41 minutes,
 $2.20 to $17.74), and waits for **Send anyway**. Figure descriptions, translations and the graph of a
-large document wait for your go too, with an estimate; a small document's run by themselves after the
-import, and two switches in a project's settings turn that off. More on each:
+large document wait for your go too, with an estimate; if you use Claude Code, a small document's run by themselves after the import, and two switches in a project's settings turn that off. More on each:
 [Interactive pages](/docs/interactive-pages), [Document graphs](/docs/document-graphs).
 
 ## What leaves your Mac
@@ -126,7 +124,7 @@ import, and two switches in a project's settings turn that off. More on each:
   online by itself for its updates. [What leaves my Mac](/guides/lm-studio-ollama-rag#what-leaves-my-mac) has the detail.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile; for
   a small document it also describes figures, translates pages that are not in English, names a
-  recording's speakers and reads pages for a document graph, if you use those. Without Claude Code on your Mac, none of this runs.
+  recording's speakers and reads pages for a document graph, if you use those. Without Claude Code on your Mac, or with **Never use it** chosen for it in Settings, none of this runs.
 - With web lookup ticked for a message, the assistant can search and fetch public pages, through a guard
   on your Mac that refuses addresses on your own network. A recall lookup sends at most the maker, model
   and year, never a serial number or VIN.

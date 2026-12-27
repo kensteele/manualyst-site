@@ -91,7 +91,7 @@ The 15 pages were read on 2 December 2026, the day before 0.1.5, on the default 
 effort), two at a time: 15 calls, no refusals and no failures, about 6.6 seconds a page. Before your own
 builds give it an average, the app estimates about $0.058 a page on Opus 5.5 and $0.037 on Sonnet 5.5, and it
 asks before a build with the pages, both estimates and about how long. A small document imported into a
-project whose graph switch is on (at most 40 pages and 120,000 characters) is built without asking.
+project whose graph switch is on (at most 40 pages and 120,000 characters) is built without asking, if you use Claude Code.
 
 ## Graphify runs the build, and Manualyst runs every Claude call
 

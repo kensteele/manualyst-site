@@ -66,14 +66,14 @@ when a problem may relate to past work or a recall.
 ## Drawings, tables and other languages
 
 With [Docling](/docs/docling), installed by default on an Apple silicon Mac, each figure in a PDF is cut out and kept with its page,
-and tables come out as rows. Claude describes every figure of a manual with fewer than 20, and in a larger
+and tables come out as rows. If you use Claude Code, Claude describes every figure of a manual with fewer than 20, and in a larger
 one the figures on pages with little text, such as a page that is only a fuse box map, so a search finds a
 part that is labelled only in a drawing. For a manual of more than 40 pages or 120,000 characters of text,
 or with more than 40 figures to describe, such as a car's manual, that waits for your go: the app shows
 an estimate first. A smaller manual's figures are described by themselves after the import. The
 assistant can also look at any figure while it answers.
 
-A manual that is not in English has its pages translated into English, so an English question finds the
+If you use Claude Code, a manual that is not in English has its pages translated into English, so an English question finds the
 page; quotes stay in the original language, with the translation marked as a machine translation. A
 large manual's translation waits for your go in the same way.
 
@@ -85,9 +85,7 @@ cites.
 ## What leaves your Mac
 
 The manual, its pages and your profile are kept in your library on your Mac. With every question, the
-question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a serial number or vehicle identification number you type into the profile goes too. With a model in LM Studio or Ollama, all of this goes to that program instead. After an import Claude
-reads parts of the manual to draft the questions and the profile, and describing figures or translating
-pages sends those figures and pages. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list.
+question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a serial number or vehicle identification number you type into the profile goes too. With a model in LM Studio or Ollama, all of this goes to that program instead. After an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude reads parts of the manual to draft the questions and the profile, and describing figures or translating pages sends those figures and pages. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list.
 
 ## Limits
 

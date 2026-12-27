@@ -95,9 +95,7 @@ project, and Whisper transcribes it on your Mac, with no Claude run spent on tha
   at the moment it cites.
 - **It hears, and does not watch.** Only the sound is read. What is shown and never said is not in the
   transcript.
-- **What leaves your Mac:** the recording is never uploaded; text from its transcript is sent to Claude. After an
-  import Claude reads parts of it to draft the project's questions and profile, and it can also translate it or
-  work out the speakers' names; without Claude Code on your Mac these steps are left out. When you ask, your question, the project's context and the parts of the transcript
+- **What leaves your Mac:** the recording is never uploaded; text from its transcript is sent to the model you choose. After an import, if you use Claude Code, Claude reads parts of it to draft the project's questions and profile, and it can also translate it or work out the speakers' names; without Claude Code, or with **Never use it** chosen in Settings, these steps are left out. When you ask, your question, the project's context and the parts of the transcript
   the assistant reads go to Claude, under your own plan or key. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole
   list.
 

@@ -58,7 +58,7 @@ On a 643-page owner's manual this cut 1,515 pictures in 9 seconds: 610 figures a
 A drawing of a laptop's ports labels port 2 "Thunderbolt 5 Type-C (100W PD)". That text is in the picture,
 not in the text layer, so a search for it finds nothing.
 
-After a small document is imported, Manualyst asks Claude to describe its figures by itself (for a larger one
+After a small document is imported, Manualyst asks Claude to describe its figures by itself if you use Claude Code (for a larger one
 it shows the estimate first and waits for your go), one picture per run, with no tools at all:
 an image in, a description out, every label in the picture transcribed. The description is cached by the
 image's hash, the prompt's version and the model asked for, so re-extracting a manual, or a newer Docling,

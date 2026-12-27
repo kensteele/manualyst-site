@@ -40,7 +40,7 @@ Put the papers of the review in one project of the kind Research papers. The ste
 
 To find a passage again, search the pages of the project or ask for it: [document search](/use-cases/document-search) says when to use which.
 
-[Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes so a search finds a result shown only in a chart. It needs an Apple silicon Mac.
+[Docling](/docs/docling), installed by default, gives better tables and cuts out each figure, which Claude then describes, if you use Claude Code, so a search finds a result shown only in a chart. It needs an Apple silicon Mac.
 
 ## Can it help with an evidence synthesis?
 
@@ -105,4 +105,4 @@ In one measured run, a first question about a 31-page paper took 119 seconds and
 
 ### Do my papers stay on my Mac?
 
-The papers, the search index and your chats stay in your library on your Mac. To write an answer, your question, the project's context and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude under your own plan or key. After an import, if you have Claude Code set up, Claude also reads parts of the papers to draft the project's questions, and describes the figures of a small document. [Your Claude plan, an API key or a local model](/docs/claude-plan) lists everything that is sent and when.
+The papers, the search index and your chats stay in your library on your Mac. To write an answer, your question, the project's context and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude under your own plan or key. After an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude also reads parts of the papers to draft the project's questions, and describes the figures of a small document. [Your Claude plan, an API key or a local model](/docs/claude-plan) lists everything that is sent and when.

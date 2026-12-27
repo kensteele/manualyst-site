@@ -103,7 +103,7 @@ missed.
 ## What stays on my Mac?
 
 The documents, the search index and your chats stay in one folder on your Mac, and a page search sends nothing. A
-question does: the question, the project's profile and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude, under your own account. After an import, if you have Claude Code set up, Claude also reads parts of the documents, to draft the project's questions, describe figures and
+question does: the question, the project's profile and the pages the assistant reads go to the model you choose: to a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), or to Claude, under your own account. After an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude also reads parts of the documents, to draft the project's questions, describe figures and
 translate pages. [Privacy](/privacy) has the whole list.
 
 ## Questions

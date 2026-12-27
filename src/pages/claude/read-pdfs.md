@@ -116,8 +116,7 @@ Three things differ from handing a PDF to a chat:
    [Which page a reference means](/docs/manuals).
 2. **The PDF is imported once.** With [Docling](/docs/docling), on an Apple silicon Mac, tables come out as rows
    and figures are cut out. Scanned pages are read with OCR on Apple silicon with macOS 14 or later; on macOS 13
-   or an Intel Mac [a scanned PDF can fail to import](/docs/docling#scanned-pages). Claude then describes the
-   figures, so search finds them; those figures go to Claude for that.
+   or an Intel Mac [a scanned PDF can fail to import](/docs/docling#scanned-pages). If you use Claude Code, Claude then describes the figures, so search finds them; those figures go to Claude for that.
 3. **The answer can be checked.** When you press [Check sources](/docs/check-sources), it looks up the answer's
    quotes, and its values with a unit, on the pages they cite, and lists what it did not find there.
 

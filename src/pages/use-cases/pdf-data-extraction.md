@@ -48,7 +48,7 @@ from the page at twice the PDF's resolution, so callout letters stay legible. Cl
 figure and transcribes every label in it, and the description is indexed with the page. That step is an extra: without
 Claude Code the tables and the text of a PDF are read just the same.
 
-Claude describes every figure of a document with fewer than 20, and in a larger one the figures on pages
+If you use Claude Code, Claude describes every figure of a document with fewer than 20, and in a larger one the figures on pages
 with little text, where the picture is the content. For a large document that waits for your go, after
 an estimate. The assistant can also look at any figure while it answers.
 
@@ -139,7 +139,7 @@ the cited page before you act on a number. On macOS 13 a scanned PDF can fail to
 
 ### Can it read numbers from a chart or a drawing?
 
-Often. Claude describes a document's figures and transcribes the labels in them, and search reads those
+Often. If you use Claude Code, Claude describes a document's figures and transcribes the labels in them, and search reads those
 descriptions, so a value printed only in a drawing can be found. In a long document the descriptions
 are written only after you start them. Check sources reports a value it finds that way as in a figure's
 description on the cited page.

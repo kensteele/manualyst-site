@@ -55,7 +55,7 @@ The same as in any project, and court papers often hold names, addresses and oth
 is worth saying plainly:
 
 - Your question, the project's context and the pages the assistant reads go to Claude with every question, under your own account. The text is sent as it is in the document: names and numbers in it are not masked. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
-- After an import, Claude reads parts of the documents to draft the project's questions and profile. Without Claude Code on your Mac, this and the next point do not run.
+- After an import, Claude reads parts of the documents to draft the project's questions and profile. Without Claude Code on your Mac, or with **Never use it** chosen for it in Settings, this and the next point do not run.
 - For a small document Claude also describes figures, translates pages that are not in English, names a
   recording's speakers and, with graphify installed, reads each page for the
   [document graph](/docs/document-graphs), without asking. Two switches in the project's settings turn
@@ -67,7 +67,7 @@ to prefer the legislature's and the courts' own sites, and to give the date of w
 
 ## What it costs
 
-The kind adds no Claude run of its own. As in any project, questions, the drafts after an import, and
+The kind adds no Claude run of its own. As in any project, if you use Claude Code, questions, the drafts after an import, and
 the figure descriptions, translations, speaker names and document graph of a small document use your Claude plan or API key. A large document waits for your go. Claude is not required for questions: a model in LM Studio or Ollama answers them at no charge.
 
 ## Limits
@@ -93,7 +93,7 @@ document's own locator. It does not say what the law requires of you.
 
 Partly, and it is worth knowing which part. The documents, their search index and your chats stay in your
 library on your Mac, and the Legal kind keeps what a paper alleges apart from what a court ordered. But a model writes the answers, and you choose which. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), a question and its pages go to that program and not to Claude. That program can pass them on: LM Studio to a computer you linked with LM Link. With Claude, more leaves your Mac. With every question, the question, the project's context and the pages the
-assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not masked. Describing figures or translating pages sends those figures and pages too.
+assistant reads go to Claude under your own plan or key, as they are, and names and numbers in them are not masked. Describing figures or translating pages sends those figures and pages too. After an import, if you use Claude Code (it is set up, and not set to **Never use it** in Settings), Claude also reads parts of the documents, whichever model answers your questions.
 
 ### Will Manualyst review a contract for me?
 

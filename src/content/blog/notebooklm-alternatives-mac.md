@@ -112,7 +112,7 @@ Intel. It cites the page number printed in the document, and a tap opens that pa
 
 - **Choose it for:** answers you will act on, from papers, reports, patents, court papers, recordings and manuals. A
   reference such as p. 251, p. iv or p. e878 matches the paper copy.
-- **Test carefully:** with a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) we measured easy documents only, and with Claude the pages the assistant reads leave your Mac. It has no phone app in the download, and no audio or video overviews.
+- **Test carefully:** with a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) we measured easy documents only, and LM Studio may pass a question to a computer you linked; with Claude the pages the assistant reads go to Claude. It has no phone app in the download, and no audio or video overviews.
 - **Check before paying:** you may not have to. The app is free, and a model in LM Studio or Ollama answers at no charge on a Mac with
   enough memory. [Answers from Claude need your own plan](/docs/claude-plan): Pro, Max or Ultra, or an Anthropic API key.
   Claude's free plan does not include Claude Code.
@@ -288,8 +288,7 @@ says its model runs "locally and on device". Open Notebook can use Ollama or ano
 documents that must never leave the machine, those three are the ones to look at.
 
 Manualyst can too, from 0.1.18, and Claude is not required: pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). We
-measured six on easy documents, with mixed results. LM Studio may pass a question to a computer you linked with LM Link, and if
-Claude Code is set up, what runs after an import still goes to Claude. The documents, the search index and the chats are kept on your
+measured six on easy documents, with mixed results. LM Studio may pass a question to a computer you linked with LM Link, and what runs after an import goes to Claude only if Claude Code is set up and you have not chosen **Never use it** in Settings. The documents, the search index and the chats are kept on your
 Mac. If you pick Claude, the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key.
 
 The other six keep the documents themselves in the cloud. Perplexity's Mac app has a Local mode "On a supported
