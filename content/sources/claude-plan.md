@@ -64,3 +64,4 @@ Read at the app's frozen code, 242c4f5, on 2026-12-26.
 | What goes to the service: the question, the chat, the project's name and instructions, the documents' titles, the pages read; the profile and the maintenance log to Anthropic, and to others only when switched on | the same section, "What goes there" | verified in repo | 2026-12-26 |
 | Not yet tried on a live account; no measurement | the README.md Status row "A key of your own": stand-ins only, and one test question with a made-up key, which the service refused | stated as such | 2026-12-26 |
 | Setup finishes without Claude Code | the README.md Status row "Setup finishes without Claude Code" | verified in repo | 2026-12-26 |
+| Never use it, chosen for Claude Code in Settings: Manualyst does not start Claude Code for anything (from 0.1.19) | the app's plan for 0.1.19; the label and what it stops are read against the finished app before the deploy | to be checked in the app | 2026-12-26 |
