@@ -28,10 +28,10 @@ type Item = { title: string; text?: string; points?: Point[]; steps?: boolean; p
 // that a Docling of December 2026 got wrong. The app's update text for 0.1.17 sends people to this page for them.
 const releases: { version: string; date?: string; steps?: boolean; points: Point[] }[] = [
   { version: "0.1.19", points: [
-    ["Crawls you can follow.", "The project's settings and the top bar show how far a crawl is, and the document graph waits until the pages are in. When a site's robots.txt asks programs to stay away, Crawl anyway... goes on for that one crawl, at your own risk."],
-    ["Sites on your own Mac or network.", "Type the address whole, http too, and a yes at your own risk opens that one site for one crawl. Only at the Mac, not over the phone link. Nothing is loaded from the internet meanwhile, and the document starts as Not for publishing."],
+    ["You choose who answers.", "Setup shows the models in LM Studio and Ollama, the keys in your environment and Claude Code, and asks. Your choice is the default for every project that did not choose for itself. An exported ANTHROPIC_API_KEY is no longer passed on to Claude Code."],
+    ["Claude Code can stay off.", "Choose Never use it in Settings, and Manualyst does not start it for anything. What only Claude Code does is then left out. If you finished Setup in 0.1.18 with a local model, it is off now, and Settings turns it on."],
+    ["Crawls you can follow.", "The top bar shows how far a crawl is. When a site's robots.txt asks programs to stay away, Crawl anyway... goes on for that one crawl, at your own risk. A site on your own network needs such a yes too. Only at the Mac, not over the phone link."],
     ["The advisor is off until you tick it.", "If you relied on \"Default\" for it, tick Advisor once in each project, in the chip under the message box. An advisor you had picked by name stays on."],
-    ["A site that turns programs away.", "After a yes at your own risk, Manualyst tries once more with a browser that looks more like a person's. That may not get further either: it solves no captcha and signs in nowhere. It needs Crawl4AI."],
     ["Fixed:", "pages that could not be shared or checked because of \"Invalid code point\"; a thinking box that jumped to its top; documents that dropped out of a project on Save. If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that, and Crawl4AI 0.9.7 closes security holes."],
   ] },
   { version: "0.1.18", date: "2026-12-26", points: [

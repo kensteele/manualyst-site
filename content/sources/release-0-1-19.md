@@ -9,6 +9,12 @@ The numbers of the comparison with 0.1.18 are missing: <N1> to <N6>. A second re
 
 | Fact as written in the post, or in What's new | Source | Status |
 | --- | --- | --- |
+| Who answers: Setup's question, the default, a project's choice, Never use it, off after the update, a key from the environment, an exported key that Claude Code no longer gets | content/sources/claude-plan.md, "Who answers by default, Never use it, and keys (0.1.19)" | verified in repo; stand-ins and made-up keys only |
+| Turned on again, Claude Code does not catch up by itself | NOTES, "More on who answers" | from the note |
+| Going back to 0.1.18: no defaults, no Never use it | NOTES, "Known limits" | from the note; read in the code there, not tried |
+| A page that was open before the update is to be loaded again | NOTES, "After the update" | from the note |
+| `manualyst ask` without `--advisor`: the project's choice or the default, else the Claude Code settings | app `scripts/ask.mjs` | verified in repo |
+| Claude may read a local site's pages right after the crawl | app `lib/siterun.mjs` `LOCAL_RISK` | verified in repo |
 | A crawl's progress in the settings and the top bar, its list with Cancel; Start the crawl starts at once and goes on after Save or Close; files and links wait for Save; the graph waits for the pages; a large document is offered in the top bar, with its cost; a failed crawl stays until it is dismissed | ROW "Site crawl: progress in the settings and the top bar, and a graph that waits for the documents (0.1.19)" | verified in repo; tried in a browser on a made-up library |
 | robots.txt refuses or cannot be read: Crawl anyway..., Crawl at my own risk, for one crawl; what the question says; the document's record; the chat's proposals always follow it; Keep the smaller crawl... | ROW "Site crawl: a site that refuses, at the owner's own risk (0.1.19)"; app fd8ebf4 lib/browser.mjs `crawlAskView` | verified in repo; tried on made-up sites only |
 | A site on the owner's own Mac or network: http too, one address, one crawl, only at the Mac, nothing from the internet meanwhile, an empty page is explained, Not for publishing, no Tailscale address, no certificate that does not check, `--allow-local` | app branch crawl-local at 8051419, not joined yet: README.md row "Site crawl: a site on your own computer or network (0.1.19)", docs/architecture/site-crawl.md, lib/browser.mjs `crawlAskView` | verified in repo; tried on made-up sites on one Mac |

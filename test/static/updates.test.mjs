@@ -172,18 +172,23 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
   const entries = page("/whats-new").root.querySelectorAll(".log .items > li");
   const entry = entries.find((e) => e.querySelector("h3").text === "Manualyst 0.1.11 for Mac");
 
-  test("0.1.19: crawls, the advisor's box, the fixes and what to update by hand; three to five bullets, none over 55 words", () => {
+  test("0.1.19: who answers, Claude Code off, crawls, the advisor's box, the fixes and what to update by hand; three to five bullets, none over 55 words", () => {
     assert.equal(entries[0].querySelector("h3").text, "Manualyst 0.1.19 for Mac");
     const points = entries[0].querySelectorAll(".points > li").map((el) => el.text.replace(/\s+/g, " ").trim());
     assert.ok(points.length >= 3 && points.length <= 5, `${points.length} bullets`);
     for (const p of points) assert.ok(p.split(" ").length <= 55, `${p.split(" ").length} words: ${p}`);
     says(points.join(" "), [
+      "Your choice is the default for every project that did not choose for itself.",
+      "An exported ANTHROPIC_API_KEY is no longer passed on to Claude Code.",
+      "Choose Never use it in Settings, and Manualyst does not start it for anything.",
+      "If you finished Setup in 0.1.18 with a local model, it is off now, and Settings turns it on.",
       "Crawl anyway... goes on for that one crawl, at your own risk.",
       "Only at the Mac, not over the phone link.",
       'If you relied on "Default" for it, tick Advisor once in each project',
-      "That may not get further either: it solves no captcha and signs in nowhere.",
       "If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that",
     ], "the 0.1.19 entry");
+    // The post has what the entry has no room for.
+    says(textOf("/blog/release-0-1-19"), ["That may not get further either. It solves no captcha and signs in nowhere.", "If your default cannot answer, Manualyst says so and asks nobody else."], "the 0.1.19 post");
     // robots.txt: no page says that it is always followed.
     says(textOf("/docs/limits"), ["From 0.1.19, when it refuses, you can choose to go on for that one crawl, at your own risk"], "/docs/limits");
     says(textOf("/use-cases/documentation-chatbot"), ["Manualyst follows robots.txt, the file in which a site says what programs may read, so the crawl stops."], "the use case");

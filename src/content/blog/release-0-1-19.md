@@ -7,7 +7,8 @@ draft: false
 ogAlt: "0.1.19: follow a crawl, and decide when robots.txt says no"
 ---
 
-With the 0.1.19 release you can see how far a website's crawl is, wherever you are in the project. When a site's
+With the 0.1.19 release you choose who answers, and Claude Code can stay off for good: a model in LM Studio or Ollama, or a
+key of your own, is enough to ask your documents. You can also see how far a website's crawl is, and when a site's
 robots.txt asks programs to stay away, you can decide to go on, at your own risk. The advisor is now off until you tick
 its box, and a page that could not be shared because of "Invalid code point" can be checked and shared again.
 
@@ -16,8 +17,46 @@ In the app, choose **Check for Updates...**, then **Download and Install**. From
 [download page](/download/mac). If you have 0.1.10 or earlier, the app cannot find this update, so download it
 once and replace the app. Your library and chats are kept.
 
-**Two things to do after the update:** if you relied on "Default" for the advisor, [tick its box](#the-advisor-is-off-until-you-tick-it)
-once in each project. If you installed Crawl4AI, [update it](#update-crawl4ai-yourself) in Setup and Checks.
+**After the update, look whether one of these is you:**
+
+- **You finished Setup in 0.1.18 with a local model.** Claude Code is off now, and the app says so. If you want it,
+  [turn it on in Settings](#claude-code-can-stay-off).
+- **Your Claude Code ran on an exported `ANTHROPIC_API_KEY`.** It [no longer gets that key](#a-key-from-your-environment).
+- **You relied on "Default" for the advisor.** [Tick its box](#the-advisor-is-off-until-you-tick-it) once in each project.
+- **You installed Crawl4AI.** [Update it](#update-crawl4ai-yourself) in Setup and Checks.
+- **Manualyst is open in a browser or on your phone.** Load that page again.
+
+## You choose who answers
+
+Setup now shows what is there: the models in LM Studio and Ollama, whether a key is set in your environment, and whether
+Claude Code is signed in. It picks nobody. You choose, or press **Later**. After an update the app opens as before, and the
+question is in **Setup and Checks**.
+
+- **Your choice is the default** for every project that did not choose for itself. A project's own choice wins.
+- **Settings, Answering and defaults,** is where you change it, at the Mac. The effort, an advisor and web lookup for
+  new projects have a default there too.
+- **If your default cannot answer,** Manualyst says so and asks nobody else.
+- **What you pick for a project at the Mac** now also counts on your phone and for `manualyst ask`. A pick on the phone counts
+  on that phone only.
+
+## Claude Code can stay off
+
+Choose **Never use it** for Claude Code, in the same part of Settings, and Manualyst does not start it for anything, in any project,
+until you turn it on. Importing, searching and answers with links to the pages work without it. Left out are, among other things, web lookup,
+interactive pages, figure descriptions, translation, document graphs, speakers' names and the drafts of a project's questions and profile.
+
+While Claude Code may be used, it also reads documents that another model answers from: for those drafts after an import and, in a small
+document, for the figures, the translation, the speakers' names and the graph. That goes to Anthropic. With **Never use it**, none of it runs.
+
+When you turn it on again, it does not catch up by itself on what was passed over. [How the choice works](/docs/claude-plan#who-answers-by-default).
+
+## A key from your environment
+
+If `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` is set, Setup and Settings offer to use it, without Claude Code. Manualyst stores only the
+variable's name and sends the key only to api.anthropic.com or api.openai.com. The service bills you.
+
+Claude Code no longer gets that key from Manualyst. If it shows as not signed in now, sign in, or choose the key itself as
+your way to answer.
 
 ## See how far a crawl is
 
@@ -39,7 +78,7 @@ project, over plain http too. Type its address whole, with **Crawl the site** ti
 
 - **What a yes opens:** that one address, for that one crawl. Another port, or another device on your network, stays closed.
 - **What is read:** the site's pages, also those only you can reach. An answer from the document sends passages of them to
-  the model you chose.
+  the model you chose. While Claude Code may be used, Claude may read them right after the crawl.
 - **Only at the Mac that runs Manualyst.** Over the [phone link](/docs/phone) there is no button for it.
 - **Nothing is loaded from the internet during such a crawl.** A site that builds its text with a script from there reads
   as empty, and the app says why.
@@ -90,7 +129,8 @@ your choice.
 
 - If you relied on "Default", tick the box once in each project where you want an advisor.
 - An advisor you had picked by name stays on.
-- In Terminal, `manualyst ask` without `--advisor` still follows your Claude Code settings. `--advisor off` turns it off.
+- In Terminal, `manualyst ask` without `--advisor` follows the project's choice or your default, and if neither says, your
+  Claude Code settings. `--advisor off` turns it off.
 
 ## Update Crawl4AI yourself
 
@@ -123,6 +163,10 @@ high effort, without Manualyst's skills and without the web.
 
 ## Known limits
 
+- We have not tried a key of your own on a real account, nor a real Claude subscription in the new Setup. We tested with
+  stand-ins and made-up keys.
+- If you go back to 0.1.18, it knows neither your defaults nor **Never use it**, and uses Claude Code again. We know this
+  from the code and did not try it.
 - We have not tried **Crawl anyway** on a real site whose robots.txt refuses. We tried it on made-up ones.
 - A page that was shared before can be refused now. Share link and Publish also see a citation or a serial number that a
   page's script holds in character codes, and a page that cites a document marked **Not for publishing** that way is refused.
