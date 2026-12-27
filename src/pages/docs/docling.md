@@ -94,7 +94,7 @@ it in the file picker. It becomes a document of one page. The page's text is Doc
 (OCR) of the whole picture, so even the few words of a rating plate can be searched. The picture
 is also the page's figure, and Claude can describe it like a figure from a PDF. As for any
 document, a description is the step that uses your Claude plan or API key, and nothing new starts it
-by itself.
+by itself. It is an extra: importing, search and answers work without Claude.
 
 Measured on an Apple silicon Mac with generated pictures of printed text, an import
 took 6 to 15 seconds, nearly all of it Docling, and OCR read every word. The first import after

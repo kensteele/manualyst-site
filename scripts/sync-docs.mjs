@@ -47,6 +47,12 @@ Yes. There is a build for Apple silicon (\`arm64\`) and one for Intel (\`x64\`),
 Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later. Docling, and with it
 a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.
 
+### Do I need Claude to use Manualyst?
+
+No. From 0.1.18 a model in LM Studio or Ollama is enough to finish setup and to ask questions, with no Claude plan and no
+API key. The model has to support tool use and fit in your Mac's memory. Some extras stay with Claude Code, such as web lookup
+and interactive pages; the setup screen names them.
+
 ### Do I need an account to use Manualyst?
 
 No. Downloading and running it need none, and from 0.1.16 neither does updating it. Share link does need a free

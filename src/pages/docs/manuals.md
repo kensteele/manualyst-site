@@ -11,11 +11,11 @@ that page. Where the manual says nothing, the assistant says so instead of filli
 
 ## How do I ask about my manual and get the page?
 
-1. **Install Manualyst** on a Mac ([Install on a Mac](/docs/install-mac)). Its answers run through Claude Code with your own Claude plan or an API key ([Your Claude plan](/docs/claude-plan)), or, from 0.1.18, through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag).
+1. **Install Manualyst** on a Mac ([Install on a Mac](/docs/install-mac)). Claude is not required: from 0.1.18 its answers run through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag), or through Claude Code with your own Claude plan or an API key ([what each takes](/docs/claude-plan)).
 2. **Make a project for the item.** Choose **New project** in the top bar and add the manual: a
    PDF, or a link to one. Add the quick start guide, the warranty or a spec sheet too if you have them.
 3. **Pick the kind** under "One item and its manuals": **Vehicle**, **Appliance**, **Electronics**,
-   **Tool** or **Something else**. If you leave the kind to the app, Claude chooses one from the documents.
+   **Tool** or **Something else**. If you leave the kind to the app, Claude chooses one from the documents; without Claude Code, pick it yourself.
 4. **Name your model and trim.** The project's profile says which variant you own (below).
 5. **Ask.** An empty chat suggests questions for the kind, such as "What does this error code mean?"
    for an appliance or "How do I reset the tire pressure warning?" for a vehicle. Tap a page reference
@@ -50,7 +50,7 @@ unclear to be sure.
 
 A manual covers every variant, and your profile says which one you have. After you add the manual,
 Claude drafts the profile from your documents, or, with web lookup on, from the maker's own spec sheet
-or brochure for that year and trim, and names the source on each line it fills. What no source states
+or brochure for that year and trim, and names the source on each line it fills. Without Claude Code you write it yourself, and a local model reads it too. What no source states
 stays "unknown", and nothing is filled in from memory. Edit it any time; every answer takes it into
 account and says when the manual's "if equipped" passages could go either way.
 
@@ -87,7 +87,7 @@ cites.
 The manual, its pages and your profile are kept in your library on your Mac. With every question, the
 question, your profile and the pages the assistant reads go to Claude under your own plan or key, so a serial number or vehicle identification number you type into the profile goes too. With a model in LM Studio or Ollama, all of this goes to that program instead. After an import Claude
 reads parts of the manual to draft the questions and the profile, and describing figures or translating
-pages sends those figures and pages. [Your Claude plan](/docs/claude-plan) has the whole list.
+pages sends those figures and pages. [Your Claude plan, an API key or a local model](/docs/claude-plan) has the whole list.
 
 ## Limits
 

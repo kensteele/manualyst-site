@@ -1,23 +1,30 @@
 ---
 layout: ../../layouts/Doc.astro
 title: "Your Claude plan, an API key or a local model"
-description: "Manualyst is free; its answers run through Claude Code on your Mac, or through a model in LM Studio or Ollama. Which Claude plans work, how an Anthropic API key and a local model reach a run, what a question or an explainer costs, what leaves your Mac, and what a run may do."
+description: "Manualyst is free, and Claude is not required: a model in LM Studio or Ollama can answer. What it takes, which Claude plans work, how an Anthropic API key reaches a run, what a question or an explainer costs, what leaves your Mac, and what a run may do."
 ---
 
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
-Manualyst has no plan or subscription of its own and no account with any model provider. Unless you
-pick a model in LM Studio or Ollama, or one of a service you saved a key for, it starts Claude Code (`claude -p`) for every answer, so whatever Claude Code is
-signed in with pays for it. That is the way we measure its citations on real documents. The
-app's setup screen checks that Claude Code is installed and signed in, and names the kind of sign-in
-it found. From 0.1.18 Setup also finishes without it, when a model in LM Studio or Ollama or a service with your own key
-can answer.
+So this page is about a choice, and one of these is enough:
+
+- **A model in LM Studio or Ollama.** No plan and no key. It needs a Mac with enough memory, and we measured such models on
+  fewer and easier questions than Claude: [With a local model](#with-a-local-model).
+- **Claude Code**, signed in with a [Claude plan](#which-claude-plans-work) or set up with an
+  [Anthropic API key](#with-an-anthropic-api-key). It is the way we measure Manualyst's citations on real documents.
+- **A key of your own, without Claude Code.** New, and not yet tried by us on a live account:
+  [With your own key](#with-your-own-key-without-claude-code).
+
+Manualyst has no plan or subscription of its own and no account with any model provider. If you choose Claude, it starts Claude
+Code (`claude -p`) for every answer, so whatever Claude Code is signed in with pays for it; a model in LM Studio or Ollama
+bills nobody. The app's setup screen looks for all of these, and names the kind of Claude sign-in it found. From 0.1.18 Setup
+finishes with any one of them.
 
 ## Which Claude plans work
 
 Claude's pricing page lists Claude Code in the **Pro**, **Max** and **Ultra** plans, and in Team and
 Enterprise seats. It lists no Claude Code in the **free** plan, so a free Claude account cannot run
-Manualyst's answers through Claude. (Read on [claude.com/pricing](https://claude.com/pricing) on 12 December 2026; plans change,
+Manualyst's answers through Claude. A [model in LM Studio or Ollama](#with-a-local-model) needs no Claude account at all. (Read on [claude.com/pricing](https://claude.com/pricing) on 12 December 2026; plans change,
 so check there.)
 
 On a plan, an answer counts against that plan's usage limits; nothing is billed per answer. Manualyst's
@@ -110,8 +117,8 @@ import, and two switches in a project's settings turn that off. More on each:
 
 ## What leaves your Mac
 
-- Your question, the project's profile (a set of documents calls it the context) and the pages the
-  assistant reads go to the model Claude Code is set up with: Claude, under your own plan or key, or the
+- With Claude Code, and not a model in LM Studio or Ollama: your question, the project's profile (a set of documents calls it the
+  context) and the pages the assistant reads go to the model Claude Code is set up with: Claude, under your own plan or key, or the
   server `ANTHROPIC_BASE_URL` names. The profile goes with every question. The text is sent as it is in
   the document.
 - When you pick a model in LM Studio or Ollama, the same things and the chat so far go to that program, at your Mac's own
@@ -119,7 +126,7 @@ import, and two switches in a project's settings turn that off. More on each:
   online by itself for its updates. [What leaves my Mac](/guides/lm-studio-ollama-rag#what-leaves-my-mac) has the detail.
 - After an import, Claude reads parts of the documents to draft the project's questions and profile; for
   a small document it also describes figures, translates pages that are not in English, names a
-  recording's speakers and reads pages for a document graph, if you use those.
+  recording's speakers and reads pages for a document graph, if you use those. Without Claude Code on your Mac, none of this runs.
 - With web lookup ticked for a message, the assistant can search and fetch public pages, through a guard
   on your Mac that refuses addresses on your own network. A recall lookup sends at most the maker, model
   and year, never a serial number or VIN.
@@ -133,8 +140,8 @@ import, and two switches in a project's settings turn that off. More on each:
 
 ## What a run may do
 
-Every run starts Claude Code locked down, whatever it is signed in with. (A model in LM Studio or Ollama gets the
-read-only document tools alone.)
+A model in LM Studio or Ollama gets the read-only document tools alone. A run with Claude starts Claude Code locked down,
+whatever it is signed in with:
 
 - **No built-in tools:** no shell, no commands, no file edits, no file reads outside the tools below.
   Web search and fetch come back only for a message with web lookup ticked.
@@ -154,13 +161,13 @@ read-only document tools alone.)
 
 Not on Claude's free plan. Claude's pricing page lists Claude Code in the Pro, Max and Ultra plans and in
 Team and Enterprise seats, and lists none in the free plan (read on 12 December 2026). Claude Code also
-runs on an Anthropic API key, billed per token. Manualyst itself is free, and needs one of those for
-its answers from Claude.
+runs on an Anthropic API key, billed per token. Manualyst itself is free and does not require Claude Code: it needs one of
+those only for answers from Claude, and a model in LM Studio or Ollama can answer without.
 
 ### Can I use Claude Code with a Pro subscription instead of an API key?
 
-Yes. Manualyst runs its answers about your PDFs through Claude Code on your Mac unless you pick another model, so a
-Claude Pro, Max or Ultra plan that Claude Code is signed in with pays for it, and no API key is needed. An answer counts
+Yes. If you choose Claude over a model in LM Studio or Ollama, Manualyst runs its answers about your PDFs through Claude Code on
+your Mac, so a Claude Pro, Max or Ultra plan that Claude Code is signed in with pays for it, and no API key is needed. An answer counts
 against the plan's usage limits; nothing is billed per answer. Sign in with `claude auth login`, or with
 **Sign in to Claude** on the app's setup screen.
 

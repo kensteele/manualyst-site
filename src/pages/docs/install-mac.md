@@ -26,13 +26,17 @@ Your library and chats are kept (they are not inside the app; see below).
 
 ## The first time Manualyst opens
 
-Manualyst opens on its setup screen and checks this Mac: the PDF text tools, Claude Code, and
-whether you are signed in to Claude. When everything it needs is ready it goes straight on to
+Manualyst opens on its setup screen and checks this Mac: the PDF text tools, and a way to answer.
+One way is enough, and Claude is not required:
+
+- **LM Studio or Ollama**, running, with a model that supports tool use (from version 0.1.18). It takes no plan and no key.
+  [What the model needs, and the steps](/guides/lm-studio-ollama-rag).
+- **Claude Code**, signed in to Claude.
+- Or a service that you have an API key for (new, and not yet tried by us on a live account).
+
+Without Claude Code, the screen says what Manualyst leaves out. When everything it needs is ready it goes straight on to
 its window; otherwise each item says what is wrong, and a **Fix** button does it for you where
-Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). From
-version 0.1.18 you can do without Claude Code: LM Studio or Ollama, running, with a model that
-supports tool use is enough, or a service that you have an API key for (new, and not yet tried by us on a
-live account). The screen says what Manualyst leaves out then. Later the app opens also when LM Studio or Ollama is
+Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). Later the app opens also when LM Studio or Ollama is
 not running; start it to ask. You can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
 
 Your library is kept in your user folder under Library > Application Support > Manualyst, never
@@ -119,6 +123,12 @@ click **Open**.
 Yes. There is a build for Apple silicon (`arm64`) and one for Intel (`x64`), both for macOS 13 or later.
 Transcribing recordings and dictating a question need Apple silicon and macOS 14 or later. Docling, and with it
 a PDF's tables and figures and the text of scans, needs Apple silicon too: on an Intel Mac PDFs are read as text.
+
+### Do I need Claude to use Manualyst?
+
+No. From 0.1.18 a model in LM Studio or Ollama is enough to finish setup and to ask questions, with no Claude plan and no
+API key. The model has to support tool use and fit in your Mac's memory. Some extras stay with Claude Code, such as web lookup
+and interactive pages; the setup screen names them.
 
 ### Do I need an account to use Manualyst?
 

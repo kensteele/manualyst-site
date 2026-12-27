@@ -81,7 +81,8 @@ speaker and at least every 30 seconds. Search finds the words that were spoken.
 
 From 0.1.11, Manualyst can work out who "Speaker 1" and "Speaker 2" are from what is said in the
 recording. Claude reads the transcript and proposes names, each with the quotes it rests on, and
-the app checks every quote against its moment and against whose line it is.
+the app checks every quote against its moment and against whose line it is. It is an extra: without Claude Code you name the
+speakers yourself, and transcripts, search and answers work the same.
 
 - A name is filled in by itself only when the transcript shows it plainly: the speaker says it, or
   another speaker says it to them or introduces them, and nothing contradicts it.

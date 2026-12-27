@@ -8,7 +8,8 @@ Check sources looks up the numbers and quotes in an answer on the pages they cit
 code: no model reads anything, nothing is sent anywhere, and it costs nothing. It changes nothing
 either: the answer and the chat stay as they were.
 
-It is part of Manualyst, a [Mac app](/download/mac) for macOS 13 or later whose answers run through your own [Claude plan or an Anthropic API key](/docs/claude-plan), or, from 0.1.18, a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). The check itself uses none of them.
+It is part of Manualyst, a [Mac app](/download/mac) for macOS 13 or later whose answers run
+through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) (from 0.1.18) or your own [Claude plan or an Anthropic API key](/docs/claude-plan). The check itself uses none of them.
 
 ## Under an answer
 

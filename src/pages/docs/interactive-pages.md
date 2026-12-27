@@ -9,7 +9,8 @@ card, **Create an Interactive Guide** a step-by-step guide built from the manual
 other documents of the project), and **Create an Animated Explainer** a story in scenes. Each asks the
 assistant for an interactive page of the whole project, built from its documents with their own figures,
 every value and quote with its page reference.
-The page opens under the answer in a sandboxed viewer. They came in 0.1.3, and work in every kind of
+The page opens under the answer in a sandboxed viewer. These pages are an extra that Claude makes, through Claude Code; with a model in LM
+Studio or Ollama you ask questions and get answers, without them. They came in 0.1.3, and work in every kind of
 project, worded for its kind: a manual, research papers, patents, recordings, legal papers, a crawled
 website (from 0.1.14) or other documents.
 
@@ -62,7 +63,7 @@ bill):
 The showcase rows are the build alone; each [showcase page](/showcase) lists every run behind it, fix
 turns included. Before it sends a guide or an explainer, the app says what such runs have taken (10 to 41
 minutes, $2.20 to $17.74) and waits for **Send anyway**. A run that is building a page may take up to 45
-minutes. See [Your Claude plan](/docs/claude-plan) for what runs on what.
+minutes. See [Your Claude plan, an API key or a local model](/docs/claude-plan) for what runs on what.
 
 ## Safe to open
 

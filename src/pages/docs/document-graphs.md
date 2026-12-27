@@ -22,7 +22,7 @@ yourself in the **Map of the documents**. A project works without one.
 - **On an Intel Mac** setup cannot install graphify. A project's settings have a **Document graph**
   section there with one button, **Set up document graphs**, which shows the steps to install it
   yourself.
-- **Your Claude plan or API key** ([Your Claude plan](/docs/claude-plan)), since Claude reads the pages. A model in LM Studio or Ollama cannot build a graph.
+- **Your Claude plan or API key** ([Your Claude plan, an API key or a local model](/docs/claude-plan)), since Claude reads the pages. This is for the graph alone: questions and answers do not require Claude, but a model in LM Studio or Ollama cannot build a graph.
 
 None of this needs **Show advanced options**.
 

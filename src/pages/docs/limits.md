@@ -11,7 +11,7 @@ Manualyst %APP_VERSION%. Each links the page with the detail.
 ## What does Manualyst do?
 
 It imports your documents into a library on your Mac, grouped into projects, and answers questions about one project
-at a time through Claude Code or, from 0.1.18, a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). Every answer cites the pages it relies on, by the page label printed in the document,
+at a time through a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) (from 0.1.18) or Claude Code. Every answer cites the pages it relies on, by the page label printed in the document,
 and Check sources looks each value and quote of an answer up on the page it cites. [How it works](/how-it-works).
 
 ## Which files and sources can it read?
@@ -29,18 +29,20 @@ and Check sources looks each value and quote of an answer up on the page it cite
 
 ## What does it cost?
 
-The app is free, and Manualyst has no subscription of its own. Its answers run through Claude Code on your Mac with
-your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or
-Ollama; Claude's free plan does not include Claude Code. On a
-plan, an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.
-[Your Claude plan](/docs/claude-plan).
+The app is free, and Manualyst has no subscription of its own. Claude is not required: from 0.1.18 a
+[model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer, with no plan, no key and no charge per answer.
+It needs a Mac with enough memory, and we measured such models on fewer and easier questions than Claude.
+
+If you choose Claude and not a local model, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra
+plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a plan, an answer counts against the plan's usage limits; with an API key it is billed at the API's rates.
+[Your Claude plan, an API key or a local model](/docs/claude-plan).
 
 ## Where are my documents kept?
 
 Your documents, search index, chats and profiles stay in one folder on your Mac. Your question, the project's profile
-and the pages the assistant reads go to Claude, under your own account, to write the answer. With a [model in LM Studio or
-Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead, and LM Studio can pass them to a computer you linked with
-LM Link. After an import, Claude also reads parts of a small document to draft the project's questions and profile, describe its figures and
+and the pages the assistant reads go to the model you choose, to write the answer: to a [model in LM Studio or
+Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), where LM Studio can pass them to a computer you linked with
+LM Link, or to Claude, under your own account. After an import, if you have Claude Code set up, Claude also reads parts of a small document to draft the project's questions and profile, describe its figures and
 translate its pages; for a large document these wait for your go. [Privacy](/privacy).
 
 ## How does a citation name the page?
@@ -80,18 +82,18 @@ found, never as "wrong"; it is a heuristic and says so. [Check sources](/docs/ch
 ## What does it not do?
 
 It gives no legal or medical advice, and no legal texts come with the app. It does not make audio or video overviews.
-It does not come with a model of its own: answers come from Claude, or from a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) that you
-installed, or from a service you [saved a key for](/docs/claude-plan#with-your-own-key-without-claude-code). From 0.1.15 the app
+It does not come with a model of its own: answers come from a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) that you
+installed, from Claude, or from a service you [saved a key for](/docs/claude-plan#with-your-own-key-without-claude-code). From 0.1.15 the app
 can make a [link for your own phone](/docs/phone); there is no phone app.
 
 ## Questions
 
 ### Is Manualyst free?
 
-The app is a free download, with no account. It has no subscription of its own. Answers from Claude
-are not free: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and
-Claude's free plan does not include Claude Code. From 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer without a plan, if your Mac has the memory for
-one. If you already pay for Claude, Manualyst adds no cost of its own.
+Yes. The app is a free download, with no account. It has no subscription of its own. From 0.1.18 a [model in LM Studio or
+Ollama](/guides/lm-studio-ollama-rag) answers with no plan and no key, if your Mac has the memory for one. Answers from Claude
+are a choice and are not free: they run through Claude Code with your own Claude Pro, Max or Ultra plan or an Anthropic API key, and
+Claude's free plan does not include Claude Code. If you already pay for Claude, Manualyst adds no cost of its own.
 
 ### Does Manualyst need an internet connection?
 
@@ -103,8 +105,8 @@ index and your chats are kept in a folder on your Mac, and recordings are transc
 ### Is there a limit on the number of documents?
 
 The documentation gives no number of documents per project or per library. The limits that do apply are in the table
-above, such as 9 hours 45 minutes per recording and 25 pages per website crawl unless you choose more, and the usage
-limits of your Claude plan. A model in LM Studio or Ollama has a limit of its own: how much text it can hold at once.
+above, such as 9 hours 45 minutes per recording and 25 pages per website crawl unless you choose more, and, if you
+answer with Claude, the usage limits of your Claude plan. A model in LM Studio or Ollama has a limit of its own: how much text it can hold at once.
 
 ### Which languages does it read?
 

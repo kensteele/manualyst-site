@@ -31,7 +31,7 @@ disagree and on what, the methods and data of each, and what evidence supports t
 
 Choose **New project** in the top bar, add the papers (a PDF, or a link to one, such as an arXiv
 page's PDF), and set **Kind** to **Research papers**, under "A set of documents". If you leave the kind
-to the app, Claude chooses one from the documents, and Research is one it can choose. A project you have
+to the app, Claude chooses one from the documents, and Research is one it can choose; without Claude Code, choose it yourself. A project you have
 can change its kind in **Settings for** the project; the change applies to new chats.
 
 [Docling](/docs/docling), installed by default on an Apple silicon Mac, gives better tables and cuts out each figure, which
@@ -69,15 +69,13 @@ word for word on the cited page (the swimmer's other 2 ran over a page break).
 ## What leaves your Mac
 
 The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own
-plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and describes the figures of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The papers stay in your library on your Mac. See [Your
-Claude plan](/docs/claude-plan) for the whole list.
+plan or key, and after an import Claude reads parts of the papers to draft the project's questions, and describes the figures of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The papers stay in your library on your Mac. See [Your Claude plan, an API key or a local model](/docs/claude-plan) for the whole list.
 
 ## What it costs
 
 The kind adds no Claude run of its own. Measured on the showcase papers, drafting a project took 9 to 15
 seconds and $0.07 to $0.17, and describing 7 to 21 figures $0.16 to $0.45. A first question about a
-31-page paper took 119 seconds and $1.21 (12 turns). On a plan these are usage, not a bill; [Your Claude
-plan](/docs/claude-plan) has more.
+31-page paper took 119 seconds and $1.21 (12 turns). On a plan these are usage, not a bill; [Your Claude plan, an API key or a local model](/docs/claude-plan) has more.
 
 ## Limits
 

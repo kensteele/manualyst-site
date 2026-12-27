@@ -37,7 +37,7 @@ numbered parts, and the key dates and assignee.
 
 Choose **New project** in the top bar, add the patent (its PDF, or a link to the PDF), and set
 **Kind** to **Patents**, under "A set of documents". If you leave the kind to the app, Claude chooses one
-from the pages: in the tests it chose Patent by itself for both granted patents imported. A scanned patent
+from the pages: in the tests it chose Patent by itself for both granted patents imported. Without Claude Code, choose it yourself. A scanned patent
 needs [Docling](/docs/docling), which reads the text in the scan; it also cuts out the drawings, which
 Claude then describes so a search finds a part by what a drawing shows.
 
@@ -71,14 +71,13 @@ of its 30 quotations on the cited page and reported none as not found.
 
 ## What leaves your Mac
 
-The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own plan or key; after an import Claude reads parts of the patent to draft the project's questions and describes the drawings of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The patent stays in your library on your Mac. See [Your
-Claude plan](/docs/claude-plan) for the whole list.
+The same as in any project: your question, the project's context and the pages the assistant reads go to Claude under your own plan or key; after an import Claude reads parts of the patent to draft the project's questions and describes the drawings of a small document. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) a question and its pages go to that program instead. The patent stays in your library on your Mac. See [Your Claude plan, an API key or a local model](/docs/claude-plan) for the whole list.
 
 ## What it costs
 
 The kind adds no Claude run of its own. On the two showcase patents, drafting the project took 14 to 15
 seconds and $0.12 to $0.21, and describing 54 and 55 drawings about 2 minutes and $1.26 to $1.32. On a
-plan these are usage, not a bill; [Your Claude plan](/docs/claude-plan) has more.
+plan these are usage, not a bill; [Your Claude plan, an API key or a local model](/docs/claude-plan) has more.
 
 ## Limits
 

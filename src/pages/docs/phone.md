@@ -65,5 +65,5 @@ The project menu has **Install as an app** (Chrome and Edge; on an iPhone use Sh
 Home Screen; not in the desktop app, which is an app already). Chats, pages and figures opened on that device stay readable without a connection;
 asking needs one. This was checked in desktop Chrome; a real phone in airplane mode is still to check. Because a quick tunnel's address changes every run, install from a stable address.
 
-> **The link is for you.** Anyone with the full link can ask through your Claude subscription, a
-> model in LM Studio or Ollama and, from 0.1.18, a service that you saved a key for, and can read and change your library. Turn it off when you are done.
+> **The link is for you.** Anyone with the full link can ask through whatever answers for you, a
+> model in LM Studio or Ollama, your Claude subscription and, from 0.1.18, a service that you saved a key for, and can read and change your library. Turn it off when you are done.

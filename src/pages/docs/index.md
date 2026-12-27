@@ -5,7 +5,7 @@ description: "How to install, run and use Manualyst."
 ---
 
 Manualyst answers questions from the papers, reports, recordings and other documents you import, and cites the page. It runs on your own computer.
-Manualyst is free, and its answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model you have in LM Studio or Ollama; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), with no
 account. From 0.1.16 its updates need none either. The `manualyst` command comes with the source, and
@@ -13,7 +13,7 @@ the app's **Setup and Checks** can install it too; a public source release is pl
 
 - [What Manualyst does, and its limits](/docs/limits): short answers on what it reads, what it costs, where documents are kept, how a citation names the page and the limits that apply.
 - [Installing Manualyst on a Mac](/docs/install-mac): download, first open and updates.
-- [Your Claude plan, an API key or a local model](/docs/claude-plan): which plans work, an API key, a local model, what a question or a page costs, what leaves your Mac and what a run may do.
+- [Your Claude plan, an API key or a local model](/docs/claude-plan): Claude is not required; what a local model, a Claude plan or an API key takes, what a question or a page costs, what leaves your Mac and what a run may do.
 - [A model in LM Studio or Ollama](/guides/lm-studio-ollama-rag): from 0.1.18, what the model needs, how to set it up, what is not available with it, and six models measured.
 - [Research papers](/docs/research-papers): the Research kind, its answers and its explainers.
 - [Patents](/docs/patents): the Patent kind, claims apart from the description, and its explainers.
@@ -54,7 +54,7 @@ the app's **Setup and Checks** can install it too; a public source release is pl
   [Legal projects](/docs/legal).
 - A **website** project (from 0.1.14) is made of crawled sites. Paste a site's address in the Library or
   the New project dialog: a bare address, such as example.com, crawls the site, 25 pages unless you choose
-  more, and when the site has a sitemap Claude picks the pages most worth reading; an address with a path
+  more, and when the site has a sitemap Claude picks the pages most worth reading (without Claude Code the crawl takes the site's own order); an address with a path
   imports that one page. Each page is cited with its address, and **Crawl again** brings the site up to
   date. Answers say a price or version is as of the crawl, and keep the site's own claims apart from what
   it documents. The crawler, agent-browser, is offered in **Setup and Checks** (about 9 MB). From 0.1.19 the
