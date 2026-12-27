@@ -107,7 +107,7 @@ video up to 4 hours; playlists and live streams are refused.
 [Transcribe recordings on a Mac](/guides/transcribe-recordings-mac) has the steps, and
 [What Manualyst does, and its limits](/docs/limits) the rest.
 
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 Manualyst %APP_VERSION% is on [the download page](/download/mac).
 
 ## Questions

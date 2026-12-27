@@ -97,7 +97,7 @@ switch to pay-as-you-go API credits through a Console account."
 
 No, only if you want Claude to answer.
 
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst has no plan or subscription of its own. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) nobody bills
 you for an answer; the Mac needs enough memory for it. If you choose Claude, Manualyst starts Claude Code for every answer, so whatever

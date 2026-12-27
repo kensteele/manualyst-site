@@ -30,7 +30,7 @@ and Check sources looks each value and quote of an answer up on the page it cite
 ## What does it cost?
 
 The app is free, and Manualyst has no subscription of its own. Claude is not required: from 0.1.18 a
-[model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer, with no plan, no key and no charge per answer.
+[model that supports tool use, in LM Studio or Ollama](/guides/lm-studio-ollama-rag), can answer, with no plan, no key and no charge per answer.
 It needs a Mac with enough memory, and we measured such models on fewer and easier questions than Claude.
 
 If you choose Claude and not a local model, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra

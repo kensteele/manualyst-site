@@ -119,7 +119,7 @@ works then is to open the pages in your own browser, save them as HTML files, an
 
 ## What does it cost, and what leaves my Mac?
 
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a Claude plan, answers
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. On a Claude plan, answers
 count against its usage limits. With a key, they are billed at the API's rates.
 
 Your documents, search index and chats stay in one folder on your Mac. Your question, the project's

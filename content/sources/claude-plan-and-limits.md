@@ -49,7 +49,7 @@ tax."). SITE is this site's own pages. Short names for URLs:
 | The Console account is API access with pre-paid credits | Sheet 5, QUICK (the list of account types): "Claude Console (API access with pre-paid credits)" | verified on the page |
 | Pay-as-you-go for subscribers | Sheet 5, PRICING: "For heavy coding sessions, you can also switch to pay-as-you-go API credits through a Console account." | verified on the page |
 | The requirements sentence, word for word | SITE src/config.ts `REQUIREMENTS` | verified in repo |
-| Manualyst has no plan or subscription of its own; it starts Claude Code for every answer, so whatever Claude Code is signed in with pays | SITE src/pages/docs/claude-plan.md, the opening | verified in repo |
+| Manualyst has no plan or subscription of its own; a model in LM Studio or Ollama bills nobody; if you choose Claude, it starts Claude Code for every answer, so whatever Claude Code is signed in with pays | SITE src/pages/docs/claude-plan.md, the opening | verified in repo |
 | On a plan an answer counts against the plan's usage limits and nothing is billed per answer; with a key the API bills it | SITE src/pages/docs/claude-plan.md, "Which Claude plans work" and "With an Anthropic API key" | verified in repo |
 | Two questions about a research paper: $0.19 and $0.20, API-equivalent, measured on a Claude subscription | SITE src/pages/docs/claude-plan.md, "What it uses: measured runs" and "Which Claude plans work" | verified in repo |
 | An API key with Manualyst has not been run live; not measured on a Team or Enterprise seat | SITE src/pages/docs/claude-plan.md, "With an Anthropic API key" and "Which Claude plans work" | verified in repo |

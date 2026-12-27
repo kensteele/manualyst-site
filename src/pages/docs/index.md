@@ -5,7 +5,7 @@ description: "How to install, run and use Manualyst."
 ---
 
 Manualyst answers questions from the papers, reports, recordings and other documents you import, and cites the page. It runs on your own computer.
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 Manualyst %APP_VERSION% for Mac is out: [download it](/download/mac), with no
 account. From 0.1.16 its updates need none either. The `manualyst` command comes with the source, and

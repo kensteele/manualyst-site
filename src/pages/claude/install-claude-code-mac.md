@@ -154,7 +154,7 @@ answer, so it checks for it first.
 4. **Start asking.** When everything it needs is ready, the app goes on to its window. The screen is always at
    Manualyst menu > **Setup and Checks...**.
 
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 [Your Claude plan, an API key or a local model](/docs/claude-plan) says what each setup takes.
 
 ## Questions

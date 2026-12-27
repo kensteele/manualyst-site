@@ -106,7 +106,7 @@ with plain code and no second model.
 As an Apple Intelligence alternative for a Mac that is not on macOS 27, it runs on macOS 13 or later, on Apple
 silicon and Intel.
 
-Manualyst is free, and Claude is not required: from 0.1.18 a [model you have in LM Studio or Ollama](/guides/lm-studio-ollama-rag)
+Manualyst is free, and Claude is not required: from 0.1.18 a [model that supports tool use, in LM Studio or Ollama](/guides/lm-studio-ollama-rag),
 is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude
 Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The documents, the search index and your chats stay in one folder on
 your Mac, but the question, the project's profile and the pages the assistant reads go to the model you choose, in LM Studio or Ollama or Claude.

@@ -34,7 +34,7 @@ The page /guides/lm-studio-ollama-rag, for Manualyst 0.1.18. Written from the ap
 | Only a model that Manualyst loaded is taken out of LM Studio | app 242c4f5 lib/answerer/lmstudio.mjs, lib/answerer/local.mjs `unloadOwn` | verified in repo; not tried for real with a model the owner loaded |
 | One return of a draft that cites unread pages; what stays unread is marked "[p. 251, not read]" | app 242c4f5 lib/answerer/loop.mjs, lib/answerer/grounding.mjs | verified in repo; seen in real answers |
 | The chip under the message box, Model, and the line that says who answers and what goes where; the pick is kept for the project | README.md at 242c4f5, "A model in LM Studio or Ollama"; ROW "Picking a model in LM Studio or Ollama in the web UI" | verified in repo |
-| Setup finishes with such a model and without Claude Code; one that is there and signed out stops at Setup until Open Manualyst is pressed | ROW "Setup finishes without Claude Code" | verified in repo, hermetic |
+| Claude is not required: no Claude plan and no API key for such a model; Setup finishes with it and without Claude Code; one that is there and signed out stops at Setup until Open Manualyst is pressed | ROW "Setup finishes without Claude Code" | verified in repo, hermetic |
 | Memory: LM Studio at once on quitting, after 30 minutes, or for another model; Ollama after 30 minutes, also after quitting; a model of one's own is left alone | NOTES, "Memory"; ROW "Picking a model" | the first seen for real; a model the owner loaded, with stand-ins |
 | The oldest messages of a long chat are left out, and the answer says so | NOTES, Known limits | verified in repo |
 | A model whose template LM Studio cannot use looks ready and fails | NOTES, Known limits | verified in repo |

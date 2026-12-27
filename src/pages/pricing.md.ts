@@ -21,7 +21,7 @@ Manualyst ${APP_VERSION} for Mac (released ${APP_RELEASED}). ${REQUIREMENTS}
 
 ## The answers
 - Claude is not required. From 0.1.18 answers run through a model the user has in LM Studio or Ollama, or through Claude Code on the Mac with the user's own Claude plan or Anthropic API key.
-- A model in LM Studio or Ollama: no plan, no key and no charge from Manualyst or Anthropic. It needs a Mac with enough memory (${u("/guides/lm-studio-ollama-rag")}).
+- A model in LM Studio or Ollama: no plan, no key and no charge from Manualyst or Anthropic. It has to support tool use, and needs a Mac with enough memory (${u("/guides/lm-studio-ollama-rag")}).
 - Claude, if the user chooses it: the plans that include Claude Code are Pro, Max and Ultra. Claude's free plan does not include Claude Code.
 - On a Claude plan, an answer counts against the plan's usage limits. With an API key, it is billed at the API's rates.
 - Your own API key without Claude Code (from 0.1.18: Anthropic, OpenAI or an OpenAI-compatible address): the service bills you at its own prices. New, not yet tried by us on a live account.

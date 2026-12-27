@@ -121,6 +121,6 @@ paper copy.
 
 ### Is Manualyst free?
 
-Yes, and so are its answers with a model in LM Studio or Ollama; answers from Claude are not. Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The
+Yes, and so are its answers with a model in LM Studio or Ollama; answers from Claude are not. Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code. The
 app is a free download, with no account. Manualyst has no subscription of its own.
 [What each setup takes](/docs/claude-plan).

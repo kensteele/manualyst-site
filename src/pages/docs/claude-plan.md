@@ -4,11 +4,11 @@ title: "Your Claude plan, an API key or a local model"
 description: "Manualyst is free, and Claude is not required: a model in LM Studio or Ollama can answer. What it takes, which Claude plans work, how an Anthropic API key reaches a run, what a question or an explainer costs, what leaves your Mac, and what a run may do."
 ---
 
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 
 So this page is about a choice, and one of these is enough:
 
-- **A model in LM Studio or Ollama.** No plan and no key. It needs a Mac with enough memory, and we measured such models on
+- **A model in LM Studio or Ollama.** No plan and no key. It has to support tool use and fit in your Mac's memory, and we measured such models on
   fewer and easier questions than Claude: [With a local model](#with-a-local-model).
 - **Claude Code**, signed in with a [Claude plan](#which-claude-plans-work) or set up with an
   [Anthropic API key](#with-an-anthropic-api-key). It is the way we measure Manualyst's citations on real documents.

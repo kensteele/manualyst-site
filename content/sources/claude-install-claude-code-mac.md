@@ -42,9 +42,9 @@ commands". SITE is this site's own pages. Short names for URLs:
 | The Desktop app as a way without the terminal | Sheet 6, SETUP: "Prefer a graphical interface? The Desktop app lets you use Claude Code without the terminal." | verified on the page |
 | A Console account signs in with Console credentials (a Questions answer) | Sheet 6, AUTH: "Claude Console: log in with your Console credentials." | verified on the page |
 | Manualyst is a free Mac app that answers about imported documents and cites the printed page | SITE src/config.ts `APP_IS` | verified in repo |
-| Manualyst starts Claude Code for every answer | SITE src/pages/docs/claude-plan.md, the opening | verified in repo |
+| Claude Code is one of Manualyst's ways to answer and not required; if you choose Claude, Manualyst starts Claude Code for every answer | SITE src/pages/docs/claude-plan.md, the opening | verified in repo |
 | Manualyst needs macOS 13 or later, Apple silicon or Intel | SITE src/pages/docs/install-mac.md, the opening | verified in repo |
-| The setup screen checks the PDF text tools, Claude Code and the Claude sign-in when the app first opens; a Fix button downloads Claude Code or signs in through the browser; then the app goes on to its window; the screen is at Manualyst menu > Setup and Checks... | SITE src/pages/docs/install-mac.md, "The first time Manualyst opens" | verified in repo |
+| The setup screen checks the PDF text tools and a way to answer (for Claude: Claude Code and the Claude sign-in; without it a model in LM Studio or Ollama is enough) when the app first opens; a Fix button downloads Claude Code or signs in through the browser; then the app goes on to its window; the screen is at Manualyst menu > Setup and Checks... | SITE src/pages/docs/install-mac.md, "The first time Manualyst opens" | verified in repo |
 | The screen names the kind of sign-in it found; Sign in to Claude opens the browser | SITE src/pages/docs/claude-plan.md, the opening and "Which Claude plans work" | verified in repo |
 | Manualyst runs Claude Code with read-only tools over the imported documents | SITE src/pages/how-it-works.astro, "Ask" | verified in repo |
 | The requirements sentence, word for word | SITE src/config.ts `REQUIREMENTS` | verified in repo |

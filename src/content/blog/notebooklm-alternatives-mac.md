@@ -378,8 +378,9 @@ needs a paid plan or an API key. Elephas has a 7-day trial.
 ### Which NotebookLM alternative keeps my documents on my Mac?
 
 Manualyst, Elephas and AnythingLLM keep the documents on your computer, and Open Notebook on your own install.
-Where the answer is written is your choice in all four: each can use a model on your computer, Manualyst from 0.1.18 through LM
-Studio or Ollama. If you choose Claude there, with every question Manualyst sends the question, the project's profile and the pages
+Where the answer is written differs. Elephas, AnythingLLM and Open Notebook can use a model on your computer. Manualyst sends the
+question to the model you choose: from 0.1.18 one in LM Studio or Ollama, where LM Studio may pass it to a computer you linked with LM
+Link, or Claude. If you choose Claude, with every question Manualyst sends the question, the project's profile and the pages
 it reads to Claude.
 
 ### Which one cites the page number of a PDF?

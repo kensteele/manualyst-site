@@ -57,7 +57,7 @@ export const github = GITHUB_ON
  * /docs/claude-plan says what each setup takes; content/sources/claude-plan.md has the sources.
  */
 export const REQUIREMENTS =
-  "Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
+  "Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.";
 
 /**
  * What needs a Manualyst account, and that the download needs none: one sentence each, word for word the same on

@@ -134,7 +134,7 @@ Manualyst's documentation gives no number of documents per project. The limits i
 
 If Claude answers, your Claude plan's limits still apply; Claude is not required. With Claude, the question, the project's profile and the pages the
 assistant reads go to Claude under your own account, and on a plan each answer counts against its usage limits. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.
-Manualyst is free, and Claude is not required: from 0.1.18 a model you have in LM Studio or Ollama is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
+Manualyst is free, and Claude is not required: from 0.1.18 a model that supports tool use, in LM Studio or Ollama, is enough to set it up and ask questions, with no plan, no key and no charge per answer. If you choose Claude, answers run through Claude Code on your Mac with your own Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan does not include Claude Code.
 [Is Claude Code free?](/claude/plan-and-limits) has the plans and prices, and Manualyst %APP_VERSION% is on
 [the download page](/download/mac).
 

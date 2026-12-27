@@ -22,3 +22,4 @@ Short names below: NOTES is `desktop/release-notes/v0.1.12.md`; ROW-MAP, ROW-13 
 | 0.1.11 offers this update itself, signed in; 0.1.10 and earlier cannot find it | NOTES, Download | verified in repo |
 | Not tried by hand on a real recording yet | ROW-MAP | verified in repo |
 | The release is out on December 12, 2026 | `src/config.ts` APP_RELEASED (the planned day; the coordinator corrects it if the release slips) | author's statement |
+| The line at the top, 26 December 2026: from 0.1.18 on a model in LM Studio or Ollama can answer too | `content/sources/claude-plan.md`, "Claude is not required" | verified in repo |

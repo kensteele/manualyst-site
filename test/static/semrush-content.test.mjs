@@ -70,7 +70,7 @@ describe("the comparison carries \"NotebookLM alternative\"", () => {
     const ours = dd("Is Manualyst a free NotebookLM alternative?");
     // The owner, 2026-12-26: Claude is not required, so the answer is yes and names the local choice before the plan.
     assert.ok(ours.startsWith("Yes. The app is a free download, with no account."), ours);
-    assert.ok(ours.indexOf("LM Studio or Ollama is enough") > 0 && ours.indexOf("LM Studio or Ollama is enough") < ours.indexOf("Claude Pro, Max or Ultra plan"), ours);
+    assert.ok(ours.indexOf("in LM Studio or Ollama, is enough") > 0 && ours.indexOf("in LM Studio or Ollama, is enough") < ours.indexOf("Claude Pro, Max or Ultra plan"), ours);
     assert.ok(ours.includes("Claude's free plan does not include Claude Code."), ours);
   });
 
