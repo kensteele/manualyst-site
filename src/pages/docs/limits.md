@@ -42,8 +42,8 @@ plan or an Anthropic API key; Claude's free plan does not include Claude Code. O
 Your documents, search index, chats and profiles stay in one folder on your Mac. Your question, the project's profile
 and the pages the assistant reads go to the model you choose, to write the answer: to a [model in LM Studio or
 Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac), where LM Studio can pass them to a computer you linked with
-LM Link, or to Claude, under your own account. After an import, if you use Claude Code, Claude also reads parts of a small document to draft the project's questions and profile, describe its figures and
-translate its pages; for a large document these wait for your go. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything. [Privacy](/privacy).
+LM Link, or to Claude, under your own account. After an import, if you use Claude Code, Claude also reads parts of your documents to draft the project's questions and profile,
+whichever model answers. For a small document it describes the figures and translates the pages too; for a large one these two wait for your go. If Claude Code is on your Mac and you do not want it used, choose **Never use it** in Settings; Manualyst then does not start it for anything. [Privacy](/privacy).
 
 ## How does a citation name the page?
 

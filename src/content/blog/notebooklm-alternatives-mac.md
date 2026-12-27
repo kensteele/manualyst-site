@@ -288,7 +288,7 @@ says its model runs "locally and on device". Open Notebook can use Ollama or ano
 documents that must never leave the machine, those three are the ones to look at.
 
 Manualyst can too, from 0.1.18, and Claude is not required: pick a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag). We
-measured six on easy documents, with mixed results. LM Studio may pass a question to a computer you linked with LM Link, and what runs after an import goes to Claude only if Claude Code is set up and you have not chosen **Never use it** in Settings. The documents, the search index and the chats are kept on your
+measured six on easy documents, with mixed results. LM Studio may pass a question to a computer you linked with LM Link, and what runs after an import goes to Claude only if Claude Code is set up and not set to **Never use it** in Settings. The documents, the search index and the chats are kept on your
 Mac. If you pick Claude, the question, the project's profile and the pages the assistant reads go to Claude under your own plan or key.
 
 The other six keep the documents themselves in the cloud. Perplexity's Mac app has a Local mode "On a supported

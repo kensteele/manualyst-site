@@ -147,7 +147,7 @@ minutes.
   Mac either.
 - A YouTube link downloads that video's audio from YouTube, and its comments only when you ask.
 - Working out speakers' names sends the transcript to Claude. That run may also read the project's
-  documents for how names are spelled and, for a YouTube video, its description, chapters and tags. It runs only if you use Claude Code.
+  documents for how names are spelled and, for a YouTube video, its description, chapters and tags. It runs only if you use Claude Code, and then also when another model answers your questions.
 - Setup downloads the tools and models once.
 - When you ask a question, your question, the project's context and the parts of the transcript the
   assistant reads go to Claude to write the answer, as a manual's pages do. With a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag#what-leaves-my-mac) they go to that program instead.

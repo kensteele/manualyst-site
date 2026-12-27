@@ -52,7 +52,8 @@ Paste the site's address and let Manualyst crawl it. This came with
 5. **Ask.** Tap a reference in the answer to read the page it came from.
 6. **Press Crawl again** on the site's document when the site has changed.
 
-When the site has a sitemap, Claude picks the pages most worth reading. Without Claude Code the crawl takes the site's own order. A crawl follows the
+When the site has more pages than your limit, Claude picks those most worth reading from their addresses and titles, if you use
+Claude Code. Otherwise the crawl takes the site's own order. A crawl follows the
 site's robots.txt [unless you choose otherwise](#what-if-the-sites-robotstxt-refuses-the-crawl), stays within the start
 page's host and folder, and reads 500 pages at most. From 0.1.19 the project's settings and the top bar show how far it is.
 
@@ -102,7 +103,7 @@ Mac that runs Manualyst, not over the phone link.
 
 Nothing is loaded from the internet during such a crawl, so a site that builds its text with a script from there reads as
 empty, and the app says why. The document starts as **Not for publishing**. An answer from it sends passages to the model
-you chose, as with any document.
+you chose, as with any document. If you use Claude Code, Claude may also read the pages right after the crawl, for example to suggest questions.
 
 ## What if the site's robots.txt refuses the crawl?
 
