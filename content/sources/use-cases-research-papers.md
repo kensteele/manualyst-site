@@ -21,7 +21,7 @@ The page /use-cases/research-papers targets "ai tools for literature review" (Se
 | "p. 251" or "p. e878" when the PDF has a printed page number; the paper's name when the project holds several | RESEARCH, opening | verified in repo |
 | The reference matches the paper copy | INDEX, "Which documents can I import?" ("so references match the paper copy") | verified in repo |
 | macOS 13 or later, Apple silicon or Intel | `src/pages/docs/install-mac.md`, opening | verified in repo |
-| Answers run through Claude Code with your own paid Claude plan or an Anthropic API key | `src/config.ts` REQUIREMENTS; INDEX, "What do I need to run Manualyst?" | verified in repo |
+| Claude is not required: answers run through a model in LM Studio or Ollama (from 0.1.18), or through Claude Code with your own paid Claude plan or an Anthropic API key | `src/config.ts` REQUIREMENTS; INDEX, "What do I need to run Manualyst?" | verified in repo |
 | New project in the project menu; add a PDF or a link to one, such as an arXiv page's PDF; Kind "Research papers" under "A set of documents", or leave it to the app | RESEARCH, "Choosing it" | verified in repo |
 | The suggested questions: the main findings with citations, which papers disagree and on what, the methods and data of each, what evidence supports the central claim | RESEARCH, "What it changes", last paragraph | verified in repo |
 | Read the cited page before you rely on a number | RESEARCH, "Limits" | verified in repo |

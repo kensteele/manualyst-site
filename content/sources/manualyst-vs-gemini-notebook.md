@@ -73,7 +73,7 @@ first words.
 | Fact as written | Source | Status |
 | --- | --- | --- |
 | A Mac app, macOS 13 or later, Apple silicon and Intel | NOTES-0.1.12, "macOS 13 is the minimum" | verified in repo |
-| Manualyst is free; answers run through Claude Code with a Claude Pro, Max or Ultra plan or an Anthropic API key, or, from 0.1.18, through a model in LM Studio or Ollama; Claude's free plan has no Claude Code (12 December 2026, replacing "no free tier") | the site's requirements sentence, sourced in content/sources/claude-plan.md (app lib/claude.mjs runEnv; https://claude.com/pricing read 2026-12-12) | verified in repo and on the page |
+| Manualyst is free, and Claude is not required: from 0.1.18 a model in LM Studio or Ollama is enough; or answers run through Claude Code with a Claude Pro, Max or Ultra plan or an Anthropic API key; Claude's free plan has no Claude Code (reworded 26 December 2026) | the site's requirements sentence, sourced in content/sources/claude-plan.md (app lib/claude.mjs runEnv; https://claude.com/pricing read 2026-12-12) | verified in repo and on the page |
 | From 0.1.16 no account to download, run or update; sharing a page through a private link needs one (16 December 2026, replacing "to download, update and share") | `src/config.ts` ACCOUNT and FREE_DOWNLOAD; the app README's Status row "Downloads and updates without an account"; ROW "Share link" | verified in repo |
 | Recordings and YouTube links transcribed on the Mac (Apple silicon, macOS 14 or later), cited by the moment and played from there; caption files without audio | NOTES-0.1.4; NOTES-0.1.5, "Transcripts without a recording", "Recordings over an hour" | verified in repo |
 | Up to 9 hours 45 minutes, a YouTube video up to 4 hours | NOTES-0.1.5, "Recordings over an hour" | verified in repo |
@@ -92,5 +92,5 @@ first words.
 
 | Fact as written in the post | Source | Status |
 | --- | --- | --- |
-| "using your own Claude plan or API key" | site src/config.ts REQUIREMENTS and its ledger content/sources/claude-plan.md | verified in repo |
+| "with your own Claude plan or a local model" | site src/config.ts REQUIREMENTS and its ledger content/sources/claude-plan.md | verified in repo |
 | An empty chat makes a Quick Card, an Interactive Guide or an Animated Explainer of a whole project, every value with its page, and Check sources checks it | README.md Status "Patent kind, and the Quick Card, Interactive Guide and Animated Explainer buttons (#80)"; site docs/interactive-pages.md and its ledger | verified in repo |

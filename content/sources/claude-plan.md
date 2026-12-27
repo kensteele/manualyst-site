@@ -42,6 +42,18 @@ AUTH is https://code.claude.com/docs/en/authentication.
 | Telemetry off except the owner's chat with an advisor | CLAUDE `TELEMETRY_OFF`, `telemetryEnv` l. 632-690; llms.txt | verified in repo | 2026-12-12 |
 | No built-in tools; web search and fetch only with web lookup; read-only tools for one project; writes into the chat's folder; dontAsk; no memory or hooks; only the app's skills | app `CLAUDE.md` invariants (`lockedFlags`); CLAUDE l. 203-260; the blog post "Interactive artifacts with Claude Code" | verified in repo | 2026-12-12 |
 
+## Claude is not required (26 December 2026)
+
+Read in the app's code for 0.1.19, 4915fd45, on 2026-12-26. Short names: ANSWERING is the app's `setup/answering.mjs`.
+
+| Fact as written | Source | Status | Read |
+| --- | --- | --- | --- |
+| A model in LM Studio or Ollama is enough to finish Setup and to ask questions | ANSWERING ("One way is enough, so somebody without Claude Code can finish Setup", `localWay`); the app README's Status row "Setup finishes without Claude Code" | verified in repo | 2026-12-26 |
+| It takes no plan and no key, and nobody bills an answer | the model runs in a program of the person's own at 127.0.0.1 (`content/sources/lm-studio-ollama-rag.md`); Ollama's own servers are not offered (ANSWERING `lacks`) | verified in repo | 2026-12-26 |
+| It needs enough memory, and was measured on fewer and easier questions | `content/sources/lm-studio-ollama-rag.md`: up to 14 questions on two short made-up documents | verified in repo | 2026-12-26 |
+| Without Claude Code: no drafted name, profile and questions, no figure descriptions, translation, document graphs or speakers' names, no overview of a code repository, no Publish; in a chat no web, figures, code, graph, pages to write or attachments | ANSWERING `WITHOUT_CLAUDE` | verified in repo; the app may change this before the release, so read it again then | 2026-12-26 |
+| Without Claude Code a crawl takes the site's own order | ANSWERING, the comment on `WITHOUT_CLAUDE`; the app's `lib/sitepick.mjs` | verified in repo | 2026-12-26 |
+
 ## Your own key, without Claude Code (0.1.18)
 
 Read at the app's frozen code, 242c4f5, on 2026-12-26.

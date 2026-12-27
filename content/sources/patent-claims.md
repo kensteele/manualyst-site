@@ -23,7 +23,7 @@ The page /use-cases/patent-claims targets "patent claim chart" (Semrush 480 a mo
 | Manualyst has no claim chart feature of its own; %APP_VERSION% has no claim chart button | PAGES, opening and "What each makes" (the three buttons of an empty chat, none a claim chart); no docs page names a claim chart. An inference from what the docs list, listed under "Needs the owner" | verified in repo |
 | A document graph of a patent project maps claims, which claim depends on which, the elements and steps each claim comprises and the figures that show each element, each relation with its page; it is optional | PATENTS, "Checking an answer"; GRAPHS, opening ("A project works without one") | verified in repo |
 | macOS 13 or later, Apple silicon or Intel | `src/pages/docs/install-mac.md`, opening | verified in repo |
-| Answers run through Claude Code with your own paid Claude plan or an Anthropic API key | `src/config.ts` REQUIREMENTS; INDEX, "What do I need to run Manualyst?" | verified in repo |
+| Claude is not required: answers run through a model in LM Studio or Ollama (from 0.1.18), or through Claude Code with your own paid Claude plan or an Anthropic API key | `src/config.ts` REQUIREMENTS; INDEX, "What do I need to run Manualyst?" | verified in repo |
 | New project in the project menu; add the PDF or a link to it; Kind "Patents" under "A set of documents"; or Claude chooses the kind from the pages | PATENTS, "Choosing it" | verified in repo |
 | A reference opens its page | PATENTS, "Checking an answer" | verified in repo |
 | A scanned patent needs Docling, which reads the text in the scan and cuts out the drawings | PATENTS, "Choosing it" | verified in repo |

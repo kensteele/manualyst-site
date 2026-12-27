@@ -24,5 +24,5 @@ The page /use-cases/document-search. It links no page outside the site. Short na
 | Check sources: on request, plain code, a heuristic; "not found", never "wrong" | CHECK, opening and "Reading the report" | verified in repo |
 | What stays and what goes to Claude | LIMITS, "Where are my documents kept?" | verified in repo |
 | No limit given on the number of documents | LIMITS, the table | verified in repo |
-| macOS 13 or later; own paid Claude plan or an Anthropic API key; a free download | `src/config.ts` REQUIREMENTS and FREE_DOWNLOAD | verified in repo |
+| macOS 13 or later; Claude is not required: a model in LM Studio or Ollama (from 0.1.18), or own paid Claude plan or an Anthropic API key; a free download | `src/config.ts` REQUIREMENTS and FREE_DOWNLOAD | verified in repo |
 | The sample searches and questions ("warranty exclusions", "Which of these reports give a figure for water use") | Wordings to type, not runs | the page itself |
