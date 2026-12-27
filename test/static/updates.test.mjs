@@ -187,6 +187,11 @@ describe("What's new has 0.1.19 first, then 0.1.18, 0.1.17 (test/static/docling-
       'If you relied on "Default" for it, tick Advisor once in each project',
       "If you installed Crawl4AI, update it in Setup and Checks: updating Manualyst does not do that",
     ], "the 0.1.19 entry");
+    // Its title names who answers first, as its text does; the picture has the same words.
+    const post = page("/blog/release-0-1-19").root, meta = (k) => post.querySelector(`meta[${k}]`)?.getAttribute("content");
+    assert.equal(post.querySelector("h1").text.trim(), "0.1.19: choose who answers, and follow a crawl");
+    assert.equal(meta('property="og:image:alt"'), "0.1.19: choose who answers, and follow a crawl");
+    assert.ok(meta('name="description"').length < 155, `the description has ${meta('name="description"').length} characters`);
     // The post has what the entry has no room for.
     says(textOf("/blog/release-0-1-19"), ["That may not get further either. It solves no captcha and signs in nowhere.", "If your default cannot answer, Manualyst says so and asks nobody else."], "the 0.1.19 post");
     // robots.txt: no page says that it is always followed.

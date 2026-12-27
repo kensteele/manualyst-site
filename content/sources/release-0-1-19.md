@@ -1,7 +1,7 @@
 # Facts ledger: release-0-1-19
 
 App commit: fd8ebf4 for the code; the step to Crawl4AI 0.9.7 is on the branch crawl4ai-097 (d1d50d7), not joined yet.
-Read on: 2026-12-26. The post was written before the release was built.
+Read on: 2026-12-26, and once more that day against NOTES at 19d21caa and the code at c5da8072. The post was written before the release was built.
 
 Short names: NOTES is the app's `desktop/release-notes/v0.1.19.md` on the branch words-0.1.19. ROW names a README.md Status row at fd8ebf4.
 

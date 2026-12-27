@@ -1,10 +1,10 @@
 ---
-title: "0.1.19: follow a crawl, and decide when robots.txt says no"
-description: "The 0.1.19 release shows a website crawl's progress, lets you go on when robots.txt refuses, keeps the advisor off until you tick it, and fixes sharing."
+title: "0.1.19: choose who answers, and follow a crawl"
+description: "Choose who answers: a local model, your own key or Claude. The 0.1.19 release also shows a crawl's progress and keeps the advisor off until you tick it."
 pubDate: release
 tags: ["Releases"]
 draft: false
-ogAlt: "0.1.19: follow a crawl, and decide when robots.txt says no"
+ogAlt: "0.1.19: choose who answers, and follow a crawl"
 ---
 
 With the 0.1.19 release you choose who answers, and Claude Code can stay off for good: a model in LM Studio or Ollama, or a
