@@ -130,6 +130,29 @@ describe("the research pages of 25 December 2026 say what they are and what the 
     for (const td of tables.flatMap((t) => t.querySelectorAll("tbody tr").flatMap((r) => r.querySelectorAll("td").slice(1)))) assert.match(clean(td.text), /\((?:PDF )?pp?\. \d+(?: to \d+)?\)$/, td.text);
   });
 
+  test("the matrix template: the CSV file the page links is there, has the header of the block on the page and a page column beside each fact, and an empty row", () => {
+    const p = page("/guides/literature-review-matrix");
+    const links = p.root.querySelectorAll('[data-guide-body] a[href$=".csv"]');
+    assert.equal(links.length, 1);
+    const file = join(DIST, links[0].getAttribute("href"));
+    assert.ok(existsSync(file), `${links[0].getAttribute("href")} is not in the build`);
+    const csv = readFileSync(file, "utf8");
+    // The link gives the type and a size that is true; plain ASCII, so no spreadsheet guesses the encoding wrong.
+    assert.match(clean(links[0].text), /\(CSV, under 1 KB\)$/);
+    assert.ok(Buffer.byteLength(csv) < 1000, `${Buffer.byteLength(csv)} bytes`);
+    assert.match(csv, /^[\x20-\x7e\n]+$/);
+    // The highlighter wraps the block's words in spans, and the parser gives a pre's content as it stands in the HTML.
+    const plain = (html) => html.replace(/<[^>]+>/g, "").replace(/&(?:quot|#34|#x22);/g, '"').trim();
+    const block = p.root.querySelectorAll("[data-guide-body] pre").map((e) => plain(e.innerHTML)).find((t) => t.startsWith("Paper,"));
+    assert.ok(block, "no CSV block on the page");
+    const rows = csv.trimEnd().split("\n");
+    assert.deepEqual(rows.slice(0, 2), block.split("\n"), "the file does not start with the two lines on the page");
+    const header = rows[0].split(",");
+    assert.deepEqual(header, ["Paper", "Question", "Question page", "Method and data", "Method page", "Main finding", "Finding page", "Limits", "Limits page", "My notes"]);
+    for (const r of rows) assert.equal(r.replace(/"[^"]*"/g, "x").split(",").length, header.length, r);
+    assert.ok(rows.some((r) => /^,+$/.test(r)), "no empty row");
+  });
+
   test("document search: one project at a time, not a company's drives, and page search has no model", () => {
     const text = clean(page("/use-cases/document-search").root.querySelector("main").text);
     for (const s of ["It searches one project at a time.", "It does not search company drives, your email or files you have not imported.", "Page search is ordinary code on your Mac"]) assert.ok(text.includes(s), s);

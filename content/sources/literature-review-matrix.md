@@ -14,6 +14,7 @@ The page /guides/literature-review-matrix. Short names: CHECK is `src/pages/docs
 | Check early extractions "against the source document"; "retain clear information on the provenance of the data" | https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-05 (Cochrane Handbook version 6.5, chapter 5, last updated October 2019: pilot testing of forms, and the tabulation paragraph) | read 2026-12-25 |
 | The names overlap and guides use them differently | The three library guides above: Southern Indiana says "synthesis table or synthesis matrix" and calls the first kind a research table | read 2026-12-25 |
 | The seven steps, the columns, the template and the question on how many columns | The writer's advice, given as advice | the page itself |
+| A blank template as a CSV file, under 1 KB, with a page column beside each fact; free to use and change | `public/templates/literature-review-matrix.csv`, made for this page; `test/static/guides.test.mjs` holds its header to the page's | verified in repo |
 
 ## The filled example
 
@@ -85,8 +86,8 @@ The papers: https://arxiv.org/abs/2608.25779v3, https://arxiv.org/abs/2609.12306
 | From 0.1.17 Save as CSV under a table; the cells without their citations, and a last column, Sources, with the document and page a row cites; empty where a page cannot be read for sure | CHECK, "Save a table with its sources" | verified in repo |
 | Check sources reads a table row as a unit, looks up quotes and values with a unit, not bare counts, and is a heuristic | CHECK, "Under an answer", "What it reads" and "Reading the report"; `src/pages/use-cases/research-papers.md`, "How do I check the numbers in an answer?" | verified in repo |
 | The kind Research papers; a PDF or a link to one | RESEARCH, "Choosing it" | verified in repo |
-| macOS 13 or later; own paid Claude plan or an Anthropic API key | LIMITS; `src/config.ts` REQUIREMENTS | verified in repo |
-| The question, the project's context and the pages go to Claude | RESEARCH; `src/pages/docs/claude-plan.md` | verified in repo |
+| macOS 13 or later; own paid Claude plan, an Anthropic API key, or a model in LM Studio or Ollama | LIMITS; `src/config.ts` REQUIREMENTS | verified in repo |
+| The question, the project's context and the pages go to Claude, or to LM Studio or Ollama if you picked a model there | RESEARCH; `src/pages/docs/claude-plan.md`; LIMITS, "Where are my documents kept?" | verified in repo |
 | How well it fills in a matrix has not been measured | No measurement on the site or in the README | verified by absence |
 | Manualyst does not read Excel files | LIMITS, "Which files and sources can it read?" does not list them | verified in repo |
 | Web lookup, ticked for a message, can look for a published version or a correction | RESEARCH, "What it changes" | verified in repo |

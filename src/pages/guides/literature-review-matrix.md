@@ -1,7 +1,7 @@
 ---
 layout: ../../layouts/Guide.astro
 title: "Literature review matrix: a template and a filled example, with page numbers"
-metaTitle: "Literature review matrix, with page numbers"
+metaTitle: "Literature review matrix template and example"
 description: "What a literature review matrix is, how it differs from a synthesis matrix and an evidence table, a template to copy, and four papers filled in with their pages."
 section: "Guides"
 published: "2026-12-25"
@@ -56,7 +56,9 @@ Select the table and paste it into Word, Google Docs or a spreadsheet, then add 
 | --- | --- | --- | --- | --- | --- |
 | Author, year | What did they ask? (p.&nbsp;) | How, and on what? (p.&nbsp;) | What did they find? (p.&nbsp;) | What do they say it cannot show? (p.&nbsp;) | How does it bear on my question? |
 
-For a file, save these two lines as `matrix.csv` and open it in a spreadsheet:
+For a spreadsheet, download the <a href="/templates/literature-review-matrix.csv" download>blank literature review matrix
+template (CSV, under 1&nbsp;KB)</a>, which has a page column beside each fact. It is an empty table to
+fill in by hand, free to use and change. The file starts with these two lines:
 
 ```csv
 Paper,Question,Question page,Method and data,Method page,Main finding,Finding page,Limits,Limits page,My notes
@@ -93,7 +95,7 @@ The papers, each licensed CC BY 4.0, in the versions used here:
 
 Manualyst did make an interactive explainer of each one: they are on the [showcase](/showcase).
 
-## How do you get from the matrix to a synthesis?
+## A synthesis matrix example: from the matrix to a synthesis
 
 Turn the columns into themes. Take a question that cuts across the papers, and write what each one says about it.
 
@@ -164,8 +166,9 @@ history of Apis". You need the second to cite the first fairly.
 
 ### Can I make the matrix in Excel or Google Sheets?
 
-Yes. A spreadsheet is the better place once the review grows, because you can sort and filter. Copy the template above, or save its two lines as a CSV file. Manualyst does not read Excel files, but from 0.1.17 it can save a
-table from an answer as a CSV file that a spreadsheet opens.
+Yes. A spreadsheet is the better place once the review grows, because you can sort and filter. Copy the template above, or
+download it as a CSV file. Manualyst does not read Excel files, but from 0.1.17 it can save a table from an answer as
+a CSV file that a spreadsheet opens.
 
 ### Does Manualyst find the papers for me?
 

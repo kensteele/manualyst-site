@@ -25,6 +25,7 @@ const TYPES = {
   ".webp": "image/webp",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
+  ".csv": "text/csv; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
