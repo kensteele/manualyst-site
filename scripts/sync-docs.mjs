@@ -70,6 +70,8 @@ are kept, since they are not inside the app.
 // the download page by its address. Here a source's title becomes its link and the address goes; the download page's
 // address becomes "the download page". An address left bare after that stops the sync, so a new one is named here first.
 md = md.replace(/"([^"\n]+)"([^\n]*):\n(\s+)(https:\/\/[^\s)]+)\s*/g, (_, title, rest, indent, url) => `"[${title}](${url})"${rest}:\n${indent}`);
+// A link to a page of this site, which the app's doc must write whole, becomes the site's own kind of link.
+md = md.replace(/\]\(https:\/\/manualyst\.com(\/[^\s)]*)?\)/g, (_, path) => `](${path || "/"})`);
 md = md.replace(/https:\/\/manualyst\.com\/download\/mac\b/g, "[the download page](/download/mac)");
 const bare = md.match(/(?<!\]\()https?:\/\/[^\s)]+/);
 if (bare) throw new Error(`install-macos.md: ${bare[0]} would be a link with its address for text; name it in scripts/sync-docs.mjs`);

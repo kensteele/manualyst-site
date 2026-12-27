@@ -300,6 +300,8 @@ describe("the site audit's items", () => {
     const install = page("/docs/install-mac").root.querySelector("article.prose");
     assert.equal(clean(install.querySelector('a[href="https://support.apple.com/en-us/102445"]').text), "Safely open apps on your Mac");
     assert.ok(install.querySelector('a[href="/download/mac"]'));
+    assert.ok(install.querySelector('a[href="/guides/lm-studio-ollama-rag"]'));
+    assert.equal(install.querySelector('a[href^="https://manualyst.com"]'), null, "a link to this site is written with its whole address");
   });
 
   test("scripts/sync-docs.mjs names a source's link by its title, and stops on an address it cannot name", () => {
@@ -307,7 +309,7 @@ describe("the site audit's items", () => {
     try {
       mkdirSync(join(dir, "app", "docs"), { recursive: true });
       mkdirSync(join(dir, "site", "src", "pages", "docs"), { recursive: true });
-      const doc = (tail) => `<!-- x -->\n\n# Installing Manualyst on a Mac\n\n1. Download the \`.dmg\` (a **Chip** is Apple silicon, a\n   **Processor** is Intel.)\n2. Open it.\n\nGet it from https://manualyst.com/download/mac now.\n\n## Sources\n\n- Apple, "A page" (May 1, 2026):\n  https://example.com/a (what it says).\n${tail}`;
+      const doc = (tail) => `<!-- x -->\n\n# Installing Manualyst on a Mac\n\n1. Download the \`.dmg\` (a **Chip** is Apple silicon, a\n   **Processor** is Intel.)\n2. Open it.\n\nGet it from https://manualyst.com/download/mac now, or [get it here](https://manualyst.com/download/mac). [The\nsteps](https://manualyst.com/guides/lm-studio-ollama-rag#steps), [home](https://manualyst.com), [not ours](https://manualyst.company/a).\n\n## Sources\n\n- Apple, "A page" (May 1, 2026):\n  https://example.com/a (what it says).\n${tail}`;
       const run = (text) => {
         writeFileSync(join(dir, "app", "docs", "install-macos.md"), text);
         return runNode(join(dir, "site"), [join(ROOT, "scripts", "sync-docs.mjs")], { ...process.env, MANUALYST_REV: "", MANUALYST_REPO: join(dir, "app") });
@@ -316,7 +318,8 @@ describe("the site audit's items", () => {
       assert.equal(ok.status, 0, ok.out);
       const out = readFileSync(join(dir, "site", "src", "pages", "docs", "install-mac.md"), "utf8");
       assert.ok(out.includes('- Apple, "[A page](https://example.com/a)" (May 1, 2026):\n  (what it says).'), out);
-      assert.ok(out.includes("Get it from [the download page](/download/mac) now."), out);
+      assert.ok(out.includes("Get it from [the download page](/download/mac) now, or [get it here](/download/mac)."), out);
+      assert.ok(out.includes("[The\nsteps](/guides/lm-studio-ollama-rag#steps), [home](/), [not ours](https://manualyst.company/a)."), out);
       const bad = run(doc("\nSee also https://example.com/b for more.\n"));
       assert.notEqual(bad.status, 0);
       assert.match(bad.out, /https:\/\/example\.com\/b would be a link with its address for text/);

@@ -2,7 +2,7 @@
 layout: ../../layouts/Doc.astro
 title: "Installing Manualyst on a Mac"
 description: "How to install and open Manualyst on a Mac, and how it updates itself."
-# From the app's docs/install-macos.md (app 474928d); "No account is needed." at step 1 is the site's.
+# From the app's docs/install-macos.md (app 19d21caa); "No account is needed." at step 1 is the site's.
 # The opening sentence and the Questions before Sources are the site's too (scripts/sync-docs.mjs).
 source: "Checked against Apple's pages on 29 November 2026."
 ---
@@ -26,18 +26,24 @@ Your library and chats are kept (they are not inside the app; see below).
 
 ## The first time Manualyst opens
 
-Manualyst opens on its setup screen and checks this Mac: the PDF text tools, and a way to answer.
-One way is enough, and Claude is not required:
+Manualyst opens on its setup screen. It checks the PDF text tools and asks who answers. One way is enough, and
+Claude is not required:
 
-- **LM Studio or Ollama**, running, with a model that supports tool use (from version 0.1.18). It takes no plan and no key.
-  [What the model needs, and the steps](/guides/lm-studio-ollama-rag).
-- **Claude Code**, signed in to Claude.
-- Or a service that you have an API key for (new, and not yet tried by us on a live account).
+- **A model in LM Studio or Ollama**, with the program running and a model that supports tool use. It takes no plan and
+  no key. [What the model needs, and the steps](/guides/lm-studio-ollama-rag).
+- **The key in your environment**, or **a key you type**: a service that you have an API key for (new, and not yet
+  tried by us on a live account). It bills you.
+- **Your Claude subscription**, through Claude Code. Setup can install it and sign you in through your browser.
 
-Without Claude Code, the screen says what Manualyst leaves out. When everything it needs is ready it goes straight on to
-its window; otherwise each item says what is wrong, and a **Fix** button does it for you where
-Manualyst can (downloading the PDF tools or Claude Code, signing in through your browser). Later the app opens also when LM Studio or Ollama is
-not running; start it to ask. You can come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
+Choose one, press **Use this as my default**, then **Open Manualyst**. Or press **Later**: you can import and search
+documents without any model. If something else is missing, its row says what is wrong, and a **Fix** button does it for
+you where Manualyst can.
+
+If you choose another way and Claude Code is not installed or is signed out, Manualyst does not start it. You can
+change who answers at any time in Settings, under **Answering and defaults**.
+
+After an update the app opens as before. It also opens when LM Studio or Ollama is not running; start it to ask. You can
+come back to this screen any time from the Manualyst menu > **Setup and Checks...**.
 
 Your library is kept in your user folder under Library > Application Support > Manualyst, never
 inside the app, so replacing or removing the app keeps it.
