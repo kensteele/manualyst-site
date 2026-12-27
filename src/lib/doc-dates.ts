@@ -22,7 +22,7 @@ export const DOC_DATES: Record<string, { published: string; modified: string }> 
   "/docs/quick-start": { published: "2026-11-29", modified: "2026-12-26" },
   "/docs/recordings": { published: "2026-12-02", modified: "2026-12-26" },
   "/docs/research-papers": { published: "2026-12-12", modified: "2026-12-26" },
-  "/docs/share-link": { published: "2026-12-11", modified: "2026-12-16" },
+  "/docs/share-link": { published: "2026-12-11", modified: "2026-12-26" },
 };
 
 /** "12 December 2026" for "2026-12-12", the way the site writes a date. */

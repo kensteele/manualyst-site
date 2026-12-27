@@ -609,6 +609,14 @@ describe("the built pages", () => {
     assert.equal(frames[0].getAttribute("allow"), undefined);
   });
 
+  test("the notice has a real close button, last in it and hidden until the script has wired it", () => {
+    const buttons = parse(built("s/index.html")).querySelectorAll("#banner button");
+    assert.deepEqual(buttons.map((b) => [b.id, b.getAttribute("type"), b.getAttribute("aria-label"), b.hasAttribute("hidden")]), [["banner-close", "button", "Close this notice", true]]);
+    assert.equal(parse(built("s/index.html")).querySelector("#banner").children.at(-1).id, "banner-close");
+    const code = readFileSync(join(SHARE, "viewer.js"), "utf8");
+    assert.ok(code.indexOf('addEventListener("click"') > 0 && code.indexOf('addEventListener("click"') < code.indexOf("close.hidden = false"), "shown before it works");
+  });
+
   test("nothing that serves the viewer names a wider sandbox or writes markup into its own document", () => {
     const sources = [built("s/index.html"), ...readdirSync(SHARE).map((f) => readFileSync(join(SHARE, f), "utf8"))].join("\n");
     for (const token of ["allow-same-origin", "allow-top-navigation", "allow-popups-to-escape-sandbox"]) assert.ok(!sources.includes(token), token);

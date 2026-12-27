@@ -6,6 +6,7 @@
 // does, and never this site's origin: no allow-same-origin, no top navigation, no escaping popups. The page
 // loads no script but its own and nothing from another host.
 import Bare from "../layouts/Bare.astro";
+import Icon from "../components/Icon.astro";
 import Logo from "../components/Logo.astro";
 ---
 <Bare title="Shared page" description="A page shared from Manualyst through a private link. It is decrypted in your browser with the key in the link." chrome={false}>
@@ -26,6 +27,9 @@ import Logo from "../components/Logo.astro";
       <strong id="banner-once" hidden></strong>
     </p>
     <a id="report-link" class="banner-report" href="/report">Report</a>
+    <!-- Closes this notice for this view only, never the page or the tab. The script shows the button once it
+         works, so an older copy of the script leaves no dead one. -->
+    <button type="button" id="banner-close" class="banner-close" aria-label="Close this notice" title="Close this notice" hidden><Icon name="close" /></button>
   </header>
   <main class="stage">
     <div id="status" class="status" aria-live="polite">
@@ -52,8 +56,14 @@ import Logo from "../components/Logo.astro";
   .banner-lines { margin: 0; flex: 1; min-width: 0; }
   .banner-lines span, .banner-lines strong { margin-right: 0.6em; }
   .banner-report { display: inline-flex; align-items: center; min-height: 44px; padding-inline: var(--space-2); flex: none; font-weight: 650; }
-  /* On a phone the words go under the logo and Report, at the screen's full width: beside them they had half of
-     it, and the banner took half the height from the page shared (#206; system fonts differ in width by a fifth). */
+  .banner-close {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; padding: 0;
+    color: var(--ink); background: transparent; border: 0; border-radius: 50%; cursor: pointer;
+  }
+  .banner-close:hover { background: var(--surface); }
+  /* On a phone the words go under the logo, Report and the close button, at the screen's full width: beside them
+     they had half of it, and the banner took half the height from the page shared (#206; system fonts differ in
+     width by a fifth). */
   @media (max-width: 40rem) {
     .banner { flex-wrap: wrap; row-gap: 0; font-size: 0.82rem; }
     .banner-lines { order: 1; flex-basis: 100%; padding-bottom: var(--space-2); }
