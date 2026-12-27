@@ -1,11 +1,9 @@
 # Facts ledger: release-0-1-19
 
-App commit: e1d8c4a. Everything this post names is in the code there. A row that names an earlier commit was read at it.
-Read on: 2026-12-26 and 2026-12-27, before the release was built. NOTES was read at 92a9653.
+App commit: f951651, the release commit. A row that names an earlier commit was read at it; what changed in the app and in NOTES from there to f951651 was read on 2026-12-27, and it changes no fact below.
+Read on: 2026-12-26 and 2026-12-27, before the release was built.
 
 Short names: NOTES is the app's `desktop/release-notes/v0.1.19.md`. ROW names a Status row of the app's README.md.
-
-The numbers of the comparison with 0.1.18 are missing: <N1> to <N6>. A second reading at the release commit is missing too.
 
 | Fact as written in the post, or in What's new | Source | Status |
 | --- | --- | --- |
@@ -27,5 +25,5 @@ The numbers of the comparison with 0.1.18 are missing: <N1> to <N6>. A second re
 | The thinking text stays where it was scrolled, and follows once it is scrolled to its bottom | app fd8ebf4 public/index.html, test/streamthread.test.mjs | verified in repo; tried in Chrome |
 | Save no longer leaves out a document that arrived while the settings were open | app fd8ebf4 test/crawlprogress.test.mjs | verified in repo |
 | Crawl4AI: optional, updated in Setup and Checks and not by an app update; 0.9.7 closes security holes; about 186 MB; by hand on an Intel Mac, on macOS 13 and for a copy named in a setting; the words of frames as text | app e1d8c4a setup/checks.mjs `crawl4aiCheck`, ROW "Site crawl: setup and the doctor" | verified in repo |
-| Against 0.1.18: pages, twenty questions, the citation test | <N1> to <N6> | not measured yet |
+| Against 0.1.18: 965 of 965 pages of seven test documents the same; twenty questions once each, every needed page cited in 20 of 20 answers and in 19 of 20 of 0.1.18; no page that does not exist in either; the citation test on 0.1.19 alone, ten other questions twice, 20 of 20 | the release's own comparison (`npm run gate:citations` in the app) at f951651 | measured 2026-12-27 on Claude Code 2.1.358, Opus 5.5, high effort, without the app's skills and without the web |
 | Updating: no account from 0.1.16; at 0.1.11 to 0.1.15 sign in first; 0.1.10 or earlier is replaced by one download | content/sources/release-0-1-18.md | verified in repo |

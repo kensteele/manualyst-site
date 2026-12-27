@@ -157,14 +157,13 @@ With either version, Manualyst now takes in the words of a page's frames as text
 
 ## Compared with 0.1.18
 
-We ran both versions before release, with the tested Docling. The answers are Claude's: Claude Code &lt;N1&gt; with Opus 5.5 at
+We ran both versions before release, with the tested Docling. The answers are Claude's: Claude Code 2.1.358 with Opus 5.5 at
 high effort, without Manualyst's skills and without the web.
 
-- **Page text:** the same on &lt;N2&gt; pages of our test documents.
-- **Twenty questions, asked once of each version:** 0.1.19 cited every page we had noted as needed in &lt;N3&gt; of 20 answers,
-  0.1.18 in &lt;N4&gt;. Answers that cited a page that does not exist: &lt;N5&gt;. With one answer a question, a small difference can
-  be chance.
-- **Our citation test, ten other questions asked twice of 0.1.19 alone:** &lt;N6&gt; of 20 answers passed.
+- **Page text:** the same on all 965 pages of seven test documents.
+- **Twenty questions, asked once of each version:** 0.1.19 cited every page we had noted as needed in all 20 answers,
+  0.1.18 in 19 of 20. Neither cited a page that does not exist. With one answer a question, so small a difference can be chance.
+- **Our citation test, ten other questions asked twice of 0.1.19 alone:** 20 of 20 answers passed.
 
 ## Known limits
 

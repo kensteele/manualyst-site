@@ -139,5 +139,5 @@ For a few files, Claude alone may be all you want: in claude.ai it reads a PDF's
 [keep many files](/claude/upload-limits). Manualyst adds a library on your Mac. Answers cite the
 [page number printed in the document](/docs/manuals); a tap opens that page. Press [Check sources](/docs/check-sources), and it
 looks up the answer's quotes, and its values with a unit, on the pages they cite. [Recordings](/docs/recordings) are transcribed on
-your Mac and cited by the moment. With Claude, answers count against your plan's usage limits; a model in LM Studio or
-Ollama can answer instead.
+your Mac and cited by the moment. When Claude answers in Manualyst, the answers count against your plan's usage limits; a
+model in LM Studio or Ollama can answer instead.
