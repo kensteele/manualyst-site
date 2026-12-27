@@ -128,8 +128,8 @@ If you are reading many papers for a review, write the page down as you go: a
 [literature review matrix](/guides/literature-review-matrix) has a place for it in every cell. To find a passage again in
 your own files, see [AI document search that cites the page](/use-cases/document-search).
 
-Manualyst is an app for a Mac with macOS 13 or later, and its answers need your own paid Claude plan, an Anthropic
-API key, or a model in LM Studio or Ollama.
+Manualyst is an app for a Mac with macOS 13 or later, and its answers need a model in LM Studio or
+Ollama, or your own paid Claude plan or an Anthropic API key.
 
 ## Questions
 

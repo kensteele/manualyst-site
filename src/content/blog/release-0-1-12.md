@@ -2,10 +2,14 @@
 title: "0.1.12: the Map opens again for labeled recordings"
 description: "The 0.1.12 release reads the document graph of a project that has a recording with speaker labels, says that the app needs macOS 13, and is ready for Claude Code 2.1.346."
 pubDate: 2026-12-12
+updated: 2026-12-26
 tags: ["Releases", "Graphs", "Claude Code"]
 draft: false
 ogAlt: "0.1.12: the Map opens again for labeled recordings"
 ---
+
+*Since this post (December 26, 2026): Claude is not required any more. From 0.1.18 on a
+[model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer too.*
 
 The 0.1.12 release, out on December 12, 2026, is a small one with three fixes. The first is the reason it came
 a day after 0.1.11: in a project with a labeled recording, the Map of the documents did not open.

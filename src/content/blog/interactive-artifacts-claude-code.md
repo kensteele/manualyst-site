@@ -3,10 +3,13 @@ title: "Interactive artifacts with Claude Code: what we learned"
 description: "Manualyst has a locked-down headless Claude Code run write interactive pages from your documents, check them in a fenced browser and patch them. Eight lessons, with the measurements behind them."
 pubDate: 2026-11-30
 tags: ["Claude Code", "Artifacts"]
-updated: 2026-12-12
+updated: 2026-12-26
 draft: false
 ogAlt: "Interactive artifacts with Claude Code: what we learned"
 ---
+
+*Since this post (December 26, 2026): from 0.1.18 on a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) can answer
+questions too, so Claude is not required for a chat. The interactive pages of this post are still written through Claude Code.*
 
 Ask Manualyst for "an interactive guide" and the assistant writes one: tabs, step-throughs, calculators, a
 drawing you can tap, every value with its page reference. The page opens under the answer in a sandboxed viewer.
