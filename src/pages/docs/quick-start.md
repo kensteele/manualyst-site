@@ -13,8 +13,7 @@ alone can also be installed from the app ([Command line](/docs/cli)).
 
 - Node.js 24.16 or later (the Mac app bundles its own runtime, so it needs none).
 - poppler, for reading PDFs (`brew install poppler`, or the setup utility below).
-- One way to answer. Claude is not required: from 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag)
-  is enough. Or use Claude Code (`claude`), signed in with your Claude plan or set up with an Anthropic API key
+- One way to answer. Claude is not required: from 0.1.18 a [model in LM Studio or Ollama](/guides/lm-studio-ollama-rag) that supports tool use is enough. Or use Claude Code (`claude`), signed in with your Claude plan or set up with an Anthropic API key
   ([what each takes](/docs/claude-plan)).
 - Docling, for better tables, reading order and the figures in PDFs: the setup utility installs
   it on an Apple silicon Mac, unless you decline.
